@@ -310,60 +310,6 @@ class ProjectRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * @method getProject
-   * @description Returns one live project (GET /projects/:projectId). The tenant guard scopes the
-   *   read to the caller's account, so another tenant's project answers 404 like a missing one.
-   * @param request - The request, carrying the project id in its path.
-   * @param reply - The reply the project or the refusal is sent on.
-   */
-  async getProject(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    this.logInfo(ctx, "Getting project");
-
-    const validated = await this.validateRequest<{ params: z.infer<typeof ProjectIdParamsSchema> }>(
-      ctx,
-      { params: ProjectIdParamsSchema }
-    );
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid project ID");
-    }
-
-    const { projectId } = validated.value.params;
-
-    try {
-      const project = await this.prisma.project.findFirst({
-        where: { id: projectId, deletedAt: null },
-      });
-
-      if (!project) {
-        return this.sendError(ctx, 404, "Project not found");
-      }
-      // A stored locale outside CONTENT_LOCALES fails the read, as every other read of a project does.
-      if (!isContentLocale(project.locale)) {
-        this.logError(ctx, "Project holds a locale outside the content locales", {
-          projectId: project.id,
-          locale: project.locale,
-        });
-        return this.sendError(ctx, 500, "Failed to get project");
-      }
-
-      this.logInfo(ctx, "Project retrieved successfully", { projectId });
-
-      this.sendSuccess(ctx, {
-        id: project.id,
-        accountId: project.accountId,
-        name: project.name,
-        locale: project.locale,
-        createdAt: project.createdAt,
-      });
-    } catch (error) {
-      this.logError(ctx, "Failed to get project", { error });
-      return this.sendError(ctx, 500, "Failed to get project");
-    }
-  }
-
-  /**
    * @method getPublishLogs
    * @description Returns the 50 newest publish logs of a live project's live posts (GET
    *   /projects/:projectId/publish-logs). The project read is tenant-guarded, so another tenant's
@@ -857,16 +803,6 @@ export const projectRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Projects"], summary: "List projects for account" },
     },
     async (request, reply) => handler.listProjects(request, reply)
-  );
-
-  // Get project by ID
-  fastify.get(
-    "/projects/:projectId",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Projects"], summary: "Get project by ID" },
-    },
-    async (request, reply) => handler.getProject(request, reply)
   );
 
   // Get publish logs for project

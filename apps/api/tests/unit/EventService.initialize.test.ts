@@ -34,7 +34,8 @@ vi.mock("../../src/events/EventPublisher.js", () => ({
   },
 }));
 
-import { EventService, createUserActionEvent } from "../../src/events/EventService.js";
+import { EventService } from "../../src/events/EventService.js";
+import { createUserActionEvent } from "@shared/types/events.js";
 
 /**
  * Builds an event service over the doubles above; the prisma, redis and scheduler it is given are
@@ -66,7 +67,10 @@ describe("EventService.initialize", () => {
   it("appends and publishes a caller's event once the service is initialized", async () => {
     const service = makeService();
     await service.initialize();
-    const event = createUserActionEvent("user-123", "login", "Session", "session-456");
+    const event = createUserActionEvent("user-123", "login", "Session", "session-456", {
+      source: "API",
+      userId: "user-123",
+    });
 
     const result = await service.publishEvent(event);
 

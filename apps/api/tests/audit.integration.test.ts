@@ -89,7 +89,7 @@ describe("Audit System", () => {
     it("should create audit log entry", async () => {
       const logResult = await auditService.log({
         action: AuditActions.SYSTEM_CONFIG_CHANGED,
-        resource: AuditResources.SYSTEM,
+        resource: "System",
         details: {
           configKey: "test_setting",
           oldValue: "old",
@@ -108,7 +108,7 @@ describe("Audit System", () => {
         AuditActions.SYSTEM_CONFIG_CHANGED,
         "Action should match"
       );
-      assert.strictEqual(logResult.value.resource, AuditResources.SYSTEM, "Resource should match");
+      assert.strictEqual(logResult.value.resource, "System", "Resource should match");
 
       testAuditLogIds.push(logResult.value.id);
     });
@@ -265,7 +265,7 @@ describe("Audit System", () => {
       // Create logs for a specific resource
       const createResult = await auditService.log({
         action: AuditActions.POST_CREATED,
-        resource: AuditResources.POST,
+        resource: "Post",
         resourceId: testResourceId,
         details: {
           title: "Test Post",
@@ -280,7 +280,7 @@ describe("Audit System", () => {
 
       const updateResult = await auditService.log({
         action: AuditActions.POST_UPDATED,
-        resource: AuditResources.POST,
+        resource: "Post",
         resourceId: testResourceId,
         details: {
           changes: ["title", "body"],
@@ -294,7 +294,7 @@ describe("Audit System", () => {
 
       // Get logs for the specific resource
       const resourceLogsResult = await auditService.getLogs({
-        resource: AuditResources.POST,
+        resource: "Post",
         resourceId: testResourceId,
         limit: 10,
       });
@@ -311,7 +311,7 @@ describe("Audit System", () => {
 
       // Verify all logs are for the correct resource
       resourceLogsResult.value.forEach((log) => {
-        assert.strictEqual(log.resource, AuditResources.POST, "Should be POST resource");
+        assert.strictEqual(log.resource, "Post", "Should be POST resource");
         assert.strictEqual(log.resourceId, testResourceId, "Should have correct resource ID");
       });
     });

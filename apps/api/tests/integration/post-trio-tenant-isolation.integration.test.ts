@@ -24,7 +24,7 @@
  *   ## The client under test
  *
  *   The guarded client is built exactly as production wires it: a base client
- *   extended with `tenantGuardExtension`. The base is the OWNER channel, so row
+ *   extended with `tenantGuardWithGucBindingExtension`. The base is the OWNER channel, so row
  *   security is bypassed on this connection and the guard is the ONLY thing
  *   under measurement — an isolation result here cannot be a borrowed RLS
  *   result. Fixtures are raw SQL through `helpers/postTrioFixtures.ts` so the
@@ -36,10 +36,8 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { FastifyInstance } from "fastify";
 import type { PrismaClient } from "@infra/prisma";
-import {
-  tenantGuardExtension,
-  TenantContextMissingError,
-} from "@infra/prisma/extensions/tenantGuard.js";
+import { TenantContextMissingError } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { createApp } from "../../src/index.js";
 import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import {
@@ -219,7 +217,7 @@ describe("Post trio — data-layer tenant isolation", () => {
     tenantB = await seedTenant("b");
 
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     app = await createApp();
@@ -708,39 +706,6 @@ describe("Post trio — data-layer tenant isolation", () => {
         );
       } finally {
         // A no-op once the endpoint destroyed the post; it removes the row when it did not.
-        await removeDisposablePost(own.postId);
-      }
-    });
-
-    it("bulkUpdateStatus inside a unit of work moves the caller's OWN post", async () => {
-      // Driven through the container's OWN repository and unit of work rather
-      // than a locally built pair: `bulkUpdateStatus` has no route, so the only
-      // faithful reproduction of its production shape is the wiring the
-      // composition root hands the batch use cases — an injected UnitOfWork and
-      // a repository resolved from the same container.
-      const own = await seedDisposablePost(tenantA, "a-status-own");
-      try {
-        const postRepository = app.container!.resolve<PostRepository>(TOKENS.PostRepository);
-        const unitOfWork = app.container!.resolve<UnitOfWork>(TOKENS.UnitOfWork);
-
-        const result = await withTenantContext({ accountId: tenantA.accountId }, async () =>
-          unitOfWork.executeInTransaction(async () =>
-            postRepository.bulkUpdateStatus([PostId.fromStringUnsafe(own.postId)], "SCHEDULED")
-          )
-        );
-
-        assert.ok(result.ok, "the caller's own bulk status update must not fail");
-        const rows = await base.$queryRawUnsafe<Array<{ status: string }>>(
-          `SELECT status FROM "Post" WHERE id = $1`,
-          own.postId
-        );
-        assert.strictEqual(
-          rows[0]?.status,
-          "SCHEDULED",
-          "the status must ACTUALLY have moved. `bulkUpdateStatus` returns ok on an updateMany " +
-            "that matched nothing, so an ok result read alone reports success over a no-op"
-        );
-      } finally {
         await removeDisposablePost(own.postId);
       }
     });

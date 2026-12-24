@@ -1,11 +1,10 @@
 /**
  * @file PostEvents.ts
- * @description Domain events emitted by the Post aggregate during state transitions — creation, scheduling, publishing, failure, and cancellation.
+ * @description Domain events emitted by the Post aggregate during state transitions — creation, scheduling, publishing, and failure.
  * @layer domain
  */
 
 import { BaseDomainEvent } from "./DomainEvent.js";
-import { type PublishStatusValue } from "../value-objects/PublishStatus.js";
 import { type ProviderType } from "../value-objects/Provider.js";
 import type { ContentLocale } from "../value-objects/Content.js";
 
@@ -230,36 +229,6 @@ export class PostPublishingFailed extends BaseDomainEvent {
 }
 
 /**
- * Event raised when a post is cancelled
- */
-export class PostCancelled extends BaseDomainEvent {
-  readonly eventType = "PostCancelled";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly previousStatus: PublishStatusValue,
-    readonly reason?: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the status the post held before cancellation and, when given, the reason.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      previousStatus: this.previousStatus,
-      ...(this.reason && { reason: this.reason }),
-    };
-  }
-}
-
-/**
  * Event raised when media is added to a post
  */
 export class PostMediaAdded extends BaseDomainEvent {
@@ -320,90 +289,6 @@ export class PostMediaRemoved extends BaseDomainEvent {
 }
 
 /**
- * Event raised when a post is submitted for review
- */
-export class PostSubmittedForReview extends BaseDomainEvent {
-  readonly eventType = "PostSubmittedForReview";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly projectId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the post and the project whose review queue it entered.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      projectId: this.projectId,
-    };
-  }
-}
-
-/**
- * Event raised when a post is approved for scheduling
- */
-export class PostApproved extends BaseDomainEvent {
-  readonly eventType = "PostApproved";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly scheduledAt: Date,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the approved schedule as an ISO-8601 instant.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      scheduledAt: this.scheduledAt.toISOString(),
-    };
-  }
-}
-
-/**
- * Event raised when a post is rejected during review
- */
-export class PostRejected extends BaseDomainEvent {
-  readonly eventType = "PostRejected";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly reason?: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the rejection and, when one was given, its reason.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      ...(this.reason !== undefined && { reason: this.reason }),
-    };
-  }
-}
-
-/**
  * Union type of all post events
  */
 export type PostEvent =
@@ -414,9 +299,5 @@ export type PostEvent =
   | PostPublishingStarted
   | PostPublished
   | PostPublishingFailed
-  | PostCancelled
   | PostMediaAdded
-  | PostMediaRemoved
-  | PostSubmittedForReview
-  | PostApproved
-  | PostRejected;
+  | PostMediaRemoved;

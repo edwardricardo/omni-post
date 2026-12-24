@@ -1,8 +1,8 @@
 /**
  * @file context.tsx
  * @description React DI for the browser logger. Provides <LoggerProvider> for
- *              app-level logger factory injection and useLogger / useLoggerContext
- *              hooks for component consumption. Swapping implementations (e.g.,
+ *              app-level logger factory injection and the useLogger hook for
+ *              component consumption. Swapping implementations (e.g.,
  *              console → Sentry) only requires changing the provider's factory.
  * @layer infrastructure
  */
@@ -15,7 +15,6 @@ import type { BrowserLoggerPort, LogContext } from "./port";
 
 interface LoggerContextValue {
   createLogger: (name: string) => BrowserLoggerPort;
-  defaultContext?: LogContext;
 }
 
 const LoggerContext = createContext<LoggerContextValue | undefined>(undefined);
@@ -38,6 +37,8 @@ interface LoggerProviderProps {
  * @component LoggerProvider
  * @description Wraps the app with a logger factory. Child components access
  *              loggers via the `useLogger` hook.
+ * @param props - The children, the optional logger factory and the optional default context.
+ * @returns The provider element.
  */
 export function LoggerProvider({
   children,
@@ -51,10 +52,7 @@ export function LoggerProvider({
         new ConsoleLoggerAdapter(name, {
           ...(defaultContext !== undefined && { boundContext: defaultContext }),
         }));
-    return {
-      createLogger: factory,
-      ...(defaultContext !== undefined && { defaultContext }),
-    };
+    return { createLogger: factory };
   }, [createLogger, defaultContext]);
 
   return <LoggerContext.Provider value={value}>{children}</LoggerContext.Provider>;
@@ -74,14 +72,4 @@ export function useLogger(name: string): BrowserLoggerPort {
     return new ConsoleLoggerAdapter(name);
   }
   return context.createLogger(name);
-}
-
-/**
- * @hook useLoggerContext
- * @description Read the provider's defaultContext (correlation ID, user, etc.).
- *              Returns undefined when no provider is present.
- */
-export function useLoggerContext(): LogContext | undefined {
-  const context = useContext(LoggerContext);
-  return context?.defaultContext;
 }

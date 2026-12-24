@@ -312,28 +312,6 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * @method getChannel
-   * @description GET /channels/:channelId. Answers one channel of the caller's account.
-   * @param request - The request, whose params carry the channel id
-   * @param reply - The reply that carries the channel, or the refusal
-   */
-  async getChannel(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    this.logInfo(ctx, "Getting channel");
-
-    const paramsResult = await this.validateParams<ChannelParamsType>(ctx, ChannelParams);
-    if (!paramsResult.ok) return this.sendError(ctx, 400, "Validation failed");
-
-    const { channelId } = paramsResult.value;
-
-    // Cross-tenant ownership gate (CWE-639).
-    const channel = await this.assertCallerOwnsChannel(ctx, channelId);
-    if (!channel) return;
-
-    return this.sendSuccess(ctx, await this.enrichChannelView(channel));
-  }
-
-  /**
    * @method listChannelsByProject
    * @description GET /projects/:projectId/channels. Lists the channels of one of the caller's
    *   projects. Project name is looked up once (all rows share the same project); usage is
@@ -666,14 +644,6 @@ export const channelRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Channels"], summary: "Connect a Bluesky account" },
     },
     (req, reply) => handler.connectBluesky(req, reply)
-  );
-  fastify.get(
-    "/channels/:channelId",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Channels"], summary: "Get channel by ID" },
-    },
-    (req, reply) => handler.getChannel(req, reply)
   );
   fastify.get(
     "/projects/:projectId/channels",

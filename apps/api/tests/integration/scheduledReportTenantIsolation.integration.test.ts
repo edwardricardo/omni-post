@@ -10,7 +10,7 @@
  *   is sent.
  *
  *   The guarded client is built exactly like production: a base client extended
- *   with `tenantGuardExtension`, wired into the same DI the routes use.
+ *   with `tenantGuardWithGucBindingExtension`, wired into the same DI the routes use.
  *
  * @layer infrastructure
  */
@@ -20,7 +20,7 @@ import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import {
   ambientTenantContextProvider,
   getTenantContext,
@@ -105,9 +105,9 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
 
-    // Guarded client — EXACTLY as production wires it (base + tenant guard).
+    // Guarded client — EXACTLY as production wires it (base + tenant guard and GUC binding).
     const guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     const reportRepo = new PrismaScheduledReportRepository(guarded);
@@ -119,7 +119,6 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
     const analyticsRead: AnalyticsReadRepositoryPort = {
       getByPostIds: async () => [],
       getByProjectId: async () => [],
-      getByChannelId: async () => [],
       getLatestForPosts: async () => [],
       aggregateEngagement: () => ({
         totalViews: 0,
@@ -129,10 +128,6 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
         totalEngagement: 0,
         avgEngagementRate: 0,
       }),
-      getPostsWithAnalytics: async () => [],
-      getDailySummary: async () => [],
-      getMonthlySummary: async () => [],
-      getHistoricalTrends: async () => [],
     };
     const emailPort: EmailPort = {
       send: async () => {
@@ -203,16 +198,6 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
   });
 
   describe("cross-tenant IDOR paths are closed (A attacks B)", () => {
-    it("A reading B's report by id resolves to 404 with no B data in the payload", async () => {
-      const res = await app.inject({
-        method: "GET",
-        url: `/reports/${tenantB.reportId}`,
-        headers: { authorization: bearerFor(tenantA.accountId) },
-      });
-      assert.strictEqual(res.statusCode, 404);
-      assert.ok(!res.payload.includes(tenantB.projectId), "B's projectId must not leak");
-    });
-
     it("A repointing recipients on B's report resolves to 404 and B's recipients are unchanged", async () => {
       const res = await app.inject({
         method: "PATCH",

@@ -62,13 +62,6 @@ export interface CustomerUserRepository {
   findByProjectId(projectId: string): Promise<CustomerUser[]>;
 
   /**
-   * @method findByInviteToken
-   * @description Finds a customer user by an active invitation token. Used
-   *   during invitation acceptance flow.
-   */
-  findByInviteToken(token: string): Promise<Result<CustomerUser, DomainError>>;
-
-  /**
    * @method claimPasswordReset
    * @description Consumes a live password-reset token and stores the new hash in
    *   ONE conditional write. The predicate names the token, an expiry strictly in
@@ -182,10 +175,4 @@ export interface CustomerUserRepository {
    *   none matched, `INTERNAL_ERROR` on any other failure.
    */
   deactivate(userId: string): Promise<Result<void, "USER_NOT_FOUND" | "INTERNAL_ERROR">>;
-
-  /**
-   * @method delete
-   * @description Hard-deletes a customer user record.
-   */
-  delete(userId: string): Promise<Result<void, DomainError>>;
 }

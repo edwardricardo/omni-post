@@ -79,24 +79,13 @@ export class SocialMessageStatus {
     return ok(new SocialMessageStatus(upper as SocialMessageStatusValue));
   }
 
-  /** Factory: UNREAD (initial state) */
+  /**
+   * @method unread
+   * @description Factory for the UNREAD status (initial state).
+   * @returns The UNREAD status
+   */
   static unread(): SocialMessageStatus {
     return new SocialMessageStatus(SOCIAL_MESSAGE_STATUSES.UNREAD);
-  }
-
-  /** Factory: READ */
-  static read(): SocialMessageStatus {
-    return new SocialMessageStatus(SOCIAL_MESSAGE_STATUSES.READ);
-  }
-
-  /** Factory: REPLIED */
-  static replied(): SocialMessageStatus {
-    return new SocialMessageStatus(SOCIAL_MESSAGE_STATUSES.REPLIED);
-  }
-
-  /** Factory: ARCHIVED */
-  static archived(): SocialMessageStatus {
-    return new SocialMessageStatus(SOCIAL_MESSAGE_STATUSES.ARCHIVED);
   }
 
   /**
@@ -124,18 +113,29 @@ export class SocialMessageStatus {
     return ok(new SocialMessageStatus(target));
   }
 
+  /**
+   * @method isUnread
+   * @description Returns true if the status is UNREAD.
+   * @returns Whether the status is UNREAD
+   */
   isUnread(): boolean {
     return this._value === SOCIAL_MESSAGE_STATUSES.UNREAD;
   }
 
-  isRead(): boolean {
-    return this._value === SOCIAL_MESSAGE_STATUSES.READ;
-  }
-
+  /**
+   * @method isReplied
+   * @description Returns true if the status is REPLIED.
+   * @returns Whether the status is REPLIED
+   */
   isReplied(): boolean {
     return this._value === SOCIAL_MESSAGE_STATUSES.REPLIED;
   }
 
+  /**
+   * @method isArchived
+   * @description Returns true if the status is ARCHIVED.
+   * @returns Whether the status is ARCHIVED
+   */
   isArchived(): boolean {
     return this._value === SOCIAL_MESSAGE_STATUSES.ARCHIVED;
   }
@@ -143,6 +143,7 @@ export class SocialMessageStatus {
   /**
    * @method isTerminal
    * @description Check if status is terminal (no further transitions possible).
+   * @returns Whether the status allows no further transition
    */
   isTerminal(): boolean {
     return VALID_TRANSITIONS[this._value].length === 0;
@@ -151,6 +152,7 @@ export class SocialMessageStatus {
   /**
    * @method validNextStatuses
    * @description Get list of valid next statuses.
+   * @returns A copy of the statuses this one may move to
    */
   validNextStatuses(): SocialMessageStatusValue[] {
     return [...VALID_TRANSITIONS[this._value]];
@@ -166,10 +168,20 @@ export class SocialMessageStatus {
     return this._value === other._value;
   }
 
+  /**
+   * @method toString
+   * @description Returns the raw status value.
+   * @returns The status value
+   */
   toString(): string {
     return this._value;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the status as its raw value.
+   * @returns The status value
+   */
   toJSON(): string {
     return this._value;
   }

@@ -1,6 +1,6 @@
 /**
  * @file ProviderError.test.ts
- * @description Unit tests for the structured ProviderError class — covers all four
+ * @description Unit tests for the structured ProviderError class — covers all three
  *              factory helpers, the public field surface, the error-code mapping,
  *              and the optional `details` payload behavior.
  * @layer infrastructure
@@ -19,9 +19,9 @@ describe("ProviderError", () => {
     });
 
     it("populates code, statusCode, provider, timestamp", () => {
-      const e = new ProviderError(ProviderErrorCode.BAD_REQUEST, 400, "youtube", "msg");
-      expect(e.code).toBe(ProviderErrorCode.BAD_REQUEST);
-      expect(e.statusCode).toBe(400);
+      const e = new ProviderError(ProviderErrorCode.UNAUTHORIZED, 401, "youtube", "msg");
+      expect(e.code).toBe(ProviderErrorCode.UNAUTHORIZED);
+      expect(e.statusCode).toBe(401);
       expect(e.provider).toBe("youtube");
       expect(e.timestamp).toBeInstanceOf(Date);
     });
@@ -50,12 +50,6 @@ describe("ProviderError", () => {
       expect(e.message).toBe("API down");
     });
 
-    it("badRequest maps to BAD_REQUEST / 400", () => {
-      const e = ProviderError.badRequest(provider, "invalid videoId");
-      expect(e.code).toBe(ProviderErrorCode.BAD_REQUEST);
-      expect(e.statusCode).toBe(400);
-    });
-
     it("notFound maps to RESOURCE_NOT_FOUND / 404 with `<resource> not found` message", () => {
       const e = ProviderError.notFound(provider, "Video");
       expect(e.code).toBe(ProviderErrorCode.NOT_FOUND);
@@ -72,7 +66,6 @@ describe("ProviderError", () => {
     it("forwards details across every factory", () => {
       const details = { traceId: "abc-123" };
       expect(ProviderError.externalService("p", "m", details).details).toEqual(details);
-      expect(ProviderError.badRequest("p", "m", details).details).toEqual(details);
       expect(ProviderError.notFound("p", "Video", details).details).toEqual(details);
       expect(ProviderError.unauthorized("p", "m", details).details).toEqual(details);
     });
@@ -81,7 +74,6 @@ describe("ProviderError", () => {
   describe("ProviderErrorCode enum", () => {
     it("uses the documented machine-readable string values", () => {
       expect(ProviderErrorCode.EXTERNAL_SERVICE).toBe("EXTERNAL_SERVICE_ERROR");
-      expect(ProviderErrorCode.BAD_REQUEST).toBe("BAD_REQUEST");
       expect(ProviderErrorCode.NOT_FOUND).toBe("RESOURCE_NOT_FOUND");
       expect(ProviderErrorCode.UNAUTHORIZED).toBe("AUTH_INVALID_CREDENTIALS");
     });

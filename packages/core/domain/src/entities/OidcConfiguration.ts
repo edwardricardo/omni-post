@@ -68,6 +68,8 @@ export class OidcConfiguration {
    *   - clientId must not be empty
    *   - clientSecret must not be empty
    *   - attributeMapping must contain an 'email' key with a non-empty value
+   * @param input - The account, issuer, client credentials, scopes and attribute mapping
+   * @returns The new OidcConfiguration, or the InvalidValueError of the first rule that fails
    */
   static create(input: CreateOidcConfigurationInput): Result<OidcConfiguration, InvalidValueError> {
     // Validate issuerUrl starts with https://
@@ -129,6 +131,8 @@ export class OidcConfiguration {
   /**
    * @method reconstitute
    * @description Recreates an OidcConfiguration from persisted data. No validation -- trusts DB.
+   * @param props - The stored fields of the configuration
+   * @returns The reconstituted OidcConfiguration
    */
   static reconstitute(props: OidcConfigurationProps): OidcConfiguration {
     return new OidcConfiguration(props);
@@ -162,9 +166,6 @@ export class OidcConfiguration {
   get isActive(): boolean {
     return this.props.isActive;
   }
-  get createdAt(): Date {
-    return new Date(this.props.createdAt.getTime());
-  }
   get updatedAt(): Date {
     return new Date(this.props.updatedAt.getTime());
   }
@@ -179,6 +180,8 @@ export class OidcConfiguration {
    *   handshake test against the IdP. Caller is responsible for performing
    *   the handshake before invoking this method — the entity only enforces
    *   the non-empty invariant.
+   * @param newSecret - The client secret that passed the handshake
+   * @returns Ok once replaced, or InvalidValueError when the secret is blank
    */
   replaceClientSecret(newSecret: string): Result<void, InvalidValueError> {
     if (!newSecret || newSecret.trim().length === 0) {
@@ -198,6 +201,7 @@ export class OidcConfiguration {
   /**
    * @method toJSON
    * @description Returns a plain-object representation. ClientSecret is masked for safety.
+   * @returns Plain object of the configuration, its client secret masked
    */
   toJSON(): Record<string, unknown> {
     return {

@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { CreateCampaignUseCase } from "@core/campaigns/CreateCampaignUseCase.js";
 import { ProjectId, AccountId } from "@core/domain/value-objects/EntityId.js";
@@ -21,11 +22,10 @@ function makeRepo() {
 }
 
 function makeProjectRepo(found = true) {
-  const created = Project.create({
+  const value = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Owner Project",
   });
-  const value = created.ok ? created.value : undefined;
   return {
     findById: vi.fn(async () =>
       found ? { ok: true as const, value } : { ok: false as const, error: new Error("Not found") }
@@ -35,7 +35,7 @@ function makeProjectRepo(found = true) {
 
 function makeInput(overrides: Record<string, unknown> = {}) {
   return {
-    projectId: ProjectId.generate().value,
+    projectId: randomUUID(),
     name: "Q1 Launch Campaign",
     ...overrides,
   };

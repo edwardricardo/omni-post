@@ -3,7 +3,7 @@
  * @description Unit tests for the Prisma adapter of the AuditLogRepository port.
  *              The Prisma client is stubbed with vi-mocked auditLog methods to
  *              assert the create payload (conditional inclusion of optional
- *              columns), query filters/pagination defaults, and user anonymization,
+ *              columns) and user anonymization,
  *              and that create writes through the Unit of Work's transaction
  *              client when one is open.
  * @layer infrastructure
@@ -112,89 +112,6 @@ describe("PrismaAuditLogRepository", () => {
     expect(data.actorType).toBe("CUSTOMER");
     expect(data.customerUserId).toBe("cust-1");
     expect("userId" in data).toBe(false);
-  });
-
-  it("anonymizeCustomerUser nulls only customerUserId via updateMany and returns the count", async () => {
-    prisma.auditLog.updateMany.mockResolvedValue({ count: 3 });
-    const count = await repo.anonymizeCustomerUser("cust-1");
-    expect(prisma.auditLog.updateMany).toHaveBeenCalledWith({
-      where: { customerUserId: "cust-1" },
-      data: { customerUserId: null },
-    });
-    expect(count).toBe(3);
-  });
-
-  it("findByUser filters by userId with default pagination, newest first", async () => {
-    await repo.findByUser("u-1");
-    expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { userId: "u-1" },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        skip: 0,
-      })
-    );
-  });
-
-  it("findByUser applies action filter, date range, and limit/offset", async () => {
-    const startDate = new Date("2026-01-01T00:00:00Z");
-    const endDate = new Date("2026-02-01T00:00:00Z");
-    await repo.findByUser("u-1", {
-      action: "USER_LOGIN",
-      startDate,
-      endDate,
-      limit: 10,
-      offset: 5,
-    });
-    expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { userId: "u-1", action: "USER_LOGIN", createdAt: { gte: startDate, lte: endDate } },
-        take: 10,
-        skip: 5,
-      })
-    );
-  });
-
-  it("findByResource scopes the query to resource + resourceId", async () => {
-    await repo.findByResource("Account", "a-1");
-    expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { resource: "Account", resourceId: "a-1" } })
-    );
-  });
-
-  it("findByAccount scopes the query to accountId with default pagination", async () => {
-    await repo.findByAccount("acc-1");
-    expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { accountId: "acc-1" },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        skip: 0,
-      })
-    );
-  });
-
-  it("findByAccount applies action filter, date range, and limit/offset", async () => {
-    const startDate = new Date("2026-01-01T00:00:00Z");
-    const endDate = new Date("2026-02-01T00:00:00Z");
-    await repo.findByAccount("acc-1", {
-      action: "ACCOUNT_UPDATE",
-      startDate,
-      endDate,
-      limit: 25,
-      offset: 100,
-    });
-    expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          accountId: "acc-1",
-          action: "ACCOUNT_UPDATE",
-          createdAt: { gte: startDate, lte: endDate },
-        },
-        take: 25,
-        skip: 100,
-      })
-    );
   });
 
   it("anonymizeUser nulls userId via updateMany and returns the count", async () => {

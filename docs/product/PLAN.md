@@ -24,7 +24,6 @@ cross-cutting work and out-of-scope findings here ([ADR-0044](../technical/ADR-0
 | [plan/areas.md](plan/areas.md)                 | Ten areas outside the chain, one line per feature until their turn               |
 | [plan/cross-cutting.md](plan/cross-cutting.md) | Work of no feature: CI, gates, dependencies, the test system, the security slice |
 | [plan/off-the-map.md](plan/off-the-map.md)     | Rows the code already shows as done, closed                                      |
-| [plan/parking.md](plan/parking.md)             | Ideas with no slice                                                              |
 
 ## How the plan is queried
 
@@ -89,7 +88,7 @@ same way.
 - Order: dependency first. Among features that do not depend on each other: on the main journey, then the one
   that unblocks more, then the one closest to done. A tie is the Product Owner's call.
 - One slice at a time by default. The order is revisited only when a feature closes; what appears in between
-  goes to [parking](plan/parking.md).
+  is attached to its feature or its area as an undecided item, decided when that feature or area opens.
 - A phase between two features takes the items of [cross-cutting](plan/cross-cutting.md) of its theme, as the
   Maintainer decided on 2026-12-03.
 - Tracking: the chain table says where each feature stands. `State` is `open` until the feature's first pull
@@ -119,7 +118,8 @@ same way.
   and the scheduler, and opens no parallel path.
 - A finding a task makes outside its scope is attached in the same pull request, with a descriptive upper-case id,
   `path:line` evidence and the task that found it: to its feature, to [cross-cutting](plan/cross-cutting.md) when it
-  belongs to no feature, to [parking](plan/parking.md) when it is an idea.
+  belongs to no feature. An idea is attached the same way, to its feature or its area, as an undecided item that is
+  decided when that feature or area opens.
 - A finding recorded only on a branch that has not reached `main` is not a row of the plan. The pull request that
   lands such a branch attaches each open finding the branch records as a row, under a descriptive upper-case id, in
   the same change, and does not carry over the branch's own finding numbers. The branches

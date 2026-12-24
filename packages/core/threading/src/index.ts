@@ -1,7 +1,7 @@
 /**
  * @file index.ts
- * @description Barrel exports for the threading package — planThread, estimateThreadReach, and
- *              validateThreadPlan utilities.
+ * @description Barrel exports for the threading package — planThread and validateThreadPlan
+ *              utilities.
  * @layer infrastructure
  */
-export { planThread, estimateThreadReach, validateThreadPlan } from "./threadPlanner.js";
+export { planThread, validateThreadPlan } from "./threadPlanner.js";

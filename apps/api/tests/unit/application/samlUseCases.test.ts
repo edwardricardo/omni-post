@@ -27,7 +27,6 @@ function makeMockSamlRepo(
   return {
     findByAccountId: vi.fn().mockResolvedValue(null),
     save: vi.fn().mockResolvedValue(ok(undefined)),
-    delete: vi.fn().mockResolvedValue(ok(undefined)),
     ...overrides,
   };
 }
@@ -37,11 +36,7 @@ function makeMockAccountQueryRepo(
 ): AccountQueryRepositoryPort {
   return {
     findWithProjects: vi.fn().mockResolvedValue(ok({})),
-    findManyWithProjects: vi.fn().mockResolvedValue([]),
     findById: vi.fn().mockResolvedValue(ok({})),
-    findByEmail: vi.fn().mockResolvedValue(ok({})),
-    updateSubscription: vi.fn().mockResolvedValue(ok({})),
-    getExpiringTrials: vi.fn().mockResolvedValue([]),
     setSsoEnabled: vi.fn().mockResolvedValue(ok(undefined)),
     ...overrides,
   };

@@ -9,6 +9,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import { TrackedLinkId, TrackedLink, LinkClick, ShortCode, ProjectId } from "@core/domain/index.js";
 
 describe("Link Tracking Domain", () => {
@@ -69,7 +70,7 @@ describe("Link Tracking Domain", () => {
   });
 
   describe("TrackedLink Entity", () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const TL_ACCOUNT_ID = "c9000000-0000-4000-8000-000000000001";
 
     it("should create a tracked link with valid URL", () => {
@@ -109,26 +110,6 @@ describe("Link Tracking Domain", () => {
       expect(result.ok).toBeTruthy();
       if (result.ok) {
         expect(result.value.vanitySlug).toBe("summer-sale");
-      }
-    });
-
-    it("should increment click count", () => {
-      const result = TrackedLink.create({
-        accountId: TL_ACCOUNT_ID,
-        projectId,
-        originalUrl: "https://example.com",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const link = result.value;
-        expect(link.clicks).toBe(0);
-
-        link.recordClick();
-        expect(link.clicks).toBe(1);
-
-        link.recordClick();
-        expect(link.clicks).toBe(2);
       }
     });
 
@@ -195,7 +176,6 @@ describe("Link Tracking Domain", () => {
 
       expect(result.ok).toBeTruthy();
       if (result.ok) {
-        expect(result.value.trackedLinkId.value).toBe(linkId.value);
         expect(result.value.timestamp).toBeTruthy();
         expect(result.value.timestamp instanceof Date).toBeTruthy();
       }

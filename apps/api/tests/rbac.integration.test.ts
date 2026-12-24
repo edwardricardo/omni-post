@@ -228,14 +228,6 @@ describe("RBAC System", () => {
       testUsers.push(adminResult.value.id);
     });
 
-    it("should retrieve role information", async () => {
-      const adminRoleInfo = await rbacService.getRoleInfo("ADMIN");
-
-      assert.ok(adminRoleInfo.ok, "Get role info should succeed");
-      assert.equal(adminRoleInfo.value.role, "ADMIN");
-      assert.ok(adminRoleInfo.value.userCount >= 0, "Should return user count");
-    });
-
     it("should retrieve all roles", async () => {
       const allRoles = await rbacService.getAllRoles();
 
@@ -416,20 +408,6 @@ describe("RBAC System", () => {
       assert.ok(
         !(await rbacService.hasAnyPermission("SUPPORT", adminPerms)),
         "Support should not have any of these permissions"
-      );
-    });
-
-    it("should check hasAllPermissions correctly", async () => {
-      const supportPerms = [Permission.USER_READ, Permission.ANALYTICS_READ];
-      const adminPerms = [Permission.USER_MANAGE, Permission.SYSTEM_CONFIGURE];
-
-      assert.ok(
-        await rbacService.hasAllPermissions("SUPPORT", supportPerms),
-        "Support should have all support permissions"
-      );
-      assert.ok(
-        !(await rbacService.hasAllPermissions("SUPPORT", adminPerms)),
-        "Support should not have all admin permissions"
       );
     });
   });

@@ -41,7 +41,7 @@ During the admin portal overhaul (commits `91aa3b0` through `40f797d`), multiple
 **Admin pattern:** `apps/admin/lib/parseApiError.ts`
 
 ```
-Exports: ApiError class, parseApiError(), getErrorMessage(), isPermissionDenied(), isNotFoundError()
+Exports: ApiError class, parseApiError(), getErrorMessage(), isPermissionDenied()
 
 Resolution hierarchy:
 1. Known error code (PERMISSION_DENIED, TOKEN_EXPIRED, etc.) -> user-friendly message

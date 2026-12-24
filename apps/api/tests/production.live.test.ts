@@ -264,28 +264,6 @@ describe("Comprehensive Production Integration Test", () => {
       console.error(`Project created successfully: ${projectId}`);
     });
 
-    it("should verify project details", async (t) => {
-      if (skipIfApiUnavailable(t)) return;
-      const getProjectResponse = await apiCall(
-        "GET",
-        `/projects/${projectId}`,
-        undefined,
-        authHeaders(accountToken)
-      );
-      assert.equal(getProjectResponse.status, 200, "Project retrieved successfully");
-      assert.equal(
-        getProjectResponse.data.data.name,
-        testData.project.name,
-        "Project name matches"
-      );
-      assert.equal(
-        getProjectResponse.data.data.accountId,
-        accountId,
-        "Project linked to correct account"
-      );
-      console.error("Project details verified");
-    });
-
     it("should list projects by account", async (t) => {
       if (skipIfApiUnavailable(t)) return;
       const listProjectsResponse = await apiCall(
@@ -300,6 +278,8 @@ describe("Comprehensive Production Integration Test", () => {
         (proj: any) => proj.id === projectId
       );
       assert.ok(foundProject, "Created project found in account's project list");
+      assert.equal(foundProject.name, testData.project.name, "Project name matches");
+      assert.equal(foundProject.accountId, accountId, "Project linked to correct account");
       console.error("Project found in account's project list");
     });
   });

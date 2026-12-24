@@ -7,11 +7,12 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { CreateRecurringPostUseCase } from "@core/recurring/CreateRecurringPostUseCase.js";
 import { Project } from "@core/domain/entities/Project.js";
-import { AccountId, ChannelId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ChannelId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 
 const ACCOUNT_ID = "44444444-4444-4444-8444-444444444444";
@@ -28,12 +29,10 @@ function makeRepo() {
 }
 
 const makeProject = (): Project => {
-  const result = Project.create({
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });
-  if (!result.ok) throw new Error("fixture: Project.create failed");
-  return result.value;
 };
 
 const CHANNEL_A = "e3000000-0000-4000-8000-000000000001";

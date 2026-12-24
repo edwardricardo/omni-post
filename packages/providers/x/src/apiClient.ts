@@ -118,7 +118,11 @@ export class XApiClient {
   }
 
   /**
-   * Validate credentials by calling the /2/users/me endpoint using twitter-api-v2
+   * @method validateCredentials
+   * @description Validates credentials by calling the /2/users/me endpoint using
+   *   twitter-api-v2. The response is cached for five minutes per credential.
+   * @returns The authenticated user's id, name and username; the promise rejects with the
+   *   last error when the call and every fallback fail.
    */
   async validateCredentials(): Promise<XUserResponse> {
     const apiCall = async (): Promise<XUserResponse> => {
@@ -156,6 +160,8 @@ export class XApiClient {
    * @param replyToTweetId - Optional tweet ID to reply to
    * @param poll - Optional poll configuration (2-4 options, duration in minutes)
    * @param quoteTweetId - Optional tweet ID to quote
+   * @returns The created tweet's id and text, with the author id and creation time when the API
+   *   returns them; the promise rejects when the call fails. The call is never cached.
    */
   async postTweet(
     text: string,
@@ -221,7 +227,13 @@ export class XApiClient {
   }
 
   /**
-   * Upload media file using modern X API v2 media upload
+   * @method uploadMedia
+   * @description Downloads the media at the given URL and uploads it through the v1 media
+   *   upload of twitter-api-v2, using the response content type (image/jpeg when absent).
+   *   The call is never cached and has no fallback.
+   * @param mediaUrl - URL of the media file to download
+   * @returns The media id as a string and a number, the byte size, and a `7_`-prefixed media
+   *   key; the promise rejects when the download or the upload fails.
    */
   async uploadMedia(mediaUrl: string): Promise<XUploadResponse> {
     const apiCall = async (): Promise<XUploadResponse> => {
@@ -265,7 +277,13 @@ export class XApiClient {
   }
 
   /**
-   * Get tweet analytics using twitter-api-v2 library
+   * @method getTweetAnalytics
+   * @description Reads the public metrics (retweets, likes, replies and quotes) of the given
+   *   tweets with a tweets lookup in twitter-api-v2. The response is cached per credential and
+   *   tweet id set.
+   * @param tweetIds - IDs of the tweets to look up
+   * @returns One entry per returned tweet, with missing metrics as 0; when the breaker's
+   *   fallback runs, one entry per requested id with every metric at 0.
    */
   async getTweetAnalytics(tweetIds: string[]): Promise<XAnalyticsResponse> {
     const apiCall = async (): Promise<XAnalyticsResponse> => {
@@ -321,7 +339,11 @@ export class XApiClient {
   }
 
   /**
-   * Delete a tweet using twitter-api-v2 library
+   * @method deleteTweet
+   * @description Deletes a tweet using twitter-api-v2. The call is never cached and has no
+   *   fallback.
+   * @param tweetId - The ID of the tweet to delete
+   * @returns The `deleted` flag the API reports; the promise rejects when the call fails.
    */
   async deleteTweet(tweetId: string): Promise<{ data: { deleted: boolean } }> {
     const apiCall = async (): Promise<{ data: { deleted: boolean } }> => {
@@ -356,6 +378,9 @@ export class XApiClient {
    * @param tweetId - The tweet ID to find replies for
    * @param maxResults - Maximum number of results (10-100, default 20)
    * @param nextToken - Pagination token from a previous response
+   * @returns The matching tweets and, when the API returns it, the result count and next page
+   *   token; the page size is clamped to 10-100. The promise rejects with the last error when
+   *   the call and every fallback fail.
    */
   async searchReplies(
     tweetId: string,
@@ -420,6 +445,10 @@ export class XApiClient {
    * @param maxResults - Maximum results per page (10-100, default 50)
    * @param startTime - ISO timestamp lower bound (maps to start_time)
    * @param nextToken - Pagination token from a previous response
+   * @returns The matching tweets with their author name, username and avatar when the author
+   *   expansion carries them, and, when the API returns it, the result count and next page
+   *   token; the page size is clamped to 10-100. The promise rejects with the last error when
+   *   the call and every fallback fail.
    */
   async searchMentions(
     terms: string[],
@@ -490,35 +519,21 @@ export class XApiClient {
   }
 
   /**
-   * @method getCircuitBreakerStatus
-   * @description Returns the current state of all X API circuit breakers.
-   */
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-
-  /**
-   * Get API metrics registry for monitoring
-   */
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-
-  /**
-   * Clear API cache
-   */
-  clearCache(): void {
-    circuitBreaker.clearCache("x-api");
-    circuitBreaker.clearCache("media-fetch");
-  }
-
-  /**
-   * Force circuit breaker state (for testing/emergency)
+   * @method forceCircuitBreakerOpen
+   * @description Forces the circuit breaker open for an operation of `x-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
    */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("x-api", operation);
   }
 
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Forces the circuit breaker closed for an operation of `x-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("x-api", operation);
   }

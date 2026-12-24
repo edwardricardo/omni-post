@@ -9,7 +9,6 @@ import type { Prisma, PrismaClient } from "@infra/prisma";
 import { type Result, ok, err } from "@shared/types";
 import {
   type TrackedLinkRepository,
-  type TrackedLinkFilterOptions,
   type ClickStats,
   TrackedLink,
   type TrackedLinkProps,
@@ -48,11 +47,14 @@ export class PrismaTrackedLinkRepository implements TrackedLinkRepository {
   }
 
   /**
-   * Save a tracked link (create or update)
+   * @method save
+   * @description Save a tracked link (create or update)
    *
-   * The existence probe and the write resolve the client ONCE, together: the pair is a
-   * check-then-act, and split across two connections the check can be true when the act runs
-   * against a row someone else already changed.
+   *   The existence probe and the write resolve the client ONCE, together: the pair is a
+   *   check-then-act, and split across two connections the check can be true when the act runs
+   *   against a row someone else already changed.
+   * @param link - The tracked link
+   * @returns Ok once written, or the error that stopped the write
    */
   async save(link: TrackedLink): Promise<Result<void, Error>> {
     try {
@@ -108,7 +110,10 @@ export class PrismaTrackedLinkRepository implements TrackedLinkRepository {
   }
 
   /**
-   * Find a tracked link by ID
+   * @method findById
+   * @description Find a tracked link by ID
+   * @param id - The record's id
+   * @returns The link, or EntityNotFoundError when none has that id
    */
   async findById(id: TrackedLinkId): Promise<Result<TrackedLink, EntityNotFoundError>> {
     const link = await this.prisma.trackedLink.findUnique({
@@ -123,7 +128,10 @@ export class PrismaTrackedLinkRepository implements TrackedLinkRepository {
   }
 
   /**
-   * Find a tracked link by short code (or vanity slug)
+   * @method findByShortCode
+   * @description Find a tracked link by short code (or vanity slug)
+   * @param code - The short code or vanity slug
+   * @returns The link, or EntityNotFoundError when no link answers to the code
    */
   async findByShortCode(code: string): Promise<Result<TrackedLink, EntityNotFoundError>> {
     // Try to find by shortCode first, then by vanitySlug
@@ -141,32 +149,10 @@ export class PrismaTrackedLinkRepository implements TrackedLinkRepository {
   }
 
   /**
-   * Find all tracked links for a project
-   */
-  async findByProjectId(
-    projectId: ProjectId,
-    options?: TrackedLinkFilterOptions
-  ): Promise<TrackedLink[]> {
-    const where: { projectId: string; isActive?: boolean } = {
-      projectId: projectId.value,
-    };
-
-    if (options?.activeOnly) {
-      where.isActive = true;
-    }
-
-    const links = await this.prisma.trackedLink.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      ...(options?.limit && { take: options.limit }),
-      ...(options?.offset && { skip: options.offset }),
-    });
-
-    return links.map((link) => this.toDomain(link));
-  }
-
-  /**
-   * Delete a tracked link
+   * @method delete
+   * @description Delete a tracked link
+   * @param id - The record's id
+   * @returns Ok, or EntityNotFoundError when no link has that id
    */
   async delete(id: TrackedLinkId): Promise<Result<void, EntityNotFoundError>> {
     // The probe runs INSIDE the transaction with the deletes, not before it. Two reasons, and
@@ -205,7 +191,11 @@ export class PrismaTrackedLinkRepository implements TrackedLinkRepository {
   }
 
   /**
-   * Record a click event and increment the click counter
+   * @method recordClick
+   * @description Record a click event and increment the click counter
+   * @param linkId - The tracked link's id
+   * @param click - The click to record
+   * @returns Ok once recorded, or the error that stopped the write
    */
   async recordClick(linkId: TrackedLinkId, click: LinkClick): Promise<Result<void, Error>> {
     try {
@@ -243,7 +233,10 @@ export class PrismaTrackedLinkRepository implements TrackedLinkRepository {
   }
 
   /**
-   * Get click statistics for a link
+   * @method getClickStats
+   * @description Get click statistics for a link
+   * @param linkId - The tracked link's id
+   * @returns The link's click statistics
    */
   async getClickStats(linkId: TrackedLinkId): Promise<ClickStats> {
     // Get total clicks and click records
@@ -272,15 +265,18 @@ export class PrismaTrackedLinkRepository implements TrackedLinkRepository {
   }
 
   /**
-   * Check if a short code is available.
+   * @method isShortCodeAvailable
+   * @description Check if a short code is available.
    *
-   * The short-code / vanity-slug namespace is GLOBAL (cross-tenant): the public
-   * redirect resolves it for anonymous visitors, so uniqueness must be checked
-   * across ALL accounts, not just the caller's. Under the caller's tenant
-   * context the guarded `findFirst` would inject `accountId` and MISS a foreign
-   * collision → a false "available" → a P2002 at insert time. Wrapping the probe
-   * in `withSystemContext` restores the global uniqueness semantics the public
-   * namespace requires. Returns a boolean only — zero data exposure.
+   *   The short-code / vanity-slug namespace is GLOBAL (cross-tenant): the public
+   *   redirect resolves it for anonymous visitors, so uniqueness must be checked
+   *   across ALL accounts, not just the caller's. Under the caller's tenant
+   *   context the guarded `findFirst` would inject `accountId` and MISS a foreign
+   *   collision → a false "available" → a P2002 at insert time. Wrapping the probe
+   *   in `withSystemContext` restores the global uniqueness semantics the public
+   *   namespace requires. Returns a boolean only — zero data exposure.
+   * @param code - The short code or vanity slug
+   * @returns True when no link of any account uses the code
    */
   async isShortCodeAvailable(code: string): Promise<boolean> {
     return withSystemContext("shortcode-uniqueness-probe", async () => {

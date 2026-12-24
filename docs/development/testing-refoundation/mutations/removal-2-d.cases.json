@@ -1,0 +1,43 @@
+[
+  {
+    "id": "removal-2-d-01-community-credential-scope",
+    "kind": "deletion",
+    "test": "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts",
+    "blocks": [
+      "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts::never serves grant A's cached comments to grant B when they differ only by refreshToken"
+    ],
+    "subject": "packages/adapters/external-apis/src/circuitBreaker.ts",
+    "scope": ["packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts"],
+    "search": "  const material = JSON.stringify([credential, ...publicParams]);",
+    "replace": "  const material = JSON.stringify(publicParams);",
+    "note": "The block pins that two grants which differ only by their refresh token never share one cache entry. The mutation takes the credential out of the scope hash every call site folds its secret through, so grant B is served what grant A cached. The kept blocks of `YouTubeApiClient.cacheIsolation.test.ts` read the same scope through `getVideoDetails`, a live method. Measured with `packages/providers/youtube/src/communityFeatures.ts` still in the tree and this suite deleted: once that source leaves, the base body has no subject to load and the case reads UNDECIDED (`base-unreadable`)."
+  },
+  {
+    "id": "removal-2-d-02-community-cache-key",
+    "kind": "deletion",
+    "test": "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts",
+    "blocks": [
+      "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts::never serves grant A's cached comments to grant B when they differ only by refreshToken"
+    ],
+    "subject": "packages/adapters/external-apis/src/circuitBreaker.ts",
+    "scope": [
+      "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts",
+      "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts"
+    ],
+    "search": "  private generateCacheKey(service: string, operation: string, discriminant: string): string {\n    return `${service}:${operation}:${discriminant}`;",
+    "replace": "  private generateCacheKey(service: string, operation: string, _discriminant: string): string {\n    return `${service}:${operation}`;",
+    "note": "The same block under the other half of the fault: the mutation drops the tenant scope from the breaker's cache key, so every caller of one operation shares one entry. The kept suites of the YouTube client and of the circuit breaker's tenant isolation read it. Measured with `packages/providers/youtube/src/communityFeatures.ts` still in the tree and this suite deleted: once that source leaves, the base body has no subject to load and the case reads UNDECIDED (`base-unreadable`)."
+  },
+  {
+    "id": "removal-2-d-03-status-carrier-provider-error",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/lib/errors/problem.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/lib/errors/problem.test.ts::keeps the failure status a value carries, REQUEST_REFUSED below 500 and INTERNAL_ERROR at 500 or above, and logs its code"
+    ],
+    "subject": "apps/api/src/lib/errors/problem.ts",
+    "search": "  const definition = statusCode < SERVER_FAILURE_STATUS ? REQUEST_REFUSED : INTERNAL_ERROR;",
+    "replace": "  const definition = statusCode <= SERVER_FAILURE_STATUS ? REQUEST_REFUSED : INTERNAL_ERROR;",
+    "note": "The base body builds its provider error with `ProviderError.badRequest`, a factory the class does not have, so it fails on the new code; the head body builds it with `ProviderError.unauthorized`, whose status 401 is kept and answered `REQUEST_REFUSED` like any other below 500, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation answers `REQUEST_REFUSED` at 500 too; the clean runs decide the case, so its mutated runs are not read."
+  }
+]

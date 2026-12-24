@@ -4,7 +4,7 @@
  *              `StyleGuideRuleRepository` port. Stubs Prisma to verify
  *              both branches of `upsert` (with and without an id),
  *              the Result-typed surface, and the pgvector text → number[]
- *              round-trip through `findById` / `listByAccountLocale`.
+ *              round-trip through `listByAccountLocale`.
  * @layer infrastructure
  */
 
@@ -124,14 +124,7 @@ describe("PrismaStyleGuideRuleRepository", () => {
     if (!result.ok) expect(result.error).toBe("PERSISTENCE_ERROR");
   });
 
-  it("findById returns NOT_FOUND when the raw query returns no rows", async () => {
-    prisma.$queryRaw.mockResolvedValue([]);
-    const result = await repo.findById("missing");
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("NOT_FOUND");
-  });
-
-  it("findById parses the pgvector text representation into number[]", async () => {
+  it("listByAccountLocale parses the pgvector text representation into number[]", async () => {
     prisma.$queryRaw.mockResolvedValue([
       {
         id: "s-1",
@@ -147,11 +140,11 @@ describe("PrismaStyleGuideRuleRepository", () => {
       },
     ]);
 
-    const result = await repo.findById("s-1");
+    const result = await repo.listByAccountLocale("acc-1", "en");
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.embedding).toEqual([0.4, 0.5]);
-      expect(result.value.category).toBe("grammar");
+      expect(result.value[0]?.embedding).toEqual([0.4, 0.5]);
+      expect(result.value[0]?.category).toBe("grammar");
     }
   });
 

@@ -1,11 +1,12 @@
 /**
  * @file aggregates.post.test.ts
  * @description Comprehensive PostAggregate tests — state machine, validation, domain events,
- *   media operations, review flow, and boundary conditions.
+ *   media operations, and boundary conditions.
  * @layer domain
  */
 
 import { describe, it, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   PostAggregate,
   ProjectId,
@@ -17,11 +18,6 @@ import {
   PostScheduled,
   PostContentUpdated,
   PostPublished,
-  PostPublishingFailed,
-  PostCancelled,
-  PostSubmittedForReview,
-  PostApproved,
-  PostRejected,
 } from "@core/domain/index.js";
 import {
   PostUnscheduled,
@@ -30,7 +26,7 @@ import {
   PostMediaRemoved,
 } from "@core/domain/events/PostEvents.js";
 
-const projectId = ProjectId.generate();
+const projectId = ProjectId.fromStringUnsafe(randomUUID());
 
 function validInput(overrides?: Partial<Parameters<typeof PostAggregate.create>[0]>) {
   return {
@@ -292,151 +288,6 @@ describe("PostAggregate", () => {
     });
   });
 
-  describe("markAsFailed()", () => {
-    it("transitions PUBLISHING → FAILED", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      const result = post.markAsFailed("Rate limit exceeded", ["X"], true);
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.FAILED);
-      expect(post.isFailed).toBe(true);
-    });
-
-    it("raises PostPublishingFailed event with retryable flag", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      post.clearDomainEvents();
-      post.markAsFailed("Auth error", ["X"], false);
-      const events = post.domainEvents;
-      const failEvent = events.find((e) => e instanceof PostPublishingFailed);
-      expect(failEvent).toBeDefined();
-    });
-
-    it("rejects from DRAFT status", () => {
-      const post = createDraft();
-      const result = post.markAsFailed("error", ["X"], true);
-      expect(result.ok).toBe(false);
-    });
-  });
-
-  describe("cancel()", () => {
-    it("transitions DRAFT → CANCELLED", () => {
-      const post = createDraft();
-      const result = post.cancel("No longer needed");
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.CANCELLED);
-    });
-
-    it("transitions SCHEDULED → CANCELLED", () => {
-      const post = createDraft();
-      post.schedule(futureDate());
-      const result = post.cancel();
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.CANCELLED);
-    });
-
-    it("raises PostCancelled event with reason", () => {
-      const post = createDraft();
-      post.clearDomainEvents();
-      post.cancel("Content policy violation");
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostCancelled)).toBe(true);
-    });
-
-    it("rejects cancelling a PUBLISHED post", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      post.markAsPublished({ X: { success: true } });
-      const result = post.cancel();
-      expect(result.ok).toBe(false);
-    });
-  });
-
-  describe("submitForReview()", () => {
-    it("transitions DRAFT → PENDING_REVIEW", () => {
-      const post = createDraft();
-      const result = post.submitForReview();
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.PENDING_REVIEW);
-      expect(post.isPendingReview).toBe(true);
-    });
-
-    it("raises PostSubmittedForReview event", () => {
-      const post = createDraft();
-      post.clearDomainEvents();
-      post.submitForReview();
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostSubmittedForReview)).toBe(true);
-    });
-
-    it("rejects from SCHEDULED status", () => {
-      const post = createDraft();
-      post.schedule(futureDate());
-      const result = post.submitForReview();
-      expect(result.ok).toBe(false);
-    });
-  });
-
-  describe("returnToDraft()", () => {
-    it("transitions PENDING_REVIEW → DRAFT (rejection)", () => {
-      const post = createDraft();
-      post.submitForReview();
-      const result = post.returnToDraft("Needs more detail");
-      expect(result.ok).toBe(true);
-      expect(post.isDraft).toBe(true);
-    });
-
-    it("raises PostRejected event", () => {
-      const post = createDraft();
-      post.submitForReview();
-      post.clearDomainEvents();
-      post.returnToDraft("Rejected");
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostRejected)).toBe(true);
-    });
-
-    it("clears scheduledAt on return to draft", () => {
-      const post = createDraft();
-      post.submitForReview();
-      post.returnToDraft();
-      expect(post.scheduledAt).toBeUndefined();
-    });
-  });
-
-  describe("approveForScheduling()", () => {
-    it("transitions PENDING_REVIEW → SCHEDULED", () => {
-      const post = createDraft();
-      post.submitForReview();
-      const result = post.approveForScheduling(futureDate());
-      expect(result.ok).toBe(true);
-      expect(post.isScheduled).toBe(true);
-      expect(post.scheduledAt).toBeDefined();
-    });
-
-    it("raises PostApproved event", () => {
-      const post = createDraft();
-      post.submitForReview();
-      post.clearDomainEvents();
-      post.approveForScheduling(futureDate());
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostApproved)).toBe(true);
-    });
-
-    it("rejects approval with past date", () => {
-      const post = createDraft();
-      post.submitForReview();
-      const result = post.approveForScheduling(new Date(Date.now() - 60_000));
-      expect(result.ok).toBe(false);
-    });
-
-    it("rejects approval from PUBLISHING status", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      const result = post.approveForScheduling(futureDate());
-      expect(result.ok).toBe(false);
-    });
-  });
-
   describe("updateContent()", () => {
     it("updates body on editable post", () => {
       const post = createDraft();
@@ -484,15 +335,6 @@ describe("PostAggregate", () => {
       const post = createDraft();
       const result = post.updateContent({ body: "" });
       expect(result.ok).toBe(false);
-    });
-
-    it("allows update on FAILED post (isEditable)", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      post.markAsFailed("error", ["X"]);
-      const result = post.updateContent({ body: "Retry content" });
-      expect(result.ok).toBe(true);
-      expect(post.content.body).toBe("Retry content");
     });
   });
 
@@ -585,19 +427,6 @@ describe("PostAggregate", () => {
     });
   });
 
-  describe("isReadyForPublishing()", () => {
-    it("returns false for DRAFT posts", () => {
-      const post = createDraft();
-      expect(post.isReadyForPublishing()).toBe(false);
-    });
-
-    it("returns false for SCHEDULED posts whose time has not passed", () => {
-      const post = createDraft();
-      post.schedule(futureDate(60));
-      expect(post.isReadyForPublishing()).toBe(false);
-    });
-  });
-
   describe("status predicates", () => {
     it("isDraft is true for new posts", () => {
       expect(createDraft().isDraft).toBe(true);
@@ -605,13 +434,6 @@ describe("PostAggregate", () => {
 
     it("isEditable is true for DRAFT", () => {
       expect(createDraft().isEditable).toBe(true);
-    });
-
-    it("isEditable is true for FAILED", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      post.markAsFailed("err", ["X"]);
-      expect(post.isEditable).toBe(true);
     });
 
     it("isEditable is false for SCHEDULED", () => {
@@ -670,49 +492,6 @@ describe("PostAggregate", () => {
       post.schedule(futureDate());
       // PostCreated + PostContentUpdated + PostScheduled
       expect(post.domainEvents.length).toBeGreaterThanOrEqual(3);
-    });
-  });
-
-  describe("full lifecycle: DRAFT → REVIEW → SCHEDULED → PUBLISHING → PUBLISHED", () => {
-    it("traverses the full happy path", () => {
-      const post = createDraft();
-      expect(post.isDraft).toBe(true);
-
-      const reviewResult = post.submitForReview();
-      expect(reviewResult.ok).toBe(true);
-      expect(post.isPendingReview).toBe(true);
-
-      const approveResult = post.approveForScheduling(futureDate());
-      expect(approveResult.ok).toBe(true);
-      expect(post.isScheduled).toBe(true);
-
-      const publishStartResult = post.startPublishing(["X", "INSTAGRAM"]);
-      expect(publishStartResult.ok).toBe(true);
-      expect(post.isPublishing).toBe(true);
-
-      const publishResult = post.markAsPublished({
-        X: { success: true, externalId: "tweet-1" },
-        INSTAGRAM: { success: true, externalId: "ig-1" },
-      });
-      expect(publishResult.ok).toBe(true);
-      expect(post.isPublished).toBe(true);
-      expect(post.publishedAt).toBeInstanceOf(Date);
-    });
-  });
-
-  describe("full lifecycle: DRAFT → PUBLISHING → FAILED → DRAFT (retry)", () => {
-    it("allows recovery from failure", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      post.markAsFailed("Rate limit", ["X"], true);
-      expect(post.isFailed).toBe(true);
-
-      // FAILED posts can return to DRAFT
-      const retryResult = post.returnToDraft("Retry after rate limit");
-      if (retryResult.ok) {
-        expect(post.isDraft).toBe(true);
-        expect(post.isEditable).toBe(true);
-      }
     });
   });
 });

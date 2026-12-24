@@ -17,7 +17,7 @@
 - A saga with concurrent execution risk MUST attach the relevant countermeasures via `step.countermeasures`:
   - **`SemanticLock`** — when 2+ sagas can race on the same aggregate
   - **`RereadCheck`** — to close a dirty-read window between a read step and a write step
-  - **`VersionCheck`** — for retryable post-pivot updates that race with manual writes: the step emits `expectedVersion` in the command and the use case rejects with `CONFLICT` if the persisted version has advanced
+- A retryable post-pivot update that races with manual writes is guarded in its use case, not by a countermeasure of the step: the command may carry `expectedVersion`, and the use case rejects with `CONFLICT` when the persisted version has advanced
 - Compensation is **idempotent and retryable**, executes in **reverse order** of the forward steps, and ONLY on `compensable` steps strictly before `pivotStepIndex`
 - No no-op compensations: every `compensate()` is real undo logic. A step with nothing to undo (e.g. pure validation) declares its compensate as `{ success: true }` explicitly
 - A saga MUST reach `COMPLETED`, `FAILED` or `COMPENSATED`. Infinite `RUNNING` is a canon violation

@@ -1,8 +1,8 @@
 /**
  * @file tables.ts
  * @description Every domain's table in one ordered list, the union of their codes, and the lookup
- *   and the listing every reader of the registry goes through: a definition is found by its code,
- *   compared by value.
+ *   every reader of the registry goes through: a definition is found by its code, compared by
+ *   value.
  * @layer domain
  */
 import type { ErrorDefinition } from "./definition.js";
@@ -42,9 +42,6 @@ function indexByCode(
 }
 
 const DEFINITIONS_BY_CODE = indexByCode(ERROR_TABLES);
-const DEFINITIONS: readonly RegisteredDefinition[] = Object.freeze([
-  ...DEFINITIONS_BY_CODE.values(),
-]);
 
 /**
  * @description Finds the registry's definition of a code, an own key of a table and nothing a
@@ -54,13 +51,4 @@ const DEFINITIONS: readonly RegisteredDefinition[] = Object.freeze([
  */
 export function findErrorDefinition(code: string): RegisteredDefinition | undefined {
   return DEFINITIONS_BY_CODE.get(code);
-}
-
-/**
- * @description Lists the registry's definitions, each code once, in the order of the tables and of
- *   the entries within each.
- * @returns Every definition `findErrorDefinition` answers.
- */
-export function listErrorDefinitions(): readonly RegisteredDefinition[] {
-  return DEFINITIONS;
 }

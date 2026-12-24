@@ -2,7 +2,7 @@
  * @file sagaTenantIsolation.integration.test.ts
  * @description MERGE-BLOCKING two-tenant isolation proof for the saga engine,
  *   run against a REAL Postgres and a REAL Redis with the engine wired exactly
- *   as production wires it: a base client extended with `tenantGuardExtension`
+ *   as production wires it: a base client extended with `tenantGuardWithGucBindingExtension`
  *   over the real AsyncLocalStorage provider, handed to a `SagaManagerLifecycle`
  *   + `SagaExecutionEngine` pair (the composition `SagaManagerImpl` performs).
  *
@@ -47,10 +47,10 @@ import pino from "pino";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import {
-  tenantGuardExtension,
   TenantContextMismatchError,
   TenantContextMissingError,
 } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import {
   createSagaContext,
@@ -136,10 +136,6 @@ class RecordingLockStore implements SemanticLockPort {
 
   async acquire(): Promise<Result<boolean, SemanticLockError>> {
     return ok(true);
-  }
-
-  async release(): Promise<Result<void, SemanticLockError>> {
-    return ok(undefined);
   }
 
   async releaseAllForSaga(sagaId: string): Promise<Result<void, SemanticLockError>> {
@@ -430,13 +426,16 @@ describe("Saga engine — two-tenant isolation (MERGE-BLOCKING)", { concurrency:
     redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 2, lazyConnect: false });
 
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     // Same guard, but the declared system context is invisible to it — the
     // harness's way of removing a background loop's declared context.
     blinded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext: () => undefined })
+      tenantGuardWithGucBindingExtension(base, {
+        getTenantContext,
+        getSystemContext: () => undefined,
+      })
     ) as unknown as PrismaClient;
 
     const probedGuarded = withScanProbe(guarded, recoveryScans);

@@ -31,7 +31,6 @@ if (env.TRACING_ENABLED) {
 
 // Fastify v5.6.1 Import Syntax
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { z } from "zod";
 import {
   serializerCompiler,
   validatorCompiler,
@@ -118,7 +117,6 @@ import type { RedisCacheManager } from "@adapters/cache-redis";
 import fastifyCookie from "@fastify/cookie";
 import {
   CacheHealthChecker,
-  createTenantHealthMonitor,
   DatabaseHealthChecker,
   ProviderHealthChecker,
   QueueHealthChecker,
@@ -129,7 +127,6 @@ import { providerRegistry } from "./providers/providerRegistry.js";
 import { authRoutes } from "./auth/authRoutes.js";
 import { setRedisInstance } from "./auth/redisSessionHelpers.js";
 import { auditRoutes } from "./audit/auditRoutes.js";
-import { activityFeedRoutes } from "./audit/activityFeedRoutes.js";
 import { mfaRoutes } from "./auth/mfaRoutes.js";
 import { rbacRoutes } from "./auth/rbacRoutes.js";
 import { accountLifecycleRoutes } from "./admin/accountLifecycleRoutes.js";
@@ -195,7 +192,6 @@ import { customReportRoutes } from "./custom-reports/customReportRoutes.js";
 import { customerAuthRoutes } from "./auth/customerAuthRoutes.js";
 
 import { SecurityManager } from "./security/securityHeaders.js";
-import { makeTenantParamPreHandler } from "./security/tenantParamPreHandler.js";
 import { withSystemContext } from "./security/tenantContext.js";
 import { analyticsRoutes } from "./analytics/analyticsRoutes.js";
 import aiRoutes from "./ai/routes.js";
@@ -362,14 +358,12 @@ async function createApp(): Promise<FastifyInstance> {
   // The container's client, not the raw `@infra/prisma` singleton: the tenant guard and the
   // request-scoped GUC binding are applied in `setupContainer`, so feeding the singleton here
   // would leave this adapter's reads unguarded and unbound. It is the one repository adapter of
-  // this process — the health routes' database checker probes this instance — so its connection
-  // monitor is the one task `db-prisma-connection-monitor` names. The package's own repositories
+  // this process: the health routes' database checker probes this instance. The package's own repositories
   // bind their scope explicitly for their worker callers, and that stays true underneath: an
   // explicit `withGucBoundTransaction` holds the marker, so the per-operation binding passes its
   // inner operations through instead of re-wrapping them onto a second connection.
   const repoAdapter = createPrismaRepoAdapter({
     prisma: container.resolve<PrismaClient>(TOKENS.PrismaClient),
-    scheduler: bootstrapScheduler,
   });
   // Queue adapter resolved from the registry so this top-level wiring
   // shares the same Redis connection and queue instances as the rest of
@@ -439,14 +433,6 @@ async function createApp(): Promise<FastifyInstance> {
       },
     },
   });
-
-  // Initialize tenant health monitor
-  const tenantHealthMonitor = createTenantHealthMonitor(
-    repoAdapter,
-    queueAdapter,
-    storageAdapter,
-    cacheManager
-  );
 
   // Middleware registration (Fastify v5 patterns)
 
@@ -554,7 +540,6 @@ async function createApp(): Promise<FastifyInstance> {
   // Register all route modules
   await typedApp.register(authRoutes);
   await typedApp.register(auditRoutes);
-  await typedApp.register(activityFeedRoutes);
   await typedApp.register(mfaRoutes);
   await typedApp.register(rbacRoutes);
   await typedApp.register(accountLifecycleRoutes);
@@ -748,47 +733,6 @@ async function createApp(): Promise<FastifyInstance> {
     reply.header("Content-Type", client.register.contentType);
     return reply.send(await client.register.metrics());
   });
-
-  // Tenant health endpoint. The `:tenantId` path param IS the account id — the
-  // health monitor resolves projects via `getProjectsByAccount(tenantId)` — so
-  // the seam binds it as the tenant context. The seam is no longer inert: the
-  // bootstrap adapter now receives the container's guarded client, so a
-  // context-less request would reach the tenant guard on an enrolled read and
-  // fail loudly rather than answering from an unguarded connection.
-  typedApp.get(
-    "/health/tenant/:tenantId/project/:projectId",
-    {
-      preHandler: [makeTenantParamPreHandler("tenantId")],
-    },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const paramsSchema = z.object({
-        tenantId: z.string().uuid(),
-        projectId: z.string().uuid(),
-      });
-
-      try {
-        const { tenantId, projectId } = paramsSchema.parse(request.params);
-        const health = await tenantHealthMonitor.getTenantHealth(tenantId, projectId);
-
-        if (!health.ok) {
-          return reply.status(500).send({
-            ok: false,
-            error: health.error,
-          });
-        }
-
-        return reply.send({
-          ok: true,
-          tenant: tenantId,
-          health: health.value,
-        });
-      } catch {
-        return reply.status(400).send({
-          error: "Invalid tenant ID",
-        });
-      }
-    }
-  );
 
   // Root endpoint
   typedApp.get("/", async (_request: FastifyRequest, reply: FastifyReply) => {
@@ -1276,18 +1220,6 @@ async function start() {
       // Queue and the shared Redis connection in one shot.
       const registry = app.container!.resolve<QueuePortRegistry>(TOKENS.QueuePortRegistry);
       await registry.close();
-
-      // Quit the analytics distributed-counter connection. The ROICalculator
-      // adapter receives it by injection (TOKENS.AnalyticsRedisConnection) but
-      // no adapter owns the socket, so the composition root closes it here,
-      // after the registry. peekInstance returns it only if it was actually
-      // resolved during boot, so this stays a no-op when the analytics use
-      // cases were never registered rather than force-constructing a socket
-      // just to close it.
-      const analyticsRedis = app.container!.peekInstance<Redis>(TOKENS.AnalyticsRedisConnection);
-      if (analyticsRedis) {
-        await analyticsRedis.quit();
-      }
     };
 
     process.on("SIGINT", () => {

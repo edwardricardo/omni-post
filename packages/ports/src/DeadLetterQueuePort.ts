@@ -36,20 +36,4 @@ export interface DeadLetterQueuePort {
    * jobId of the DLQ entry so admins can correlate during inspection.
    */
   archive(entry: DeadLetterEntry): Promise<Result<string, "CONNECTION_ERROR" | "VALIDATION_ERROR">>;
-
-  /**
-   * Page through DLQ entries for inspection. Implementation may not be
-   * available in the initial release; consumers should treat
-   * `"NOT_IMPLEMENTED"` as a deferral signal.
-   */
-  list(opts: {
-    limit: number;
-    offset?: number;
-  }): Promise<Result<readonly DeadLetterEntry[], "CONNECTION_ERROR" | "NOT_IMPLEMENTED">>;
-
-  /**
-   * Re-enqueue a DLQ entry to its original queue and remove it from the DLQ.
-   * Implementation may not be available in the initial release.
-   */
-  retry(jobId: string): Promise<Result<void, "CONNECTION_ERROR" | "NOT_FOUND" | "NOT_IMPLEMENTED">>;
 }

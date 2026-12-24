@@ -13,7 +13,7 @@
 # ==============================================================================
 
 FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS base
-# Node 26 ships no corepack, so pnpm comes from its immutable v12.6.0 GitHub
+# Node 26 ships no corepack, so pnpm comes from its immutable v12.29.0 GitHub
 # release, checked against the sha256 GitHub records for the asset; the slim
 # image has no curl, so node's own fetch downloads it, three attempts 5 s then
 # 10 s apart, each checked by sha256 before it counts. `packageManager` in
@@ -21,16 +21,16 @@ FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e63
 RUN set -eu; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in \
-      amd64) asset=pnpm-linux-x64.tar.gz; sum=3f4c66f668d0e84219679982d095b30da68325e1fac9284e7f5dc1584bd3d13e ;; \
-      arm64) asset=pnpm-linux-arm64.tar.gz; sum=973af2b3eb9509416cf889a7336705062c936407d5fda07298814e7532f5dea1 ;; \
-      *) echo "no pinned pnpm 12.6.0 build for $arch" >&2; exit 1 ;; \
+      amd64) asset=pnpm-linux-x64.tar.gz; sum=a53b536f534d100d1b1d7e7409495910bd52b2014a73156ae1dd463db8b61eaf ;; \
+      arm64) asset=pnpm-linux-arm64.tar.gz; sum=62da1af9a1f23233c9871b5501cfc5ba380d985f9e584018871314d7359780e2 ;; \
+      *) echo "no pinned pnpm 12.29.0 build for $arch" >&2; exit 1 ;; \
     esac; \
     for attempt in 1 2 3; do \
       rm -f /tmp/pnpm.tar.gz; \
       if node -e 'fetch(process.argv[1], { signal: AbortSignal.timeout(120000) }).then(async (res) => { if (!res.ok) throw new Error(`${res.status} ${res.url}`); require("node:fs").writeFileSync("/tmp/pnpm.tar.gz", Buffer.from(await res.arrayBuffer())); })' \
-           "https://github.com/pnpm/pnpm/releases/download/v12.6.0/$asset" \
+           "https://github.com/pnpm/pnpm/releases/download/v12.29.0/$asset" \
          && echo "$sum  /tmp/pnpm.tar.gz" | sha256sum -c -; then break; fi; \
-      [ "$attempt" -lt 3 ] || { echo "pnpm 12.6.0 asset $asset: 3 attempts failed" >&2; exit 1; }; \
+      [ "$attempt" -lt 3 ] || { echo "pnpm 12.29.0 asset $asset: 3 attempts failed" >&2; exit 1; }; \
       sleep $((attempt * 5)); \
     done; \
     mkdir /opt/pnpm; \

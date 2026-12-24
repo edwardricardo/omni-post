@@ -1,7 +1,7 @@
 /**
  * @file customReportUseCases.test.ts
  * @description Unit tests for Custom Report use cases and queries.
- *   Covers creation, listing, scheduling, and report execution.
+ *   Covers creation, listing, and report execution.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -11,7 +11,6 @@ import { CreateCustomReportUseCase } from "@core/custom-reports/CreateCustomRepo
 import { ListCustomReportsQuery } from "@core/custom-reports/ListCustomReportsQuery.js";
 import { GetCustomReportQuery } from "@core/custom-reports/GetCustomReportQuery.js";
 import { RunCustomReportQuery } from "@core/custom-reports/RunCustomReportQuery.js";
-import { ScheduleCustomReportUseCase } from "@core/custom-reports/ScheduleCustomReportUseCase.js";
 import { DeleteCustomReportUseCase } from "@core/custom-reports/DeleteCustomReportUseCase.js";
 import { UpdateCustomReportUseCase } from "@core/custom-reports/UpdateCustomReportUseCase.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
@@ -53,8 +52,6 @@ function makeMockRepo(): CustomReportRepository {
     findById: vi.fn().mockResolvedValue(ok(makeReportDto())),
     findByAccountId: vi.fn().mockResolvedValue([makeReportDto()]),
     delete: vi.fn().mockResolvedValue(ok(undefined)),
-    saveSchedule: vi.fn().mockResolvedValue(ok("schedule-001")),
-    findSchedulesByReportId: vi.fn().mockResolvedValue([]),
   };
 }
 
@@ -340,136 +337,6 @@ describe("RunCustomReportQuery", () => {
 
     assert.ok(!result.ok, "Should fail for different account");
     expect(result.error.code).toBe("FORBIDDEN");
-  });
-});
-
-describe("ScheduleCustomReportUseCase", () => {
-  let repo: ReturnType<typeof makeMockRepo>;
-  let useCase: ScheduleCustomReportUseCase;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    repo = makeMockRepo();
-    useCase = new ScheduleCustomReportUseCase(repo);
-  });
-
-  it("creates schedule successfully", async () => {
-    const result = await useCase.execute({
-      reportId: "report-001",
-      accountId: "acc-001",
-      cronExpression: "0 9 * * 1",
-      recipients: ["user@example.com"],
-    });
-
-    assert.ok(result.ok, "Should succeed");
-    expect(result.value.id).toBe("schedule-001");
-    expect(repo.saveSchedule).toHaveBeenCalledWith(
-      expect.objectContaining({
-        reportId: "report-001",
-        cronExpression: "0 9 * * 1",
-        timezone: "UTC",
-        format: "PDF",
-        recipients: ["user@example.com"],
-      })
-    );
-  });
-
-  it("rejects invalid cron expression", async () => {
-    const result = await useCase.execute({
-      reportId: "report-001",
-      accountId: "acc-001",
-      cronExpression: "not a cron",
-      recipients: ["user@example.com"],
-    });
-
-    assert.ok(!result.ok, "Should fail with invalid cron");
-    expect(result.error.code).toBe("VALIDATION_FAILED");
-    expect(result.error.message).toContain("Invalid cron expression");
-  });
-
-  it("rejects empty recipients", async () => {
-    const result = await useCase.execute({
-      reportId: "report-001",
-      accountId: "acc-001",
-      cronExpression: "0 9 * * 1",
-      recipients: [],
-    });
-
-    assert.ok(!result.ok, "Should fail with no recipients");
-    expect(result.error.code).toBe("VALIDATION_FAILED");
-    expect(result.error.message).toContain("recipient");
-  });
-
-  it("rejects invalid format", async () => {
-    const result = await useCase.execute({
-      reportId: "report-001",
-      accountId: "acc-001",
-      cronExpression: "0 9 * * 1",
-      format: "INVALID",
-      recipients: ["user@example.com"],
-    });
-
-    assert.ok(!result.ok, "Should fail with invalid format");
-    expect(result.error.code).toBe("VALIDATION_FAILED");
-    expect(result.error.message).toContain("Invalid report format");
-  });
-
-  it("accepts all valid formats", async () => {
-    for (const format of ["CSV", "JSON", "PDF", "XLSX", "XML"]) {
-      repo.saveSchedule = vi.fn().mockResolvedValue(ok("schedule-id"));
-      const result = await useCase.execute({
-        reportId: "report-001",
-        accountId: "acc-001",
-        cronExpression: "0 9 * * 1",
-        format,
-        recipients: ["user@example.com"],
-      });
-
-      assert.ok(result.ok, `Should accept format: ${format}`);
-    }
-  });
-
-  it("returns not found for missing report", async () => {
-    repo.findById = vi
-      .fn()
-      .mockResolvedValue(err(new EntityNotFoundError("CustomReport", "missing")));
-
-    const result = await useCase.execute({
-      reportId: "missing",
-      accountId: "acc-001",
-      cronExpression: "0 9 * * 1",
-      recipients: ["user@example.com"],
-    });
-
-    assert.ok(!result.ok, "Should fail");
-    expect(result.error.code).toBe("NOT_FOUND");
-  });
-
-  it("denies access to report from different account", async () => {
-    const result = await useCase.execute({
-      reportId: "report-001",
-      accountId: "other-acc",
-      cronExpression: "0 9 * * 1",
-      recipients: ["user@example.com"],
-    });
-
-    assert.ok(!result.ok, "Should fail for different account");
-    expect(result.error.code).toBe("FORBIDDEN");
-  });
-
-  it("uses custom timezone", async () => {
-    const result = await useCase.execute({
-      reportId: "report-001",
-      accountId: "acc-001",
-      cronExpression: "0 9 * * 1",
-      timezone: "America/New_York",
-      recipients: ["user@example.com"],
-    });
-
-    assert.ok(result.ok, "Should succeed");
-    expect(repo.saveSchedule).toHaveBeenCalledWith(
-      expect.objectContaining({ timezone: "America/New_York" })
-    );
   });
 });
 

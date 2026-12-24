@@ -1,0 +1,12 @@
+[
+  {
+    "id": "removal-2-e-01-channel-view-project",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/channelRoutes.test.ts",
+    "blocks": ["apps/api/tests/unit/channelRoutes.test.ts::should return channel by ID"],
+    "subject": "apps/api/src/channels/channelRoutes.ts",
+    "search": "    projectId: channel.projectId.value,\n    projectName: ctx.projectName,",
+    "replace": "    projectId: channel.id.value,\n    projectName: ctx.projectName,",
+    "note": "The block reads the id and the project id of the channel view. The mutation answers the channel id as the project id in the mapper every channel route shares. The kept block `returns the rich DTO shape (UX fields populated)` reads the project id through the list."
+  }
+]

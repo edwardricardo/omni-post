@@ -260,18 +260,18 @@ describe("autoCacheMiddleware - Invalidation, Key Variations and Config", () => 
         enableCaching: true,
       });
 
-      // `/providers/:id` is a cached rule that varies by its path parameter, so a key
-      // that ignored `id` would hand provider 1's response to the request for provider 2.
-      app.get("/providers/:id", async (request) => {
+      // `/posts/:id` is a cached rule that varies by its path parameter, so a key
+      // that ignored `id` would hand post 1's response to the request for post 2.
+      app.get("/posts/:id", async (request) => {
         const id = (request.params as any).id;
         return { id, name: `User ${id}` };
       });
 
       await app.ready();
 
-      const response1 = await app.inject({ method: "GET", url: "/providers/1" });
+      const response1 = await app.inject({ method: "GET", url: "/posts/1" });
       await untilCached(cache, response1);
-      const response2 = await app.inject({ method: "GET", url: "/providers/2" });
+      const response2 = await app.inject({ method: "GET", url: "/posts/2" });
 
       const data1 = JSON.parse(response1.payload);
       const data2 = JSON.parse(response2.payload);

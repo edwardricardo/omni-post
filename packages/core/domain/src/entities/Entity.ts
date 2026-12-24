@@ -1,6 +1,6 @@
 /**
  * @file Entity.ts
- * @description Base class for all domain entities — provides identity-based equality, creation/update timestamps, and audit info.
+ * @description Base class for all domain entities — provides identity and creation/update timestamps.
  * @layer domain
  */
 
@@ -9,7 +9,7 @@ import { EntityId } from "../value-objects/EntityId.js";
 /**
  * Base class for all domain entities
  *
- * @typeParam TId - The type of entity identifier (extends EntityId)
+ * @template TId - The type of entity identifier (extends EntityId)
  *
  * @example
  * class Post extends Entity<PostId> {
@@ -52,20 +52,6 @@ export abstract class Entity<TId extends EntityId> {
   }
 
   /**
-   * Check equality based on identity
-   * Two entities are equal if they have the same ID
-   */
-  equals(other: Entity<TId> | null | undefined): boolean {
-    if (other === null || other === undefined) {
-      return false;
-    }
-    if (this === other) {
-      return true;
-    }
-    return this._id.equals(other._id);
-  }
-
-  /**
    * Mark entity as updated (for internal use)
    */
   protected markUpdated(): void {
@@ -73,12 +59,9 @@ export abstract class Entity<TId extends EntityId> {
   }
 
   /**
-   * Get entity type name (for logging and debugging)
-   */
-  abstract get entityType(): string;
-
-  /**
-   * Convert to a plain object for serialization
+   * @method toJSON
+   * @description Converts the entity to a plain object for serialization.
+   * @returns Plain object of the entity's state
    */
   abstract toJSON(): Record<string, unknown>;
 }
@@ -89,14 +72,4 @@ export abstract class Entity<TId extends EntityId> {
 export interface EntityProps {
   createdAt?: Date;
   updatedAt?: Date;
-}
-
-/**
- * Audit information for entities
- */
-export interface AuditInfo {
-  createdAt: Date;
-  updatedAt: Date;
-  createdBy?: string;
-  updatedBy?: string;
 }

@@ -1,6 +1,6 @@
 /**
  * @file Content.ts
- * @description Value object representing post content — immutable, locale-aware, with platform-specific character limit validation.
+ * @description Value object representing post content — immutable and locale-aware.
  * @layer domain
  */
 
@@ -12,7 +12,7 @@ import {
   type ContentLocale,
   isContentLocale,
 } from "@shared/types";
-import { EmptyValueError, ValueTooLongError, InvalidValueError } from "../errors/index.js";
+import { EmptyValueError, InvalidValueError } from "../errors/index.js";
 import { MediaId } from "./EntityId.js";
 
 /**
@@ -44,19 +44,6 @@ export function contentLocaleFromStorage(
     )
   );
 }
-
-/**
- * Platform character limits for validation
- */
-const PLATFORM_LIMITS = {
-  X: { title: 280, body: 280 },
-  INSTAGRAM: { title: 2200, body: 2200 },
-  FACEBOOK: { title: 63206, body: 63206 },
-  TIKTOK: { title: 2200, body: 2200 },
-  YOUTUBE: { title: 100, body: 5000 },
-} as const;
-
-export type PlatformType = keyof typeof PLATFORM_LIMITS;
 
 /**
  * Content construction properties
@@ -190,52 +177,6 @@ export class Content {
     return this._locale;
   }
 
-  get mediaIds(): readonly MediaId[] {
-    return this._mediaIds;
-  }
-
-  /**
-   * @method fitsInPlatform
-   * @description Checks the title and body against a platform's character limits.
-   * @param platform - The platform whose limits apply.
-   * @returns ok(true) when both fit, or ValueTooLongError naming the field that does not.
-   */
-  fitsInPlatform(platform: PlatformType): Result<boolean, ValueTooLongError> {
-    const limits = PLATFORM_LIMITS[platform];
-
-    if (this._title && this._title.length > limits.title) {
-      return err(new ValueTooLongError("title", limits.title, this._title.length));
-    }
-
-    if (this._body.length > limits.body) {
-      return err(new ValueTooLongError("body", limits.body, this._body.length));
-    }
-
-    return ok(true);
-  }
-
-  /**
-   * Get character count
-   */
-  get characterCount(): number {
-    return this._body.length + (this._title?.length ?? 0);
-  }
-
-  /**
-   * Get word count
-   */
-  get wordCount(): number {
-    const allText = `${this._title ?? ""} ${this._body}`.trim();
-    return allText.split(/\s+/).filter((word) => word.length > 0).length;
-  }
-
-  /**
-   * Check if content has media
-   */
-  get hasMedia(): boolean {
-    return this._mediaIds.length > 0;
-  }
-
   /**
    * @method withBody
    * @description Returns a copy of this Content with another body.
@@ -292,23 +233,6 @@ export class Content {
       tags: Object.freeze(uniqueTags),
       locale: this._locale,
       mediaIds: this._mediaIds,
-    });
-  }
-
-  /**
-   * @method withMedia
-   * @description Returns a copy of this Content with media ids appended.
-   * @param mediaIds - The media ids to append after the existing ones.
-   * @returns The new Content.
-   */
-  withMedia(mediaIds: MediaId[]): Content {
-    return new Content({
-      body: this._body,
-      ...(this._title && { title: this._title }),
-      ...(this._summary && { summary: this._summary }),
-      tags: this._tags,
-      locale: this._locale,
-      mediaIds: Object.freeze([...this._mediaIds, ...mediaIds]),
     });
   }
 

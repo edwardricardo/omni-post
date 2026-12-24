@@ -65,14 +65,6 @@ describe("AIOrchestrator — Providers", () => {
       expect(mockOpenAI.callCount).toBe(1);
     });
 
-    it("should select preferred provider for predict tasks", async () => {
-      const result = await orchestrator.predictPerformance("Test content", "twitter");
-
-      expect(result.ok).toBe(true);
-      // Perplexity is preferred for predict tasks
-      expect(mockPerplexity.callCount).toBe(1);
-    });
-
     it("should skip unavailable providers", async () => {
       mockOpenAI.setAvailable(false);
 

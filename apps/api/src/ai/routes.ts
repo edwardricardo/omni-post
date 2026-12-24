@@ -1,7 +1,7 @@
 /**
  * @file routes.ts
- * @description REST API endpoints for AI-powered content generation, analysis,
- *              optimization, image generation, and brand voice integration.
+ * @description REST API endpoints for AI-powered content generation with brand voice
+ *              integration, and the audience prediction endpoint.
  * @layer infrastructure
  */
 import { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
@@ -34,52 +34,6 @@ const GenerateContentBodySchema = z.object({
   messages: z.array(MessageSchema).min(1, { message: "Messages array cannot be empty" }),
   options: GenerateOptionsSchema,
   provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
-});
-
-const AnalysisTypeSchema = z.enum(["sentiment", "tone", "readability", "engagement"]);
-
-const AnalyzeContentBodySchema = z.object({
-  content: z.string().min(1),
-  analysisType: AnalysisTypeSchema,
-  provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
-});
-
-const OptimizeContentBodySchema = z.object({
-  content: z.string().min(1),
-  platform: z.string().min(1),
-  brandVoice: z.string().optional(),
-  provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
-});
-
-const PredictPerformanceBodySchema = z.object({
-  content: z.string().min(1),
-  platform: z.string().min(1),
-  historicalData: z.array(z.any()).optional(),
-  provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
-});
-
-const VariationTypeSchema = z.enum(["tone", "length", "audience"]);
-
-const GenerateVariationsBodySchema = z.object({
-  content: z.string().min(1),
-  variationType: VariationTypeSchema,
-  count: z.number().int().min(1).max(10),
-  provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
-});
-
-const SmartAnalysisBodySchema = z.object({
-  content: z.string().min(1),
-  platform: z.string().optional().default("twitter"),
-  brandVoice: z.string().optional(),
-  includeOptimization: z.boolean().optional().default(true),
-  includePrediction: z.boolean().optional().default(true),
-  includeVariations: z.boolean().optional().default(false),
-  variationCount: z.number().int().min(1).max(10).optional().default(3),
   accountId: z.string().uuid().optional(),
 });
 
@@ -145,184 +99,13 @@ class AiRouteHandler extends BaseRouteHandler {
       this.handleUnexpectedError(ctx, error);
     }
   }
-
-  /**
-   * @method analyzeContent
-   * @description POST /analyze. Analyzes content for sentiment, tone, readability or engagement.
-   * @param request - The request, whose body carries the content, the analysis type and the
-   *   account
-   * @param reply - The reply the analysis is sent on
-   */
-  async analyzeContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const validation = await this.validateBody(ctx, AnalyzeContentBodySchema);
-      if (!validation.ok) {
-        return this.sendError(ctx, 400, "Content and analysisType are required");
-      }
-
-      const { content, analysisType, accountId } = validation.value;
-      const result = await this.aiService.analyzeContent(content, analysisType, accountId);
-
-      this.sendSuccess(ctx, result, 200);
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * @method optimizeContent
-   * @description POST /optimize. Optimizes content for a platform, in the body's brand voice or
-   *   else the account's active one.
-   * @param request - The request, whose body carries the content, the platform, the brand voice
-   *   and the account
-   * @param reply - The reply the optimization is sent on
-   */
-  async optimizeContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const validation = await this.validateBody(ctx, OptimizeContentBodySchema);
-      if (!validation.ok) {
-        return this.sendError(ctx, 400, "Content and platform are required");
-      }
-
-      const { content, platform, brandVoice, accountId } = validation.value;
-      const effectiveBrandVoice = brandVoice ?? (await this.resolveBrandVoicePrompt(accountId));
-      const result = await this.aiService.optimizeContent(
-        content,
-        platform,
-        effectiveBrandVoice,
-        accountId
-      );
-
-      this.sendSuccess(ctx, result, 200);
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * @method predictPerformance
-   * @description POST /predict. Estimates content performance using AI provider analysis.
-   *   Delegates to an external AI provider (OpenAI, Gemini, Perplexity) for
-   *   content-based performance estimation; results are AI-assisted estimates, not
-   *   statistically validated predictions.
-   * @param request - The request, whose body carries the content, the platform, the optional
-   *   historical data and the account
-   * @param reply - The reply the estimate is sent on
-   */
-  async predictPerformance(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const validation = await this.validateBody(ctx, PredictPerformanceBodySchema);
-      if (!validation.ok) {
-        return this.sendError(ctx, 400, "Content and platform are required");
-      }
-
-      const { content, platform, historicalData, accountId } = validation.value;
-      const result = await this.aiService.predictPerformance(
-        content,
-        platform,
-        historicalData,
-        accountId
-      );
-
-      this.sendSuccess(ctx, result, 200);
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * @method generateVariations
-   * @description POST /variations. Generates up to 10 variations of the content.
-   * @param request - The request, whose body carries the content, the variation type, the count
-   *   and the account
-   * @param reply - The reply the variations are sent on
-   */
-  async generateVariations(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const validation = await this.validateBody(ctx, GenerateVariationsBodySchema);
-      if (!validation.ok) {
-        return this.sendError(ctx, 400, "Content, variationType, and count are required");
-      }
-
-      const { content, variationType, count, accountId } = validation.value;
-      const result = await this.aiService.generateVariations(
-        content,
-        variationType,
-        count,
-        accountId
-      );
-
-      this.sendSuccess(ctx, result, 200);
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * @method smartAnalysis
-   * @description POST /smart-analysis. Combined content analysis (runs multiple analyses in
-   *   parallel). Orchestrates sentiment, tone, readability, and engagement analyses
-   *   via external AI providers. Despite the "smart" naming, this is a
-   *   parallel aggregation of AI provider responses, not a proprietary
-   *   ML pipeline.
-   * @param request - The request, whose body carries the content, the platform, the brand voice,
-   *   which extra analyses to include and the account
-   * @param reply - The reply the combined analysis is sent on
-   */
-  async smartAnalysis(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const validation = await this.validateBody(ctx, SmartAnalysisBodySchema);
-      if (!validation.ok) {
-        return this.sendError(ctx, 400, "Content is required");
-      }
-
-      const { accountId, ...analysisParams } = validation.value;
-      const brandVoicePrompt = await this.resolveBrandVoicePrompt(accountId);
-      const effectiveParams = brandVoicePrompt
-        ? { ...analysisParams, brandVoice: analysisParams.brandVoice ?? brandVoicePrompt }
-        : analysisParams;
-      const results = await this.aiService.smartAnalysis(effectiveParams);
-
-      this.sendSuccess(
-        ctx,
-        {
-          success: true,
-          ...results,
-        },
-        200
-      );
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
 }
 
 // ============================================================================
 // Schema Exports (for tests and external consumers)
 // ============================================================================
 
-export {
-  MessageSchema,
-  GenerateOptionsSchema,
-  GenerateContentBodySchema,
-  AnalysisTypeSchema,
-  AnalyzeContentBodySchema,
-  OptimizeContentBodySchema,
-  PredictPerformanceBodySchema,
-  VariationTypeSchema,
-  GenerateVariationsBodySchema,
-  SmartAnalysisBodySchema,
-};
+export { MessageSchema, GenerateOptionsSchema, GenerateContentBodySchema };
 
 // ============================================================================
 // Fastify Plugin Export
@@ -342,48 +125,6 @@ const aiRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["AI"], summary: "Generate content with AI" },
     },
     async (request, reply) => handler.generateContent(request, reply)
-  );
-
-  fastify.post(
-    "/analyze",
-    { preHandler: [requireClientAuth], schema: { tags: ["AI"], summary: "Analyze content" } },
-    async (request, reply) => handler.analyzeContent(request, reply)
-  );
-
-  fastify.post(
-    "/optimize",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["AI"], summary: "Optimize content for platform" },
-    },
-    async (request, reply) => handler.optimizeContent(request, reply)
-  );
-
-  fastify.post(
-    "/predict",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["AI"], summary: "Estimate content performance" },
-    },
-    async (request, reply) => handler.predictPerformance(request, reply)
-  );
-
-  fastify.post(
-    "/variations",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["AI"], summary: "Generate content variations" },
-    },
-    async (request, reply) => handler.generateVariations(request, reply)
-  );
-
-  fastify.post(
-    "/smart-analysis",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["AI"], summary: "Combined content analysis" },
-    },
-    async (request, reply) => handler.smartAnalysis(request, reply)
   );
 
   // ─── Predictive analytics ─────────────────────────────────────────────────

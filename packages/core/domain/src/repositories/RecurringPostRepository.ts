@@ -67,10 +67,4 @@ export interface RecurringPostRepository {
    * @description Finds active recurring posts whose nextScheduledAt is before the given date.
    */
   findActiveByNextScheduled(before: Date): Promise<Result<RecurringPostData[], DomainError>>;
-
-  /**
-   * @method delete
-   * @description Removes a recurring post by its unique identifier.
-   */
-  delete(id: string): Promise<Result<void, DomainError>>;
 }

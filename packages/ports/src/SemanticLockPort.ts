@@ -23,13 +23,6 @@ export interface SemanticLockPort {
   acquire(key: string, sagaId: string, ttlMs: number): Promise<Result<boolean, SemanticLockError>>;
 
   /**
-   * Release a single lock keyed by `key`. Only releases if the current
-   * holder matches `sagaId` — protects against accidentally clearing a
-   * lock held by another saga (e.g., expired-and-reacquired-by-other).
-   */
-  release(key: string, sagaId: string): Promise<Result<void, SemanticLockError>>;
-
-  /**
    * Release every lock currently held by `sagaId`. Called from saga
    * terminal-state transitions (COMPLETED / FAILED / COMPENSATED) so the
    * holder set never leaks.

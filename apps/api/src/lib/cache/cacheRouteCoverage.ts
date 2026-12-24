@@ -106,9 +106,9 @@ export interface CacheRouteCoverageInput {
  * (the registered posts mutations are `/posts/batch/duplicate`,
  * `/posts/:postId/...`, `PATCH:/posts/:id`), so choosing a target is route
  * archaeology, not a rename. The `GET:` entries are a SECURITY precondition,
- * not a rename: `GET:/projects/:id` and `GET:/channels/:id` carry
- * `varyBy: ["id"]` with NO `header:authorization`, so rekeying them to the
- * registered `:projectId` / `:channelId` would ACTIVATE an account-agnostic
+ * not a rename: `GET:/projects/:id` carries
+ * `varyBy: ["id"]` with NO `header:authorization`, so rekeying it to the
+ * registered `:projectId` would ACTIVATE an account-agnostic
  * cache on a tenant-scoped resource — the CWE-639 leak documented above
  * `CACHE_CONFIG`. Reviving any of them means adding the authorization
  * discriminator FIRST, and `assertCachedResponsesVaryByPrincipal` below refuses
@@ -137,8 +137,8 @@ export const KNOWN_UNREGISTERED_CACHE_KEYS: ReadonlySet<string> = new Set([
   "POST:/mfa/enable",
   "POST:/mfa/disable",
   "POST:/analytics/refresh",
-  // GET configs that cache nothing today. The two `:id` entries additionally
-  // carry the authorization-discriminator precondition described above.
+  // GET configs that cache nothing today. `GET:/projects/:id` additionally
+  // carries the authorization-discriminator precondition described above.
   "GET:/templates",
   "GET:/templates/:id",
   "GET:/analytics/posts/:postId",
@@ -148,7 +148,6 @@ export const KNOWN_UNREGISTERED_CACHE_KEYS: ReadonlySet<string> = new Set([
   "GET:/projects",
   "GET:/projects/:id",
   "GET:/channels",
-  "GET:/channels/:id",
   "GET:/audit/logs",
   "GET:/mfa/status",
   "GET:/rbac/roles",

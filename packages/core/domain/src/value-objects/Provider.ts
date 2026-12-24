@@ -274,7 +274,10 @@ export class Provider {
   }
 
   /**
-   * Create a Provider from a string value
+   * @method fromString
+   * @description Creates a Provider from its type name, in any letter case.
+   * @param value - The provider type name
+   * @returns The Provider, or InvalidValueError naming the valid providers
    */
   static fromString(value: string): Result<Provider, InvalidValueError> {
     const upperValue = value.toUpperCase();
@@ -288,60 +291,6 @@ export class Provider {
       );
     }
     return ok(new Provider(upperValue as ProviderType));
-  }
-
-  /**
-   * Factory methods for each provider
-   */
-  static x(): Provider {
-    return new Provider(PROVIDERS.X);
-  }
-
-  static instagram(): Provider {
-    return new Provider(PROVIDERS.INSTAGRAM);
-  }
-
-  static facebook(): Provider {
-    return new Provider(PROVIDERS.FACEBOOK);
-  }
-
-  static youtube(): Provider {
-    return new Provider(PROVIDERS.YOUTUBE);
-  }
-
-  static tiktok(): Provider {
-    return new Provider(PROVIDERS.TIKTOK);
-  }
-
-  static linkedin(): Provider {
-    return new Provider(PROVIDERS.LINKEDIN);
-  }
-
-  static telegram(): Provider {
-    return new Provider(PROVIDERS.TELEGRAM);
-  }
-
-  static snapchat(): Provider {
-    return new Provider(PROVIDERS.SNAPCHAT);
-  }
-
-  static pinterest(): Provider {
-    return new Provider(PROVIDERS.PINTEREST);
-  }
-
-  static bluesky(): Provider {
-    return new Provider(PROVIDERS.BLUESKY);
-  }
-
-  static threads(): Provider {
-    return new Provider(PROVIDERS.THREADS);
-  }
-
-  /**
-   * Get all supported providers
-   */
-  static all(): Provider[] {
-    return Object.values(PROVIDERS).map((type) => new Provider(type));
   }
 
   /**
@@ -380,101 +329,190 @@ export class Provider {
   }
 
   /**
-   * Capability checks
+   * @method supportsImages
+   * @description Whether the provider accepts images, by its capability matrix.
+   * @returns True when the provider accepts images
    */
   supportsImages(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsImages;
   }
 
+  /**
+   * @method supportsVideos
+   * @description Whether the provider accepts videos, by its capability matrix.
+   * @returns True when the provider accepts videos
+   */
   supportsVideos(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsVideos;
   }
 
+  /**
+   * @method supportsGifs
+   * @description Whether the provider accepts GIFs, by its capability matrix.
+   * @returns True when the provider accepts GIFs
+   */
   supportsGifs(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsGifs;
   }
 
+  /**
+   * @method supportsThreads
+   * @description Whether the provider accepts threads, by its capability matrix.
+   * @returns True when the provider accepts threads
+   */
   supportsThreads(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsThreads;
   }
 
+  /**
+   * @method supportsStories
+   * @description Whether the provider accepts stories, by its capability matrix.
+   * @returns True when the provider accepts stories
+   */
   supportsStories(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsStories;
   }
 
+  /**
+   * @method supportsReels
+   * @description Whether the provider accepts reels, by its capability matrix.
+   * @returns True when the provider accepts reels
+   */
   supportsReels(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsReels;
   }
 
-  supportsScheduling(): boolean {
-    return PROVIDER_CAPABILITIES[this._type].supportsScheduling;
-  }
-
+  /**
+   * @method supportsCarousel
+   * @description Whether the provider accepts carousels, by its capability matrix.
+   * @returns True when the provider accepts carousels
+   */
   supportsCarousel(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsCarousel;
   }
 
-  supportsHashtags(): boolean {
-    return PROVIDER_CAPABILITIES[this._type].supportsHashtags;
-  }
-
+  /**
+   * @method supportsMentions
+   * @description Whether the provider accepts mentions, by its capability matrix.
+   * @returns True when the provider accepts mentions
+   */
   supportsMentions(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsMentions;
   }
 
+  /**
+   * @method supportsLinks
+   * @description Whether the provider accepts links, by its capability matrix.
+   * @returns True when the provider accepts links
+   */
   supportsLinks(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsLinks;
   }
 
+  /**
+   * @method supportsPolls
+   * @description Whether the provider accepts polls, by its capability matrix.
+   * @returns True when the provider accepts polls
+   */
   supportsPolls(): boolean {
     return PROVIDER_CAPABILITIES[this._type].supportsPolls;
   }
 
   /**
-   * Provider type checks
+   * @method isX
+   * @description Whether the provider is X.
+   * @returns True when the provider type is X
    */
   isX(): boolean {
     return this._type === PROVIDERS.X;
   }
 
+  /**
+   * @method isInstagram
+   * @description Whether the provider is Instagram.
+   * @returns True when the provider type is Instagram
+   */
   isInstagram(): boolean {
     return this._type === PROVIDERS.INSTAGRAM;
   }
 
+  /**
+   * @method isFacebook
+   * @description Whether the provider is Facebook.
+   * @returns True when the provider type is Facebook
+   */
   isFacebook(): boolean {
     return this._type === PROVIDERS.FACEBOOK;
   }
 
+  /**
+   * @method isYouTube
+   * @description Whether the provider is YouTube.
+   * @returns True when the provider type is YouTube
+   */
   isYouTube(): boolean {
     return this._type === PROVIDERS.YOUTUBE;
   }
 
+  /**
+   * @method isTikTok
+   * @description Whether the provider is TikTok.
+   * @returns True when the provider type is TikTok
+   */
   isTikTok(): boolean {
     return this._type === PROVIDERS.TIKTOK;
   }
 
+  /**
+   * @method isLinkedIn
+   * @description Whether the provider is LinkedIn.
+   * @returns True when the provider type is LinkedIn
+   */
   isLinkedIn(): boolean {
     return this._type === PROVIDERS.LINKEDIN;
   }
 
+  /**
+   * @method isTelegram
+   * @description Whether the provider is Telegram.
+   * @returns True when the provider type is Telegram
+   */
   isTelegram(): boolean {
     return this._type === PROVIDERS.TELEGRAM;
   }
 
+  /**
+   * @method isSnapchat
+   * @description Whether the provider is Snapchat.
+   * @returns True when the provider type is Snapchat
+   */
   isSnapchat(): boolean {
     return this._type === PROVIDERS.SNAPCHAT;
   }
 
+  /**
+   * @method isPinterest
+   * @description Whether the provider is Pinterest.
+   * @returns True when the provider type is Pinterest
+   */
   isPinterest(): boolean {
     return this._type === PROVIDERS.PINTEREST;
   }
 
+  /**
+   * @method isThreads
+   * @description Whether the provider is Threads.
+   * @returns True when the provider type is Threads
+   */
   isThreads(): boolean {
     return this._type === PROVIDERS.THREADS;
   }
 
   /**
-   * Check if content length is valid for this provider
+   * @method isValidContentLength
+   * @description Check if content length is valid for this provider
+   * @param length - The content length in characters
+   * @returns True when the length is within the provider's character limit
    */
   isValidContentLength(length: number): boolean {
     return length <= PROVIDER_CAPABILITIES[this._type].maxCharacters;
@@ -488,13 +526,6 @@ export class Provider {
   }
 
   /**
-   * Get maximum image count
-   */
-  get maxImages(): number {
-    return PROVIDER_CAPABILITIES[this._type].maxImages;
-  }
-
-  /**
    * Get maximum video duration in seconds
    */
   get maxVideoDurationSeconds(): number {
@@ -502,16 +533,29 @@ export class Provider {
   }
 
   /**
-   * Equality check
+   * @method equals
+   * @description Equality by provider type.
+   * @param other - The provider to compare
+   * @returns True when both are the same provider type
    */
   equals(other: Provider): boolean {
     return this._type === other._type;
   }
 
+  /**
+   * @method toString
+   * @description Returns the provider type name.
+   * @returns The provider type
+   */
   toString(): string {
     return this._type;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the provider with its display data and capabilities.
+   * @returns Plain object of the provider
+   */
   toJSON(): Record<string, unknown> {
     return {
       type: this._type,

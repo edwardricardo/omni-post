@@ -17,10 +17,7 @@ import {
   EntityNotFoundError,
 } from "@core/domain/index.js";
 import { CONNECTION_STATUS } from "@core/domain/entities/Channel.js";
-import type {
-  ChannelRepository,
-  ChannelConnectionView,
-} from "@core/domain/repositories/ChannelRepository.js";
+import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
 import type { ChannelCredentialsCrypto } from "../../security/ChannelCredentialsCrypto.js";
 
 interface ChannelRow {
@@ -119,7 +116,10 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Find a channel by its ID (excludes soft-deleted channels)
+   * @method findById
+   * @description Find a channel by its ID (excludes soft-deleted channels)
+   * @param id - The record's id
+   * @returns The channel, or EntityNotFoundError when none is live with that id
    */
   async findById(id: ChannelId): Promise<Result<Channel, EntityNotFoundError>> {
     const row = await this.prisma.channel.findFirst({
@@ -134,7 +134,10 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Find all channels belonging to a project (excludes soft-deleted channels)
+   * @method findByProjectId
+   * @description Find all channels belonging to a project (excludes soft-deleted channels)
+   * @param projectId - The project's id
+   * @returns The project's live channels
    */
   async findByProjectId(projectId: ProjectId): Promise<Channel[]> {
     const rows = await this.prisma.channel.findMany({
@@ -146,69 +149,12 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Account-scoped connection views (no credential decryption). The
-   * `project: { accountId }` join is the tenancy filter.
-   */
-  async findConnectionViewsByProjectScopedToAccount(
-    projectId: ProjectId,
-    accountId: AccountId
-  ): Promise<ChannelConnectionView[]> {
-    const rows = await this.prisma.channel.findMany({
-      where: {
-        projectId: projectId.value,
-        deletedAt: null,
-        project: { accountId: accountId.value },
-      },
-      select: {
-        id: true,
-        provider: true,
-        handle: true,
-        accountName: true,
-        profileImage: true,
-        connectedAt: true,
-        lastUsedAt: true,
-        expiredAt: true,
-        needsReauth: true,
-      },
-    });
-
-    return rows.map((r) => ({
-      id: r.id,
-      provider: r.provider as ChannelConnectionView["provider"],
-      handle: r.handle,
-      accountName: r.accountName,
-      profileImage: r.profileImage,
-      connectedAt: r.connectedAt,
-      lastUsedAt: r.lastUsedAt,
-      expiredAt: r.expiredAt,
-      needsReauth: r.needsReauth,
-    }));
-  }
-
-  /**
-   * Resolve the owning account ID of a channel without decrypting credentials,
-   * via the `Channel.project.accountId` relation. NotFound when the channel is
-   * absent or soft-deleted.
-   */
-  async findOwnerAccountIdByChannelId(
-    channelId: ChannelId
-  ): Promise<Result<string, EntityNotFoundError>> {
-    const row = await this.prisma.channel.findFirst({
-      where: { id: channelId.value, deletedAt: null },
-      select: { project: { select: { accountId: true } } },
-    });
-
-    if (!row) {
-      return err(new EntityNotFoundError("Channel", channelId.value));
-    }
-
-    return ok(row.project.accountId);
-  }
-
-  /**
-   * Lightweight ownership lookup — returns just the channel IDs without
-   * touching credentials. Avoids the decryption work (and the failure mode
-   * on placeholder fixtures) that toDomain() does for the full Channel.
+   * @method findIdsByProjectId
+   * @description Lightweight ownership lookup — returns just the channel IDs without
+   *   touching credentials. Avoids the decryption work (and its failure on credentials
+   *   that do not decrypt) that toDomain() does for the full Channel.
+   * @param projectId - The project's id
+   * @returns The ids of the project's live channels
    */
   async findIdsByProjectId(projectId: ProjectId): Promise<ChannelId[]> {
     const rows = await this.prisma.channel.findMany({
@@ -219,27 +165,16 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Find all channels for a specific (project, provider) pair (excludes soft-deleted)
-   */
-  async findByProjectAndProvider(projectId: ProjectId, provider: Provider): Promise<Channel[]> {
-    const rows = await this.prisma.channel.findMany({
-      where: {
-        projectId: projectId.value,
-        provider: provider.type as import("@infra/prisma").Provider,
-        deletedAt: null,
-      },
-      orderBy: { createdAt: "asc" },
-    });
-
-    return rows.map((r) => this.toDomain(r));
-  }
-
-  /**
-   * Resolve "existing Channel for this OAuth grant?" via the (projectId,
-   * provider, providerAccountId) tuple. Used by the OAuth callback in
-   * `apps/api/src/auth/providerOAuthFlow.ts`. Excludes soft-deleted rows so
-   * a tenant can disconnect + reconnect to a fresh row rather than reviving
-   * a deleted one.
+   * @method findByProjectProviderAccount
+   * @description Resolve "existing Channel for this OAuth grant?" via the (projectId,
+   *   provider, providerAccountId) tuple. Used by the OAuth callback in
+   *   `apps/api/src/auth/providerOAuthFlow.ts`. Excludes soft-deleted rows so
+   *   a tenant can disconnect + reconnect to a fresh row rather than reviving
+   *   a deleted one.
+   * @param projectId - The project's id
+   * @param provider - The provider
+   * @param providerAccountId - The account id the provider gave the grant
+   * @returns The live channel of that grant, or null
    */
   async findByProjectProviderAccount(
     projectId: ProjectId,
@@ -259,7 +194,11 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Find the primary channel for a (project, provider) pair, or NotFound when none exists
+   * @method findPrimaryByProjectAndProvider
+   * @description Find the primary channel for a (project, provider) pair, or NotFound when none exists
+   * @param projectId - The project's id
+   * @param provider - The provider
+   * @returns The primary channel, or EntityNotFoundError when the pair has none
    */
   async findPrimaryByProjectAndProvider(
     projectId: ProjectId,
@@ -282,10 +221,13 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Batch usage lookup: count successful (`LogStatus.OK`) PublishLog rows
-   * grouped by channelId for the current calendar month (UTC). Single SQL
-   * roundtrip via Prisma `groupBy` — avoids per-channel N+1 in list views.
-   * Channels with zero posts this month are absent from the returned map.
+   * @method findUsageByChannelIds
+   * @description Batch usage lookup: count successful (`LogStatus.OK`) PublishLog rows
+   *   grouped by channelId for the current calendar month (UTC). Single SQL
+   *   roundtrip via Prisma `groupBy` — avoids per-channel N+1 in list views.
+   *   Channels with zero posts this month are absent from the returned map.
+   * @param channelIds - The channels' ids
+   * @returns The count of this month's successful posts per channel id, absent for a channel with none
    */
   async findUsageByChannelIds(
     channelIds: string[]
@@ -313,9 +255,12 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Save a channel (create or update via upsert). The credentials object is
-   * encrypted as the entity holds it, every key kept — plaintext never touches
-   * the upsert payload.
+   * @method save
+   * @description Save a channel (create or update via upsert). The credentials object is
+   *   encrypted as the entity holds it, every key kept — plaintext never touches
+   *   the upsert payload.
+   * @param channel - The channel
+   * @returns Ok once written, or the error that stopped the write
    */
   async save(channel: Channel): Promise<Result<void, Error>> {
     try {
@@ -377,8 +322,11 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Soft-delete a channel (sets deletedAt = now).
-   * The channel becomes invisible to all standard find queries.
+   * @method delete
+   * @description Soft-delete a channel (sets deletedAt = now).
+   *   The channel becomes invisible to all standard find queries.
+   * @param id - The record's id
+   * @returns Ok, or EntityNotFoundError when no live channel has that id
    */
   async delete(id: ChannelId): Promise<Result<void, EntityNotFoundError>> {
     const row = await this.prisma.channel.findFirst({
@@ -398,26 +346,29 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Hard-delete a channel and all its data (irreversible).
+   * @method hardDelete
+   * @description Hard-delete a channel and all its data (irreversible).
    *
-   * Reachable by any admin holding `account:manage` — seeded to SUPER_ADMIN AND
-   * to ADMIN, so this is not a SUPER_ADMIN-only operation.
+   *   Reachable by any admin holding `account:manage` — seeded to SUPER_ADMIN AND
+   *   to ADMIN, so this is not a SUPER_ADMIN-only operation.
    *
-   * DESTROYS, by database cascade, everything keyed to the channel:
-   * - `PublishLog` and `Analytics` (also deleted explicitly below)
-   * - `SocialMessage` and `SocialConversation` — the channel's ENTIRE inbox
-   *   history, every conversation and every message in it
-   * - `AnalyticsDailySummary` and `AnalyticsMonthlySummary` — the rolled-up
-   *   history, so the loss is not recoverable from the summaries either
+   *   DESTROYS, by database cascade, everything keyed to the channel:
+   *   - `PublishLog` and `Analytics` (also deleted explicitly below)
+   *   - `SocialMessage` and `SocialConversation` — the channel's ENTIRE inbox
+   *     history, every conversation and every message in it
+   *   - `AnalyticsDailySummary` — the rolled-up history, so the loss is not
+   *     recoverable from the summaries either
    *
-   * SURVIVES: `Mention` rows, whose `channelId` is set to NULL and which are
-   * therefore kept but left unattributed.
+   *   SURVIVES: `Mention` rows, whose `channelId` is set to NULL and which are
+   *   therefore kept but left unattributed.
    *
-   * The inbox and summary cascades are NOT what the two explicit `deleteMany`
-   * calls below do; they happen in the database. Before the ON DELETE
-   * convention landed on this branch, `SocialMessage` and `SocialConversation`
-   * held RESTRICT and the database REFUSED this delete for any channel that had
-   * ever received a message.
+   *   The inbox and summary cascades are NOT what the two explicit `deleteMany`
+   *   calls below do; they happen in the database. Before the ON DELETE
+   *   convention landed on this branch, `SocialMessage` and `SocialConversation`
+   *   held RESTRICT and the database REFUSED this delete for any channel that had
+   *   ever received a message.
+   * @param id - The record's id
+   * @returns Ok, or EntityNotFoundError when no channel has that id
    */
   async hardDelete(id: ChannelId): Promise<Result<void, EntityNotFoundError>> {
     // DELIBERATE soft-delete-sweep exception: the hard-delete probe must detect
@@ -442,10 +393,14 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Bulk-flag every active (non-soft-deleted) channel for a provider with
-   * `needsReauth = true`, `authFailedAt = now`, `authFailureReason = reason`.
-   * Documented exception to the per-entity markForReauth() pattern — see
-   * ChannelRepository port docs.
+   * @method bulkMarkForReauthByProvider
+   * @description Bulk-flag every active (non-soft-deleted) channel for a provider with
+   *   `needsReauth = true`, `authFailedAt = now`, `authFailureReason = reason`.
+   *   Documented exception to the per-entity markForReauth() pattern — see
+   *   ChannelRepository port docs.
+   * @param provider - The provider
+   * @param reason - The reason recorded with the change
+   * @returns How many channels were flagged, and their ids
    */
   async bulkMarkForReauthByProvider(
     provider: Provider,
@@ -470,9 +425,12 @@ export class PrismaChannelRepository implements ChannelRepository {
   }
 
   /**
-   * Bulk-soft-delete every active channel for a provider (sets deletedAt).
-   * Returns affected channelIds for audit. Destructive — tenants reconnect
-   * from scratch on next session.
+   * @method bulkSoftDeleteByProvider
+   * @description Bulk-soft-delete every active channel for a provider (sets deletedAt).
+   *   Returns affected channelIds for audit. Destructive — tenants reconnect
+   *   from scratch on next session.
+   * @param provider - The provider
+   * @returns How many channels were soft-deleted, and their ids
    */
   async bulkSoftDeleteByProvider(
     provider: Provider

@@ -10,7 +10,7 @@
  *     `ERR_PNPM_AUDIT_BAD_RESPONSE` goes to stderr), JSON that is not the report, its reason naming
  *     the first part that is wrong (no object, no `advisories` map, no `metadata`, or no
  *     `vulnerabilities` in it), or a report that names no advisory from a run that did not exit 0.
- *   The map holds the advisories at or above `--audit-level` that `auditConfig.ignoreGhsas` does not
+ *   The map holds the advisories at or above `--audit-level` that `audit.ignore` does not
  *   ignore. `metadata.vulnerabilities` counts every advisory, the ignored and the below-level ones
  *   too, so its counts never decide a verdict: only its presence marks the document as the report.
  *   This is the rule of the security audit step of `.github/workflows/ci.yml`. The module imports

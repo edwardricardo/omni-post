@@ -74,28 +74,18 @@ export class ApprovalStatus {
   }
 
   /**
+   * @method pending
    * @description Factory for PENDING status (initial state)
+   * @returns The PENDING status
    */
   static pending(): ApprovalStatus {
     return new ApprovalStatus(APPROVAL_STATUSES.PENDING);
   }
 
   /**
-   * @description Factory for APPROVED status
-   */
-  static approved(): ApprovalStatus {
-    return new ApprovalStatus(APPROVAL_STATUSES.APPROVED);
-  }
-
-  /**
-   * @description Factory for REJECTED status
-   */
-  static rejected(): ApprovalStatus {
-    return new ApprovalStatus(APPROVAL_STATUSES.REJECTED);
-  }
-
-  /**
+   * @method cancelled
    * @description Factory for CANCELLED status
+   * @returns The CANCELLED status
    */
   static cancelled(): ApprovalStatus {
     return new ApprovalStatus(APPROVAL_STATUSES.CANCELLED);
@@ -125,28 +115,36 @@ export class ApprovalStatus {
   }
 
   /**
+   * @method isPending
    * @description Returns true if the status is PENDING
+   * @returns Whether the status is PENDING
    */
   isPending(): boolean {
     return this._value === APPROVAL_STATUSES.PENDING;
   }
 
   /**
+   * @method isApproved
    * @description Returns true if the status is APPROVED
+   * @returns Whether the status is APPROVED
    */
   isApproved(): boolean {
     return this._value === APPROVAL_STATUSES.APPROVED;
   }
 
   /**
+   * @method isRejected
    * @description Returns true if the status is REJECTED
+   * @returns Whether the status is REJECTED
    */
   isRejected(): boolean {
     return this._value === APPROVAL_STATUSES.REJECTED;
   }
 
   /**
+   * @method isCancelled
    * @description Returns true if the status is CANCELLED
+   * @returns Whether the status is CANCELLED
    */
   isCancelled(): boolean {
     return this._value === APPROVAL_STATUSES.CANCELLED;
@@ -155,6 +153,7 @@ export class ApprovalStatus {
   /**
    * @method isTerminal
    * @description Returns true if no further transitions are possible.
+   * @returns Whether the status allows no further transition
    */
   isTerminal(): boolean {
     return VALID_TRANSITIONS[this._value].length === 0;
@@ -170,10 +169,20 @@ export class ApprovalStatus {
     return this._value === other._value;
   }
 
+  /**
+   * @method toString
+   * @description Returns the raw status value.
+   * @returns The status value
+   */
   toString(): string {
     return this._value;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the status as its raw value.
+   * @returns The status value
+   */
   toJSON(): string {
     return this._value;
   }

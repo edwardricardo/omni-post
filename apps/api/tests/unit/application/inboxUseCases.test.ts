@@ -6,12 +6,14 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { IngestSocialMessageUseCase } from "@core/inbox/IngestSocialMessageUseCase.js";
 import { MarkMessageReadUseCase } from "@core/inbox/MarkMessageReadUseCase.js";
 import { AccountId, ProjectId, ChannelId } from "@core/domain/value-objects/EntityId.js";
 import { SocialMessageAggregate } from "@core/domain/aggregates/SocialMessageAggregate.js";
 import { SocialMessageType } from "@core/domain/value-objects/SocialMessageType.js";
+import { SOCIAL_MESSAGE_STATUSES } from "@core/domain/value-objects/SocialMessageStatus.js";
 
 // ============================================================================
 // Mock factories
@@ -58,7 +60,7 @@ function makeEventDispatcher() {
 function makeIngestInput(overrides: Record<string, unknown> = {}) {
   return {
     accountId: AccountId.generate().value,
-    projectId: ProjectId.generate().value,
+    projectId: randomUUID(),
     channelId: ChannelId.generate().value,
     provider: "X" as const,
     providerMessageId: "ext-msg-001",
@@ -75,7 +77,7 @@ function makeIngestInput(overrides: Record<string, unknown> = {}) {
 function createTestAggregate() {
   const result = SocialMessageAggregate.create({
     accountId: AccountId.generate(),
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     channelId: ChannelId.generate(),
     provider: "X",
     providerMessageId: "ext-1",
@@ -572,16 +574,8 @@ describe("MarkMessageReadUseCase", () => {
 
     const r = await uc.execute({ messageId: aggregate.id.value });
     assert.ok(r.ok);
-    assert.equal(aggregate.isRead, true);
     expect(msgRepo.save).toHaveBeenCalledOnce();
-  });
-
-  it("dispatches SocialMessageRead event", async () => {
-    const aggregate = createTestAggregate();
-    msgRepo.findById.mockResolvedValueOnce({ ok: true, value: aggregate });
-
-    await uc.execute({ messageId: aggregate.id.value });
-    expect(dispatcher.dispatchAll).toHaveBeenCalledOnce();
+    assert.equal(msgRepo.save.mock.calls[0]?.[0].status.value, SOCIAL_MESSAGE_STATUSES.READ);
   });
 
   it("returns error for invalid messageId format", async () => {

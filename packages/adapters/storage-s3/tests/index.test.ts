@@ -167,37 +167,6 @@ describe("createS3StorageAdapter — getMediaMetadata", { concurrent: false }, (
   });
 });
 
-/* ──────────────────────────────────────────────────────────────────────
- * 5. API compatibility methods
- * ────────────────────────────────────────────────────────────────────── */
-describe("createS3StorageAdapter — API compatibility", { concurrent: false }, () => {
-  const adapter = createS3StorageAdapter(TEST_CONFIG);
-
-  it("getSignedUploadUrl delegates to generateUploadSignature", async () => {
-    // Rejected type should return INVALID_TYPE through both paths
-    const result = await adapter.getSignedUploadUrl({
-      path: "test.pdf",
-      contentType: "application/pdf",
-    });
-
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error).toBe("INVALID_TYPE");
-    }
-  });
-
-  it("getMetadata delegates to getMediaMetadata", async () => {
-    const result = await adapter.getMetadata({
-      url: "http://bucket.s3.amazonaws.com/",
-    });
-
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error).toBe("NOT_FOUND");
-    }
-  });
-});
-
 // ============================================================================
 // S3 response parsing tests (via vi.mock of AWS SDK)
 // ============================================================================
@@ -265,27 +234,6 @@ describe(
       );
       expect(result2.ok).toBe(false);
       expect(result2.error).toBe("INVALID_TYPE");
-    });
-
-    it("getSignedUploadUrl delegates correctly for invalid type", async () => {
-      const result = await adapter.getSignedUploadUrl({
-        path: "test.bmp",
-        contentType: "image/bmp",
-      });
-      expect(result.ok).toBe(false);
-      if (!result.ok) {
-        expect(result.error).toBe("INVALID_TYPE");
-      }
-    });
-
-    it("getMetadata delegates correctly for empty path", async () => {
-      const result = await adapter.getMetadata({
-        url: "http://bucket.s3.amazonaws.com/",
-      });
-      expect(result.ok).toBe(false);
-      if (!result.ok) {
-        expect(result.error).toBe("NOT_FOUND");
-      }
     });
   }
 );

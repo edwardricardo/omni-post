@@ -9,11 +9,9 @@ import { describe, it, expect, vi } from "vitest";
 import { createAppQueryClient, type QueryClientLogger } from "../src/index.js";
 
 function makeLogger(): QueryClientLogger & {
-  warn: ReturnType<typeof vi.fn>;
   error: ReturnType<typeof vi.fn>;
 } {
   return {
-    warn: vi.fn<(message: string, data?: Record<string, unknown>) => void>(),
     error: vi.fn<(message: string, error?: unknown, data?: Record<string, unknown>) => void>(),
   };
 }

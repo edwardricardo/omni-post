@@ -11,7 +11,7 @@ export { SubscriptionService } from "./SubscriptionService.js";
 export { SubscriptionPlanService, type TrialAccountView } from "./SubscriptionPlanService.js";
 export { SubscriptionManagementService } from "./SubscriptionManagementService.js";
 export { SubscriptionStatsService } from "./SubscriptionStatsService.js";
-export { BillingService, type ChangeType } from "./BillingService.js";
+export { BillingService } from "./BillingService.js";
 export { TrialManagementService } from "./TrialManagementService.js";
 export {
   GatewayBillingService,

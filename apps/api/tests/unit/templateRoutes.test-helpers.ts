@@ -87,17 +87,6 @@ export const mockTemplateService = {
       tags: [],
     },
   })),
-  compileTemplate: vi.fn(async () => ({
-    ok: true,
-    value: {
-      compiled: "Hello John",
-      platforms: ["x"],
-    },
-  })),
-  validateTemplate: vi.fn(async () => ({
-    ok: true,
-    value: { valid: true, errors: [] },
-  })),
   getTemplateVersions: vi.fn(async () => ({
     ok: true,
     value: [
@@ -188,6 +177,12 @@ export const mockTemplateService = {
   })),
 };
 
+/**
+ * @description Builds a Fastify instance without a logger, decorated with a route test container that holds a mocked
+ *   Prisma client, `mockTemplateService` as the TemplateService and the `templateAnalytics` module instance, and
+ *   registers `templateRoutes` on it. The instance is returned without being started.
+ * @returns The Fastify instance with the template routes registered
+ */
 export async function createTestApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
 

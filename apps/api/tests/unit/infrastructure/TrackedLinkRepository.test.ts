@@ -10,6 +10,7 @@
  */
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
+import assert from "node:assert/strict";
 import { PrismaTrackedLinkRepository } from "../../../src/infrastructure/repositories/PrismaTrackedLinkRepository.js";
 import { TrackedLink, TrackedLinkId, ProjectId, LinkClick } from "@core/domain/index.js";
 
@@ -164,13 +165,12 @@ describe("PrismaTrackedLinkRepository", () => {
     });
 
     it("updates clicks and isActive on update", async () => {
-      prisma.trackedLink.findUnique.mockImplementation(async () => baseRow());
+      // A non-zero count tells the loaded value apart from the zero a new link starts with.
+      prisma.trackedLink.findUnique.mockImplementation(async () => ({ ...baseRow(), clicks: 2 }));
+      const loaded = await repo.findById(TrackedLinkId.fromStringUnsafe(LINK_ID));
+      assert.ok(loaded.ok);
 
-      const link = buildTestLink();
-      link.recordClick();
-      link.recordClick();
-
-      await repo.save(link);
+      await repo.save(loaded.value);
 
       const callRecord = prisma.trackedLink.update.mock.calls[0];
       const args = callRecord?.[0] as { data: { clicks: number; isActive: boolean } } | undefined;
@@ -246,55 +246,6 @@ describe("PrismaTrackedLinkRepository", () => {
 
       expect(result.ok).toBeFalsy();
       expect(result.error.message).toMatch(/TrackedLink/);
-    });
-  });
-
-  // ── findByProjectId ─────────────────────────────────────────────────────────
-
-  describe("findByProjectId", () => {
-    it("returns all links for a project", async () => {
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      const links = await repo.findByProjectId(projectId);
-
-      expect(links.length).toBe(1);
-      expect(links[0]?.originalUrl).toBe("https://example.com/page1");
-      expect(prisma.trackedLink.findMany.mock.calls.length).toBe(1);
-    });
-
-    it("filters by projectId in the where clause", async () => {
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      await repo.findByProjectId(projectId);
-
-      const callRecord = prisma.trackedLink.findMany.mock.calls[0];
-      const args = callRecord?.[0] as
-        { where: { projectId: string; isActive?: boolean } } | undefined;
-      expect(args?.where.projectId).toBe(PROJECT_ID);
-    });
-
-    it("adds isActive: true filter when activeOnly option is set", async () => {
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      await repo.findByProjectId(projectId, { activeOnly: true });
-
-      const callRecord = prisma.trackedLink.findMany.mock.calls[0];
-      const args = callRecord?.[0] as
-        { where: { projectId: string; isActive?: boolean } } | undefined;
-      expect(args?.where.isActive).toBe(true);
-    });
-
-    it("does not include isActive filter when activeOnly is not set", async () => {
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      await repo.findByProjectId(projectId);
-
-      const callRecord = prisma.trackedLink.findMany.mock.calls[0];
-      const args = callRecord?.[0] as { where: Record<string, unknown> } | undefined;
-      expect(Object.prototype.hasOwnProperty.call(args?.where, "isActive")).toBe(false);
-    });
-
-    it("returns empty array when project has no links", async () => {
-      prisma.trackedLink.findMany.mockImplementation(async () => []);
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      const links = await repo.findByProjectId(projectId);
-      expect(links.length).toBe(0);
     });
   });
 

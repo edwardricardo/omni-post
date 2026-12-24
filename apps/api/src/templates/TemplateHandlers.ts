@@ -44,16 +44,6 @@ export class TemplateRouteHandler extends BaseRouteHandler {
     return this.crudHandler.getTemplates(req, rep);
   }
   /**
-   * @method getTemplate
-   * @description Fetches a single template by id.
-   * @param req - Fastify request
-   * @param rep - Fastify reply
-   * @returns Resolves when the reply is sent
-   */
-  async getTemplate(req: FastifyRequest, rep: FastifyReply): Promise<void> {
-    return this.crudHandler.getTemplate(req, rep);
-  }
-  /**
    * @method createTemplate
    * @description Creates a new template from the request body.
    * @param req - Fastify request
@@ -92,26 +82,6 @@ export class TemplateRouteHandler extends BaseRouteHandler {
    */
   async duplicateTemplate(req: FastifyRequest, rep: FastifyReply): Promise<void> {
     return this.crudHandler.duplicateTemplate(req, rep);
-  }
-  /**
-   * @method compileTemplate
-   * @description Compiles a template body against provided variables.
-   * @param req - Fastify request
-   * @param rep - Fastify reply
-   * @returns Resolves when the reply is sent
-   */
-  async compileTemplate(req: FastifyRequest, rep: FastifyReply): Promise<void> {
-    return this.crudHandler.compileTemplate(req, rep);
-  }
-  /**
-   * @method validateTemplate
-   * @description Validates a template body against the requested platform limits.
-   * @param req - Fastify request
-   * @param rep - Fastify reply
-   * @returns Resolves when the reply is sent
-   */
-  async validateTemplate(req: FastifyRequest, rep: FastifyReply): Promise<void> {
-    return this.crudHandler.validateTemplate(req, rep);
   }
   /**
    * @method getPlatformLimits

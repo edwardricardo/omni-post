@@ -60,54 +60,36 @@ export class SocialMessageType {
   }
 
   /**
-   * @method fromString
-   * @description Alias for create(). Creates a SocialMessageType from a string.
-   * @param value - The message type string to parse
-   * @returns Result containing SocialMessageType on success, InvalidValueError on failure
+   * @method comment
+   * @description Factory for the COMMENT type.
+   * @returns The COMMENT type
    */
-  static fromString(value: string): Result<SocialMessageType, InvalidValueError> {
-    return SocialMessageType.create(value);
-  }
-
-  /** Factory: COMMENT */
   static comment(): SocialMessageType {
     return new SocialMessageType(SOCIAL_MESSAGE_TYPES.COMMENT);
   }
 
-  /** Factory: MENTION */
-  static mention(): SocialMessageType {
-    return new SocialMessageType(SOCIAL_MESSAGE_TYPES.MENTION);
-  }
-
-  /** Factory: DIRECT_MESSAGE */
+  /**
+   * @method directMessage
+   * @description Factory for the DIRECT_MESSAGE type.
+   * @returns The DIRECT_MESSAGE type
+   */
   static directMessage(): SocialMessageType {
     return new SocialMessageType(SOCIAL_MESSAGE_TYPES.DIRECT_MESSAGE);
-  }
-
-  /** Factory: REPLY */
-  static reply(): SocialMessageType {
-    return new SocialMessageType(SOCIAL_MESSAGE_TYPES.REPLY);
   }
 
   /**
    * @method isComment
    * @description Returns true if this is a comment type.
+   * @returns Whether the type is COMMENT
    */
   isComment(): boolean {
     return this._value === SOCIAL_MESSAGE_TYPES.COMMENT;
   }
 
   /**
-   * @method isMention
-   * @description Returns true if this is a mention type.
-   */
-  isMention(): boolean {
-    return this._value === SOCIAL_MESSAGE_TYPES.MENTION;
-  }
-
-  /**
    * @method isDirectMessage
    * @description Returns true if this is a direct message type.
+   * @returns Whether the type is DIRECT_MESSAGE
    */
   isDirectMessage(): boolean {
     return this._value === SOCIAL_MESSAGE_TYPES.DIRECT_MESSAGE;
@@ -116,6 +98,7 @@ export class SocialMessageType {
   /**
    * @method isReply
    * @description Returns true if this is a reply type.
+   * @returns Whether the type is REPLY
    */
   isReply(): boolean {
     return this._value === SOCIAL_MESSAGE_TYPES.REPLY;
@@ -124,6 +107,7 @@ export class SocialMessageType {
   /**
    * @method requiresResponse
    * @description Returns true if this type typically requires a response (mention or DM).
+   * @returns Whether the type is MENTION or DIRECT_MESSAGE
    */
   requiresResponse(): boolean {
     return (
@@ -142,10 +126,20 @@ export class SocialMessageType {
     return this._value === other._value;
   }
 
+  /**
+   * @method toString
+   * @description Returns the raw type value.
+   * @returns The type value
+   */
   toString(): string {
     return this._value;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the type as its raw value.
+   * @returns The type value
+   */
   toJSON(): string {
     return this._value;
   }

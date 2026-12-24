@@ -150,7 +150,7 @@ T4-L deliberately did NOT ship them. Reasons:
 2. **Per-policy decisions.** Single-flight is right for expensive deterministic factories; SWR is right for caches where stale-by-N-seconds is acceptable; XFetch is right for very-hot keys with predictable-cost regeneration. One global policy fits none of these.
 3. **The cost of waiting is bounded.** Factory functions today are mostly DB lookups (~10ms) or HTTP fetches (~100ms). A small thundering herd lasts under a second; the cache is then warm. The real concern is the dozenth pod pile-on after a TTL expiry — and we'd see that in metrics first.
 
-Until stampede protection is added (the row CACHE-STAMPEDE-PROTECTION of `docs/product/plan/parking.md`), concurrent misses of one key each run the factory. When it is added, the port surface stays the same — stampede protection is a property of the adapter, not the contract.
+Until stampede protection is added, which waits for a measure of hot-key contention (reason 1 above), concurrent misses of one key each run the factory. When it is added, the port surface stays the same — stampede protection is a property of the adapter, not the contract.
 
 ---
 

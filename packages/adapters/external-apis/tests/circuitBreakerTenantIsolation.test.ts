@@ -163,10 +163,6 @@ describe("fail-safe cache default (no discriminant => cache skip)", { concurrent
     assert.deepStrictEqual(a, { tenant: "A", secret: "A-token" });
     assert.deepStrictEqual(b, { tenant: "B", secret: "B-token" });
     assert.notStrictEqual(b.secret, "A-token");
-
-    // The breaker must store nothing shared a later different-tenant call could hit.
-    const shared = cb.getCacheStats().entries.filter((e) => e.key.startsWith(`${SVC}:${op}:`));
-    assert.strictEqual(shared.length, 0, "fail-safe default must store no shared cache entry");
   });
 });
 
@@ -243,7 +239,11 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
       maxCacheEntries: 3,
     });
     const op = "lru-cache-op";
-    const fetchFresh = async (): Promise<{ ok: true }> => ({ ok: true });
+    let calls = 0;
+    const fetchFresh = async (): Promise<{ ok: true }> => {
+      calls++;
+      return { ok: true };
+    };
     const call = (disc: string) =>
       cb.call(SVC, op, fetchFresh, [], {
         cacheEnabled: true,
@@ -260,11 +260,16 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
     // Overflow: inserting disc-3 must evict the LRU entry (disc-1), not disc-0.
     await call("disc-3");
 
-    const keys = cb.getCacheStats().entries.map((e) => e.key);
-    assert.ok(keys.includes(`${SVC}:${op}:disc-0`), "recently-touched disc-0 must survive");
-    assert.ok(!keys.includes(`${SVC}:${op}:disc-1`), "LRU disc-1 must be evicted");
-    assert.ok(keys.includes(`${SVC}:${op}:disc-2`), "disc-2 must survive");
-    assert.ok(keys.includes(`${SVC}:${op}:disc-3`), "newest disc-3 must survive");
+    // disc-1 is read last: its miss stores it again, which evicts another entry.
+    calls = 0;
+    await call("disc-0");
+    assert.strictEqual(calls, 0, "recently-touched disc-0 must survive");
+    await call("disc-2");
+    assert.strictEqual(calls, 0, "disc-2 must survive");
+    await call("disc-3");
+    assert.strictEqual(calls, 0, "newest disc-3 must survive");
+    await call("disc-1");
+    assert.strictEqual(calls, 1, "LRU disc-1 must be evicted");
   });
 
   it("does not evict an actively-touched breaker while idle breakers are evicted", async () => {

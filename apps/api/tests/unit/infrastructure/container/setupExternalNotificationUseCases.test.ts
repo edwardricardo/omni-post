@@ -44,7 +44,6 @@ describe("setupExternalNotificationUseCases", () => {
     // Core tokens this setup must register
     expect(registered).toContain(TOKENS.ExternalNotificationConfigRepository);
     expect(registered).toContain(TOKENS.ExternalNotifierPort);
-    expect(registered).toContain(TOKENS.ExternalNotificationDispatcher);
     expect(registered).toContain(TOKENS.ConfigureExternalNotificationUseCase);
     expect(registered).toContain(TOKENS.ListExternalNotificationsQuery);
     expect(registered).toContain(TOKENS.DeleteExternalNotificationUseCase);

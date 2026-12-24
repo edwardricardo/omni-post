@@ -4,7 +4,7 @@
  *   against a REAL Postgres, a REAL Redis and a REAL BullMQ queue, and booted
  *   through the REAL production composition: every manager here is a
  *   `SagaIntegration` built the way the API bootstrap builds it — a base client
- *   extended with `tenantGuardExtension`, a real `CQRSBusImpl` carrying the real
+ *   extended with `tenantGuardWithGucBindingExtension`, a real `CQRSBusImpl` carrying the real
  *   post command handlers, the real queue adapter, and the real post-publishing
  *   saga definition. The wrapper owns the ORDER in which definitions are
  *   registered and the manager initializes, and that order is itself under test:
@@ -57,7 +57,7 @@ import { Redis } from "ioredis";
 import pino from "pino";
 import { Queue, Worker, type Job } from "bullmq";
 import { type PrismaClient } from "@infra/prisma";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import { createGate, until, untilValue } from "@packages/vitest-shared/determinism";
 import { createBullMQQueueAdapter, type BullMQQueueAdapter } from "@adapters/queue-bullmq";
@@ -775,7 +775,7 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
   before(async () => {
     base = createSeedPrismaClient();
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     // The boot load spans every tenant by design, so a non-terminal row left

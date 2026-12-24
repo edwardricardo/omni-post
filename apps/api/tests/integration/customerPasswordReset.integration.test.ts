@@ -2,7 +2,7 @@
  * @file customerPasswordReset.integration.test.ts
  * @description MERGE-BLOCKING integration proof for the customer password-reset pair,
  *   driven over HTTP (`app.inject`) against a REAL database through a guarded Prisma
- *   client built exactly as production builds it (`base.$extends(tenantGuardExtension(...))`).
+ *   client built exactly as production builds it (`base.$extends(tenantGuardWithGucBindingExtension(...))`).
  *
  *   Four properties are proven here and cannot be proven anywhere else:
  *
@@ -33,10 +33,8 @@ import { randomUUID } from "node:crypto";
 import argon2 from "argon2";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
-import {
-  tenantGuardExtension,
-  type TenantContextProvider,
-} from "@infra/prisma/extensions/tenantGuard.js";
+import type { TenantContextProvider } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { ok } from "@shared/types";
 import { InMemoryCacheAdapter } from "@adapters/cache-redis";
 import { RegisterCustomerUseCase } from "@core/customer-auth/RegisterCustomerUseCase.js";
@@ -118,9 +116,10 @@ describe("Customer password reset — persisted outcomes through the guarded cli
   const sentEmails: CapturedEmail[] = [];
 
   /**
-   * Records the exact branch on which the guard is about to throw
-   * `TenantContextMissingError` — no system context AND no tenant context on an
-   * enrolled model. Observed at the PROVIDER rather than by stacking a second
+   * Records every reach with no system context AND no tenant context: the branch
+   * on which the guard is about to throw `TenantContextMissingError` on an enrolled
+   * model, and the one on which the GUC binding is about to run an operation on any
+   * other model with no scope. Observed at the PROVIDER rather than by stacking a second
    * extension, so extension composition order cannot silently change what this
    * probe sees. The two context readers are the real ambient ones.
    */
@@ -215,7 +214,9 @@ describe("Customer password reset — persisted outcomes through the guarded cli
       createdOwnerRole = true;
     }
 
-    guarded = base.$extends(tenantGuardExtension(observingProvider)) as unknown as PrismaClient;
+    guarded = base.$extends(
+      tenantGuardWithGucBindingExtension(base, observingProvider)
+    ) as unknown as PrismaClient;
 
     const customerUserRepo = new PrismaCustomerUserRepository(guarded);
     const unitOfWork = new PrismaUnitOfWork(guarded, ambientTenantContextProvider);

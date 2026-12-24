@@ -132,10 +132,6 @@ DELETE /api/projects/:projectId/templates/:templateId
 // Duplicate template
 POST /api/projects/:projectId/templates/:templateId/duplicate
 Body: { name? }
-
-// Compile template with context
-POST /api/projects/:projectId/templates/:templateId/compile
-Body: { context: Record<string, unknown>, abTestConfig? }
 ```
 
 ### Version Control
@@ -467,25 +463,6 @@ const canEditTemplate = async (userId: string, templateId: string) => {
 Template analytics and usage tracking are not built. The analytics route (`GET /projects/:projectId/templates/analytics`), the usage route (`POST /projects/:projectId/templates/:templateId/usage`) and the results route of an A/B test (`GET /projects/:projectId/templates/ab-tests/:testId/results`) answer 501 (`apps/api/src/templates/templateAnalytics.ts`), and no table stores usage events. The activity panel of the templates page shows hand-written rows, not measured ones.
 
 ## Migration Guide
-
-### From Legacy Template System
-
-```sql
--- Migrate existing ContentTemplate to new Template schema
-INSERT INTO "Template" (
-  id, "projectId", "accountId", name, description, category,
-  content, platforms, tags, "createdAt", "updatedAt"
-)
-SELECT
-  id, "projectId", "accountId", name, description,
-  COALESCE(category, 'general'),
-  (content->>'text')::text,
-  ARRAY['twitter'], -- Default platform
-  tags,
-  "createdAt", "updatedAt"
-FROM "ContentTemplate"
-WHERE "deletedAt" IS NULL;
-```
 
 ### Component Migration
 

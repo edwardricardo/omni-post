@@ -21,7 +21,6 @@ import {
   CreateAssetTagUseCase,
   ListAssetTagsQuery,
   CreateAssetFolderUseCase,
-  ImportFromGoogleDriveUseCase,
 } from "@core/assets/index.js";
 
 /**
@@ -40,7 +39,6 @@ export function setupAssetUseCases(container: Container): void {
   const assetTagRepo = new PrismaAssetTagRepository(prisma);
   const assetFolderRepo = new PrismaAssetFolderRepository(prisma);
 
-  container.registerInstance(TOKENS.MediaAssetRepository, mediaAssetRepo);
   container.registerInstance(TOKENS.AssetTagRepository, assetTagRepo);
   container.registerInstance(TOKENS.AssetFolderRepository, assetFolderRepo);
 
@@ -72,9 +70,5 @@ export function setupAssetUseCases(container: Container): void {
   container.registerInstance(
     TOKENS.CreateAssetFolderUseCase,
     new CreateAssetFolderUseCase(assetFolderRepo, resolveUoW())
-  );
-  container.registerInstance(
-    TOKENS.ImportFromGoogleDriveUseCase,
-    new ImportFromGoogleDriveUseCase(mediaAssetRepo, resolveUoW())
   );
 }

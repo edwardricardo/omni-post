@@ -9,28 +9,26 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   PostAggregate,
   type CreatePostAggregateInput,
   type PostAggregateState,
   PostId,
-  ProjectId,
   ContentId,
   Content,
   PublishStatus,
   MediaAttachment,
-  PUBLISH_STATUS,
   PostCreated,
   PostScheduled,
   PostContentUpdated,
   PostPublished,
-  PostPublishingFailed,
-  PostCancelled,
   PostMediaAdded,
   InMemoryEventDispatcher,
   type DomainEvent,
   type DomainEventHandler,
 } from "@core/domain/index.js";
+import { ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
 describe("Domain Aggregates & Events", () => {
@@ -39,7 +37,7 @@ describe("Domain Aggregates & Events", () => {
   });
 
   describe("PostAggregate", () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
 
     describe("Creation", () => {
       it("should create a new post aggregate", () => {
@@ -313,78 +311,6 @@ describe("Domain Aggregates & Events", () => {
           expect(events[2].eventType).toBe("PostPublished");
         }
       });
-
-      it("should handle publishing failure", () => {
-        const result = PostAggregate.create({
-          projectId,
-          body: "Test",
-        });
-
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          post.schedule(new Date(Date.now() + 60 * 60 * 1000));
-          post.startPublishing(["X"]);
-          post.clearDomainEvents();
-
-          const failResult = post.markAsFailed("API Error", ["X"], true);
-          expect(failResult.ok).toBeTruthy();
-          expect(post.isFailed).toBeTruthy();
-          expect(post.isEditable).toBeTruthy();
-
-          const events = post.domainEvents;
-          expect(events.length).toBe(1);
-
-          const event = events[0] as PostPublishingFailed;
-          expect(event.eventType).toBe("PostPublishingFailed");
-          expect(event.error).toBe("API Error");
-          expect(event.failedProviders).toEqual(["X"]);
-          expect(event.retryable).toBe(true);
-        }
-      });
-
-      it("should cancel and raise event", () => {
-        const result = PostAggregate.create({
-          projectId,
-          body: "Test",
-        });
-
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          post.schedule(new Date(Date.now() + 60 * 60 * 1000));
-          post.clearDomainEvents();
-
-          const cancelResult = post.cancel("User requested");
-          expect(cancelResult.ok).toBeTruthy();
-
-          const events = post.domainEvents;
-          expect(events.length).toBe(1);
-
-          const event = events[0] as PostCancelled;
-          expect(event.eventType).toBe("PostCancelled");
-          expect(event.previousStatus).toBe(PUBLISH_STATUS.SCHEDULED);
-          expect(event.reason).toBe("User requested");
-        }
-      });
-
-      it("should raise PostCancelled from draft status", () => {
-        const result = PostAggregate.create({ projectId, body: "Draft cancel" });
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          post.clearDomainEvents();
-
-          const cancelResult = post.cancel("testing");
-          expect(cancelResult.ok).toBeTruthy();
-
-          const events = post.domainEvents;
-          expect(events.length >= 1).toBeTruthy();
-          expect(events[events.length - 1].eventType).toBe("PostCancelled");
-          const event = events[events.length - 1] as PostCancelled;
-          expect(event.previousStatus).toBe(PUBLISH_STATUS.DRAFT);
-        }
-      });
     });
 
     describe("Media Management", () => {
@@ -506,34 +432,15 @@ describe("Domain Aggregates & Events", () => {
           expect(typeof json.version).toBe("number");
         }
       });
-
-      it("isReadyForPublishing should return false for draft post", () => {
-        const result = PostAggregate.create({ projectId, body: "Not ready" });
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          expect(result.value.isReadyForPublishing()).toBe(false);
-        }
-      });
-
-      it("isReadyForPublishing should return true for scheduled post with past time (via reconstitute)", () => {
-        // reconstitute() is used in repository mappers — test the aggregate behavior
-        const result = PostAggregate.create({ projectId, body: "Ready" });
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          // A draft post cannot be ready for publishing
-          expect(post.isReadyForPublishing()).toBe(false);
-          // Once scheduled with a future time, it will be ready only after time passes
-          // This is covered by the ScheduledTime.hasPassed() logic
-        }
-      });
     });
 
     describe("Persisted state, serialization and the content update event", () => {
       const POST_ID = "c0000000-0000-4000-8000-000000000101";
       const PROJECT_ID = "b0000000-0000-4000-8000-000000000101";
-      const FIRST_VERSION_ID = "d0000000-0000-4000-8000-000000000101";
-      const SECOND_VERSION_ID = "d0000000-0000-4000-8000-000000000102";
+      const FIRST_VERSION = ContentId.generate();
+      const SECOND_VERSION = ContentId.generate();
+      const FIRST_VERSION_ID = FIRST_VERSION.value;
+      const SECOND_VERSION_ID = SECOND_VERSION.value;
 
       function makePersistedState(overrides: Partial<PostAggregateState> = {}): PostAggregateState {
         return {
@@ -593,9 +500,7 @@ describe("Domain Aggregates & Events", () => {
 
       it("emits PostContentUpdated with the version id it minted, in the bytes its v1 schema accepts", () => {
         const post = makeDraft();
-        vi.spyOn(ContentId, "generate").mockReturnValue(
-          ContentId.fromStringUnsafe(FIRST_VERSION_ID)
-        );
+        vi.spyOn(ContentId, "generate").mockReturnValue(FIRST_VERSION);
 
         post.updateContent({ body: "Updated" });
 
@@ -614,8 +519,8 @@ describe("Domain Aggregates & Events", () => {
       it("mints a fresh content version id for each content update", () => {
         const post = makeDraft();
         vi.spyOn(ContentId, "generate")
-          .mockReturnValueOnce(ContentId.fromStringUnsafe(FIRST_VERSION_ID))
-          .mockReturnValueOnce(ContentId.fromStringUnsafe(SECOND_VERSION_ID));
+          .mockReturnValueOnce(FIRST_VERSION)
+          .mockReturnValueOnce(SECOND_VERSION);
 
         post.updateContent({ body: "Second" });
         post.updateContent({ body: "Third" });
@@ -646,27 +551,6 @@ describe("Domain Aggregates & Events", () => {
         }
       });
     });
-
-    describe("Event Clearing", () => {
-      it("should clear events after dispatch", () => {
-        const result = PostAggregate.create({
-          projectId,
-          body: "Test",
-        });
-
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          expect(post.hasUncommittedEvents()).toBeTruthy();
-          expect(post.uncommittedEventCount).toBe(1);
-
-          post.clearDomainEvents();
-
-          expect(post.hasUncommittedEvents()).toBeFalsy();
-          expect(post.uncommittedEventCount).toBe(0);
-        }
-      });
-    });
   });
 
   describe("Event Dispatcher", () => {
@@ -683,7 +567,7 @@ describe("Domain Aggregates & Events", () => {
       dispatcher.register("PostCreated", handler);
 
       const result = PostAggregate.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         body: "Test",
       });
 
@@ -714,7 +598,7 @@ describe("Domain Aggregates & Events", () => {
       });
 
       const result = PostAggregate.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         body: "Test",
       });
 

@@ -6,11 +6,9 @@
  * Tests cover:
  * - Post ID retrieval
  * - Posts with content/media
- * - Posts with analytics
  * - Project lookup
  * - Account projects
  * - Post counting
- * - Published posts filtering
  *
  * Run with: pnpm --filter @apps/api exec node --conditions development --import tsx --test
  *   tests/integration/repositories/ProjectRepository.integration.test.ts
@@ -257,48 +255,6 @@ describe("ProjectRepository - getPostsWithContent", () => {
 });
 
 // ========================================
-// TESTS: getPostsWithAnalytics
-// ========================================
-
-describe("ProjectRepository - getPostsWithAnalytics", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("returns posts with analytics data", async () => {
-    const repo = new PrismaProjectQueryRepository(prisma);
-    const posts = await repo.getPostsWithAnalytics(testProjectId);
-
-    assert.ok(Array.isArray(posts));
-    assert.equal(posts.length, 5);
-
-    // Verify published posts have analytics
-    const publishedPosts = posts.filter((p) => p.publishedAt !== null);
-    publishedPosts.forEach((post) => {
-      assert.ok(Array.isArray(post.analytics));
-      assert.ok(post.analytics.length > 0);
-    });
-  });
-
-  it("includes draft posts even without analytics", async () => {
-    const repo = new PrismaProjectQueryRepository(prisma);
-    const posts = await repo.getPostsWithAnalytics(testProjectId);
-
-    const draftPosts = posts.filter((p) => p.publishedAt === null);
-    assert.equal(draftPosts.length, 2);
-
-    draftPosts.forEach((post) => {
-      assert.ok(Array.isArray(post.analytics));
-      // Draft posts won't have analytics, so array should be empty
-    });
-  });
-});
-
-// ========================================
 // TESTS: findById
 // ========================================
 
@@ -425,65 +381,5 @@ describe("ProjectRepository - countPosts", () => {
     assert.equal(count, 0);
 
     await prisma.project.delete({ where: { id: emptyProject.id } });
-  });
-});
-
-// ========================================
-// TESTS: getPublishedPosts
-// ========================================
-
-describe("ProjectRepository - getPublishedPosts", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("returns only published posts", async () => {
-    const repo = new PrismaProjectQueryRepository(prisma);
-    const posts = await repo.getPublishedPosts(testProjectId);
-
-    assert.ok(Array.isArray(posts));
-    assert.equal(posts.length, 3);
-
-    posts.forEach((post) => {
-      assert.ok(post.publishedAt !== null);
-      assert.equal(post.status, "PUBLISHED");
-    });
-  });
-
-  it("includes content and media", async () => {
-    const repo = new PrismaProjectQueryRepository(prisma);
-    const posts = await repo.getPublishedPosts(testProjectId);
-
-    posts.forEach((post) => {
-      assert.ok(Array.isArray(post.contents));
-      assert.ok(post.contents.length > 0);
-      assert.ok(Array.isArray(post.media));
-      assert.ok(post.media.length > 0);
-    });
-  });
-
-  it("orders by publishedAt desc by default", async () => {
-    const repo = new PrismaProjectQueryRepository(prisma);
-    const posts = await repo.getPublishedPosts(testProjectId);
-
-    // Verify descending order by publishedAt
-    for (let i = 0; i < posts.length - 1; i++) {
-      const current = posts[i]!.publishedAt;
-      const next = posts[i + 1]!.publishedAt;
-      if (current && next) {
-        assert.ok(current.getTime() >= next.getTime());
-      }
-    }
-  });
-
-  it("respects pagination options", async () => {
-    const repo = new PrismaProjectQueryRepository(prisma);
-    const posts = await repo.getPublishedPosts(testProjectId, { take: 2 });
-
-    assert.equal(posts.length, 2);
   });
 });

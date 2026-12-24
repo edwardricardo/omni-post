@@ -61,38 +61,16 @@ export class ApprovalRequestCreated extends BaseDomainEvent {
     super(version);
   }
 
+  /**
+   * @method toPayload
+   * @description Serialises the request, its post and its submitter.
+   * @returns Primitive-only payload for the outbox
+   */
   toPayload(): Record<string, unknown> {
     return {
       approvalRequestId: this.aggregateId,
       postId: this.postId,
       submitterId: this.submitterId,
-    };
-  }
-}
-
-/**
- * Event raised when a review is added to an approval request
- */
-export class ApprovalReviewAdded extends BaseDomainEvent {
-  readonly eventType = "ApprovalReviewAdded";
-  readonly aggregateType = "ApprovalRequest";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly reviewerId: string,
-    readonly decision: string,
-    readonly level: number = 1,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      approvalRequestId: this.aggregateId,
-      reviewerId: this.reviewerId,
-      decision: this.decision,
-      level: this.level,
     };
   }
 }
@@ -113,6 +91,11 @@ export class ApprovalLevelAdvanced extends BaseDomainEvent {
     super(version);
   }
 
+  /**
+   * @method toPayload
+   * @description Serialises the level the request left and the level it reached.
+   * @returns Primitive-only payload for the outbox
+   */
   toPayload(): Record<string, unknown> {
     return {
       approvalRequestId: this.aggregateId,
@@ -138,6 +121,11 @@ export class ApprovalRequestResolved extends BaseDomainEvent {
     super(version);
   }
 
+  /**
+   * @method toPayload
+   * @description Serialises the request, its post and how it was resolved.
+   * @returns Primitive-only payload for the outbox
+   */
   toPayload(): Record<string, unknown> {
     return {
       approvalRequestId: this.aggregateId,
@@ -162,6 +150,11 @@ export class ApprovalRequestCancelled extends BaseDomainEvent {
     super(version);
   }
 
+  /**
+   * @method toPayload
+   * @description Serialises the cancelled request and its post.
+   * @returns Primitive-only payload for the outbox
+   */
   toPayload(): Record<string, unknown> {
     return {
       approvalRequestId: this.aggregateId,
@@ -274,16 +267,6 @@ export class ApprovalRequestAggregate extends AggregateRoot<ApprovalRequestId> {
    */
   get submitterId(): string | null {
     return this._submitterId;
-  }
-
-  /** @description Current approval status */
-  get status(): ApprovalStatus {
-    return this._status;
-  }
-
-  /** @description Optional comment from the submitter */
-  get comment(): string | undefined {
-    return this._comment;
   }
 
   /** @description All reviews collected so far */
@@ -431,10 +414,6 @@ export class ApprovalRequestAggregate extends AggregateRoot<ApprovalRequestId> {
     this._reviews.push(review);
     this.markUpdated();
 
-    this.addDomainEvent(
-      new ApprovalReviewAdded(this._id.value, reviewerId, decision.value, this._currentLevel)
-    );
-
     // Rejection at any level terminates the request immediately
     if (decision.isRejection()) {
       const transitionResult = this._status.transitionTo(APPROVAL_STATUSES.REJECTED);
@@ -494,6 +473,11 @@ export class ApprovalRequestAggregate extends AggregateRoot<ApprovalRequestId> {
     return ok(undefined);
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the request to primitives: status, levels, reviews and dates.
+   * @returns Plain object of the request's state
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),

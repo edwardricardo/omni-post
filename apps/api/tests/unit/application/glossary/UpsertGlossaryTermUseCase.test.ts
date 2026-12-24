@@ -37,7 +37,6 @@ function makeEntry(overrides: Partial<GlossaryEntry> = {}): GlossaryEntry {
 function makeRepo() {
   return {
     upsert: vi.fn().mockResolvedValue(ok(makeEntry())),
-    findById: vi.fn(),
     delete: vi.fn(),
     listByAccountLocale: vi.fn(),
     updateEmbedding: vi.fn().mockResolvedValue(ok(undefined)),

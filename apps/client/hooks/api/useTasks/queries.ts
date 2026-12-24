@@ -7,7 +7,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { fetchTask, fetchTasks } from "./api";
+import { fetchTasks } from "./api";
 
 /**
  * @hook useTasks
@@ -26,21 +26,5 @@ export function useTasks(params: {
     queryFn: () => fetchTasks(params),
     staleTime: 30_000,
     enabled: !!params.accountId,
-  });
-}
-
-/**
- * @hook useTask
- * @description Fetches a single task by ID.
- * @param taskId - The task to fetch
- * @param accountId - The account the task belongs to
- * @returns TanStack Query result with task data
- */
-export function useTask(taskId: string, accountId: string) {
-  return useQuery({
-    queryKey: ["tasks", taskId],
-    queryFn: () => fetchTask(taskId, accountId),
-    staleTime: 30_000,
-    enabled: !!taskId && !!accountId,
   });
 }

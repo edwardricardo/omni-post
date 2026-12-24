@@ -207,7 +207,6 @@ function adminAuthVerifyingWith(
 const NO_ROLES: RoleRepository = {
   findByName: async () => null,
   findPermissionNamesByName: async () => [],
-  findInfoByName: async () => null,
   findAllActiveInfo: async () => [],
 };
 

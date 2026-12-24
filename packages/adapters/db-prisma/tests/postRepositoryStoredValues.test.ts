@@ -1,11 +1,10 @@
 /**
  * @file postRepositoryStoredValues.test.ts
- * @description Pins how the post repository and the post aggregate mapper read and write the
- *              values Postgres constrains: a stored content locale outside CONTENT_LOCALES fails
- *              the read with the InvalidValueError that names the PostContent row and the value
- *              (logged, then DATABASE_ERROR, where the repository answers a Result), and a media
- *              kind is written as the lowercase `MediaKind` value the column holds. Tier 0: a
- *              mocked PrismaClient shaped as Postgres answers each query, no database.
+ * @description Pins how the post repository and the post aggregate mapper read the content locale
+ *              Postgres constrains: a stored one outside CONTENT_LOCALES fails the read with the
+ *              InvalidValueError that names the PostContent row and the value (logged, then
+ *              DATABASE_ERROR, where the repository answers a Result). Tier 0: a mocked
+ *              PrismaClient shaped as Postgres answers each query, no database.
  * @layer infrastructure
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -28,8 +27,6 @@ vi.mock("@observability/logger", () => ({
 const NOW = new Date("2026-09-01T12:00:00Z");
 const CONTENT_ID = "pc-1";
 const FR_MESSAGE = `PostContent ${CONTENT_ID} holds locale "fr", which is not a content locale (en, es)`;
-
-const PASS_THROUGH = { fire: (operation: () => Promise<unknown>) => operation() };
 
 /**
  * @description A PostContent row as Postgres returns it.
@@ -87,8 +84,6 @@ function clientReading(row: ReturnType<typeof postRow>) {
   return {
     post: {
       findUnique: vi.fn(async () => row),
-      findMany: vi.fn(async () => [row]),
-      count: vi.fn(async () => 1),
     },
     $transaction: vi.fn(async (fn: (tx: typeof parentTx) => Promise<unknown>) => fn(parentTx)),
   } as unknown as PrismaClient;
@@ -100,7 +95,7 @@ describe("PostRepository — a stored content locale", () => {
   });
 
   it("getPostById reads a post in es with its locale", async () => {
-    const repository = createPostRepository(PASS_THROUGH, clientReading(postRow("es")));
+    const repository = createPostRepository(clientReading(postRow("es")));
 
     const result = await repository.getPostById("post-1");
 
@@ -110,7 +105,7 @@ describe("PostRepository — a stored content locale", () => {
   });
 
   it("getPostById answers DATABASE_ERROR for a post in fr, logging the error that names the row", async () => {
-    const repository = createPostRepository(PASS_THROUGH, clientReading(postRow("fr")));
+    const repository = createPostRepository(clientReading(postRow("fr")));
 
     const result = await repository.getPostById("post-1");
 
@@ -120,101 +115,6 @@ describe("PostRepository — a stored content locale", () => {
     expect(message).toBe("getPostById error");
     expect(context.err).toBeInstanceOf(InvalidValueError);
     expect(context.err).toMatchObject({ field: "locale", value: "fr", message: FR_MESSAGE });
-  });
-
-  it("listPosts answers DATABASE_ERROR when a listed post is in fr, logging the error that names the row", async () => {
-    const repository = createPostRepository(PASS_THROUGH, clientReading(postRow("fr")));
-
-    const result = await repository.listPosts({ limit: 10, offset: 0 });
-
-    expect(result).toEqual({ ok: false, error: "DATABASE_ERROR" });
-    expect(loggerError).toHaveBeenCalledTimes(1);
-    const [context, message] = loggerError.mock.calls[0] as [{ err: unknown }, string];
-    expect(message).toBe("listPosts error");
-    expect(context.err).toMatchObject({ field: "locale", value: "fr", message: FR_MESSAGE });
-  });
-});
-
-describe("PostRepository — media rows", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("createPost writes each media kind as the lowercase MediaKind value and returns the post in its locale", async () => {
-    const postMediaCreate = vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
-      id: "m-1",
-      width: null,
-      height: null,
-      durationMs: null,
-      alt: null,
-      ...data,
-    }));
-    const tx = {
-      project: { findFirst: vi.fn(async () => ({ accountId: "acc-1" })) },
-      post: {
-        create: vi.fn(async () => ({
-          id: "post-1",
-          projectId: "proj-1",
-          accountId: "acc-1",
-          scheduledAt: null,
-        })),
-      },
-      postContent: { create: vi.fn(async () => contentRow("es")) },
-      postMedia: { create: postMediaCreate },
-    };
-    const client = {
-      $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
-    } as unknown as PrismaClient;
-    const repository = createPostRepository(PASS_THROUGH, client);
-
-    const result = await repository.createPost({
-      projectId: "proj-1",
-      locale: "es",
-      body: "post body",
-      media: [{ id: "m-1", type: "image", url: "https://cdn.example.com/a.jpg", w: 1080 }],
-    });
-
-    expect(postMediaCreate).toHaveBeenCalledWith({
-      data: {
-        postId: "post-1",
-        accountId: "acc-1",
-        url: "https://cdn.example.com/a.jpg",
-        type: "image",
-        width: 1080,
-      },
-    });
-    assert.ok(result.ok);
-    expect(result.value.locale).toBe("es");
-    expect(result.value.media).toEqual([
-      { id: "m-1", type: "image", url: "https://cdn.example.com/a.jpg", w: 1080 },
-    ]);
-  });
-
-  it("addMediaToPost writes the media kind as the lowercase MediaKind value", async () => {
-    const postMediaCreate = vi.fn(async () => ({}));
-    const client = {
-      post: { findUnique: vi.fn(async () => ({ id: "post-1", accountId: "acc-1" })) },
-      postMedia: { create: postMediaCreate },
-    } as unknown as PrismaClient;
-    const repository = createPostRepository(PASS_THROUGH, client);
-
-    const result = await repository.addMediaToPost("post-1", {
-      id: "m-2",
-      type: "video",
-      url: "https://cdn.example.com/b.mp4",
-      durationMs: 4000,
-    });
-
-    expect(result).toEqual({ ok: true, value: undefined });
-    expect(postMediaCreate).toHaveBeenCalledWith({
-      data: {
-        postId: "post-1",
-        accountId: "acc-1",
-        url: "https://cdn.example.com/b.mp4",
-        type: "video",
-        durationMs: 4000,
-      },
-    });
   });
 });
 

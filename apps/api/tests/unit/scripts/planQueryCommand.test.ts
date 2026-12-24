@@ -52,7 +52,6 @@ const FILES = {
   areas: "docs/product/plan/areas.md",
   crossCutting: "docs/product/plan/cross-cutting.md",
   offTheMap: "docs/product/plan/off-the-map.md",
-  parking: "docs/product/plan/parking.md",
 } as const;
 type FileKey = keyof typeof FILES;
 
@@ -120,7 +119,6 @@ const CROSS_CUTTING_TEXT = [
 
 const OFF_THE_MAP_TEXT =
   "# Off the map\n\n## Deletion candidates\n\n- **STOR-1** (SMELL-525): Delete it.\n";
-const PARKING_TEXT = "# Parking\n\nIdeas with no slice.\n\n- An idea with no id.\n";
 
 let root = "";
 
@@ -131,7 +129,6 @@ const makeTree = (overrides: Partial<Record<FileKey, string>> = {}): void => {
     areas: AREAS_TEXT,
     crossCutting: CROSS_CUTTING_TEXT,
     offTheMap: OFF_THE_MAP_TEXT,
-    parking: PARKING_TEXT,
     ...overrides,
   };
   for (const key of Object.keys(FILES) as FileKey[]) {
@@ -427,7 +424,7 @@ describe("plan-query", () => {
         stderr: [
           `plan-query: 2 records carry the id "DUP-1" (${FILES.chain}:18, ${FILES.crossCutting}:5); ` +
             "show one by its location, <file>:<line>, the file one of plan, chain, areas, " +
-            "cross-cutting, off-the-map and parking",
+            "cross-cutting and off-the-map",
         ],
       });
     });
@@ -592,30 +589,30 @@ describe("plan-query", () => {
 
       expect(outcome).toMatchObject({ exitCode: 0, stderr: [] });
       expect(outcome.stdout).toEqual([
-        "plan-query: 60 lines read in 6 files, every line outside fenced code classified",
+        "plan-query: 54 lines read in 5 files, every line outside fenced code classified",
       ]);
     });
 
     it("exits 1 and names file:line when check finds an unclassified line", () => {
-      makeTree({ parking: "# Parking\n\nIdeas with no slice.\n   an indented line.\n" });
+      makeTree({ offTheMap: "# Off the map\n\nIdeas with no slice.\n   an indented line.\n" });
 
       const outcome = run("check");
 
       expect(outcome.exitCode).toBe(1);
       expect(outcome.stderr[0]).toMatch(
-        new RegExp(`^plan-query: ${FILES.parking}:4 is unclassified: `)
+        new RegExp(`^plan-query: ${FILES.offTheMap}:4 is unclassified: `)
       );
       expect(outcome.stderr.at(-1)).toBe("plan-query: 1 unclassified line");
     });
 
     it("exits 1 and names the file when a plan file cannot be read", () => {
-      rmSync(path.join(root, FILES.parking));
+      rmSync(path.join(root, FILES.offTheMap));
 
       const outcome = run("check");
 
       expect(outcome.exitCode).toBe(1);
       expect(outcome.stderr[0]).toMatch(
-        new RegExp(`^plan-query: ${FILES.parking} could not be read`)
+        new RegExp(`^plan-query: ${FILES.offTheMap} could not be read`)
       );
     });
 
@@ -712,7 +709,7 @@ describe("plan-query", () => {
         exitCode: 2,
         stdout: [],
         stderr: [
-          `plan-query: --file takes one of plan, chain, areas, cross-cutting, off-the-map and parking, not "${value}"`,
+          `plan-query: --file takes one of plan, chain, areas, cross-cutting and off-the-map, not "${value}"`,
         ],
       });
     });

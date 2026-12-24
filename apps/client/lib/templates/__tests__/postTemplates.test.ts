@@ -1,14 +1,13 @@
 /**
  * @file postTemplates.test.ts
  * @description Mutation-killing tests for postTemplates — covers template data,
- * getTemplatesByCategory, fillTemplateVariables, and templateCategories.
+ * fillTemplateVariables, and templateCategories.
  * @layer infrastructure
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   postTemplates,
-  getTemplatesByCategory,
   fillTemplateVariables,
   templateCategories,
   type PostTemplate,
@@ -141,57 +140,6 @@ describe("postTemplates", () => {
         }
       }
     }
-  });
-});
-
-// ============================================================================
-// getTemplatesByCategory
-// ============================================================================
-
-describe("getTemplatesByCategory", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("returns announcement templates", () => {
-    const results = getTemplatesByCategory("announcement");
-    expect(results.length).toBeGreaterThan(0);
-    for (const t of results) {
-      expect(t.category).toBe("announcement");
-    }
-  });
-
-  it("returns promotion templates", () => {
-    const results = getTemplatesByCategory("promotion");
-    expect(results.length).toBeGreaterThan(0);
-    for (const t of results) {
-      expect(t.category).toBe("promotion");
-    }
-  });
-
-  it("returns engagement templates", () => {
-    const results = getTemplatesByCategory("engagement");
-    expect(results.length).toBeGreaterThan(0);
-  });
-
-  it("returns question templates", () => {
-    const results = getTemplatesByCategory("question");
-    expect(results.length).toBeGreaterThan(0);
-  });
-
-  it("returns educational templates", () => {
-    const results = getTemplatesByCategory("educational");
-    expect(results.length).toBeGreaterThan(0);
-  });
-
-  it("returns personal templates", () => {
-    const results = getTemplatesByCategory("personal");
-    expect(results.length).toBeGreaterThan(0);
-  });
-
-  it("returns event templates", () => {
-    const results = getTemplatesByCategory("event");
-    expect(results.length).toBeGreaterThan(0);
   });
 });
 

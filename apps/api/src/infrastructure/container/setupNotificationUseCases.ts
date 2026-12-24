@@ -1,7 +1,6 @@
 /**
  * @file setupNotificationUseCases.ts
- * @description Registers notification use cases and event handlers
- *              in the DI container. Extracted from setupUseCases.ts.
+ * @description Registers the notification use cases in the DI container.
  * @layer infrastructure
  */
 import type { Container } from "./Container.js";
@@ -17,11 +16,11 @@ import {
   MarkNotificationReadUseCase,
   MarkAllNotificationsReadUseCase,
   GetUnreadCountQuery,
-  NotificationEventHandlers,
 } from "@core/notifications/index.js";
 
 /**
- * Register notification use cases and event handlers
+ * @description Registers the notification use cases and queries as singletons.
+ * @param container - The DI container that receives the registrations.
  */
 export function setupNotificationUseCases(container: Container): void {
   // Register Notification Use Cases
@@ -67,16 +66,6 @@ export function setupNotificationUseCases(container: Container): void {
     () =>
       new GetUnreadCountQuery(
         container.resolve<NotificationRepository>(TOKENS.NotificationRepository)
-      ),
-    true
-  );
-
-  // Register Notification Event Handlers
-  container.register<NotificationEventHandlers>(
-    TOKENS.NotificationEventHandlers,
-    () =>
-      new NotificationEventHandlers(
-        container.resolve<CreateNotificationUseCase>(TOKENS.CreateNotificationUseCase)
       ),
     true
   );

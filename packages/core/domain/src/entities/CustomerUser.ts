@@ -32,12 +32,8 @@ export interface CustomerUserProps {
   readonly permissions: ReadonlySet<string>; // snapshot of CustomerRolePermission.permission for this roleId
   readonly isActive: boolean;
   readonly isEmailVerified: boolean;
-  readonly emailVerifyToken?: string;
-  readonly emailVerifyExpiry?: Date;
-  readonly resetToken?: string;
   readonly resetTokenExpiry?: Date;
   readonly mfaEnabled: boolean;
-  readonly mfaSecret?: string;
   readonly lastLoginAt?: Date;
   readonly invitedBy?: string;
   readonly inviteToken?: string;
@@ -45,7 +41,6 @@ export interface CustomerUserProps {
   readonly joinedAt: Date;
   readonly createdAt: Date;
   readonly updatedAt: Date;
-  readonly deletedAt?: Date;
 }
 
 /**
@@ -111,12 +106,8 @@ export class CustomerUser {
   private _permissions: ReadonlySet<string>;
   private _isActive: boolean;
   private _isEmailVerified: boolean;
-  private _emailVerifyToken: string | undefined;
-  private _emailVerifyExpiry: Date | undefined;
-  private _resetToken: string | undefined;
   private _resetTokenExpiry: Date | undefined;
   private _mfaEnabled: boolean;
-  private _mfaSecret: string | undefined;
   private _lastLoginAt: Date | undefined;
   private _invitedBy: string | undefined;
   private _inviteToken: string | undefined;
@@ -124,7 +115,6 @@ export class CustomerUser {
   private _joinedAt: Date;
   private _createdAt: Date;
   private _updatedAt: Date;
-  private _deletedAt: Date | undefined;
 
   private constructor(props: CustomerUserProps) {
     this._id = props.id;
@@ -139,12 +129,8 @@ export class CustomerUser {
     this._permissions = props.permissions;
     this._isActive = props.isActive;
     this._isEmailVerified = props.isEmailVerified;
-    this._emailVerifyToken = props.emailVerifyToken;
-    this._emailVerifyExpiry = props.emailVerifyExpiry;
-    this._resetToken = props.resetToken;
     this._resetTokenExpiry = props.resetTokenExpiry;
     this._mfaEnabled = props.mfaEnabled;
-    this._mfaSecret = props.mfaSecret;
     this._lastLoginAt = props.lastLoginAt;
     this._invitedBy = props.invitedBy;
     this._inviteToken = props.inviteToken;
@@ -152,7 +138,6 @@ export class CustomerUser {
     this._joinedAt = props.joinedAt;
     this._createdAt = props.createdAt;
     this._updatedAt = props.updatedAt;
-    this._deletedAt = props.deletedAt;
   }
 
   /**
@@ -273,23 +258,11 @@ export class CustomerUser {
   get isEmailVerified(): boolean {
     return this._isEmailVerified;
   }
-  get emailVerifyToken(): string | undefined {
-    return this._emailVerifyToken;
-  }
-  get emailVerifyExpiry(): Date | undefined {
-    return this._emailVerifyExpiry;
-  }
-  get resetToken(): string | undefined {
-    return this._resetToken;
-  }
   get resetTokenExpiry(): Date | undefined {
     return this._resetTokenExpiry;
   }
   get mfaEnabled(): boolean {
     return this._mfaEnabled;
-  }
-  get mfaSecret(): string | undefined {
-    return this._mfaSecret;
   }
   get lastLoginAt(): Date | undefined {
     return this._lastLoginAt;
@@ -306,15 +279,6 @@ export class CustomerUser {
   get joinedAt(): Date {
     return this._joinedAt;
   }
-  get createdAt(): Date {
-    return this._createdAt;
-  }
-  get updatedAt(): Date {
-    return this._updatedAt;
-  }
-  get deletedAt(): Date | undefined {
-    return this._deletedAt;
-  }
   get isOwner(): boolean {
     return this._roleName === "OWNER";
   }
@@ -328,30 +292,6 @@ export class CustomerUser {
   }
 
   // ---- Authorization ----
-
-  /**
-   * @method hasPermission
-   * @description Returns true if this user's role grants the permission.
-   *   O(1) check against the snapshot Set; no DB round-trip.
-   * @param permission - resource:action string (e.g. "post:edit")
-   * @returns True when the role's snapshot holds the permission
-   */
-  hasPermission(permission: string): boolean {
-    return this._permissions.has(permission);
-  }
-
-  /**
-   * @method canManageRoleLevel
-   * @description Returns true if THIS user outranks (strictly greater level) a
-   *   target role level. Used to validate that the changer can modify another
-   *   user's role: the changer must outrank both the target's current role and
-   *   the role being assigned.
-   * @param targetLevel - the level of the role being managed
-   * @returns True when this user's level is strictly greater than the target's
-   */
-  canManageRoleLevel(targetLevel: number): boolean {
-    return this._roleLevel > targetLevel;
-  }
 
   // ---- Domain behaviour ----
 
@@ -398,12 +338,10 @@ export class CustomerUser {
 
   /**
    * @method markEmailVerified
-   * @description Marks email as verified and clears verification token.
+   * @description Marks email as verified.
    */
   markEmailVerified(): void {
     this._isEmailVerified = true;
-    this._emailVerifyToken = undefined;
-    this._emailVerifyExpiry = undefined;
     this._updatedAt = new Date();
   }
 
@@ -464,19 +402,6 @@ export class CustomerUser {
   }
 
   /**
-   * @method setInviteToken
-   * @description Sets an invitation token and its expiry (used when re-issuing
-   *   an invitation that has already expired).
-   * @param token - The invitation token
-   * @param expiry - When the token stops being accepted
-   */
-  setInviteToken(token: string, expiry: Date): void {
-    this._inviteToken = token;
-    this._inviteTokenExpiry = expiry;
-    this._updatedAt = new Date();
-  }
-
-  /**
    * @method acceptInvitation
    * @description Marks the invitation as accepted: clears the invite token,
    *   sets the password hash, marks email as verified. Called when a pending
@@ -501,43 +426,18 @@ export class CustomerUser {
   }
 
   /**
-   * @method setResetToken
-   * @description Sets a password reset token with expiry.
-   * @param token - The reset token
-   * @param expiresAt - When the token stops being accepted
-   */
-  setResetToken(token: string, expiresAt: Date): void {
-    this._resetToken = token;
-    this._resetTokenExpiry = expiresAt;
-    this._updatedAt = new Date();
-  }
-
-  /**
    * @method clearResetToken
-   * @description Clears any active reset token.
+   * @description Clears the expiry of any active reset token.
    */
   clearResetToken(): void {
-    this._resetToken = undefined;
     this._resetTokenExpiry = undefined;
     this._updatedAt = new Date();
   }
 
   /**
-   * @method isResetTokenExpired
-   * @description Returns true if the current reset token is expired or missing.
-   * @returns Whether no reset token is usable now
-   */
-  isResetTokenExpired(): boolean {
-    if (!this._resetToken || !this._resetTokenExpiry) {
-      return true;
-    }
-    return this._resetTokenExpiry.getTime() < Date.now();
-  }
-
-  /**
    * @method toJSON
-   * @description Returns a safe public representation. NEVER includes passwordHash,
-   *   mfaSecret, emailVerifyToken, inviteToken, or resetToken.
+   * @description Returns a safe public representation. NEVER includes passwordHash or
+   *   inviteToken.
    * @returns The user's public view
    */
   toJSON(): CustomerUserPublicDto {

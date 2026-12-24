@@ -67,23 +67,6 @@
   },
   {
     "type": "dependency",
-    "from": "apps/api/src/reports/reportRoutes.ts",
-    "to": "packages/core/domain/src/value-objects/EntityId.ts",
-    "unresolvedTo": "@core/domain/value-objects/EntityId.js",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "dynamic-import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "routes-domain-types-only"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "apps/api/src/channels/channelRoutes.ts",
     "to": "packages/providers/bluesky/src/index.ts",
     "unresolvedTo": "@providers/bluesky",
@@ -316,17 +299,6 @@
   {
     "type": "dependency",
     "from": "apps/api/src/assets/assetRoutes.ts",
-    "to": "apps/api/src/infrastructure/container/types.ts",
-    "unresolvedTo": "../infrastructure/container/types.js",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-container"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/audit/activityFeedRoutes.ts",
     "to": "apps/api/src/infrastructure/container/types.ts",
     "unresolvedTo": "../infrastructure/container/types.js",
     "dependencyTypes": ["local", "import"],
@@ -1344,23 +1316,6 @@
   },
   {
     "type": "dependency",
-    "from": "apps/api/src/assets/assetRoutes.ts",
-    "to": "packages/core/domain/src/repositories/MediaAssetRepository.ts",
-    "unresolvedTo": "@core/domain/repositories/MediaAssetRepository.js",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-repositories"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "apps/api/src/auth/oidcRoutes.ts",
     "to": "packages/core/domain/src/repositories/OidcConfigurationRepository.ts",
     "unresolvedTo": "@core/domain/repositories/OidcConfigurationRepository.js",
@@ -1443,23 +1398,6 @@
       "local",
       "type-only",
       "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-repositories"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/reports/reportRoutes.ts",
-    "to": "packages/core/domain/src/repositories/ScheduledReportRepository.ts",
-    "unresolvedTo": "@core/domain/repositories/ScheduledReportRepository.js",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-import"
     ],
     "rule": {
       "severity": "error",

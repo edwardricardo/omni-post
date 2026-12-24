@@ -563,8 +563,6 @@ export class SagaExecutionEngine {
           // before step.execute():
           //   1. SemanticLock — admission control, rejects concurrent saga.
           //   2. RereadCheck — guards against dirty reads.
-          //   3. VersionCheck — enforced inside the use case layer via
-          //      expectedVersion in the command.
           //
           // A countermeasure that blocks the step produces the step's outcome
           // itself, so the decision is one named value rather than the

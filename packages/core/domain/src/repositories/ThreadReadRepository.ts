@@ -1,7 +1,7 @@
 /**
  * @file ThreadReadRepository.ts
  * @description Repository port for flat DTO-based thread reads — provides thread
- *              metrics, engagement-trend, and strategy-comparison queries for the
+ *              metrics and strategy-comparison queries for the
  *              thread analytics service. Returns Prisma-free DTOs.
  * @layer domain
  */
@@ -25,7 +25,7 @@ export interface ThreadRefDto {
  * This port must NOT use domain entities or Prisma types — it returns plain
  * DTOs so that the thread analytics service can consume them directly without
  * value-object overhead. Threads are always eagerly joined with their ordered
- * tweets (and, for the timeframe/by-id variants, their parent post + project).
+ * tweets (and, for the by-id variants, their parent post + project).
  */
 export interface ThreadReadRepositoryPort {
   /**
@@ -41,27 +41,6 @@ export interface ThreadReadRepositoryPort {
   getByIds(threadIds: string[]): Promise<ThreadWithRelations[]>;
 
   /**
-   * Return threads created within [start, end) for a project, with post,
-   * project, and ordered tweets, ordered by createdAt desc.
-   */
-  getByProjectIdAndTimeframe(
-    projectId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]>;
-
-  /**
-   * Return threads created within [start, end) for an account (across all of
-   * its projects), with post, project, and ordered tweets, ordered by
-   * createdAt desc.
-   */
-  getByAccountIdAndTimeframe(
-    accountId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]>;
-
-  /**
    * Return all threads for a project with their tweets (no post/project join).
    * Used by strategy comparison which only needs strategy + tweet status.
    */
@@ -72,11 +51,6 @@ export interface ThreadReadRepositoryPort {
    * tweets (no post/project join). Used by strategy comparison.
    */
   getByAccountId(accountId: string): Promise<ThreadWithTweets[]>;
-
-  /**
-   * Count all threads belonging to a project.
-   */
-  countByProjectId(projectId: string): Promise<number>;
 
   /**
    * Return thread references under a project's live posts, capped at `take`.

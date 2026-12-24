@@ -3,8 +3,7 @@
  * @description REST API routes for Brand Voice Profiles.
  *
  *   GET    /api/ai/brand-voice?accountId=X  → GetBrandVoiceQuery
- *   POST   /api/ai/brand-voice              → UpsertBrandVoiceUseCase (create)
- *   PUT    /api/ai/brand-voice/:id          → UpsertBrandVoiceUseCase (update)
+ *   POST   /api/ai/brand-voice              → UpsertBrandVoiceUseCase (create or update)
  *   DELETE /api/ai/brand-voice/:accountId   → DeleteBrandVoiceUseCase
  *
  * @layer infrastructure
@@ -118,6 +117,14 @@ class BrandVoiceRouteHandler extends BaseRouteHandler {
 // Plugin
 // ============================================================================
 
+/**
+ * @description Fastify plugin registering the brand voice routes, each behind client authentication: `GET
+ *   /ai/brand-voice` reads the profile of the `accountId` query parameter, `POST /ai/brand-voice` creates or updates
+ *   the profile of the body's `accountId`, and `DELETE /ai/brand-voice/:accountId` deletes the profile of the path's
+ *   account. The account id comes from the request, not from the authenticated user, and each route answers 400 for an
+ *   invalid request or a use case error.
+ * @param app - Fastify instance whose container supplies the query and the use cases
+ */
 export const brandVoiceRoutes: FastifyPluginAsync = async (app) => {
   const handler = new BrandVoiceRouteHandler(
     app.container.resolve<GetBrandVoiceQuery>(TOKENS.GetBrandVoiceQuery),
@@ -139,15 +146,6 @@ export const brandVoiceRoutes: FastifyPluginAsync = async (app) => {
     {
       preHandler: [requireClientAuth],
       schema: { tags: ["Brand Voice"], summary: "Create brand voice profile" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.upsert(request, reply)
-  );
-
-  app.put(
-    "/ai/brand-voice/:accountId",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Brand Voice"], summary: "Update brand voice profile" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.upsert(request, reply)
   );

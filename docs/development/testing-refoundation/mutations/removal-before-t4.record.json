@@ -1,0 +1,898 @@
+{
+  "base": "5cf4b2feb235544c7529aec22b5e2cba199058cd",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "4be50e2349f1bfee3685e7c315c8d990824c520108cd39d97481475fc3c62ab2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should calculate aspect ratio"
+        },
+        {
+          "bodyHash": {
+            "base": "671ca9da6325db504ea45d76c80f5656acdd9578d28d6a8fd1c0d89ad75d74f3",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should return undefined aspectRatio when no dimensions provided"
+        }
+      ],
+      "id": "removal-before-t4-01-media-attachment-aspect-ratio",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "e0182f62eff87f096e68d0f3133666fb382bcb31d5cfb93c62ef588a6264a57d",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::image should be compatible with Facebook platform"
+        },
+        {
+          "bodyHash": {
+            "base": "b43a6918c868abb5940030da519855f49e33b15b8e06b72194688a9d7568c29f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::image should be compatible with TikTok platform"
+        },
+        {
+          "bodyHash": {
+            "base": "e6204ca21d8b2570b5767df266dd8b4806a9b038a803309f8e3f7988edc4a4c4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should check platform compatibility"
+        },
+        {
+          "bodyHash": {
+            "base": "e9986ebfce7aed4010659ad8f99ce668cd659ea69bb9d71f00454e739fa3d6b6",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::video should be compatible with YouTube platform"
+        }
+      ],
+      "id": "removal-before-t4-02-media-attachment-platform-compatibility",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "0e931118c04ab30714c7758fa77e4f5fa02de17f2ab9b9f8b95f1781decfcb27",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::hasPassed should return false for future time"
+        },
+        {
+          "bodyHash": {
+            "base": "dcd117ec2514793f3462c5c5824b8d2ab4c8c711109dcfb1aba0667576003fd2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should check isWithinMinutes"
+        },
+        {
+          "bodyHash": {
+            "base": "08c8ade5a445443ef54fe3f42db6b3e808575f1ca779b2bded53f0f78544dd85",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should compare two ScheduledTimes correctly"
+        },
+        {
+          "bodyHash": {
+            "base": "ae39028592277dfaad61b82d40c7d7cc82abbed60a51990373a8594c97229135",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create from now plus minutes"
+        },
+        {
+          "bodyHash": {
+            "base": "67037c9919086c2fb99ad743a075906cc26e54be1c30e33ae30c6f746a0594f5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should delay scheduled time"
+        },
+        {
+          "bodyHash": {
+            "base": "aece016ddddd3800294208f4cc2e3adc1c092cd2f753928c238c1e5dfcc0cfe5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should expose correct hoursUntil"
+        }
+      ],
+      "id": "removal-before-t4-03-scheduled-time-relative-readers",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "9687a9f81355f8f4433d232be135f7bb1959b6052fcb944c0fdbb08e7a94c402",
+            "head": "51dfb549634fad32f0d2752232d6ec75ffeed5da4dc04904a5f96f46266b5e01"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create valid scheduled time"
+        }
+      ],
+      "id": "removal-before-t4-04-scheduled-time-create",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c540e1043f5ecee9781747f82f2f0c7af6211eacd40c847e86624f1375bbb6e4",
+            "head": "3d603f40cc0c8b24c742c1ee472ac52aa92eb7d314368ee0ac276e0c309e52c8"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::reconstitute should bypass future validation (for past DB times)"
+        }
+      ],
+      "id": "removal-before-t4-05-scheduled-time-reconstitute",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "f9c0cfddc48db4ede8e6d9cae975f61b8bd9f31831a9c475058386dafd53bd02",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::includes Threads in Provider.all()"
+        },
+        {
+          "bodyHash": {
+            "base": "196c73044d9ede254f54600a6ac716455a646c21fb1b90ac450b5e61201b86f6",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should return all providers"
+        }
+      ],
+      "id": "removal-before-t4-06-provider-all",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "057d238b8e3a5dc6f921d46ee3cb4b367a54e007a6be1889064c9fa09612d454",
+            "head": "8f5cc74677ff56a3453ebbcdb890877c56db328da27a8237c473cb624cb06c1c"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Facebook"
+        },
+        {
+          "bodyHash": {
+            "base": "b0d8a297a9c4fdb6a9e03cc8f43c7f59a07f3f6155c799b34416b9bb8f107d8b",
+            "head": "c165c9c63d28f3ae5018dc5b469277acd34411039fcdf23c5ef4b1f6d787f134"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Instagram"
+        },
+        {
+          "bodyHash": {
+            "base": "c3edaf29f5f760b7b23467b2a21abfe85959396d51d9a0aaf9c6256d9c425f01",
+            "head": "a472f8eca04497fd0a1d73d93934f5781256da344129b1f17b1747e23ded17ca"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for TikTok"
+        },
+        {
+          "bodyHash": {
+            "base": "29cecb9ba192a670819e2a267406b7dbf49ef6741d3da40492841e4f5a5d60e3",
+            "head": "2974f223118509702cedf3b566a4d92270fe8aa43a9f7c94591facd1772277b7"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for X"
+        },
+        {
+          "bodyHash": {
+            "base": "88e2af61e91f4a3e760ddcab09d7a46a6120562e0c3b6d4ec814763c5a75d484",
+            "head": "1ce1409cd897687a80c578c4e135243a413734b171cef467c079be651159f881"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for YouTube"
+        }
+      ],
+      "id": "removal-before-t4-07-provider-capability-matrices",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "282f494417837f50aed86d95aae4f0fff2d95e0314ab68451a5f0ea50521e2fa",
+            "head": "46003a5dbe40a8a20031a35b180994a16af2f55f1024fcc7075999043afb47f1"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::capabilities getter should return a copy (not the original reference)"
+        },
+        {
+          "bodyHash": {
+            "base": "b944dab546e05a021ea4f645e65329e5a0dd7eb05d02ffe4a047f2cae3b6a2b2",
+            "head": "1c086c62edb4072cfb2d203ed68467eeb20acdb9829d0559ada8bad6221207c4"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should check equality correctly"
+        },
+        {
+          "bodyHash": {
+            "base": "a9eb95980f7c67112d68c3a8fa7999c964f33bb8300235a650cd609fcb0b5a2f",
+            "head": "8ff0ff36e430d2974fd974512ae5b66a63f379b06dceaa31408b4ba1e0f2cef0"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should validate content length"
+        },
+        {
+          "bodyHash": {
+            "base": "5c274d78c04a1330b264c570bf1264c108564099a2efaea252a773db37af4fc0",
+            "head": "16a9cbe0b4e4bf0dd6931e3c437a2cb095dadb2764d9e89cb0b42954a0725df6"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::toJSON should include displayName, icon, color, capabilities"
+        },
+        {
+          "bodyHash": {
+            "base": "a020f0cedfc71b6ab8a7dcd2257f996bd97c85575a0af8bc74e1a1aad43eaae5",
+            "head": "6ce5ecff683996a07cff8da51f7f1abb5b633d931d1290f1be006034aa690e9f"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::toString should return the provider type string"
+        }
+      ],
+      "id": "removal-before-t4-08-provider-value-behaviour",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with Facebook platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > image should be compatible with TikTok platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should calculate aspect ratio",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should check platform compatibility",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > video should be compatible with YouTube platform",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > capabilities getter should return a copy (not the original reference)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > includes Threads in Provider.all()",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should check equality correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should return all providers",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toJSON should include displayName, icon, color, capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > toString should return the provider type string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > hasPassed should return false for future time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > reconstitute should bypass future validation (for past DB times)",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should check isWithinMinutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should compare two ScheduledTimes correctly",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create from now plus minutes",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should create valid scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should delay scheduled time",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - ScheduledTime > should expose correct hoursUntil"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8f07f2aed5d7f709a0583d7a5fa5c5cb0253aef20008c948a776da312b30acd4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create ContentId from valid UUID"
+        },
+        {
+          "bodyHash": {
+            "base": "bb506aa907118d692bc13ac8fb2bd9444149249f640f4a3018e56a8bd9858e91",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create MediaId from valid UUID"
+        },
+        {
+          "bodyHash": {
+            "base": "734fb62ca51053de85e39fcfbd4c32b1bd43ca25ffbd6899176de221a7cfa4e7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject empty string in LinkClickId"
+        },
+        {
+          "bodyHash": {
+            "base": "2cae4132db5f8fd050ea4f04a70983afc9fda2000c33e422aec3bb0fc8ad3de8",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject empty string in MediaId"
+        },
+        {
+          "bodyHash": {
+            "base": "7db767bcec6fe3c8170e5bd0fbee2af64cce4d1ab9f445f6f378e89202d11112",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject invalid UUID in ContentId"
+        }
+      ],
+      "id": "removal-before-t4-09-id-from-string",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > Content.withMedia should return new instance without mutating original",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate character count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate word count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count for single word",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count with multiple spaces",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia false when no mediaIds",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia true after withMedia",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should reject body of 281 chars for X platform",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should create ContentId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should reject invalid UUID in ContentId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > LinkClickId > should reject empty string in LinkClickId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should create MediaId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should reject empty string in MediaId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should identify editable statuses",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "be1173130283ec966dc85c5511b16d1d3a2ea737c9a22def7e69d709515c61b4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should calculate character count"
+        },
+        {
+          "bodyHash": {
+            "base": "248f2d98317513f3ae82ee442f6e50e2c71306b256c469928e3832cf5d622b72",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should calculate word count"
+        },
+        {
+          "bodyHash": {
+            "base": "9cc0e28e1450e3dc4148886acd2095bb15c1b0622397baa2b4b045ab2c83841e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should compute word count for single word"
+        },
+        {
+          "bodyHash": {
+            "base": "6c99594cbe603c2a5f135bfb4f6c3d46555be90d84553de6588e41921ab94942",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should compute word count with multiple spaces"
+        }
+      ],
+      "id": "removal-before-t4-10-content-counters",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > Content.withMedia should return new instance without mutating original",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate character count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate word count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count for single word",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count with multiple spaces",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia false when no mediaIds",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia true after withMedia",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should reject body of 281 chars for X platform",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should create ContentId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should reject invalid UUID in ContentId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > LinkClickId > should reject empty string in LinkClickId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should create MediaId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should reject empty string in MediaId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should identify editable statuses",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "e07a6d33f981c05bdd4151635697a325d355bc6b9d251e5be1686bd89abf6f8f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Content.withMedia should return new instance without mutating original"
+        },
+        {
+          "bodyHash": {
+            "base": "712fad679c580542eb25d1382aa50c0d8a16674b6bc85a24528421fb25b9f69b",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should have hasMedia false when no mediaIds"
+        },
+        {
+          "bodyHash": {
+            "base": "9b8c4f738ad2bb9fa6e8fc34dcfcad27f09f4dddc42f76bf35dcf8a16d1bedd9",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should have hasMedia true after withMedia"
+        }
+      ],
+      "id": "removal-before-t4-11-content-media",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > Content.withMedia should return new instance without mutating original",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate character count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate word count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count for single word",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count with multiple spaces",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia false when no mediaIds",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia true after withMedia",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should reject body of 281 chars for X platform",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should create ContentId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should reject invalid UUID in ContentId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > LinkClickId > should reject empty string in LinkClickId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should create MediaId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should reject empty string in MediaId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should identify editable statuses",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a8f2edb271ebdcdf3f844c1969c2fb39b161e2c63910cc300fbdbab641850422",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject body of 281 chars for X platform"
+        }
+      ],
+      "id": "removal-before-t4-12-content-platform-fit",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > Content.withMedia should return new instance without mutating original",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate character count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate word count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count for single word",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count with multiple spaces",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia false when no mediaIds",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia true after withMedia",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should reject body of 281 chars for X platform",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should create ContentId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should reject invalid UUID in ContentId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > LinkClickId > should reject empty string in LinkClickId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should create MediaId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should reject empty string in MediaId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should identify editable statuses",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "cf00903206e3c084df4b45c042de01a22ed4cfd827c8130df4b747e714e1bebd",
+            "head": "10042a84bbfa030720f7d02cb0fb9f4b50de8a426ae39a037f12197348ecc3b5"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should identify editable statuses"
+        },
+        {
+          "bodyHash": {
+            "base": "5850cf6f19af6212c16d858b2a19747791dcfdf55d6b35c513dc86c03271264b",
+            "head": "7fe30ba66c970dad298316538461cd019e262106782c7ebc37cd252dbb6efc82"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject invalid state transitions"
+        }
+      ],
+      "id": "removal-before-t4-13-publish-status-factories",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > Content.withMedia should return new instance without mutating original",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate character count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should calculate word count",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count for single word",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should compute word count with multiple spaces",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia false when no mediaIds",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should have hasMedia true after withMedia",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Content > should reject body of 281 chars for X platform",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should create ContentId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > ContentId > should reject invalid UUID in ContentId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > LinkClickId > should reject empty string in LinkClickId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should create MediaId from valid UUID",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > Entity Identifiers > MediaId > should reject empty string in MediaId",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should identify editable statuses",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "1e237ff065abf407bda27208c4e31e82f9e8ef799fa81e3767dc68482bbbb105",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should get account subscription"
+        },
+        {
+          "bodyHash": {
+            "base": "d71a2cbd501edf098bd1583795ea9683de83046a38211e3fac66ad76da01ca2a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #5"
+        },
+        {
+          "bodyHash": {
+            "base": "118e7fb2b4b629f0fba34a5095e8e752ac8fa459441d5b2defa5bd0d135c589a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should return 404 for non-existent account"
+        }
+      ],
+      "id": "removal-before-t4-14-account-subscription-route",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::subscriptionRoutes - Plans and Subscription Management > GET /admin/billing/accounts/:accountId/subscription > should get account subscription",
+          "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::subscriptionRoutes - Plans and Subscription Management > GET /admin/billing/accounts/:accountId/subscription > should reject without authentication"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/subscriptionRoutes.plans.test.ts"],
+        "head": ["apps/api/tests/unit/subscriptionRoutes.plans.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "66824ae9486dece095f3e5ec3750ea053d3bd7e0ce736baff8455b7f08afd3ef",
+            "head": "1e657f1ee7027c94d8af7ecacb6275b12270e70a194172f0bfaa3b797eb16f6b"
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #3"
+        },
+        {
+          "bodyHash": {
+            "base": "1e657f1ee7027c94d8af7ecacb6275b12270e70a194172f0bfaa3b797eb16f6b",
+            "head": "d71a2cbd501edf098bd1583795ea9683de83046a38211e3fac66ad76da01ca2a"
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #4"
+        }
+      ],
+      "id": "removal-before-t4-15-subscription-auth-ordinals",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::subscriptionRoutes - Plans and Subscription Management > GET /admin/billing/accounts/:accountId/subscription > should get account subscription",
+          "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::subscriptionRoutes - Plans and Subscription Management > GET /admin/billing/accounts/:accountId/subscription > should reject without authentication"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/subscriptionRoutes.plans.test.ts"],
+        "head": ["apps/api/tests/unit/subscriptionRoutes.plans.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ae5c433d01a158dc281a121405386b4c0bc2bb87073faa770f0c9a10538cd5e7",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics listing with custom limits"
+        }
+      ],
+      "id": "removal-before-t4-16-analytics-listing",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should complete full analytics workflow",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle analytics listing with custom limits"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/analytics.flow.integration.test.ts"],
+        "head": ["apps/api/tests/analytics.flow.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "1ce9c6b34e9f5f48ee2b36b420c1e5dd2004f906522da9ee118931aaaf5f311e",
+            "head": "3d3b8b3bb181f64b46770426e9222cfe99f0e2f01219e21e2cd645dac9b22513"
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should complete full analytics workflow"
+        }
+      ],
+      "id": "removal-before-t4-17-analytics-workflow",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should complete full analytics workflow",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle analytics listing with custom limits"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/analytics.flow.integration.test.ts"],
+        "head": ["apps/api/tests/analytics.flow.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

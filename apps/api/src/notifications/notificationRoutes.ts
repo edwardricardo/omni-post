@@ -12,7 +12,6 @@ import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
 import { TOKENS } from "../infrastructure/container/types.js";
-import type { CreateNotificationUseCase } from "@core/notifications/CreateNotificationUseCase.js";
 import type { GetNotificationsQuery } from "@core/notifications/GetNotificationsQuery.js";
 import type {
   MarkNotificationReadUseCase,
@@ -42,18 +41,6 @@ const NotificationIdParamsSchema = z.object({
 
 const notificationTypeValues = Object.values(NOTIFICATION_TYPES) as [string, ...string[]];
 
-const CreateNotificationBodySchema = z.object({
-  recipientId: z.string().uuid(),
-  type: z.enum(notificationTypeValues as [string, ...string[]]),
-  title: z.string().min(1).max(200),
-  body: z.string().min(1).max(2000),
-  resourceType: z.string().max(100).optional(),
-  resourceId: z.string().uuid().optional(),
-  actorId: z.string().uuid().optional(),
-  actorName: z.string().max(200).optional(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-});
-
 const UpdatePreferenceBodySchema = z.object({
   preferences: z.array(
     z.object({
@@ -72,7 +59,6 @@ class NotificationRouteHandler extends BaseRouteHandler {
   protected routeName = "notifications";
 
   constructor(
-    private readonly createUseCase: CreateNotificationUseCase,
     private readonly getQuery: GetNotificationsQuery,
     private readonly markReadUseCase: MarkNotificationReadUseCase,
     private readonly markAllReadUseCase: MarkAllNotificationsReadUseCase,
@@ -88,6 +74,8 @@ class NotificationRouteHandler extends BaseRouteHandler {
   /**
    * @method listNotifications
    * @description GET /notifications -- Lists notifications with cursor pagination
+   * @param request - Authenticated client request; its customer user is the notification recipient
+   * @param reply - Fastify reply the response is written to
    */
   async listNotifications(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -128,6 +116,8 @@ class NotificationRouteHandler extends BaseRouteHandler {
   /**
    * @method getUnreadCount
    * @description GET /notifications/unread-count -- Returns unread notification count
+   * @param request - Authenticated client request; its customer user is the notification recipient
+   * @param reply - Fastify reply the response is written to
    */
   async getUnreadCount(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -151,6 +141,8 @@ class NotificationRouteHandler extends BaseRouteHandler {
   /**
    * @method markAsRead
    * @description PATCH /notifications/:id/read -- Marks a single notification as read
+   * @param request - Authenticated client request; its customer user is the notification recipient
+   * @param reply - Fastify reply the response is written to
    */
   async markAsRead(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -178,6 +170,8 @@ class NotificationRouteHandler extends BaseRouteHandler {
   /**
    * @method markAllAsRead
    * @description POST /notifications/mark-all-read -- Marks all notifications as read
+   * @param request - Authenticated client request; its customer user is the notification recipient
+   * @param reply - Fastify reply the response is written to
    */
   async markAllAsRead(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -199,60 +193,10 @@ class NotificationRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * @method createNotification
-   * @description POST /notifications -- Creates a new notification (internal/admin use)
-   */
-  async createNotification(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validation = await this.validateRequest<{
-      body: z.infer<typeof CreateNotificationBodySchema>;
-    }>(ctx, { body: CreateNotificationBodySchema });
-
-    if (!validation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const body = validation.value.body;
-    const result = await this.createUseCase.execute({
-      recipientId: body.recipientId,
-      type: body.type as import("@core/domain/value-objects/NotificationType.js").NotificationTypeValue,
-      title: body.title,
-      body: body.body,
-      ...(body.resourceType !== undefined && { resourceType: body.resourceType }),
-      ...(body.resourceId !== undefined && { resourceId: body.resourceId }),
-      ...(body.actorId !== undefined && { actorId: body.actorId }),
-      ...(body.actorName !== undefined && { actorName: body.actorName }),
-      ...(body.metadata !== undefined && { metadata: body.metadata }),
-    });
-
-    if (!result.ok) {
-      return this.sendError(ctx, 400, result.error.message);
-    }
-
-    // Broadcast to SSE clients if the notification was actually created
-    if (result.value.id) {
-      await this.broadcaster.broadcast(
-        {
-          id: result.value.id,
-          type: body.type,
-          title: body.title,
-          body: body.body,
-          ...(body.resourceType !== undefined && { resourceType: body.resourceType }),
-          ...(body.resourceId !== undefined && { resourceId: body.resourceId }),
-          ...(body.actorName !== undefined && { actorName: body.actorName }),
-          createdAt: new Date().toISOString(),
-        },
-        body.recipientId
-      );
-    }
-
-    this.sendSuccess(ctx, result.value, 201);
-  }
-
-  /**
    * @method getPreferences
    * @description GET /notifications/preferences -- Returns notification preferences
+   * @param request - Authenticated client request; its customer user is the notification recipient
+   * @param reply - Fastify reply the response is written to
    */
   async getPreferences(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -269,6 +213,8 @@ class NotificationRouteHandler extends BaseRouteHandler {
   /**
    * @method updatePreferences
    * @description PUT /notifications/preferences -- Updates notification preferences
+   * @param request - Authenticated client request; its customer user is the notification recipient
+   * @param reply - Fastify reply the response is written to
    */
   async updatePreferences(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -300,6 +246,8 @@ class NotificationRouteHandler extends BaseRouteHandler {
   /**
    * @method streamNotifications
    * @description GET /notifications/stream -- SSE endpoint for real-time notifications
+   * @param request - Authenticated client request; its customer user is the notification recipient
+   * @param reply - Fastify reply the response is written to
    */
   async streamNotifications(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const user = request.customerUser;
@@ -365,12 +313,11 @@ class NotificationRouteHandler extends BaseRouteHandler {
 }
 
 /**
- * Fastify plugin that registers notification management routes under /notifications
+ * @description Fastify plugin that registers notification management routes under /notifications.
+ *   Every route requires client authentication.
+ * @param app - Fastify instance whose container supplies the use cases, the broadcaster, the scheduler and the stream tracker
  */
 export const notificationRoutes: FastifyPluginAsync = async (app) => {
-  const createUseCase = app.container.resolve<CreateNotificationUseCase>(
-    TOKENS.CreateNotificationUseCase
-  );
   const getQuery = app.container.resolve<GetNotificationsQuery>(TOKENS.GetNotificationsQuery);
   const markReadUseCase = app.container.resolve<MarkNotificationReadUseCase>(
     TOKENS.MarkNotificationReadUseCase
@@ -391,7 +338,6 @@ export const notificationRoutes: FastifyPluginAsync = async (app) => {
   );
 
   const handler = new NotificationRouteHandler(
-    createUseCase,
     getQuery,
     markReadUseCase,
     markAllReadUseCase,
@@ -440,16 +386,6 @@ export const notificationRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Notifications"], summary: "Mark all notifications as read" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.markAllAsRead(request, reply)
-  );
-
-  // Create notification (internal/admin)
-  app.post(
-    "/notifications",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Notifications"], summary: "Create a new notification" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.createNotification(request, reply)
   );
 
   // Get preferences

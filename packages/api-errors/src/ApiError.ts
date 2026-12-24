@@ -216,13 +216,3 @@ export function getErrorMessage(err: unknown): string {
 export function isPermissionDenied(err: unknown): boolean {
   return parseApiError(err).isPermissionDenied;
 }
-
-/**
- * @method isNotFoundError
- * @description Returns `true` when the parsed error represents a 404 response.
- * @param err - The thrown value.
- * @returns Whether the value stands for a 404 response.
- */
-export function isNotFoundError(err: unknown): boolean {
-  return parseApiError(err).isNotFound;
-}

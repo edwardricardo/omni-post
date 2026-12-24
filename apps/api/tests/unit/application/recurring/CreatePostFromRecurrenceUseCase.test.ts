@@ -8,6 +8,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import { CreatePostFromRecurrenceUseCase } from "@core/recurring/CreatePostFromRecurrenceUseCase.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
@@ -22,7 +23,7 @@ vi.mock("../../../../src/metrics/businessMetrics.js", () => ({
 
 function makeTemplatePost(): PostAggregate {
   const result = PostAggregate.create({
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     body: "Weekly digest body",
     title: "Weekly digest",
     tags: ["weekly", "digest"],
@@ -47,17 +48,8 @@ function makeMockPostRepository(template?: PostAggregate) {
       return ok(undefined);
     }),
     delete: vi.fn(),
-    findByProjectId: vi.fn(),
-    findByStatus: vi.fn(),
-    findReadyForPublishing: vi.fn(),
-    findWithFilters: vi.fn(),
-    countByProjectId: vi.fn(),
-    countByStatus: vi.fn(),
-    getProjectStats: vi.fn(),
-    bulkUpdateStatus: vi.fn(),
     bulkArchive: vi.fn(),
     bulkHardDelete: vi.fn(),
-    hardDelete: vi.fn(),
     // The recurrence create path resolves its target project before cloning the
     // template; a double answering null would NOT_FOUND every sweep.
     findProjectOwnerAccountId: vi.fn(async () => AccountId.fromStringUnsafe("acc-owner-fixture")),

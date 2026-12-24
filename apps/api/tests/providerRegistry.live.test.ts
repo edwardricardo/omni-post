@@ -3,10 +3,6 @@
  *
  * Tests the Provider Registry System including:
  * - Getting all providers
- * - Active provider filtering
- * - Provider details retrieval
- * - Capability-based filtering
- * - Provider connections
  * - Error handling
  *
  * @file providerRegistry.live.test.ts
@@ -16,28 +12,12 @@
 
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
-import { signCustomerAccessToken } from "../src/auth/customerJwt.js";
 import { checkApiAvailable, getBaseUrl } from "./testUtils.js";
 
 const BASE_URL = getBaseUrl();
 
-/**
- * Mints a customer Bearer token. The gated `/providers/*` endpoints sit behind
- * `requireClientAuth`; these are global provider reads (not tenant-scoped to a
- * specific resource), so any valid token authenticates them.
- */
-const bearer = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `prod-test-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("Provider Registry System", () => {
   let apiAvailable = false;
-  let authHeader: string;
 
   before(async () => {
     apiAvailable = await checkApiAvailable();
@@ -47,8 +27,6 @@ describe("Provider Registry System", () => {
     } else {
       console.warn("⚠️  API not available - integration tests will be skipped");
     }
-
-    authHeader = bearer("prod-registry-account");
   });
 
   // Helper to skip if API unavailable
@@ -118,265 +96,6 @@ describe("Provider Registry System", () => {
     });
   });
 
-  describe("Active Providers", () => {
-    it("should return only active providers", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/active`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.ok, true, `HTTP ${response.status}`);
-
-      const json = await response.json();
-
-      assert.ok(json.ok, "Should have ok: true");
-      assert.ok(json.data.providers, "Should have providers array");
-      assert.ok(Array.isArray(json.data.providers), "Providers should be an array");
-    });
-
-    it("should have X as active provider", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/active`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      const hasX = json.data.providers.some((p: any) => p.id === "x");
-
-      assert.ok(hasX, "X should be in active providers");
-    });
-
-    it("should only return active status providers", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/active`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      const allActive = json.data.providers.every((p: any) => p.status === "active");
-
-      assert.ok(allActive, "All returned providers should have active status");
-    });
-
-    it("returns the ten active Platforms and leaves out TikTok, which the catalog holds as coming soon", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/active`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-      const ids = json.data.providers.map((p: any) => p.id);
-
-      assert.strictEqual(ids.length, 10, `Expected 10 active providers, got ${ids.length}`);
-      assert.ok(!ids.includes("tiktok"), "TikTok is not an active provider");
-    });
-  });
-
-  describe("Provider Details", () => {
-    it("should return X provider details", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/x`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.ok, true, `HTTP ${response.status}`);
-
-      const json = await response.json();
-
-      assert.ok(json.ok, "Should have ok: true");
-      assert.ok(json.data.provider, "Should have provider object");
-    });
-
-    it("should include correct display name", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/x`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      assert.strictEqual(
-        json.data.provider.displayName,
-        "X (Twitter)",
-        "Should have correct display name"
-      );
-    });
-
-    it("should include character limits", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/x`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      assert.ok(json.data.provider.limits, "Should have limits object");
-      assert.strictEqual(
-        json.data.provider.limits.maxChars,
-        280,
-        "X should have 280 character limit"
-      );
-    });
-
-    it("should return 404 for non-existent provider", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/non-existent`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.status, 404, "Should return 404 for non-existent provider");
-    });
-
-    it("should include provider capabilities", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/x`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      assert.ok(json.ok, "Should have ok: true");
-      assert.ok(json.data.provider, "Should have provider object");
-    });
-  });
-
-  describe("Capability Filtering", () => {
-    it("should filter providers by threading capability", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/by-capability/threading`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.ok, true, `HTTP ${response.status}`);
-
-      const json = await response.json();
-
-      assert.ok(json.ok, "Should have ok: true");
-      assert.ok(json.data.providers, "Should have providers array");
-      assert.ok(Array.isArray(json.data.providers), "Providers should be an array");
-    });
-
-    it("should include X in threading capability", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/by-capability/threading`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      const hasX = json.data.providers.some((p: any) => p.id === "x");
-
-      assert.ok(hasX, "X should support threading capability");
-    });
-
-    it("should return providers count for threading", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/by-capability/threading`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      assert.ok(json.data.providers.length > 0, "Should have at least one provider with threading");
-    });
-
-    it("should return 400 for invalid capability", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/by-capability/invalid-capability`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.status, 400, "Should return 400 for invalid capability");
-    });
-
-    it("should handle capability filtering within timeout", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const startTime = Date.now();
-      await fetch(`${BASE_URL}/providers/by-capability/threading`, {
-        headers: { Authorization: authHeader },
-      });
-      const duration = Date.now() - startTime;
-
-      assert.ok(duration < 1000, `Request took ${duration}ms, should be under 1000ms`);
-    });
-  });
-
-  describe("Provider Connections", () => {
-    it("should return connections for test project", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/connections/test-project`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.ok, true, `HTTP ${response.status}`);
-
-      const json = await response.json();
-
-      assert.ok(json.ok, "Should have ok: true");
-      assert.ok(json.data.connections, "Should have connections property");
-      assert.ok(Array.isArray(json.data.connections), "Connections should be an array");
-    });
-
-    it("should handle non-existent project gracefully", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/connections/non-existent-project`, {
-        headers: { Authorization: authHeader },
-      });
-
-      // Should either return empty array or 404
-      assert.ok(
-        response.ok || response.status === 404,
-        "Should handle non-existent project gracefully"
-      );
-
-      if (response.ok) {
-        const json = await response.json();
-        assert.ok(json.ok, "Should have ok: true");
-        assert.ok(Array.isArray(json.data.connections), "Should return connections array");
-      }
-    });
-
-    it("should return connection count", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/connections/test-project`, {
-        headers: { Authorization: authHeader },
-      });
-
-      if (response.ok) {
-        const json = await response.json();
-        assert.ok(json.ok, "Should have ok: true");
-        assert.ok(typeof json.data.connections.length === "number", "Should have connection count");
-      }
-    });
-  });
-
-  describe("Error Handling", () => {
-    it("should handle non-existent provider gracefully", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/non-existent`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.status, 404, "Should return 404");
-    });
-
-    it("should validate capability parameters", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/by-capability/invalid`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.status, 400, "Should validate capability parameter");
-    });
-
-    it("should handle malformed requests", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers//`, {
-        headers: { Authorization: authHeader },
-      });
-
-      // Should return either 404 or 400
-      assert.ok(
-        response.status === 404 || response.status === 400,
-        "Should handle malformed requests"
-      );
-    });
-  });
-
   describe("Response Format", () => {
     it("should return JSON content type", async (t) => {
       if (skipIfUnavailable(t)) return;
@@ -423,8 +142,8 @@ describe("Provider Registry System", () => {
       if (skipIfUnavailable(t)) return;
       const requests = [
         fetch(`${BASE_URL}/providers`),
-        fetch(`${BASE_URL}/providers/active`, { headers: { Authorization: authHeader } }),
-        fetch(`${BASE_URL}/providers/x`, { headers: { Authorization: authHeader } }),
+        fetch(`${BASE_URL}/providers`),
+        fetch(`${BASE_URL}/providers`),
       ];
 
       const responses = await Promise.all(requests);

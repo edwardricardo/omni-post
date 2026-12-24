@@ -4,10 +4,6 @@
  *
  * Covers:
  * - Content Generation (text generation, options passthrough)
- * - Content Analysis (sentiment, multi-type)
- * - Content Optimization (platform-specific, brand voice)
- * - Performance Prediction (metrics, historical data)
- * - Content Variations (count, variation types)
  * - Error Handling (timeout fallback, detailed error info)
  *
  * @file aiOrchestrator.content.test.ts
@@ -47,10 +43,9 @@ describe("AIOrchestrator — Content & Errors", () => {
   // Rebuild fixture for every test
   let orchestrator: ReturnType<typeof createOrchestrator>["orchestrator"];
   let mockOpenAI: MockAIProvider;
-  let mockPerplexity: MockAIProvider;
 
   beforeEach(() => {
-    ({ orchestrator, mockOpenAI, mockPerplexity } = createOrchestrator());
+    ({ orchestrator, mockOpenAI } = createOrchestrator());
   });
 
   // -------------------------------------------------------------------------
@@ -81,140 +76,6 @@ describe("AIOrchestrator — Content & Errors", () => {
       await orchestrator.generateContent(messages, options);
 
       expect(mockOpenAI.callCount).toBe(1);
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // Content Analysis
-  // -------------------------------------------------------------------------
-
-  describe("Content Analysis", () => {
-    it("should analyze content sentiment", async () => {
-      const result = await orchestrator.analyzeContent("This is great content!", "sentiment");
-
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(result.value.sentiment).toBeTruthy();
-        expect(result.value.sentiment?.label).toBe("positive");
-        expect(result.value.sentiment?.confidence > 0.5).toBeTruthy();
-      }
-    });
-
-    it("should analyze different content types", async () => {
-      const analysisTypes: ("sentiment" | "tone" | "readability" | "engagement")[] = [
-        "sentiment",
-        "tone",
-        "readability",
-        "engagement",
-      ];
-
-      for (const type of analysisTypes) {
-        mockOpenAI.reset();
-
-        const result = await orchestrator.analyzeContent("Test content", type, {
-          cacheResults: false,
-        });
-
-        expect(result.ok).toBe(true);
-        expect(mockOpenAI.lastRequest).toBeTruthy();
-        expect(mockOpenAI.lastRequest.analysisType).toBe(type);
-      }
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // Content Optimization
-  // -------------------------------------------------------------------------
-
-  describe("Content Optimization", () => {
-    it("should optimize content for platform", async () => {
-      const result = await orchestrator.optimizeContent("Test content", "twitter");
-
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(result.value.optimizedText).toBeTruthy();
-        expect(Array.isArray(result.value.changes)).toBeTruthy();
-        expect(Array.isArray(result.value.hashtags)).toBeTruthy();
-        expect(result.value.platformSpecific).toBeTruthy();
-      }
-    });
-
-    it("should apply brand voice to optimization", async () => {
-      const result = await orchestrator.optimizeContent(
-        "Test content",
-        "linkedin",
-        "Professional and authoritative"
-      );
-
-      expect(result.ok).toBe(true);
-      expect(mockOpenAI.lastRequest).toBeTruthy();
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // Performance Prediction
-  // -------------------------------------------------------------------------
-
-  describe("Performance Prediction", () => {
-    it("should predict content performance", async () => {
-      const result = await orchestrator.predictPerformance("Great content about tech", "twitter");
-
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(result.value.metrics).toBeTruthy();
-        expect(result.value.metrics.expectedEngagement).toBeTruthy();
-        expect(result.value.metrics.expectedReach).toBeTruthy();
-        expect(result.value.optimalTiming).toBeTruthy();
-      }
-    });
-
-    it("should use historical data for prediction", async () => {
-      const historicalData = [
-        { engagement: 1000, reach: 5000, timestamp: new Date() },
-        { engagement: 1200, reach: 6000, timestamp: new Date() },
-      ];
-
-      const result = await orchestrator.predictPerformance(
-        "Test content",
-        "twitter",
-        historicalData
-      );
-
-      expect(result.ok).toBe(true);
-      expect(mockPerplexity.lastRequest).toBeTruthy();
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // Content Variations
-  // -------------------------------------------------------------------------
-
-  describe("Content Variations", () => {
-    it("should generate content variations", async () => {
-      const result = await orchestrator.generateVariations("Original content", "tone", 3);
-
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(Array.isArray(result.value)).toBeTruthy();
-        expect(result.value.length).toBe(3);
-      }
-    });
-
-    it("should generate different variation types", async () => {
-      const variationTypes: ("tone" | "length" | "audience")[] = ["tone", "length", "audience"];
-
-      for (const type of variationTypes) {
-        mockOpenAI.reset();
-
-        const result = await orchestrator.generateVariations("Test content", type, 2, {
-          cacheResults: false,
-        });
-
-        expect(result.ok).toBe(true);
-        if (result.ok) {
-          expect(result.value.length).toBe(2);
-        }
-      }
     });
   });
 

@@ -6,10 +6,4 @@
  * @layer infrastructure
  */
 
-export {
-  ApiError,
-  parseApiError,
-  getErrorMessage,
-  isPermissionDenied,
-  isNotFoundError,
-} from "./ApiError";
+export { ApiError, parseApiError, getErrorMessage, isPermissionDenied } from "./ApiError";

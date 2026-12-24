@@ -8,13 +8,14 @@
  */
 
 import { describe, it, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { GenerateImageUseCase } from "../../src/GenerateImageUseCase.js";
 import type { GeneratedImageData } from "@core/domain/repositories/GeneratedImageRepository.js";
 import type { ProjectRepositoryPort } from "@core/domain/repositories/ProjectRepository.js";
 import { Project } from "@core/domain/entities/Project.js";
-import { AccountId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 
 const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
@@ -29,12 +30,10 @@ const makeRepo = () => ({
 });
 
 const makeProject = (): Project => {
-  const result = Project.create({
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });
-  if (!result.ok) throw new Error("fixture: Project.create failed");
-  return result.value;
 };
 
 // Narrow mock — the use case only calls findById. Cast to the port for the ctor.

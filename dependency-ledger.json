@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 145,
-    "production": 87,
+    "names": 146,
+    "production": 88,
     "devOnly": 58,
     "types": 6,
-    "aboveFloor": 46,
-    "underFloor": 99,
-    "atZero": 11,
-    "underFloorWithSites": 88,
-    "kept": 98,
+    "aboveFloor": 44,
+    "underFloor": 102,
+    "atZero": 12,
+    "underFloorWithSites": 90,
+    "kept": 101,
     "remove": 0,
     "pending": 1
   },
@@ -470,14 +470,11 @@
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 2,
+      "real": 1,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": [
-            "packages/providers/youtube/src/analytics.ts",
-            "packages/providers/youtube/src/apiClient.ts"
-          ]
+          "production": ["packages/providers/youtube/src/apiClient.ts"]
         },
         "test-mock": {
           "test": [
@@ -1794,11 +1791,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/ml/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/notifications/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -2026,11 +2018,6 @@
       "typedTarget": "opossum",
       "declarations": [
         {
-          "manifest": "packages/adapters/db-prisma/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/external-apis/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -2042,10 +2029,17 @@
         }
       ],
       "bins": [],
-      "verdict": "above-floor",
-      "real": null,
-      "decision": null,
-      "sites": null
+      "verdict": "under-floor",
+      "real": 2,
+      "decision": "kept",
+      "sites": {
+        "type-only": {
+          "production": [
+            "packages/adapters/external-apis/src/circuitBreaker.ts",
+            "packages/adapters/queue-bullmq/src/resilience.ts"
+          ]
+        }
+      }
     },
     {
       "name": "@types/qrcode",
@@ -3297,12 +3291,9 @@
             "apps/api/tests/unit/aiOrchestrator.content.test.ts",
             "apps/api/tests/unit/aiOrchestrator.helpers.ts",
             "apps/api/tests/unit/aiOrchestrator.providers.test.ts",
-            "apps/api/tests/unit/aiRoutes.generate.test.ts",
             "apps/api/tests/unit/aiRoutes.test-helpers.ts",
             "apps/api/tests/unit/aiService.test.ts",
-            "apps/api/tests/unit/aiTypes.optimize.test.ts",
             "apps/api/tests/unit/aiTypes.schemas.test.ts",
-            "apps/api/tests/unit/application/MLUseCases.test.ts",
             "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts",
             "apps/api/tests/unit/settings/SettingsService.test.ts",
             "apps/api/tests/unit/settings/settingsSchemas.test.ts",
@@ -3351,11 +3342,6 @@
       "typedTarget": null,
       "declarations": [
         {
-          "manifest": "packages/adapters/db-prisma/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/external-apis/package.json",
           "block": "dependencies",
           "specifier": "catalog"
@@ -3367,10 +3353,17 @@
         }
       ],
       "bins": [],
-      "verdict": "above-floor",
-      "real": null,
-      "decision": null,
-      "sites": null
+      "verdict": "under-floor",
+      "real": 2,
+      "decision": "kept",
+      "sites": {
+        "runtime-import": {
+          "production": [
+            "packages/adapters/external-apis/src/circuitBreaker.ts",
+            "packages/adapters/queue-bullmq/src/resilience.ts"
+          ]
+        }
+      }
     },
     {
       "name": "otplib",
@@ -3815,6 +3808,28 @@
           ]
         }
       }
+    },
+    {
+      "name": "react-is",
+      "scope": "production",
+      "typedTarget": null,
+      "declarations": [
+        {
+          "manifest": "apps/admin/package.json",
+          "block": "dependencies",
+          "specifier": "catalog"
+        },
+        {
+          "manifest": "apps/client/package.json",
+          "block": "dependencies",
+          "specifier": "catalog"
+        }
+      ],
+      "bins": [],
+      "verdict": "under-floor",
+      "real": 0,
+      "decision": "kept",
+      "sites": {}
     },
     {
       "name": "recharts",
@@ -4361,11 +4376,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/ml/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/notifications/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4851,11 +4861,6 @@
         },
         {
           "manifest": "packages/core/mentions/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/core/ml/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },

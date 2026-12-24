@@ -1,7 +1,7 @@
 /**
  * @file errorRegistry.test.ts
  * @description The error registry's kernel: the closed vocabularies, `defineErrors` and the shape of
- *   the definitions it builds, the code grammar, the lookup and the listing over every table, the
+ *   the definitions it builds, the code grammar, the lookup over every table, the
  *   message formatter, the title of a code, the `common` domain, and what the registry's barrel and
  *   the shared kernel export. `defineErrors` is imported by its own path, as no production file may,
  *   to prove its rules on entries the real tables do not hold.
@@ -25,7 +25,6 @@ import {
   PLATFORM_ERRORS,
   findErrorDefinition,
   formatErrorMessage,
-  listErrorDefinitions,
   titleOf,
   type ErrorDefinition,
 } from "@shared/types";
@@ -281,16 +280,6 @@ describe("the error registry", () => {
     });
   });
 
-  describe("listErrorDefinitions", () => {
-    it("lists every definition of every table once, in the tables' order", () => {
-      const expected = TABLES.flatMap((table) => Object.values(table));
-      expect(listErrorDefinitions()).toEqual(expected);
-      listErrorDefinitions().forEach((definition, index) => {
-        expect(definition).toBe(expected[index]);
-      });
-    });
-  });
-
   describe("a code two tables hold", () => {
     const SECOND_TABLE = "@shared/types/error-registry/domains/http.js";
 
@@ -319,12 +308,6 @@ describe("the error registry", () => {
       expect(tables.findErrorDefinition("NOT_FOUND")?.message).toBe(
         "The requested resource was not found"
       );
-      expect(
-        tables
-          .listErrorDefinitions()
-          .filter((definition) => definition.code === "NOT_FOUND")
-          .map((definition) => definition.domain)
-      ).toEqual(["common"]);
     });
   });
 
@@ -407,7 +390,6 @@ describe("the error registry", () => {
           "HTTP_ERRORS",
           "PLATFORM_ERRORS",
           "findErrorDefinition",
-          "listErrorDefinitions",
         ])
       );
       expect(

@@ -90,6 +90,8 @@ class ReportRouteHandler extends BaseRouteHandler {
   /**
    * @method createReport
    * @description POST /api/reports -- Creates a new scheduled report.
+   * @param request - Client request; the handler answers 401 when it carries no customer user
+   * @param reply - Fastify reply the response is written to
    */
   async createReport(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -125,6 +127,8 @@ class ReportRouteHandler extends BaseRouteHandler {
   /**
    * @method updateReport
    * @description PATCH /api/reports/:id -- Updates a scheduled report.
+   * @param request - Client request; the handler answers 401 when it carries no customer user
+   * @param reply - Fastify reply the response is written to
    */
   async updateReport(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -163,6 +167,8 @@ class ReportRouteHandler extends BaseRouteHandler {
   /**
    * @method deleteReport
    * @description DELETE /api/reports/:id -- Deletes a scheduled report.
+   * @param request - Client request; the handler answers 401 when it carries no customer user
+   * @param reply - Fastify reply the response is written to
    */
   async deleteReport(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -191,6 +197,8 @@ class ReportRouteHandler extends BaseRouteHandler {
   /**
    * @method generateReport
    * @description POST /api/reports/:id/generate -- Manually triggers report generation.
+   * @param request - Client request; the handler answers 401 when it carries no customer user
+   * @param reply - Fastify reply the response is written to
    */
   async generateReport(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -223,6 +231,8 @@ class ReportRouteHandler extends BaseRouteHandler {
   /**
    * @method listReports
    * @description GET /api/reports -- Lists scheduled reports for a project.
+   * @param request - Client request; the handler answers 401 when it carries no customer user
+   * @param reply - Fastify reply the response is written to
    */
   async listReports(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -246,43 +256,6 @@ class ReportRouteHandler extends BaseRouteHandler {
     }
 
     this.sendSuccess(ctx, result.value);
-  }
-
-  /**
-   * @method getReport
-   * @description GET /api/reports/:id -- Gets a single scheduled report.
-   */
-  async getReport(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const paramsValidation = await this.validateParams(ctx, UuidParamsSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid report ID format");
-    }
-
-    const user = request.customerUser;
-    if (!user) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    // Use the list query to find the specific report by resolving through
-    // the repository. We import ScheduledReportRepository type inline.
-    const reportRepo = request.server.container.resolve<
-      import("@core/domain/repositories/ScheduledReportRepository.js").ScheduledReportRepository
-    >(TOKENS.ScheduledReportRepository);
-
-    const { ScheduledReportId } = await import("@core/domain/value-objects/EntityId.js");
-    const idResult = ScheduledReportId.fromString(paramsValidation.value.id);
-    if (!idResult.ok) {
-      return this.sendError(ctx, 400, "Invalid report ID");
-    }
-
-    const findResult = await reportRepo.findById(idResult.value);
-    if (!findResult.ok) {
-      return this.sendError(ctx, 404, "Scheduled report not found");
-    }
-
-    this.sendSuccess(ctx, findResult.value.toJSON());
   }
 }
 
@@ -365,15 +338,6 @@ const reportRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Reports"], summary: "List scheduled reports" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.listReports(request, reply)
-  );
-
-  app.get(
-    "/reports/:id",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Reports"], summary: "Get scheduled report by ID" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.getReport(request, reply)
   );
 };
 

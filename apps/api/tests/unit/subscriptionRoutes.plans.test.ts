@@ -289,43 +289,6 @@ describe("subscriptionRoutes - Plans and Subscription Management", () => {
     });
   });
 
-  describe("GET /admin/billing/accounts/:accountId/subscription", () => {
-    it("should get account subscription", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: `/admin/billing/accounts/${testAccountId}/subscription`,
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-      expect(body.data?.subscription).toBeTruthy();
-      expect(body.data?.subscription?.status).toBe("ACTIVE");
-    });
-
-    it("should return 404 for non-existent account", async () => {
-      const fakeId = "123e4567-e89b-12d3-a456-426614174000";
-      const response = await app.inject({
-        method: "GET",
-        url: `/admin/billing/accounts/${fakeId}/subscription`,
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(response.statusCode).toBe(404);
-    });
-
-    it("should reject without authentication", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: `/admin/billing/accounts/${testAccountId}/subscription`,
-      });
-
-      expect(response.statusCode).toBe(401);
-    });
-  });
-
   describe("PUT /admin/billing/accounts/:accountId/subscription (deprecated)", () => {
     it("should return 400 for subscription update (deprecated — Account.subscription removed)", async () => {
       const response = await app.inject({

@@ -12,8 +12,8 @@
 
 | Tool       | Version | Purpose                                   |
 | ---------- | ------- | ----------------------------------------- |
-| pnpm       | 12.6.0  | Package manager with workspace support    |
-| Turbo      | 2.11.14 | Monorepo build orchestration with caching |
+| pnpm       | 12.29.0 | Package manager with workspace support    |
+| Turbo      | 2.11.17 | Monorepo build orchestration with caching |
 | Node.js    | 26      | Runtime (LTS from 2026-10-28; ADR-0038)   |
 | TypeScript | 6.0.3   | Language — strict mode throughout         |
 
@@ -44,7 +44,7 @@
 
 | Package                   | Version | Purpose                 | Why Chosen                                                    |
 | ------------------------- | ------- | ----------------------- | ------------------------------------------------------------- |
-| fastify                   | 5.12.9  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
+| fastify                   | 5.12.10 | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
 | fastify-plugin            | 6.0.1   | Plugin system           |                                                               |
 | fastify-type-provider-zod | 7.0.0   | Zod schema integration  | Type-safe request/response validation                         |
 | @fastify/cookie           | 11.1.5  | Cookie handling         | httpOnly cookies for auth sessions                            |
@@ -98,7 +98,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | bullmq  | 6.7.13  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
 | ioredis | 6.1.1   | Redis client | Required by BullMQ                                      |
 
-**16 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
+**13 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 
 | Queue                     | Purpose                                        |
 | ------------------------- | ---------------------------------------------- |
@@ -106,8 +106,6 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | DEAD_LETTER_QUEUE         | General failed operations                      |
 | FAILED_OPERATIONS_DLQ     | Circuit breaker failures (no producer)         |
 | ANALYTICS_AGGREGATION     | Analytics data ingestion (every 6h)            |
-| REPORT_GENERATION         | Scheduled report generation                    |
-| RECURRING_POSTS           | Recurring post creation from templates         |
 | INBOX_SYNC                | Message polling from providers (every 30min)   |
 | MENTION_INGEST            | Brand-listening search polling                 |
 | BULK_SCHEDULE             | Bulk CSV scheduling, one job per row           |
@@ -116,7 +114,6 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | GENERATE_REPURPOSE        | AI variant generation for repurposing          |
 | TRIAGE_INBOX              | AI message classification and reply suggestion |
 | TREND_RADAR               | Trending topic fetch and relevance scoring     |
-| AUTO_RENEWAL              | Expired trials to paid subscriptions (daily)   |
 | GATEWAY_SWITCH            | Reminder and suspend jobs of a gateway switch  |
 
 ### AI / LLM
@@ -311,8 +308,8 @@ Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | @testing-library/react    | 16.3.3  | Component testing                    |
 | @testing-library/dom      | 10.4.2  | DOM utilities                        |
 | @testing-library/jest-dom | 8.0.0   | Custom matchers                      |
-| jsdom                     | 31.0.1  | Browser environment simulation       |
-| @playwright/test          | 1.65.2  | E2E testing                          |
+| jsdom                     | 31.3.0  | Browser environment simulation       |
+| @playwright/test          | 1.66.0  | E2E testing                          |
 | @faker-js/faker           | 10.6.0  | Test data generation                 |
 | fast-check                | 4.11.0  | Property-based testing               |
 | yaml                      | 2.9.1   | Workflow parsing in the reach engine |
@@ -364,10 +361,10 @@ A pass that moves a package the portals' build uses (`pnpm why <name> --filter @
 | Tool                             | Version | Purpose                                                     |
 | -------------------------------- | ------- | ----------------------------------------------------------- |
 | eslint                           | 9.39.5  | Static analysis (flat config, v9)                           |
-| eslint-plugin-jsdoc              | 65.7.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
-| @typescript-eslint/parser        | 8.75.0  | TypeScript parser for ESLint                                |
-| @typescript-eslint/eslint-plugin | 8.75.0  | TypeScript lint rules; moves with the parser as one pair    |
-| prettier                         | 3.10.2  | Code formatting                                             |
+| eslint-plugin-jsdoc              | 65.8.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
+| @typescript-eslint/parser        | 8.76.0  | TypeScript parser for ESLint                                |
+| @typescript-eslint/eslint-plugin | 8.76.0  | TypeScript lint rules; moves with the parser as one pair    |
+| prettier                         | 3.10.3  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
 | lint-staged                      | 17.7.0  | Pre-commit staged file linting                              |
 | knip                             | 6.52.0  | Dead code detection                                         |
@@ -473,7 +470,7 @@ Post publication across 10 providers with approvals, campaigns, recurring schedu
 ### Prerequisites
 
 - Node.js 26
-- pnpm 12.6.0+
+- pnpm 12.29.0+
 - Docker (for PostgreSQL + Redis)
 
 ### Quick Start

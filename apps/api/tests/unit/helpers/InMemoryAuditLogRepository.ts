@@ -3,8 +3,7 @@
  * @description In-memory implementation of AuditLogRepository for unit tests.
  *              Lets tests exercise AuditableService subclasses (and the audit
  *              port contract) without a real database. Stores rows in insert
- *              order and honours newest-first reads, action filtering, and
- *              pagination, mirroring the Prisma adapter's observable semantics.
+ *              order in `rows`, which the cases read directly.
  *              `create` also enforces the exclusive-arc invariant the real
  *              database CHECK (`num_nonnulls(userId, customerUserId) <= 1`)
  *              guarantees, throwing on a dual-FK row so a normalization escape
@@ -14,16 +13,38 @@
  */
 
 import type {
+  AuditActorType,
   AuditLogRepository,
   AuditLogCreateInput,
-  AuditLogQueryOptions,
-  AuditLogRecordDto,
 } from "@core/domain/repositories/AuditLogRepository.js";
 
+/** One stored audit row, the shape of the `AuditLog` table's columns. */
+export interface InMemoryAuditRow {
+  id: string;
+  userId: string | null;
+  customerUserId: string | null;
+  actorType: AuditActorType;
+  accountId: string | null;
+  action: string;
+  resource: string | null;
+  resourceId: string | null;
+  details: unknown;
+  ipAddress: string | null;
+  userAgent: string | null;
+  success: boolean;
+  error: string | null;
+  createdAt: Date;
+}
+
 export class InMemoryAuditLogRepository implements AuditLogRepository {
-  readonly rows: AuditLogRecordDto[] = [];
+  readonly rows: InMemoryAuditRow[] = [];
   private seq = 0;
 
+  /**
+   * @method create
+   * @description Stores an audit row; throws when both a user id and a customer user id are given.
+   * @param input - The audit entry to store
+   */
   async create(input: AuditLogCreateInput): Promise<void> {
     if (input.userId !== undefined && input.customerUserId !== undefined) {
       // Mirror the DB exclusive-arc CHECK so a dual-FK escape is caught here.
@@ -49,61 +70,17 @@ export class InMemoryAuditLogRepository implements AuditLogRepository {
     });
   }
 
-  private paginate(rows: AuditLogRecordDto[], options?: AuditLogQueryOptions): AuditLogRecordDto[] {
-    let filtered = rows;
-    if (options?.action !== undefined) {
-      filtered = filtered.filter((r) => r.action === options.action);
-    }
-    const newestFirst = filtered.slice().reverse();
-    const skip = options?.offset ?? 0;
-    const take = options?.limit ?? 50;
-    return newestFirst.slice(skip, skip + take);
-  }
-
-  async findByUser(userId: string, options?: AuditLogQueryOptions): Promise<AuditLogRecordDto[]> {
-    return this.paginate(
-      this.rows.filter((r) => r.userId === userId),
-      options
-    );
-  }
-
-  async findByResource(
-    resource: string,
-    resourceId: string,
-    options?: AuditLogQueryOptions
-  ): Promise<AuditLogRecordDto[]> {
-    return this.paginate(
-      this.rows.filter((r) => r.resource === resource && r.resourceId === resourceId),
-      options
-    );
-  }
-
-  async findByAccount(
-    accountId: string,
-    options?: AuditLogQueryOptions
-  ): Promise<AuditLogRecordDto[]> {
-    return this.paginate(
-      this.rows.filter((r) => r.accountId === accountId),
-      options
-    );
-  }
-
+  /**
+   * @method anonymizeUser
+   * @description Clears the user reference of every row written for one user.
+   * @param userId - The user whose rows are anonymized
+   * @returns How many rows changed
+   */
   async anonymizeUser(userId: string): Promise<number> {
     let count = 0;
     for (const row of this.rows) {
       if (row.userId === userId) {
         row.userId = null;
-        count += 1;
-      }
-    }
-    return count;
-  }
-
-  async anonymizeCustomerUser(customerUserId: string): Promise<number> {
-    let count = 0;
-    for (const row of this.rows) {
-      if (row.customerUserId === customerUserId) {
-        row.customerUserId = null;
         count += 1;
       }
     }

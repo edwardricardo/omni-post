@@ -44,8 +44,6 @@ function mergeContext(bound: LogContext, extra?: LogContext): Record<string, unk
  *   contexts. Server Actions that explicitly use this adapter will still emit
  *   because Node exposes `console.*` but no `window` — see `options.alwaysEmit`
  *   for that scenario.
- * - `child` creates a new instance with merged bound context, leaving the
- *   parent unchanged.
  */
 export class ConsoleLoggerAdapter implements BrowserLoggerPort {
   readonly name: string;
@@ -65,6 +63,12 @@ export class ConsoleLoggerAdapter implements BrowserLoggerPort {
     return typeof window !== "undefined";
   }
 
+  /**
+   * @method debug
+   * @description Writes a debug line through `console.debug`.
+   * @param message - The message.
+   * @param data - Context merged over the bound context.
+   */
   debug(message: string, data?: LogContext): void {
     if (!this.shouldEmit()) return;
     const prefix = formatPrefix(new Date().toISOString(), LogLevel.DEBUG, this.name, message);
@@ -76,17 +80,12 @@ export class ConsoleLoggerAdapter implements BrowserLoggerPort {
     }
   }
 
-  info(message: string, data?: LogContext): void {
-    if (!this.shouldEmit()) return;
-    const prefix = formatPrefix(new Date().toISOString(), LogLevel.INFO, this.name, message);
-    const ctx = mergeContext(this.boundContext, data);
-    if (ctx !== undefined) {
-      console.info(prefix, ctx);
-    } else {
-      console.info(prefix);
-    }
-  }
-
+  /**
+   * @method warn
+   * @description Writes a warning line through `console.warn`.
+   * @param message - The message.
+   * @param data - Context merged over the bound context.
+   */
   warn(message: string, data?: LogContext): void {
     if (!this.shouldEmit()) return;
     const prefix = formatPrefix(new Date().toISOString(), LogLevel.WARN, this.name, message);
@@ -98,6 +97,14 @@ export class ConsoleLoggerAdapter implements BrowserLoggerPort {
     }
   }
 
+  /**
+   * @method error
+   * @description Writes an error line through `console.error`; an Error, or any other non-object
+   *   value, is extracted under `err`, and a plain object is taken as context.
+   * @param message - The message.
+   * @param error - The error, or context when it is a plain object.
+   * @param context - Context merged over the bound context.
+   */
   error(message: string, error?: unknown, context?: LogContext): void {
     if (!this.shouldEmit()) return;
     const prefix = formatPrefix(new Date().toISOString(), LogLevel.ERROR, this.name, message);
@@ -132,12 +139,5 @@ export class ConsoleLoggerAdapter implements BrowserLoggerPort {
     } else {
       console.error(prefix);
     }
-  }
-
-  child(bindings: LogContext): BrowserLoggerPort {
-    return new ConsoleLoggerAdapter(this.name, {
-      boundContext: { ...this.boundContext, ...bindings },
-      alwaysEmit: this.alwaysEmit,
-    });
   }
 }

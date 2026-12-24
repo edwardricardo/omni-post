@@ -3,7 +3,8 @@
 /**
  * @file authContext.tsx
  * @description React context providing authentication state derived from the backend session
- *              (cookie-based). Exposes login/logout/register handlers and current user.
+ *              (cookie-based). Exposes the current user and the logout and MFA-completion
+ *              handlers, and renews the session while a user is signed in.
  * @component AuthProvider
  * @layer infrastructure
  */
@@ -18,35 +19,24 @@ import React, {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import {
-  authApi,
-  type CompleteMfaLoginParams,
-  type LoginCredentials,
-  type RegisterData,
-  type MfaChallenge,
-  type User,
-} from "./authApi";
+import { authApi, type CompleteMfaLoginParams, type User } from "./authApi";
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  /**
-   * Authenticate with email/password. Resolves to `null` on a completed login
-   * (session cookie set, user populated) or to an `MfaChallenge` when the
-   * account requires a second factor — the caller then drives the step-2 flow.
-   */
-  login: (credentials: LoginCredentials) => Promise<MfaChallenge | null>;
-  /** Complete a login that returned an `MfaChallenge` by submitting the code. */
+  /** Complete a login that answered with an MFA challenge by submitting the code. */
   completeMfaLogin: (params: CompleteMfaLoginParams) => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
-  refreshSession: () => Promise<void>;
   error: string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/**
+ * Provides the signed-in customer to its children: it reads the session on mount, renews it every
+ * twelve minutes while a user is signed in, and signs out when a renewal fails.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -107,38 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [user, refreshSession]);
 
-  const login = useCallback(
-    async (credentials: LoginCredentials): Promise<MfaChallenge | null> => {
-      try {
-        setError(null);
-        setIsLoading(true);
-
-        const response = await authApi.login(credentials);
-
-        // MFA required — return the challenge so the caller can drive step 2.
-        // This is NOT an error: the password was accepted, a second factor is
-        // pending. The step-2 flow (completeMfaLogin) finishes the login.
-        if ("requiresMfa" in response) {
-          return response;
-        }
-
-        // Login successful -- the proxy already set the session cookie.
-        // Fetch user data to populate the context.
-        setUser(response.user);
-
-        // Redirect to dashboard
-        router.push("/dashboard");
-        return null;
-      } catch (loginError: unknown) {
-        setError(loginError instanceof Error ? loginError.message : "Login failed");
-        throw loginError;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [router]
-  );
-
   const completeMfaLogin = useCallback(
     async (params: CompleteMfaLoginParams): Promise<void> => {
       try {
@@ -160,47 +118,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [router]
   );
 
-  const register = useCallback(
-    async (data: RegisterData) => {
-      try {
-        setError(null);
-        setIsLoading(true);
-
-        await authApi.register(data);
-
-        // Auto-login after registration
-        await login({
-          email: data.email,
-          password: data.password,
-        });
-      } catch (registerError: unknown) {
-        setError(registerError instanceof Error ? registerError.message : "Registration failed");
-        throw registerError;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [login]
-  );
-
   const value: AuthContextType = useMemo(
     () => ({
       user,
       isLoading,
       isAuthenticated: !!user,
-      login,
       completeMfaLogin,
-      register,
       logout,
-      refreshSession,
       error,
     }),
-    [user, isLoading, login, completeMfaLogin, register, logout, refreshSession, error]
+    [user, isLoading, completeMfaLogin, logout, error]
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
+/**
+ * @hook useAuth
+ * @description Reads the customer's auth context. Throws when called outside an `AuthProvider`.
+ * @returns The user, the loading and error state, and the logout and MFA-completion handlers
+ */
 export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);
   if (context === undefined) {

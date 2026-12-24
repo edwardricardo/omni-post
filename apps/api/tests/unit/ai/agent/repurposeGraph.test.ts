@@ -38,9 +38,6 @@ const makeFakeAI = (opts: FakeOpts = {}): AIServicePort => {
   };
   return {
     generateStructured,
-    optimizeContent: async () => ({ success: false }),
-    analyzeContent: async () => ({ success: false }),
-    generateVariations: async () => ({ success: false }),
     generateContent: async () => ({ success: false }),
   } as unknown as AIServicePort;
 };

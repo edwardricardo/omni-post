@@ -1,0 +1,114 @@
+{
+  "base": "6a263e20575bee665e69d9373b6f86f8997c8189",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a3268ed26de6bc7d38c472fec8b65826af2aa8e66e623f621732f4ba405034ae",
+            "head": "6d9cca6e1b805bd37ceb6e84edb0f91f4b48c129325541e8ae04e8e3f9bb9d7b"
+          },
+          "id": "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 0 and says every line is classified when check reads a plan whose lines all fit"
+        },
+        {
+          "bodyHash": {
+            "base": "8eba98500c99357c4639d3f237b46f329d53991be2de6987340e55e52ea38d3b",
+            "head": "97151a3d5fe1dafcb03877e69ed07c5f8c69e16b2bfa79b9ff06d8148864c848"
+          },
+          "id": "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 1 and names every location when show is given an id two records carry"
+        },
+        {
+          "bodyHash": {
+            "base": "5a26964b74d4ec69423be099d2f7fce3b79be4016e3afb88135758cc7c9d8846",
+            "head": "3af89f643711025e00487fd967d77250e68de5eb9ddaa810e84e1333a204f673"
+          },
+          "id": "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 1 and names file:line when check finds an unclassified line"
+        },
+        {
+          "bodyHash": {
+            "base": "16affcae30ddfd9dc025907fd1fe96e438daa59540cd723e59538fcb8297ea19",
+            "head": "10887b4b69e068560d94ab758f88ce31486a23fae0383553ea54db36b00b7644"
+          },
+          "id": "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 1 and names the file when a plan file cannot be read"
+        },
+        {
+          "bodyHash": {
+            "base": "140bb2a5c99aeff49e1e324ce52cf50508a59176eacc725318b6ed15f5f04cf0",
+            "head": "f383dcee613b4c3a76e7be4700990509f9520ec666df21ff4e8a5a6ba17127f9"
+          },
+          "id": "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 2 and reads nothing when --file is %s"
+        }
+      ],
+      "id": "plan-query-reads-five-files",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > check > exits 0 and says every line is classified when check reads a plan whose lines all fit",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > check > exits 1 and names file:line when check finds an unclassified line",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > check > exits 1 and names the file when a plan file cannot be read",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > security > exits 2 and reads nothing when --file is a file name with its extension",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > security > exits 2 and reads nothing when --file is a name with a traversal",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > security > exits 2 and reads nothing when --file is a repository path",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > security > exits 2 and reads nothing when --file is a traversal",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > security > exits 2 and reads nothing when --file is an absolute path",
+          "apps/api/tests/unit/scripts/planQueryCommand.test.ts::plan-query > show > exits 1 and names every location when show is given an id two records carry"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/planQueryCommand.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/planQueryCommand.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "89037cce6ed56c3dda85f2612c9ef6796bdfc36711ba20f54703a5f4c59ceceb",
+            "head": "812e87852a571bcb98ef04e0c11e4dfb81be457e54f3ceaa17aed371fa8ad618"
+          },
+          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::classifies an item that names a field inside a code span and writes that field once"
+        },
+        {
+          "bodyHash": {
+            "base": "08a026dc51f70be5ed709ed4e8a43b4b9632ae220a65958139da3f8fd7f6cd74",
+            "head": "afabe69db7d7d4623a81d771e6c0c03f7b8275a4874bc776cabf4469a0635bcc"
+          },
+          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::reads no heading, table or item inside a fenced code block"
+        },
+        {
+          "bodyHash": {
+            "base": "3e5540de7c331601021aaadadc81a404c7a4cc73d0d9a6797cc7f44640821aaf",
+            "head": "fb18f3dbd1835fdfe6e569a064d9152d090df9f0113f718ebda28ef988628122"
+          },
+          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a failure that names the file when a plan file is %s"
+        },
+        {
+          "bodyHash": {
+            "base": "3ff2d0c65a1192d56eaed36e166ffebfc55150c99f2c067ace9e908a37e432e5",
+            "head": "3ff2d0c65a1192d56eaed36e166ffebfc55150c99f2c067ace9e908a37e432e5"
+          },
+          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns the record that starts on the line when the key is %s:<line>"
+        }
+      ],
+      "id": "plan-records-read-five-files",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/planRecords.test.ts::plan-records > queries > returns the record that starts on the line when the key is parking:<line>",
+          "apps/api/tests/unit/scripts/planRecords.test.ts::plan-records > readSources > returns a failure that names the file when a plan file is missing",
+          "apps/api/tests/unit/scripts/planRecords.test.ts::plan-records > readSources > returns a failure that names the file when a plan file is unreadable"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/planRecords.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/planRecords.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

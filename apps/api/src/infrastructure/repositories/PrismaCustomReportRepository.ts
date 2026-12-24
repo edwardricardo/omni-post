@@ -1,7 +1,7 @@
 /**
  * @file PrismaCustomReportRepository.ts
  * @description Prisma adapter implementing the CustomReportRepository port.
- *   Handles persistence, retrieval, and schedule management for CustomReport entities.
+ *   Handles persistence and retrieval for CustomReport entities.
  * @layer infrastructure
  */
 
@@ -12,7 +12,6 @@ import { type Result, ok, err } from "@shared/types";
 import type {
   CustomReportRepository,
   CustomReportDto,
-  ReportScheduleDto,
 } from "@core/domain/repositories/CustomReportRepository.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 import type { CustomReport } from "@core/domain/entities/CustomReport.js";
@@ -40,22 +39,6 @@ interface PrismaCustomReportRow {
 }
 
 /**
- * Shape of a raw ReportSchedule row returned by Prisma.
- */
-interface PrismaReportScheduleRow {
-  id: string;
-  reportId: string;
-  cronExpression: string;
-  timezone: string;
-  format: string;
-  recipients: string[];
-  isActive: boolean;
-  lastRunAt: Date | null;
-  nextRunAt: Date | null;
-  createdAt: Date;
-}
-
-/**
  * @class PrismaCustomReportRepository
  * @description Infrastructure adapter implementing CustomReportRepository
  *   using Prisma ORM for PostgreSQL persistence.
@@ -66,6 +49,8 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
   /**
    * @method save
    * @description Persists a new CustomReport entity via Prisma create.
+   * @param report - The custom report
+   * @returns The new report's id, or the error that stopped the write
    */
   async save(report: CustomReport): Promise<Result<string, Error>> {
     try {
@@ -103,6 +88,9 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
   /**
    * @method update
    * @description Updates an existing CustomReport by ID.
+   * @param id - The record's id
+   * @param data - The fields to change
+   * @returns Ok, or the error that stopped the write
    */
   async update(id: string, data: Record<string, unknown>): Promise<Result<void, Error>> {
     try {
@@ -137,6 +125,8 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
   /**
    * @method findById
    * @description Finds a CustomReport by its ID.
+   * @param id - The record's id
+   * @returns The report, or EntityNotFoundError when none has that id
    */
   async findById(id: string): Promise<Result<CustomReportDto, EntityNotFoundError>> {
     const row = await this.prisma.customReport.findUnique({
@@ -153,6 +143,8 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
   /**
    * @method findByAccountId
    * @description Returns all custom reports for an account as flat DTOs.
+   * @param accountId - The account's id
+   * @returns The account's reports
    */
   async findByAccountId(accountId: string): Promise<CustomReportDto[]> {
     const rows = await this.prisma.customReport.findMany({
@@ -166,6 +158,8 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
   /**
    * @method delete
    * @description Deletes a CustomReport by its ID.
+   * @param id - The record's id
+   * @returns Ok, or EntityNotFoundError when no report has that id
    */
   async delete(id: string): Promise<Result<void, EntityNotFoundError>> {
     const exists = await this.prisma.customReport.findUnique({
@@ -182,47 +176,6 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
     });
 
     return ok(undefined);
-  }
-
-  /**
-   * @method saveSchedule
-   * @description Creates a new ReportSchedule for a CustomReport.
-   */
-  async saveSchedule(data: {
-    reportId: string;
-    cronExpression: string;
-    timezone: string;
-    format: string;
-    recipients: string[];
-  }): Promise<Result<string, Error>> {
-    try {
-      const schedule = await this.prisma.reportSchedule.create({
-        data: {
-          reportId: data.reportId,
-          cronExpression: data.cronExpression,
-          timezone: data.timezone,
-          format: data.format as $Enums.ReportFormat,
-          recipients: data.recipients,
-        },
-      });
-
-      return ok(schedule.id);
-    } catch (error: unknown) {
-      return err(error instanceof Error ? error : new Error(String(error)));
-    }
-  }
-
-  /**
-   * @method findSchedulesByReportId
-   * @description Lists all schedules for a given report.
-   */
-  async findSchedulesByReportId(reportId: string): Promise<ReportScheduleDto[]> {
-    const rows = await this.prisma.reportSchedule.findMany({
-      where: { reportId },
-      orderBy: { createdAt: "desc" },
-    });
-
-    return rows.map((row) => this.toScheduleDto(row as unknown as PrismaReportScheduleRow));
   }
 
   // -- Private helpers --
@@ -250,21 +203,6 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
       createdById: row.createdById,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
-    };
-  }
-
-  private toScheduleDto(row: PrismaReportScheduleRow): ReportScheduleDto {
-    return {
-      id: row.id,
-      reportId: row.reportId,
-      cronExpression: row.cronExpression,
-      timezone: row.timezone,
-      format: row.format,
-      recipients: row.recipients,
-      isActive: row.isActive,
-      lastRunAt: row.lastRunAt,
-      nextRunAt: row.nextRunAt,
-      createdAt: row.createdAt,
     };
   }
 }

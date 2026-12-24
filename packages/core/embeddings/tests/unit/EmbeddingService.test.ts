@@ -14,7 +14,6 @@ const makeAiPort = () => ({
   generateEmbeddings: vi.fn().mockResolvedValue(ok([[0.1, 0.2, 0.3]])),
   generateText: vi.fn(),
   generateVariants: vi.fn(),
-  optimizeContent: vi.fn(),
 });
 
 describe("EmbeddingService", () => {

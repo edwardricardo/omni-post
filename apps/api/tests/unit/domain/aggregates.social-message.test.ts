@@ -6,14 +6,13 @@
  */
 
 import { describe, it, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   SocialMessageAggregate,
   SocialMessageReceived,
-  SocialMessageRead,
   SocialMessageReplied,
   SocialMessageAssigned,
-  SocialMessageArchived,
 } from "@core/domain/aggregates/SocialMessageAggregate.js";
 import { AccountId, ProjectId, ChannelId } from "@core/domain/value-objects/EntityId.js";
 import { SocialConversationId } from "@core/domain/value-objects/index.js";
@@ -22,7 +21,7 @@ import { SocialMessageType } from "@core/domain/value-objects/SocialMessageType.
 function makeInput(overrides: Record<string, unknown> = {}) {
   return {
     accountId: AccountId.generate(),
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     channelId: ChannelId.generate(),
     provider: "X" as const,
     providerMessageId: "ext-msg-123",
@@ -143,19 +142,7 @@ describe("SocialMessageAggregate", () => {
 
       const readResult = r.value.markAsRead();
       assert.ok(readResult.ok);
-      assert.equal(r.value.isRead, true);
       assert.equal(r.value.isUnread, false);
-    });
-
-    it("emits SocialMessageRead event", () => {
-      const r = SocialMessageAggregate.create(makeInput());
-      assert.ok(r.ok);
-
-      r.value.markAsRead();
-      const events = r.value.domainEvents;
-      // Events include SocialMessageReceived (from create) + SocialMessageRead
-      assert.ok(events.length >= 2);
-      assert.ok(events.some((e) => e instanceof SocialMessageRead));
     });
 
     it("rejects transition from REPLIED", () => {
@@ -234,16 +221,6 @@ describe("SocialMessageAggregate", () => {
       r.value.markAsReplied();
 
       assert.ok(r.value.archive().ok);
-    });
-
-    it("emits SocialMessageArchived event", () => {
-      const r = SocialMessageAggregate.create(makeInput());
-      assert.ok(r.ok);
-      r.value.domainEvents;
-
-      r.value.archive();
-      const events = r.value.domainEvents;
-      assert.ok(events.some((e) => e instanceof SocialMessageArchived));
     });
 
     it("rejects double archive", () => {

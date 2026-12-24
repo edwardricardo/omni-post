@@ -41,13 +41,6 @@ export interface UseCase<TInput, TOutput, TError extends Error = Error> {
 }
 
 /**
- * Use case without input (query use cases often)
- */
-export interface QueryUseCase<TOutput, TError extends Error = Error> {
-  execute(): Promise<Result<TOutput, TError>>;
-}
-
-/**
  * Use case without output (command use cases that only have side effects)
  */
 export interface CommandUseCase<TInput, TError extends Error = Error> {

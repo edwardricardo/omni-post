@@ -59,7 +59,7 @@ describe("PrismaCrisisProjectRepository.findById — the stored locale", () => {
       const result = await repository.findById(ProjectId.fromStringUnsafe(PROJECT_ID));
 
       assert.ok(result.ok);
-      expect(result.value.locale).toBe(locale);
+      expect(result.value.toJSON().locale).toBe(locale);
     }
   });
 

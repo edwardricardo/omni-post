@@ -142,15 +142,6 @@ export class SocialMediaTelemetry {
       throw error;
     }
   }
-
-  /**
-   * @method getConfig
-   * @description Returns a shallow copy of the configuration this instance was built with.
-   * @returns The telemetry configuration
-   */
-  getConfig(): TelemetryConfig {
-    return { ...this.config };
-  }
 }
 
 /**

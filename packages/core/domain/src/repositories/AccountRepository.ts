@@ -5,7 +5,7 @@
  */
 
 import { type Result } from "@shared/types";
-import { type HardDeleteContext, type HardDeleteImpact, type Repository } from "./Repository.js";
+import { type HardDeleteContext, type HardDeleteImpact } from "./Repository.js";
 import { type Account } from "../entities/Account.js";
 import { type AccountId } from "../value-objects/EntityId.js";
 import { DomainError, type EntityNotFoundError } from "../errors/index.js";
@@ -47,24 +47,6 @@ export function isAccountEmailTaken(error: Error): error is AccountEmailTakenErr
 
 /**
  * Account Repository Interface
- *
- * This is a PORT in the hexagonal architecture - it defines what the domain
- * needs from persistence without specifying how it's implemented.
- *
- * The base Repository interface provides: findById, save, delete, exists.
- * This interface adds Account-specific query methods.
- */
-export interface AccountRepository extends Repository<Account, AccountId> {
-  /**
-   * Find an account by email address
-   *
-   * @returns The account if found, null otherwise
-   */
-  findByEmail(email: string): Promise<Account | null>;
-}
-
-/**
- * Standalone Account Repository Interface (non-extending variant)
  *
  * Use this when injecting into services that only need a subset of operations,
  * or when testing with minimal mocks.
@@ -171,14 +153,4 @@ export interface AccountRepositoryPort {
    * through the rows the guard exists to avoid touching.
    */
   countHardDeleteImpact(id: AccountId): Promise<HardDeleteImpact>;
-
-  /**
-   * Check if an account exists (excludes soft-deleted accounts)
-   */
-  exists(id: AccountId): Promise<boolean>;
-
-  /**
-   * Return all accounts ordered by creation date descending (excludes soft-deleted)
-   */
-  findAll(): Promise<Account[]>;
 }

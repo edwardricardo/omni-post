@@ -1,7 +1,7 @@
 /**
  * @file openai.ts
  * @description OpenAI provider adapter implementing the AIProvider interface for
- *              content generation, analysis, optimization, predictions, and image generation.
+ *              text and structured generation, embeddings, and image generation.
  * @layer infrastructure
  */
 import OpenAI from "openai";
@@ -10,9 +10,6 @@ import {
   AIMessage,
   AIResponse,
   GenerationOptions,
-  ContentAnalysis,
-  ContentOptimization,
-  PerformancePrediction,
   AIProviderConfig,
   ImageGenerationOptions,
   ImageGenerationResult,
@@ -20,12 +17,6 @@ import {
 } from "../types.js";
 import { logger } from "../../lib/logger.js";
 import { toAIProviderError } from "./AIProviderError.js";
-import {
-  analysisSpec,
-  optimizationSpec,
-  predictionSpec,
-  variationsSpec,
-} from "../structuredSchemas.js";
 
 const aiLogger = logger.child({ module: "ai", provider: "openai" });
 
@@ -44,6 +35,11 @@ export class OpenAIProvider implements AIProvider {
     });
   }
 
+  /**
+   * @method isAvailable
+   * @description Checks that the OpenAI API answers by listing its models.
+   * @returns `true` when the request succeeds, `false` when it fails for any reason
+   */
   async isAvailable(): Promise<boolean> {
     try {
       await this.client.models.list();
@@ -54,6 +50,15 @@ export class OpenAIProvider implements AIProvider {
     }
   }
 
+  /**
+   * @method generateText
+   * @description Generates text through OpenAI chat completions, without streaming.
+   * @param messages - Conversation messages
+   * @param options - Generation options (model, maxTokens, temperature and the other sampling
+   *   settings)
+   * @returns The generated text, empty when the response carries none;
+   *   it throws an `AIProviderError` when the request fails
+   */
   async generateText(messages: AIMessage[], options: GenerationOptions = {}): Promise<string> {
     try {
       const response = await this.client.chat.completions.create({
@@ -117,79 +122,6 @@ export class OpenAIProvider implements AIProvider {
       aiLogger.error({ err: error }, "OpenAI structured generation failed");
       throw toAIProviderError("openai", error, "OpenAI structured generation failed");
     }
-  }
-
-  async analyzeContent(
-    content: string,
-    analysisType: "sentiment" | "tone" | "readability" | "engagement"
-  ): Promise<Partial<ContentAnalysis>> {
-    const prompts = {
-      sentiment: `Analyze the sentiment of this content and return a JSON response with score (-1 to 1), label (positive/negative/neutral), and confidence (0-1):\n\n"${content}"`,
-      tone: `Analyze the tone of this content and return a JSON response with detected tone, confidence (0-1), and suggestions for improvement:\n\n"${content}"`,
-      readability: `Analyze the readability of this content and return a JSON response with score (0-100), level description, and suggestions:\n\n"${content}"`,
-      engagement: `Analyze the engagement potential of this content and return a JSON response with score (0-100) and specific factors that impact engagement:\n\n"${content}"`,
-    };
-
-    return this.generateStructured(
-      [
-        { role: "system", content: "You are an expert content analyzer." },
-        { role: "user", content: prompts[analysisType] },
-      ],
-      analysisSpec(analysisType)
-    );
-  }
-
-  async optimizeContent(
-    content: string,
-    platform: string,
-    brandVoice?: string
-  ): Promise<ContentOptimization> {
-    const prompt = `Optimize this content for ${platform}${brandVoice ? ` with a ${brandVoice} brand voice` : ""}.
-
-Return a JSON response with:
-- optimizedText: the improved content
-- changes: array of modifications made
-- hashtags: relevant hashtags for the platform
-- mentions: suggested mentions if applicable
-- mediasuggestions: recommended media types
-- platformSpecific: platform-optimized versions
-
-Content to optimize:
-"${content}"`;
-
-    return this.generateStructured(
-      [
-        { role: "system", content: "You are an expert social media content optimizer." },
-        { role: "user", content: prompt },
-      ],
-      optimizationSpec
-    );
-  }
-
-  async predictPerformance(
-    content: string,
-    platform: string,
-    historicalData?: unknown[]
-  ): Promise<PerformancePrediction> {
-    const prompt = `Estimate the likely performance of this content on ${platform}.
-    ${historicalData ? `Historical data: ${JSON.stringify(historicalData.slice(0, 5))}` : ""}
-
-Return a JSON response with:
-- platform: the platform name
-- metrics: expectedEngagement, expectedReach, viralPotential, conversionPotential
-- optimalTiming: best time to post
-- competitiveAnalysis: how it compares to competitors
-
-Content:
-"${content}"`;
-
-    return this.generateStructured(
-      [
-        { role: "system", content: "You are an expert social media performance analyst." },
-        { role: "user", content: prompt },
-      ],
-      predictionSpec
-    );
   }
 
   /**
@@ -266,26 +198,6 @@ Content:
         },
       };
     }
-  }
-
-  async generateVariations(
-    content: string,
-    variationType: "tone" | "length" | "audience",
-    count: number
-  ): Promise<string[]> {
-    const prompt = `Generate ${count} variations of this content, varying the ${variationType}:
-
-"${content}"
-
-Return as a JSON array of strings.`;
-
-    return this.generateStructured(
-      [
-        { role: "system", content: "You are an expert content variation generator." },
-        { role: "user", content: prompt },
-      ],
-      variationsSpec()
-    );
   }
 
   /**

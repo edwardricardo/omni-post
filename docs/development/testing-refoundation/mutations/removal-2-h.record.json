@@ -1,0 +1,359 @@
+{
+  "base": "27924a05ebff2e8ee94290116cf30da83712edef",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "fc0925280f921acf79673a99a35d1af6cae1e5b24972d0ccb5ea1f92815c3aba",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::unwraps the schema-validated variations object into a string array"
+        }
+      ],
+      "id": "removal-2-h-01-openai-schema-validation",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts::OpenAIProvider - Content Analysis > returns the schema-validated engagement slice",
+          "apps/api/tests/unit/ai/openai.generation.test.ts::OpenAIProvider - Content Analysis > returns the schema-validated readability slice",
+          "apps/api/tests/unit/ai/openai.generation.test.ts::OpenAIProvider - Content Analysis > returns the schema-validated sentiment slice",
+          "apps/api/tests/unit/ai/openai.generation.test.ts::OpenAIProvider - Content Analysis > returns the schema-validated tone slice",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Content Optimization > returns the schema-validated optimization when the model responds on-contract",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Content Variations > unwraps the schema-validated variations object into a string array",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Performance Prediction > returns the schema-validated prediction when the model responds on-contract"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Structured Generation > returns the schema-validated value when the model responds on-contract"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts",
+          "apps/api/tests/unit/ai/openai.init.test.ts",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts",
+          "apps/api/tests/unit/ai/openai.init.test.ts",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "f316dbbd17f9ceb6804de176d61b8140ad7a7cafa28b2cdaca0bd45e5efc88f5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::sends a strict json_schema response_format named for the analysis type"
+        }
+      ],
+      "id": "removal-2-h-02-openai-strict-schema",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts::OpenAIProvider - Content Analysis > sends a strict json_schema response_format named for the analysis type",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Content Optimization > sends a strict json_schema response_format with the optimization spec name"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Structured Generation > sends a strict json_schema response_format with the spec name"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts",
+          "apps/api/tests/unit/ai/openai.init.test.ts",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts",
+          "apps/api/tests/unit/ai/openai.init.test.ts",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d0b77e2b6fc560469fafd156453b4c6c608e138a2fe9c89f2e1b443360fab82c",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::throws a structured-generation error when the API rejects the request"
+        }
+      ],
+      "id": "removal-2-h-03-openai-refused-request",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts::OpenAIProvider - Content Analysis > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Content Optimization > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Content Variations > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Performance Prediction > throws a structured-generation error when the API rejects the request"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/openai.optimization.test.ts::OpenAIProvider - Structured Generation > throws a structured-generation error when the API rejects the request"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts",
+          "apps/api/tests/unit/ai/openai.init.test.ts",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/openai.generation.test.ts",
+          "apps/api/tests/unit/ai/openai.init.test.ts",
+          "apps/api/tests/unit/ai/openai.optimization.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a6c565bbcd271e99944dca825dffdcb718e3acf52c9f5706814d564a86c013fd",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated engagement slice"
+        }
+      ],
+      "id": "removal-2-h-04-anthropic-schema-validation",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/anthropic.structured.test.ts::AnthropicProvider - Content Analysis > returns the schema-validated engagement slice",
+          "apps/api/tests/unit/ai/anthropic.structured.test.ts::AnthropicProvider - Content Analysis > returns the schema-validated sentiment slice from the tool_use input",
+          "apps/api/tests/unit/ai/anthropic.structured.test.ts::AnthropicProvider - Content Optimization > returns the schema-validated optimization",
+          "apps/api/tests/unit/ai/anthropic.structured.test.ts::AnthropicProvider - Performance Prediction and Variations > returns the schema-validated prediction",
+          "apps/api/tests/unit/ai/anthropic.structured.test.ts::AnthropicProvider - Performance Prediction and Variations > unwraps the schema-validated variations object into a string array"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/anthropic.structured.test.ts::AnthropicProvider - Structured Generation > returns the schema-validated value from the tool_use input"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/ai/anthropic.structured.test.ts"],
+        "head": ["apps/api/tests/unit/ai/anthropic.structured.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "fecc97aae9e67aaa8518c17cad2ff83c61a8472fe93a45558dab95fb6b9ba87f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated tone slice"
+        }
+      ],
+      "id": "removal-2-h-05-gemini-schema-validation",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts::GeminiProvider - Content Variations > unwraps the schema-validated variations object into a string array",
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts::GeminiProvider - Performance Prediction > returns the schema-validated prediction",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Analysis > returns the schema-validated engagement slice",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Analysis > returns the schema-validated readability slice",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Analysis > returns the schema-validated sentiment slice",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Analysis > returns the schema-validated tone slice",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Analysis > throws a structured-generation error when the candidate text is not JSON",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Optimization > returns the schema-validated optimization"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Structured Generation > returns the schema-validated value when the model responds on-contract",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Structured Generation > throws a structured-generation error when the candidate text is not JSON"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts",
+          "apps/api/tests/unit/ai/gemini.generation.test.ts",
+          "apps/api/tests/unit/ai/gemini.init.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts",
+          "apps/api/tests/unit/ai/gemini.generation.test.ts",
+          "apps/api/tests/unit/ai/gemini.init.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "9181269d43f84575568ea2b0cf1007a1f4980764df1218ff74db275062a72064",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::throws a structured-generation error when the API rejects the request"
+        },
+        {
+          "bodyHash": {
+            "base": "1b034939e8774554affd95173f7b2d750a4db58e36856c6f99f3db22b51fa7b2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::throws a structured-generation error when the API rejects the request #2"
+        }
+      ],
+      "id": "removal-2-h-06-gemini-refused-request",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts::GeminiProvider - Content Variations > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts::GeminiProvider - Performance Prediction > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Analysis > throws a structured-generation error when the candidate text is not JSON",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Content Optimization > throws a structured-generation error when the API rejects the request"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Structured Generation > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts::GeminiProvider - Structured Generation > throws a structured-generation error when the candidate text is not JSON"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts",
+          "apps/api/tests/unit/ai/gemini.generation.test.ts",
+          "apps/api/tests/unit/ai/gemini.init.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/gemini.advanced.test.ts",
+          "apps/api/tests/unit/ai/gemini.analysis.test.ts",
+          "apps/api/tests/unit/ai/gemini.generation.test.ts",
+          "apps/api/tests/unit/ai/gemini.init.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "3abfd450a80fcad7077666db0d780a4c7a6304ade8ea440826d7890541702534",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated tone slice"
+        }
+      ],
+      "id": "removal-2-h-07-perplexity-schema-validation",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Analysis > returns the schema-validated engagement slice",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Analysis > returns the schema-validated readability slice",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Analysis > returns the schema-validated sentiment slice with research framing",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Analysis > returns the schema-validated tone slice",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Optimization > returns the schema-validated optimization with 2024 platform research framing",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Variations > requests the exact count in the prompt and returns that many variations",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Variations > unwraps the schema-validated variations object into a string array",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Performance Prediction > returns the schema-validated prediction with current-trends framing"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Structured Generation > returns the schema-validated value when the model responds on-contract"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+          "apps/api/tests/unit/ai/perplexity.init.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+          "apps/api/tests/unit/ai/perplexity.init.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "0610900f93b3b73fb6d18c0a061263a7ffde1e2d9cf9dc9c91a7607dd9445d94",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #2"
+        },
+        {
+          "bodyHash": {
+            "base": "88b2bcbb14fd453db649f4a50fd3da31a13b2bbddbc3b86264f288245ce68834",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #3"
+        },
+        {
+          "bodyHash": {
+            "base": "8e05d2aefe59a04f16e6841cde3a978d533cda270d77e54e6fe9cfb72cb61711",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #4"
+        }
+      ],
+      "id": "removal-2-h-08-perplexity-refused-request",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Analysis > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Optimization > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Content Variations > throws a structured-generation error when the API rejects the request",
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Performance Prediction > throws a structured-generation error when the API rejects the request"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts::PerplexityProvider - Structured Generation > throws a structured-generation error when the API rejects the request"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+          "apps/api/tests/unit/ai/perplexity.init.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+          "apps/api/tests/unit/ai/perplexity.init.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "be2cf0ff528554394db8f6236b8f91fe9ced1301d68b11cef18617abc8284010",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should select preferred provider for predict tasks"
+        }
+      ],
+      "id": "removal-2-h-09-provider-order",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should fallback to next provider on failure",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should prefer faster providers over time",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should select preferred provider for generate tasks",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should select preferred provider for predict tasks"
+        ],
+        "head": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should fallback to next provider on failure",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should prefer faster providers over time",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should select preferred provider for generate tasks"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

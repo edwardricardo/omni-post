@@ -1,8 +1,8 @@
 /**
  * @file ResolveConversationUseCase.ts
  * @description Marks a social conversation as resolved by a team member.
- *   Delegates to the SocialConversation entity's resolve() method which
- *   enforces the "not already resolved" invariant and emits a ConversationResolved event.
+ *   Delegates to the SocialConversation entity's resolve() method, which
+ *   enforces the "not already resolved" invariant.
  * @layer application
  */
 

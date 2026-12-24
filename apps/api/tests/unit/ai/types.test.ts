@@ -7,9 +7,6 @@ import { describe, it, expect } from "vitest";
 import type {
   AIMessage,
   GenerationOptions,
-  ContentAnalysis,
-  ContentOptimization,
-  PerformancePrediction,
   AIProvider,
   AIProviderConfig,
   AITaskConfig,
@@ -84,190 +81,6 @@ describe("AITypes - Generation Options", () => {
   it("should allow empty GenerationOptions", () => {
     const options: GenerationOptions = {};
     expect(options).toStrictEqual({});
-  });
-});
-
-describe("AITypes - Content Analysis Structure", () => {
-  it("should validate complete ContentAnalysis structure", () => {
-    const analysis: ContentAnalysis = {
-      sentiment: {
-        score: 0.8,
-        label: "positive",
-        confidence: 0.95,
-      },
-      tone: {
-        detected: "professional",
-        confidence: 0.9,
-        suggestions: ["Add more personal touches", "Use contractions"],
-      },
-      readability: {
-        score: 75,
-        level: "High School",
-        suggestions: ["Simplify complex sentences", "Use common vocabulary"],
-      },
-      brandConsistency: {
-        score: 85,
-        voice: "friendly",
-        suggestions: ["Maintain tone consistency", "Use brand keywords"],
-      },
-      engagement: {
-        score: 90,
-        factors: [
-          { factor: "emotional appeal", impact: 80, suggestion: "Add storytelling" },
-          { factor: "call-to-action", impact: 95, suggestion: "Strong CTA present" },
-        ],
-      },
-    };
-
-    expect(analysis.sentiment.score).toBe(0.8);
-    expect(analysis.sentiment.label).toBe("positive");
-    expect(analysis.tone.detected).toBe("professional");
-    expect(analysis.readability.level).toBe("High School");
-    expect(analysis.brandConsistency.voice).toBe("friendly");
-    expect(analysis.engagement.factors.length).toBe(2);
-  });
-
-  it("should validate sentiment with negative score", () => {
-    const sentiment = {
-      score: -0.6,
-      label: "negative" as const,
-      confidence: 0.85,
-    };
-
-    expect(sentiment.score).toBe(-0.6);
-    expect(sentiment.label).toBe("negative");
-  });
-
-  it("should validate sentiment with neutral label", () => {
-    const sentiment = {
-      score: 0.0,
-      label: "neutral" as const,
-      confidence: 0.9,
-    };
-
-    expect(sentiment.label).toBe("neutral");
-  });
-});
-
-describe("AITypes - Content Optimization Structure", () => {
-  it("should validate complete ContentOptimization structure", () => {
-    const optimization: ContentOptimization = {
-      optimizedText: "Check out our new product! 🚀 #innovation",
-      changes: [
-        {
-          type: "added",
-          original: "Check out our new product",
-          optimized: "Check out our new product! 🚀",
-          reason: "Added excitement and emoji",
-        },
-        {
-          type: "modified",
-          original: ".",
-          optimized: "! #innovation",
-          reason: "Changed punctuation and added hashtag",
-        },
-      ],
-      hashtags: ["innovation", "product", "launch"],
-      mentions: ["techinfluencer", "industry_leader"],
-      mediasuggestions: [
-        { type: "image", description: "Product showcase", dimensions: "1200x628" },
-        { type: "video", description: "Product demo", dimensions: "1920x1080" },
-      ],
-      platformSpecific: {
-        twitter: {
-          text: "Optimized for Twitter with 280 char limit",
-          characterCount: 250,
-          optimizations: ["Added hashtags", "Included emoji", "Call to action"],
-        },
-        linkedin: {
-          text: "Professional version for LinkedIn",
-          characterCount: 500,
-          optimizations: ["Professional tone", "Industry keywords"],
-        },
-      },
-    };
-
-    expect(optimization.optimizedText.includes("🚀")).toBe(true);
-    expect(optimization.changes.length).toBe(2);
-    expect(optimization.hashtags.length).toBe(3);
-    expect(optimization.mentions.length).toBe(2);
-    expect(optimization.mediasuggestions.length).toBe(2);
-    expect(optimization.platformSpecific.twitter).toBeTruthy();
-    expect(optimization.platformSpecific.linkedin).toBeTruthy();
-  });
-
-  it("should validate change types", () => {
-    const changes = [
-      { type: "added" as const, original: "", optimized: "new text", reason: "Addition" },
-      { type: "removed" as const, original: "old text", optimized: "", reason: "Removal" },
-      { type: "modified" as const, original: "old", optimized: "new", reason: "Modification" },
-    ];
-
-    expect(changes[0].type).toBe("added");
-    expect(changes[1].type).toBe("removed");
-    expect(changes[2].type).toBe("modified");
-  });
-
-  it("should validate media suggestion types", () => {
-    const mediaSuggestions = [
-      { type: "image" as const, description: "Photo", dimensions: "1080x1080" },
-      { type: "video" as const, description: "Clip", dimensions: "1920x1080" },
-    ];
-
-    expect(mediaSuggestions[0].type).toBe("image");
-    expect(mediaSuggestions[1].type).toBe("video");
-  });
-});
-
-describe("AITypes - Performance Prediction Structure", () => {
-  it("should validate complete PerformancePrediction structure", () => {
-    const prediction: PerformancePrediction = {
-      platform: "twitter",
-      metrics: {
-        expectedEngagement: {
-          value: 150,
-          confidence: 0.85,
-          range: { min: 100, max: 200 },
-        },
-        expectedReach: {
-          value: 5000,
-          confidence: 0.8,
-          range: { min: 3000, max: 7000 },
-        },
-        viralPotential: 65,
-        conversionPotential: 45,
-      },
-      optimalTiming: {
-        hour: 14,
-        day: "Tuesday",
-        timezone: "UTC",
-        confidence: 0.9,
-      },
-      competitiveAnalysis: {
-        benchmarkScore: 78,
-        opportunities: ["Trending topic alignment", "Audience engagement peak"],
-        threats: ["High competition", "Algorithm changes"],
-      },
-    };
-
-    expect(prediction.platform).toBe("twitter");
-    expect(prediction.metrics.expectedEngagement.value).toBe(150);
-    expect(prediction.metrics.expectedEngagement.range.min).toBe(100);
-    expect(prediction.optimalTiming.hour).toBe(14);
-    expect(prediction.optimalTiming.day).toBe("Tuesday");
-    expect(prediction.competitiveAnalysis.opportunities.length).toBe(2);
-    expect(prediction.competitiveAnalysis.threats.length).toBe(2);
-  });
-
-  it("should validate metric ranges", () => {
-    const metric = {
-      value: 100,
-      confidence: 0.75,
-      range: { min: 50, max: 150 },
-    };
-
-    expect(metric.value >= metric.range.min).toBeTruthy();
-    expect(metric.value <= metric.range.max).toBeTruthy();
   });
 });
 
@@ -351,79 +164,6 @@ describe("AITypes - AI Tasks", () => {
     expect(task.type).toBe("generate");
     expect(task.data.messages).toBeTruthy();
   });
-
-  it("should validate analyze task", () => {
-    const task: AITask = {
-      type: "analyze",
-      data: {
-        content: "Test content",
-        analysisType: "sentiment",
-      },
-    };
-
-    expect(task.type).toBe("analyze");
-    expect(task.data.analysisType).toBe("sentiment");
-  });
-
-  it("should validate optimize task", () => {
-    const task: AITask = {
-      type: "optimize",
-      data: {
-        content: "Test content",
-        platform: "twitter",
-        brandVoice: "professional",
-      },
-    };
-
-    expect(task.type).toBe("optimize");
-    expect(task.data.platform).toBe("twitter");
-  });
-
-  it("should validate predict task", () => {
-    const task: AITask = {
-      type: "predict",
-      data: {
-        content: "Test content",
-        platform: "linkedin",
-        historicalData: [{ engagement: 100 }],
-      },
-    };
-
-    expect(task.type).toBe("predict");
-    expect(task.data.historicalData).toBeTruthy();
-  });
-
-  it("should validate variations task", () => {
-    const task: AITask = {
-      type: "variations",
-      data: {
-        content: "Test content",
-        variationType: "tone",
-        count: 5,
-      },
-    };
-
-    expect(task.type).toBe("variations");
-    expect(task.data.variationType).toBe("tone");
-    expect(task.data.count).toBe(5);
-  });
-
-  it("should validate all analysis types", () => {
-    const analysisTypes: Array<"sentiment" | "tone" | "readability" | "engagement"> = [
-      "sentiment",
-      "tone",
-      "readability",
-      "engagement",
-    ];
-
-    expect(analysisTypes.length).toBe(4);
-  });
-
-  it("should validate all variation types", () => {
-    const variationTypes: Array<"tone" | "length" | "audience"> = ["tone", "length", "audience"];
-
-    expect(variationTypes.length).toBe(3);
-  });
 });
 
 describe("AITypes - AI Response", () => {
@@ -470,15 +210,9 @@ describe("AITypes - AI Response", () => {
   });
 
   it("should validate cached response", () => {
-    const response: AIResponse<ContentAnalysis> = {
+    const response: AIResponse<string> = {
       ok: true,
-      value: {
-        sentiment: { score: 0.8, label: "positive", confidence: 0.9 },
-        tone: { detected: "friendly", confidence: 0.85, suggestions: [] },
-        readability: { score: 80, level: "8th Grade", suggestions: [] },
-        brandConsistency: { score: 90, voice: "casual", suggestions: [] },
-        engagement: { score: 85, factors: [] },
-      },
+      value: "Cached text response",
       metadata: {
         provider: "gemini",
         model: "gemini-1.5-flash",
@@ -502,21 +236,5 @@ describe("AITypes - AI Response", () => {
     };
 
     expect(error.retryable).toBe(false);
-  });
-});
-
-describe("AITypes - Type Guards and Utilities", () => {
-  it("should differentiate between task types", () => {
-    const generateTask: AITask = {
-      type: "generate",
-      data: { messages: [{ role: "user", content: "Test" }] },
-    };
-
-    const analyzeTask: AITask = {
-      type: "analyze",
-      data: { content: "Test", analysisType: "sentiment" },
-    };
-
-    expect(generateTask.type).not.toBe(analyzeTask.type);
   });
 });

@@ -36,7 +36,6 @@ vi.mock("@adapters/dead-letter-queue", () => ({
   DeadLetterQueueManager: class {},
   createDeadLetterQueue: mockCreateDeadLetterQueue,
   getDeadLetterQueue: mockGetDeadLetterQueue,
-  resetDeadLetterQueue: vi.fn(),
 }));
 
 // ── Mock @adapters/fallback-strategies — proves the breaker still builds it ───
@@ -49,12 +48,9 @@ const mockCreateFallbackManager = vi.fn(() => ({
 vi.mock("@adapters/fallback-strategies", () => ({
   FallbackManager: class {},
   createFallbackManager: mockCreateFallbackManager,
-  getFallbackManager: vi.fn(() => null),
-  resetFallbackManager: vi.fn(),
   CommonFallbackStrategies: {
     ANALYTICS_FALLBACK: { strategy: "CACHED_RESPONSE", cacheTtl: 1_800_000 },
     METADATA_FALLBACK: { strategy: "CACHED_RESPONSE", cacheTtl: 3_600_000 },
-    UPLOAD_FALLBACK: { strategy: "DEGRADED_SERVICE" },
   },
 }));
 

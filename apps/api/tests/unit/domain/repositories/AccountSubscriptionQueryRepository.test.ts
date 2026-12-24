@@ -2,8 +2,8 @@
  * @file AccountSubscriptionQueryRepository.test.ts
  * @description Contract tests for the AccountSubscription read port. Exercises an
  *              in-memory reference implementation against the semantics every
- *              adapter must honour: detail lookup, max-projects, trial status,
- *              and filtered pagination.
+ *              adapter must honour: detail lookup, max-projects and filtered
+ *              pagination.
  * @layer infrastructure
  */
 import { describe, it, beforeEach } from "vitest";
@@ -14,7 +14,6 @@ import type {
   AccountSubscriptionListFilters,
   AccountSubscriptionListResult,
   SubscriptionBundleSummaryDto,
-  SubscriptionTrialStatusDto,
 } from "@core/domain/repositories/AccountSubscriptionQueryRepository.js";
 
 class InMemoryRepo implements AccountSubscriptionQueryRepository {
@@ -45,19 +44,6 @@ class InMemoryRepo implements AccountSubscriptionQueryRepository {
     return this.subs
       .map((s) => s.bundle)
       .filter((b): b is SubscriptionBundleSummaryDto => b !== null);
-  }
-
-  async getTrialStatusByAccountId(accountId: string): Promise<SubscriptionTrialStatusDto | null> {
-    const sub = this.subs.find((s) => s.accountId === accountId);
-    if (!sub) return null;
-    return {
-      isTrialing: sub.status === "TRIALING",
-      trialEndsAt: sub.trialEndsAt,
-      daysRemaining: sub.trialEndsAt
-        ? Math.max(0, Math.ceil((sub.trialEndsAt.getTime() - Date.now()) / 86400000))
-        : 0,
-      status: sub.status,
-    };
   }
 }
 
@@ -110,11 +96,5 @@ describe("AccountSubscriptionQueryRepository contract", () => {
     const result = await repo.list({ planType: "custom" }, 1, 10);
     assert.strictEqual(result.total, 1);
     assert.strictEqual(result.subscriptions[0]?.accountId, "acc-2");
-  });
-
-  it("derives trial status, returning null for unknown accounts", async () => {
-    const trial = await repo.getTrialStatusByAccountId("acc-1");
-    assert.strictEqual(trial?.isTrialing, false);
-    assert.strictEqual(await repo.getTrialStatusByAccountId("nope"), null);
   });
 });

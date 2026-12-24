@@ -2,7 +2,7 @@
  * @file PrismaThreadReadRepository.test.ts
  * @description Unit tests for the Prisma adapter of the ThreadReadRepository port.
  *              Stubs the Prisma client to assert the include shapes (post→project,
- *              tweets ordered by sequenceNumber), the timeframe/project/account
+ *              tweets ordered by sequenceNumber), the project/account
  *              where clauses, and the thread count.
  * @layer infrastructure
  */
@@ -63,31 +63,6 @@ describe("PrismaThreadReadRepository", () => {
     expect(arg.where).toEqual({ id: { in: ["t1", "t2"] } });
   });
 
-  it("getByProjectIdAndTimeframe filters by createdAt range + post.projectId, ordered desc", async () => {
-    prisma.thread.findMany.mockResolvedValue([]);
-    const start = new Date("2026-05-01T00:00:00Z");
-    const end = new Date("2026-06-01T00:00:00Z");
-    await repo.getByProjectIdAndTimeframe("proj-1", start, end);
-    const arg = prisma.thread.findMany.mock.calls[0]?.[0];
-    expect(arg.where).toEqual({
-      createdAt: { gte: start, lt: end },
-      post: { projectId: "proj-1", deletedAt: null },
-    });
-    expect(arg.orderBy).toEqual({ createdAt: "desc" });
-  });
-
-  it("getByAccountIdAndTimeframe filters by createdAt range + post.project.accountId", async () => {
-    prisma.thread.findMany.mockResolvedValue([]);
-    const start = new Date("2026-05-01T00:00:00Z");
-    const end = new Date("2026-06-01T00:00:00Z");
-    await repo.getByAccountIdAndTimeframe("acc-1", start, end);
-    const arg = prisma.thread.findMany.mock.calls[0]?.[0];
-    expect(arg.where).toEqual({
-      createdAt: { gte: start, lt: end },
-      post: { deletedAt: null, project: { accountId: "acc-1", deletedAt: null } },
-    });
-  });
-
   it("getByProjectId filters by post.projectId with tweets-only include", async () => {
     prisma.thread.findMany.mockResolvedValue([]);
     await repo.getByProjectId("proj-1");
@@ -128,14 +103,5 @@ describe("PrismaThreadReadRepository", () => {
     prisma.thread.findMany.mockResolvedValue([]);
     await repo.listThreadRefsByProject("proj-2", 10);
     expect(prisma.thread.findMany.mock.calls[0]?.[0].take).toBe(10);
-  });
-
-  it("countByProjectId counts threads filtered by post.projectId", async () => {
-    prisma.thread.count.mockResolvedValue(7);
-    const count = await repo.countByProjectId("proj-1");
-    expect(count).toBe(7);
-    expect(prisma.thread.count).toHaveBeenCalledWith({
-      where: { post: { projectId: "proj-1", deletedAt: null } },
-    });
   });
 });

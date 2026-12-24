@@ -190,9 +190,6 @@ export class ScheduledReport extends Entity<ScheduledReportId> {
   get nextRunAt(): Date | undefined {
     return this._nextRunAt;
   }
-  get entityType(): string {
-    return "ScheduledReport";
-  }
 
   // -- Commands --
 

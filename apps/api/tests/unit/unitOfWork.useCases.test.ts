@@ -42,7 +42,6 @@ function createMockPostRepo(overrides?: Partial<PostRepository>): PostRepository
   return {
     save: async () => ok(undefined),
     findById: async () => err(new Error("not found") as any),
-    findByProjectId: async () => ok([]),
     delete: async () => ok(undefined),
     // The create path resolves the target project's tenant first; a double that
     // answers null would turn every creation into a NOT_FOUND before the unit of

@@ -363,7 +363,7 @@ grep -rnE "\.\\\$(queryRaw|executeRaw|queryRawUnsafe|executeRawUnsafe)\(" \
 #     because it turns live the day SMELL-111 closes the regex; deleting it instead needs
 #     authorisation (the plan row FITNESS-INERT-TERMS, docs/product/plan/cross-cutting.md, owns it).
 #   - packages/adapters/db-prisma/src entered this scope with that relocation. Measured at
-#     entry: 0 paren-form calls. Its one tagged-template site, resilience.ts:308
+#     entry: 0 paren-form calls. Its one tagged-template site, resilience.ts:326
 #     (prisma.$queryRaw`SELECT 1`, a connection probe touching no tenant table), is
 #     invisible to this regex for the same reason and gets NO exception line — a second
 #     inert line would be fat, not coverage; SMELL-111's closure enrols it.
@@ -933,10 +933,10 @@ node scripts/testing/coverage-floor-gate.mjs   # expect exit 0 and:
 # premise is FALSE, and was measured false: `createPrismaRepoAdapter` is
 # imported by apps/api/src/index.ts, apps/api/src/health/healthRoutes.ts,
 # apps/workers/src/publishWorker.ts and apps/workers/src/mentionIngestWorker.ts,
-# and it constructs the Account / Project / Post / Channel / Thread
+# and it constructs the Post / Channel / Thread
 # repositories in that package (UNUSED_CODE_INVENTORY.md records the 7 repo
 # factories as CONSUMED; cached.ts, which it marked delete-recommended, is no
-# longer in the package). Their unfiltered reads are live, 9 of them. So a blanket
+# longer in the package). Their unfiltered reads are live, 2 of them. So a blanket
 # exclusion was not a scope decision, it was live B-READS held invisible by a
 # false sentence. Sweeping them changes publish-worker and health-route
 # behaviour and needs its own tests, so it is owned as SMELL-87 rather than
@@ -990,7 +990,7 @@ SCHEMA=infra/prisma/schema.prisma
 SWEPT="account channel post project"
 UNSWEPT="conversationNote customerUser mediaAsset postComment task template"
 DBPRISMA=packages/adapters/db-prisma
-DBPRISMA_BASELINE=9
+DBPRISMA_BASELINE=2
 for d in apps/api/src apps/workers/src packages "$DBPRISMA"; do
   [ -d "$d" ] || { echo "fitness #38 scope error: '$d' does not exist — the read scan would silently skip it. If $DBPRISMA was deleted, delete its ratchet here and in fitness.yml in the same change; a baseline naming an absent directory is a gate measuring nothing."; exit 1; }
 done
@@ -1165,7 +1165,7 @@ echo "$COUNT"   # expect 0
 # over the provider the composition root handed them. That is the second admissible expression, and
 # those three directories are Part B's second scope; each must exist or the check fails closed, which
 # also pins the relocation's layout. The FLAT db-prisma files (MentionRepository.ts,
-# ProjectRepository.ts, PostRepository.ts — 6 sites measured) keep the explicit-scope worker
+# PostRepository.ts — 3 sites measured) keep the explicit-scope worker
 # convention and stay OUTSIDE Part B, as residual (4) states; they were not exempted by file because
 # the exempt list may only shrink.
 PART_B_SCOPE="apps/api/src packages/adapters/db-prisma/src/post packages/adapters/db-prisma/src/outbox packages/adapters/db-prisma/src/unitofwork"
@@ -1507,7 +1507,7 @@ SRC_BAD=$(invocations | grep "^apps/api/src/" | grep -v "apiMetrics" | grep -c .
 TST_BAD=$(invocations | grep "^apps/api/tests/" | grep -vE "^($SEAM|$SEAMTEST|$PIN):" | grep -c . || true)
 echo "${SRC_BAD:-0}"   # expect 0 — the production root still passes the bootstrap instance
 echo "${TST_BAD:-0}"   # expect 0 — every harness goes through the seam
-# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:280` (1), the seam's own
+# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:313` (1), the seam's own
 # internal call (1), the seam suite's case that a container without the collector is refused
 # (1), and the pin's three directions (3) — omission, explicit-undefined, and the positive
 # control. The floor

@@ -38,7 +38,6 @@ interface FakeApiClient {
   uploadMedia: ReturnType<typeof vi.fn>;
   createStory: ReturnType<typeof vi.fn>;
   getStoryAnalytics: ReturnType<typeof vi.fn>;
-  refreshAccessToken: ReturnType<typeof vi.fn>;
 }
 
 function makeFakeApiClient(overrides: Partial<FakeApiClient> = {}): FakeApiClient {
@@ -72,13 +71,6 @@ function makeFakeApiClient(overrides: Partial<FakeApiClient> = {}): FakeApiClien
       shares: 30,
       avg_view_time_seconds: 4.5,
     })),
-    refreshAccessToken: vi.fn(async () => ({
-      access_token: "new-access-token",
-      token_type: "bearer",
-      expires_in: 3600,
-      refresh_token: "new-refresh-token",
-      scope: "snapchat-marketing-api",
-    })),
     ...overrides,
   };
 }
@@ -103,9 +95,6 @@ function makeFailingApiClient(errorMessage = "API error", statusCode?: number): 
       throw makeError();
     }),
     getStoryAnalytics: vi.fn(async () => {
-      throw makeError();
-    }),
-    refreshAccessToken: vi.fn(async () => {
       throw makeError();
     }),
   };
@@ -527,17 +516,6 @@ describe("SnapchatAdapter - render()", { concurrency: 1 }, () => {
 describe("SnapchatAdapter - threading (not supported)", { concurrency: 1 }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it("planThread returns THREAD_PLANNING_FAILED error", () => {
-    const { adapter } = makeAdapter();
-    const post = createTestCanonicalPost();
-    const result = adapter.planThread(post);
-
-    assert.strictEqual(result.ok, false);
-    if (!result.ok) {
-      assert.strictEqual(result.error, "THREAD_PLANNING_FAILED");
-    }
   });
 
   it("publishThread returns VALIDATION error", async () => {

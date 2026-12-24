@@ -651,6 +651,10 @@
       "status": "library",
       "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."
     },
+    "react-is": {
+      "status": "library",
+      "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."
+    },
     "recharts": {
       "status": "library",
       "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."

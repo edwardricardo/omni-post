@@ -212,25 +212,6 @@ describe("RbacService Tests", () => {
     });
   });
 
-  describe("hasAllPermissions", () => {
-    it("should check all permissions correctly", async () => {
-      const adminHasAllBillingPermissions = await rbacService.hasAllPermissions("ADMIN", [
-        Permission.BILLING_READ,
-        Permission.BILLING_MANAGE,
-        Permission.ANALYTICS_READ,
-      ]);
-
-      const supportHasAllBillingPermissions = await rbacService.hasAllPermissions("SUPPORT", [
-        Permission.BILLING_READ,
-        Permission.BILLING_MANAGE,
-        Permission.ANALYTICS_READ,
-      ]);
-
-      expect(adminHasAllBillingPermissions).toBe(true);
-      expect(supportHasAllBillingPermissions).toBe(false);
-    });
-  });
-
   describe("getUserPermissions", () => {
     it("should return correct permissions object for ADMIN", async () => {
       const adminPermissions = await rbacService.getUserPermissions(adminUser.id, "ADMIN");
@@ -240,27 +221,6 @@ describe("RbacService Tests", () => {
       expect(adminPermissions.permissions.length > 0).toBeTruthy();
       expect(adminPermissions.canAccess(Permission.USER_MANAGE)).toBe(true);
       expect(adminPermissions.canAccess(Permission.PRICING_MANAGE)).toBe(false);
-    });
-  });
-
-  describe("getRoleInfo", () => {
-    it("should return correct information for SUPER_ADMIN", async () => {
-      const superAdminRoleInfo = await rbacService.getRoleInfo("SUPER_ADMIN");
-
-      expect(superAdminRoleInfo.ok).toBe(true);
-      expect(superAdminRoleInfo.ok && superAdminRoleInfo.value.role === "SUPER_ADMIN").toBeTruthy();
-      expect(superAdminRoleInfo.ok && superAdminRoleInfo.value.permissions.length > 0).toBeTruthy();
-      expect(superAdminRoleInfo.ok && superAdminRoleInfo.value.userCount >= 1).toBeTruthy();
-      expect(
-        superAdminRoleInfo.ok && superAdminRoleInfo.value.description.includes("Full system access")
-      ).toBeTruthy();
-    });
-
-    it("should reject invalid role", async () => {
-      const invalidRoleInfo = await rbacService.getRoleInfo("INVALID_ROLE");
-
-      expect(invalidRoleInfo.ok).toBe(false);
-      expect(invalidRoleInfo.ok || invalidRoleInfo.error).toBe("ROLE_NOT_FOUND");
     });
   });
 

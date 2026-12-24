@@ -1,8 +1,8 @@
 /**
  * @file ai-content-utils.ts
  * @description Client-side utility functions for AI content generation: character limit color
- * thresholds, engagement score colors, hashtag generation, media suggestions, and platform-specific
- * text optimization with emoji and variation helpers.
+ * thresholds, hashtag generation, media suggestions, and platform-specific text optimization with
+ * emoji and variation helpers.
  * @layer infrastructure
  */
 // AI Content Generation Utility Functions
@@ -58,6 +58,13 @@ const VARIATION_AUDIENCES = ["executives", "professionals", "students", "entrepr
 
 const TEMPLATE_VARIABLE_REGEX = /\{\{([^}]*)\}\}/g;
 
+/**
+ * @description Colors a character count by how much of the platform's limit it uses: red above
+ *   90%, yellow above 75%, green otherwise; an unknown platform counts against 500 characters.
+ * @param count - The text's character count
+ * @param platform - The platform whose limit applies
+ * @returns The Tailwind text color class
+ */
 export function getCharacterLimitColor(count: number, platform: string): string {
   const limit = CHARACTER_LIMITS[platform] || 500;
   const percentage = (count / limit) * 100;
@@ -67,13 +74,7 @@ export function getCharacterLimitColor(count: number, platform: string): string 
   return "text-green-600";
 }
 
-export function getScoreColor(score: number): string {
-  if (score >= 80) return "text-green-600 bg-green-100";
-  if (score >= 60) return "text-yellow-600 bg-yellow-100";
-  return "text-red-600 bg-red-100";
-}
-
-// Client-side hashtag generation; the /ai/optimize endpoint provides data-driven suggestions
+// Client-side hashtag generation, from the platform's base tags and the topic
 function generateHashtags(platform: string, topic: string): string[] {
   const topicHashtags = [
     topic.toLowerCase().replace(/\s+/g, ""),
@@ -96,6 +97,13 @@ function generateMediaSuggestions(
 }
 
 // Client-side variation generation; the /ai/generate endpoint provides LLM-assisted variations
+/**
+ * @description Builds two variations of a text, one per leading tone, each paired with an
+ *   audience.
+ * @param baseText - The text to vary
+ * @param _platform - The target platform, which the variations do not read
+ * @returns The variations, each with its id, text, tone and target audience
+ */
 export function generateVariations(
   baseText: string,
   _platform: string
@@ -117,10 +125,25 @@ const BRAND_SUGGESTIONS = [
   "Maintain consistent tone of voice",
 ];
 
+/**
+ * @description Returns the static brand tips shown while content is created.
+ * @returns The brand suggestions
+ */
 export function generateBrandSuggestions(): string[] {
   return BRAND_SUGGESTIONS;
 }
 
+/**
+ * @description Fills a template's variables from the form, then fits the text to the platform:
+ *   cuts a `twitter` text longer than 240 characters, appends hashtags for `linkedin` and
+ *   `instagram`, and adds one emoji
+ *   chosen from the text when emojis are on. Mentions are never generated here.
+ * @param templateText - The template, with `{{variable}}` placeholders
+ * @param platform - The target platform
+ * @param formData - The values of the template's variables
+ * @param settings - Whether hashtags, mentions and emojis are included
+ * @returns The optimized text, its hashtags, its mentions and the media suggestions
+ */
 export function optimizeForPlatform(
   templateText: string,
   platform: string,

@@ -64,16 +64,3 @@ export interface RunCustomReportOutput {
   datasets: { label: string; data: number[] }[];
   hasData: boolean;
 }
-
-export interface ScheduleCustomReportInput {
-  reportId: string;
-  accountId: string;
-  cronExpression: string;
-  timezone?: string;
-  format?: string;
-  recipients: string[];
-}
-
-export interface ScheduleCustomReportOutput {
-  id: string;
-}

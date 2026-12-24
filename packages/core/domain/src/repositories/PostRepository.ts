@@ -52,78 +52,6 @@ export type PostSortField = "createdAt" | "updatedAt" | "scheduledAt" | "publish
  */
 export interface PostRepository extends Repository<PostAggregate, PostId> {
   /**
-   * Find all posts for a project, inside an explicit tenant scope.
-   *
-   * `scope` is first and required: a projectId alone does not say whose project
-   * it is, and this port used to accept exactly that. See {@link TenantScope}.
-   */
-  findByProjectId(
-    scope: TenantScope,
-    projectId: ProjectId,
-    pagination?: PaginationParams,
-    sort?: SortParams<PostSortField>
-  ): Promise<PaginatedResult<PostAggregate>>;
-
-  /**
-   * Find posts by status
-   */
-  findByStatus(
-    status: PublishStatusValue | PublishStatusValue[],
-    pagination?: PaginationParams
-  ): Promise<PaginatedResult<PostAggregate>>;
-
-  /**
-   * Find posts ready for publishing (scheduled time has passed)
-   */
-  findReadyForPublishing(limit?: number): Promise<PostAggregate[]>;
-
-  /**
-   * Find posts with filters
-   */
-  findWithFilters(
-    filters: PostFilterCriteria,
-    pagination?: PaginationParams,
-    sort?: SortParams<PostSortField>
-  ): Promise<PaginatedResult<PostAggregate>>;
-
-  /**
-   * Count posts by project, inside an explicit tenant scope.
-   */
-  countByProjectId(scope: TenantScope, projectId: ProjectId): Promise<number>;
-
-  /**
-   * Count posts by status within a project, inside an explicit tenant scope.
-   */
-  countByStatus(
-    scope: TenantScope,
-    projectId: ProjectId,
-    status: PublishStatusValue
-  ): Promise<number>;
-
-  /**
-   * Get post statistics for a project, inside an explicit tenant scope.
-   *
-   * Converted for the same reason as {@link countByProjectId}: it aggregates the
-   * same rows over the same key, and a scoped count sitting beside an unscoped
-   * stats call would leave the contract porous at exactly the seam it claims.
-   */
-  getProjectStats(
-    scope: TenantScope,
-    projectId: ProjectId
-  ): Promise<{
-    total: number;
-    drafts: number;
-    scheduled: number;
-    published: number;
-    failed: number;
-  }>;
-
-  /**
-   * Bulk update status for multiple posts
-   */
-  bulkUpdateStatus(postIds: PostId[], status: PublishStatusValue): Promise<Result<void, Error>>;
-
-  /**
    * Bulk archive: stamp `archivedAt = now()` on every matching post that is
    * not already soft-deleted. Idempotent — re-archiving an already-archived
    * post is a no-op (the existing timestamp is preserved).
@@ -140,12 +68,6 @@ export interface PostRepository extends Repository<PostAggregate, PostId> {
    * @returns count of rows actually deleted.
    */
   bulkHardDelete(postIds: PostId[]): Promise<Result<number, Error>>;
-
-  /**
-   * Hard-delete a post and all its data (irreversible).
-   * Only callable by SUPER_ADMIN. Cascades to contents, media, publishLogs, etc.
-   */
-  hardDelete(id: PostId): Promise<Result<void, EntityNotFoundError>>;
 
   /**
    * Filter the input postIds to only those owned by `accountId` (joined via
@@ -265,9 +187,8 @@ export interface PostQueryRepository {
    * posts whose project belongs to it, so a client-supplied `projectId` owned by
    * another account yields an empty page rather than that account's posts.
    *
-   * Optional `filter` narrows the result set with the same criteria shape used
-   * by the command-side `findWithFilters`. `projectId` from the filter is
-   * ignored — the explicit `projectId` parameter is authoritative for scope.
+   * Optional `filter` narrows the result set by `PostFilterCriteria`. `projectId` from the
+   * filter is ignored — the explicit `projectId` parameter is authoritative for scope.
    */
   listByProject(
     scope: TenantScope,
@@ -276,20 +197,6 @@ export interface PostQueryRepository {
     sort?: SortParams<PostSortField>,
     filter?: PostFilterCriteria
   ): Promise<PaginatedResult<PostReadModel>>;
-
-  /**
-   * Get upcoming scheduled posts for a project, inside an explicit tenant scope.
-   */
-  getUpcoming(scope: TenantScope, projectId: ProjectId, limit?: number): Promise<PostReadModel[]>;
-
-  /**
-   * Get recently published posts for a project, inside an explicit tenant scope.
-   */
-  getRecentlyPublished(
-    scope: TenantScope,
-    projectId: ProjectId,
-    limit?: number
-  ): Promise<PostReadModel[]>;
 
   /**
    * Get a post by ID enriched with thread data (tweets ordered by sequence),

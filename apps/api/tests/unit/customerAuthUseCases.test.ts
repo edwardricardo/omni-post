@@ -78,7 +78,6 @@ function makeCustomerUserRepo() {
     upgradePasswordHash: vi.fn().mockResolvedValue(ok(undefined)),
     changeRole: vi.fn().mockResolvedValue(ok(undefined)),
     deactivate: vi.fn().mockResolvedValue(ok(undefined)),
-    delete: vi.fn().mockResolvedValue(ok(undefined)),
   };
 }
 
@@ -92,8 +91,6 @@ function makeAccountRepo() {
     delete: vi.fn().mockResolvedValue(ok(undefined)),
     restore: vi.fn().mockResolvedValue(ok(undefined)),
     hardDelete: vi.fn().mockResolvedValue(ok(undefined)),
-    exists: vi.fn().mockResolvedValue(false),
-    findAll: vi.fn().mockResolvedValue([]),
   };
 }
 
@@ -153,7 +150,6 @@ function makeCustomerRoleRepo() {
         permissions: new Set(["post:read", "billing:manage"]),
       },
     }),
-    getSnapshotById: vi.fn(),
     listAll: vi.fn().mockResolvedValue([]),
   } as never;
 }
@@ -1022,7 +1018,6 @@ describe("ResetPasswordUseCase", () => {
       "changeRole",
       "deactivate",
       "issueResetToken",
-      "delete",
     ] as const) {
       expect(
         customerUserRepo[command],

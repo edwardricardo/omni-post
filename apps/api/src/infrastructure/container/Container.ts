@@ -131,9 +131,9 @@ export class Container {
    * only if the singleton has already been resolved (or was registered eagerly
    * via `registerInstance`), and `undefined` otherwise. Used by the shutdown
    * sequence to quit composition-root-owned connections (e.g. the saga
-   * subscriber, analytics Redis) ONLY when they were actually constructed
-   * during the process lifetime — quitting an unresolved lazy singleton would
-   * otherwise force-create a brand-new socket at teardown just to close it.
+   * subscriber) ONLY when they were actually constructed during the process
+   * lifetime — quitting an unresolved lazy singleton would otherwise force-create
+   * a brand-new socket at teardown just to close it.
    *
    * Transient registrations always return `undefined` (they are never cached).
    *
@@ -152,19 +152,6 @@ export class Container {
   }
 
   /**
-   * @method has
-   * @description Check if a service is registered here or in a parent container.
-   * @param token - Service identifier token
-   * @returns True when the token is registered
-   */
-  has(token: Token): boolean {
-    if (this.services.has(token)) {
-      return true;
-    }
-    return this.parent?.has(token) ?? false;
-  }
-
-  /**
    * @method createChild
    * @description Create a child container with its own registrations. Child
    *   containers can override parent registrations.
@@ -172,14 +159,6 @@ export class Container {
    */
   createChild(): Container {
     return new Container(this.options, this);
-  }
-
-  /**
-   * @method clear
-   * @description Clear all registered services of this container.
-   */
-  clear(): void {
-    this.services.clear();
   }
 
   /**
@@ -198,18 +177,6 @@ export class Container {
       }
     }
     return tokens;
-  }
-
-  /**
-   * @method resetSingletons
-   * @description Reset singleton instances (useful for testing).
-   */
-  resetSingletons(): void {
-    for (const registration of this.services.values()) {
-      if (registration.singleton) {
-        registration.instance = undefined;
-      }
-    }
   }
 }
 
@@ -233,6 +200,5 @@ export function getContainer(): Container {
  * @description Reset the global container (useful for testing).
  */
 export function resetContainer(): void {
-  globalContainer?.clear();
   globalContainer = undefined;
 }

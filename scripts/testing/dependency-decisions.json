@@ -122,7 +122,7 @@
     "@googleapis/youtubeanalytics": {
       "status": "kept",
       "grounds": "planned",
-      "utility": "Builds the YouTube Analytics client twice per YouTubeApiClient (apiClient.ts:96, never read; analytics.ts:133 for YouTubeAnalyticsService, whose four methods have no production caller); the channel analytics the adapter returns come from the Data API today.",
+      "utility": "Builds the YouTube Analytics client of YouTubeApiClient, a field nothing reads; the channel analytics the adapter returns come from the Data API today.",
       "replacement": "None: the Analytics API is the source F2-API-12 types.",
       "decidedOn": "2026-10-25",
       "note": "Plan row F2-API-12 (typed fetchAnalytics contract on ProviderAdapter and the analytics model) wires it; the Product Owner's decision of 2026-10-25. Declared in packages/providers/youtube (dependencies)."
@@ -133,7 +133,7 @@
       "utility": "parse() and its element guards drive scripts/testing/i18n-lint.mjs, fitness #51 (pnpm check:i18n), which holds every portal's catalogs to its routing's locales, valid ICU, and the default locale's keys and argument names (admin 1,311 messages and client 2,232 at the 2026-10-26 run, both passing).",
       "replacement": "None: the ICU MessageFormat parser the i18n check is built on.",
       "decidedOn": "2026-10-25",
-      "note": "Declared in the root (devDependencies) as a literal since 2026-10-26, when the two per-portal validators it served, apps/admin/scripts/i18n-validate.mjs and apps/client/scripts/i18n-validate.mjs, which only their unrun package script i18n:lint called, were replaced by the one gate, run by the battery step i18n and the Dependency Consistency job; the Maintainer decided that unit on 2026-10-25 and kept the ground tool. The literal is 3.5.23 since 2026-12-15 (3.5.18 before it), and since 2026-12-16 the tree holds one copy, the root's: @eloqnt/icu-minify 4.16.1 (^3.4.0), which next-intl 4.17.1 and use-intl 4.16.1 depend on, shares it, and so does intl-messageformat 12.2.1, which use-intl 4.16.1 takes through ^11.1.0 || ^12.0.0 and which pins 3.5.23 exactly; it replaced intl-messageformat 11.2.15 and its 3.5.18 in the lockfile alone, with no override and no new declaration, and use-intl's createTranslator formats the four catalogs of apps/admin/messages and apps/client/messages the same on both (6,392 messages and 7,022 value sets with plurals, selects, numbers, dates and tags, compared byte for byte on 2026-12-16)."
+      "note": "Declared in the root (devDependencies) as a literal since 2026-10-26, when the two per-portal validators it served, apps/admin/scripts/i18n-validate.mjs and apps/client/scripts/i18n-validate.mjs, which only their unrun package script i18n:lint called, were replaced by the one gate, run by the battery step i18n and the Dependency Consistency job; the Maintainer decided that unit on 2026-10-25 and kept the ground tool. The literal is 3.5.23 since 2026-12-15 (3.5.18 before it), and since 2026-12-16 the tree holds one copy, the root's: @eloqnt/icu-minify 4.16.1 (^3.4.0), which next-intl 4.17.3 and use-intl 4.16.2 depend on, shares it, and so does intl-messageformat 12.2.1, which use-intl 4.16.2 takes through ^11.1.0 || ^12.0.0 and which pins 3.5.23 exactly; it replaced intl-messageformat 11.2.15 and its 3.5.18 in the lockfile alone, with no override and no new declaration, and use-intl's createTranslator formats the four catalogs of apps/admin/messages and apps/client/messages the same on both (6,392 messages and 7,022 value sets with plurals, selects, numbers, dates and tags, compared byte for byte on 2026-12-16)."
     },
     "@tanstack/react-query-devtools": {
       "status": "kept",
@@ -559,6 +559,14 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/admin, apps/client, packages/observability/browser-logger, packages/observability/sentry-next, packages/ui (dependencies and devDependencies and peerDependencies)."
     },
+    "react-is": {
+      "status": "kept",
+      "grounds": "peer",
+      "utility": "Required peer of recharts, which both portals draw their charts with; it tells a fragment from an element, and a copy of another React major does not recognise one on React 19.",
+      "replacement": "None: recharts requires it, and undeclared, the lockfile binds the peer to the 17.0.2 a test library brings.",
+      "decidedOn": "2026-12-23",
+      "note": "Declared in apps/admin and apps/client; it moves with react."
+    },
     "stripe": {
       "status": "kept",
       "grounds": "planned",
@@ -790,6 +798,22 @@
       "replacement": "None: the single-version and literal-range gate of the workspace's manifests.",
       "decidedOn": "2026-12-09",
       "note": "Declared in the root manifest (devDependencies)."
+    },
+    "opossum": {
+      "status": "kept",
+      "grounds": "in-use",
+      "utility": "The circuit breaker of the external API adapter, which every platform client and the S3 storage go through, and of the BullMQ queue adapter: two import sites, each reached by production callers.",
+      "replacement": "None: no other package of the tree opens a circuit, and a breaker of our own would be delicate code to maintain.",
+      "decidedOn": "2026-12-23",
+      "note": "The Product Owner's decision of 2026-12-23, when the database adapter's breakers left and with them the third import site: a package is justified by a real production use with callers, not by a number of sites. Declared in packages/adapters/external-apis and packages/adapters/queue-bullmq (dependencies)."
+    },
+    "@types/opossum": {
+      "status": "kept",
+      "grounds": "types",
+      "utility": "The types of opossum, which ships none.",
+      "replacement": "None while opossum stays; it leaves with it.",
+      "decidedOn": "2026-12-23",
+      "note": "Follows opossum. Declared in packages/adapters/external-apis and packages/adapters/queue-bullmq (devDependencies)."
     }
   }
 }

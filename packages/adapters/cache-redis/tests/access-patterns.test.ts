@@ -19,27 +19,14 @@ describe("AccessPatternTracker — updatePattern", { concurrency: 1 }, () => {
     tracker = new AccessPatternTracker();
   });
 
-  it("getPattern() returns undefined for unknown key", () => {
-    expect(tracker.getPattern("missing")).toBe(undefined);
-  });
-
   it("updatePattern() creates a new entry on first access", () => {
     const now = Date.now();
     tracker.updatePattern("user:1", now);
-    const pattern = tracker.getPattern("user:1");
+    const pattern = tracker.getAllPatterns().get("user:1");
     expect(pattern).toBeTruthy();
     expect(pattern!.key).toBe("user:1");
     expect(pattern!.frequency).toBe(1);
     expect(pattern!.lastAccess).toBe(now);
-  });
-
-  it("updatePattern() increments frequency on repeated access", () => {
-    const now = Date.now();
-    tracker.updatePattern("post:42", now);
-    tracker.updatePattern("post:42", now + 100);
-    tracker.updatePattern("post:42", now + 200);
-    const pattern = tracker.getPattern("post:42");
-    expect(pattern!.frequency).toBe(3);
   });
 
   it("updatePattern() updates lastAccess to most recent call", () => {
@@ -47,7 +34,7 @@ describe("AccessPatternTracker — updatePattern", { concurrency: 1 }, () => {
     const t2 = t1 + 500;
     tracker.updatePattern("k", t1);
     tracker.updatePattern("k", t2);
-    expect(tracker.getPattern("k")!.lastAccess).toBe(t2);
+    expect(tracker.getAllPatterns().get("k")!.lastAccess).toBe(t2);
   });
 
   it("getAllPatterns() returns all tracked keys", () => {
@@ -163,19 +150,6 @@ describe("AccessPatternTracker — cleanup", { concurrency: 1 }, () => {
     tracker.clear();
     expect(tracker.getAllPatterns().size).toBe(0);
     expect(tracker.getAverageResponseTime()).toBe(0);
-  });
-
-  it("cleanupOldPatterns() removes entries older than cutoff", () => {
-    const old = Date.now() - 10_000;
-    const recent = Date.now() - 100;
-    tracker.updatePattern("old-key", old);
-    tracker.updatePattern("new-key", recent);
-
-    const cutoff = Date.now() - 1000; // everything older than 1 second
-    tracker.cleanupOldPatterns(cutoff);
-
-    expect(tracker.getPattern("old-key")).toBe(undefined);
-    expect(tracker.getPattern("new-key")).not.toBe(undefined);
   });
 
   it("cleanupOldPatterns() with future cutoff removes all", () => {

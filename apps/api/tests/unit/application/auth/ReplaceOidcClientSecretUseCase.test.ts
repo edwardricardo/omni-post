@@ -43,7 +43,6 @@ function makeRepo(
   return {
     findByAccountId: vi.fn().mockResolvedValue(makeData()),
     save: vi.fn().mockResolvedValue(ok(undefined)),
-    delete: vi.fn().mockResolvedValue(ok(undefined)),
     ...overrides,
   } as OidcConfigurationRepository;
 }

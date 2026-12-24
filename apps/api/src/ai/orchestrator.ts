@@ -15,14 +15,10 @@ import {
   AITaskConfig,
   AIMessage,
   GenerationOptions,
-  ContentAnalysis,
-  ContentOptimization,
-  PerformancePrediction,
   ImageGenerationOptions,
   ImageGenerationResult,
   StructuredOutputSpec,
 } from "./types.js";
-import { AppError } from "../lib/errors/AppError.js";
 import { logger } from "../lib/logger.js";
 
 const aiLogger = logger.child({ module: "ai" });
@@ -170,25 +166,13 @@ export class AIOrchestrator {
     return new AIOrchestrator(providers, scheduler, cache, undefined, circuitBreaker, rateLimiter);
   }
 
-  private getOptimalProvider(task: AITask): ("openai" | "perplexity" | "gemini")[] {
-    // Define provider strengths for different tasks
-    const providerStrengths = {
-      generate: ["openai", "gemini", "perplexity"],
-      analyze: ["openai", "gemini", "perplexity"],
-      optimize: ["openai", "gemini", "perplexity"],
-      predict: ["perplexity", "gemini", "openai"],
-      variations: ["openai", "gemini", "perplexity"],
-    };
-
-    const preferredOrder = providerStrengths[task.type] || ["openai", "gemini", "perplexity"];
+  private getOptimalProvider(): ("openai" | "perplexity" | "gemini")[] {
+    const preferredOrder = ["openai", "gemini", "perplexity"] as const;
 
     // Filter by configured availability. Rate-limit gating happens per-attempt
     // in the execution loop via the RateLimiterPort, which can hint
     // retry-after; pre-filtering here would lose that signal.
-    return preferredOrder.filter(
-      (providerName): providerName is "openai" | "perplexity" | "gemini" =>
-        this.providers.has(providerName)
-    );
+    return preferredOrder.filter((providerName) => this.providers.has(providerName));
   }
 
   /**
@@ -275,7 +259,7 @@ export class AIOrchestrator {
    *   providers in the task's preferred order, skipping one whose breaker is open, that the
    *   rate limiter denies or that is unavailable, retries a transient failure with jittered
    *   backoff, and caches the first success with its tags.
-   * @param task - The generation, analysis, optimization, prediction or variations task
+   * @param task - The generation task
    * @param config - Cache and retry overrides: `cacheResults`, `cacheTTL` and `retryAttempts`
    * @returns The result with its provider metadata, or `ALL_PROVIDERS_FAILED` when no provider
    *   succeeds
@@ -287,7 +271,7 @@ export class AIOrchestrator {
     const cached = await this.cachedResponse<T>(cacheKey, startTime, config);
     if (cached !== null) return cached;
 
-    const providerOrder = this.getOptimalProvider(task);
+    const providerOrder = this.getOptimalProvider();
     const maxRetries = config?.retryAttempts || 3;
 
     for (const providerName of providerOrder) {
@@ -329,50 +313,7 @@ export class AIOrchestrator {
       for (let attempt = 0; attempt < maxRetries; attempt++) {
         try {
           const taskStartTime = Date.now();
-          let result: T;
-
-          // Execute the task based on type
-          switch (task.type) {
-            case "generate":
-              result = (await provider.generateText(task.data.messages, task.data.options)) as T;
-              break;
-
-            case "analyze":
-              result = (await provider.analyzeContent(
-                task.data.content,
-                task.data.analysisType
-              )) as T;
-              break;
-
-            case "optimize":
-              result = (await provider.optimizeContent(
-                task.data.content,
-                task.data.platform,
-                task.data.brandVoice
-              )) as T;
-              break;
-
-            case "predict":
-              result = (await provider.predictPerformance(
-                task.data.content,
-                task.data.platform,
-                task.data.historicalData
-              )) as T;
-              break;
-
-            case "variations":
-              result = (await provider.generateVariations(
-                task.data.content,
-                task.data.variationType,
-                task.data.count
-              )) as T;
-              break;
-
-            default:
-              throw AppError.badRequest(
-                `Unknown task type: ${(task as Record<string, unknown>).type}`
-              );
-          }
+          const result = (await provider.generateText(task.data.messages, task.data.options)) as T;
 
           const latency = Date.now() - taskStartTime;
           const estimatedTokens = typeof result === "string" ? result.length / 4 : 1000;
@@ -502,10 +443,7 @@ export class AIOrchestrator {
     const cached = await this.cachedResponse<T>(cacheKey, startTime, config);
     if (cached !== null) return cached;
 
-    const providerOrder = this.getOptimalProvider({
-      type: "generate",
-      data: { messages, ...(options !== undefined && { options }) },
-    });
+    const providerOrder = this.getOptimalProvider();
     const maxRetries = config?.retryAttempts || 3;
 
     for (const providerName of providerOrder) {
@@ -647,88 +585,6 @@ export class AIOrchestrator {
       "All embeddings providers failed (no provider supports embeddings or all unavailable)",
       startTime
     );
-  }
-
-  /**
-   * @method analyzeContent
-   * @description Runs an analysis task through `executeTask`.
-   * @param content - The text to analyze
-   * @param analysisType - Sentiment, tone, readability or engagement
-   * @returns The analysis of that type, or the all-failed error
-   */
-  async analyzeContent(
-    content: string,
-    analysisType: "sentiment" | "tone" | "readability" | "engagement"
-  ): Promise<AIResponse<Partial<ContentAnalysis>>> {
-    return this.executeTask<Partial<ContentAnalysis>>({
-      type: "analyze",
-      data: { content, analysisType },
-    });
-  }
-
-  /**
-   * @method optimizeContent
-   * @description Runs an optimization task through `executeTask`.
-   * @param content - The text to optimize
-   * @param platform - The platform it is optimized for
-   * @param brandVoice - The brand voice the optimization keeps, when one is set
-   * @returns The optimized text with its changes, or the all-failed error
-   */
-  async optimizeContent(
-    content: string,
-    platform: string,
-    brandVoice?: string
-  ): Promise<AIResponse<ContentOptimization>> {
-    return this.executeTask<ContentOptimization>({
-      type: "optimize",
-      data: {
-        content,
-        platform,
-        ...(brandVoice && { brandVoice }),
-      },
-    });
-  }
-
-  /**
-   * @method predictPerformance
-   * @description Runs a performance estimation task through `executeTask`.
-   * @param content - The text whose performance is estimated
-   * @param platform - The platform it would be published on
-   * @param historicalData - Past performance rows the estimate may draw on
-   * @returns The estimate, or the all-failed error
-   */
-  async predictPerformance(
-    content: string,
-    platform: string,
-    historicalData?: Record<string, unknown>[]
-  ): Promise<AIResponse<PerformancePrediction>> {
-    return this.executeTask<PerformancePrediction>({
-      type: "predict",
-      data: {
-        content,
-        platform,
-        ...(historicalData && { historicalData }),
-      },
-    });
-  }
-
-  /**
-   * @method generateVariations
-   * @description Runs a variations task through `executeTask`.
-   * @param content - The text the variations start from
-   * @param variationType - Whether the variations change the tone, the length or the audience
-   * @param count - How many variations to ask for
-   * @returns The variations, or the all-failed error
-   */
-  async generateVariations(
-    content: string,
-    variationType: "tone" | "length" | "audience",
-    count: number
-  ): Promise<AIResponse<string[]>> {
-    return this.executeTask<string[]>({
-      type: "variations",
-      data: { content, variationType, count },
-    });
   }
 
   /**

@@ -2,8 +2,8 @@
  * @file ThreadReadRepository.test.ts
  * @description Contract tests for the thread read port. Exercises an in-memory
  *              reference implementation against the semantics every adapter must
- *              honour: by-id and batch lookup, timeframe scoping by project /
- *              account, full-history scoping, and project thread counts.
+ *              honour: by-id and batch lookup, and full-history scoping by
+ *              project / account.
  * @layer infrastructure
  */
 import { describe, it, beforeEach } from "vitest";
@@ -64,28 +64,6 @@ class InMemoryThreadReadRepository implements ThreadReadRepositoryPort {
     return this.threads.filter((t) => threadIds.includes(t.id));
   }
 
-  async getByProjectIdAndTimeframe(
-    projectId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]> {
-    return this.threads
-      .filter((t) => t.post.projectId === projectId && t.createdAt >= start && t.createdAt < end)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
-  async getByAccountIdAndTimeframe(
-    accountId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]> {
-    return this.threads
-      .filter(
-        (t) => t.post.project.accountId === accountId && t.createdAt >= start && t.createdAt < end
-      )
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
   async getByProjectId(projectId: string): Promise<ThreadWithTweets[]> {
     return this.threads
       .filter((t) => t.post.projectId === projectId)
@@ -96,10 +74,6 @@ class InMemoryThreadReadRepository implements ThreadReadRepositoryPort {
     return this.threads
       .filter((t) => t.post.project.accountId === accountId)
       .map(({ post: _post, ...rest }) => rest);
-  }
-
-  async countByProjectId(projectId: string): Promise<number> {
-    return this.threads.filter((t) => t.post.projectId === projectId).length;
   }
 
   async listThreadRefsByProject(projectId: string, take: number): Promise<ThreadRefDto[]> {
@@ -146,35 +120,6 @@ describe("ThreadReadRepository contract", () => {
     assert.strictEqual(threads.length, 2);
   });
 
-  it("scopes threads to a project within the timeframe ordered by createdAt desc", async () => {
-    const threads = await repo.getByProjectIdAndTimeframe(
-      "proj-1",
-      new Date("2026-05-01T00:00:00Z"),
-      new Date("2026-06-01T00:00:00Z")
-    );
-    assert.strictEqual(threads.length, 2);
-    assert.strictEqual(threads[0]?.id, "t2", "newest thread first");
-  });
-
-  it("excludes threads outside the timeframe upper bound", async () => {
-    const threads = await repo.getByProjectIdAndTimeframe(
-      "proj-1",
-      new Date("2026-05-01T00:00:00Z"),
-      new Date("2026-05-15T00:00:00Z")
-    );
-    assert.strictEqual(threads.length, 1);
-    assert.strictEqual(threads[0]?.id, "t1");
-  });
-
-  it("scopes threads to an account within the timeframe", async () => {
-    const threads = await repo.getByAccountIdAndTimeframe(
-      "acc-1",
-      new Date("2026-05-01T00:00:00Z"),
-      new Date("2026-06-01T00:00:00Z")
-    );
-    assert.strictEqual(threads.length, 2);
-  });
-
   it("returns project threads with tweets and no post join", async () => {
     const threads = await repo.getByProjectId("proj-1");
     assert.strictEqual(threads.length, 2);
@@ -185,10 +130,5 @@ describe("ThreadReadRepository contract", () => {
   it("returns account threads with tweets and no post join", async () => {
     const threads = await repo.getByAccountId("acc-1");
     assert.strictEqual(threads.length, 2);
-  });
-
-  it("counts threads belonging to a project", async () => {
-    assert.strictEqual(await repo.countByProjectId("proj-1"), 2);
-    assert.strictEqual(await repo.countByProjectId("proj-other"), 0);
   });
 });

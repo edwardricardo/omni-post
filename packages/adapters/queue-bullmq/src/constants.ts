@@ -21,12 +21,6 @@ export const QUEUE_NAMES = {
   /** Analytics aggregation queue (daily/monthly rollup + raw data purge) */
   ANALYTICS_AGGREGATION: "analytics-aggregation",
 
-  /** Scheduled report generation queue (cron-driven + manual trigger) */
-  REPORT_GENERATION: "report-generation",
-
-  /** Recurring post scheduling queue (cron-driven post creation from templates) */
-  RECURRING_POSTS: "recurring-posts",
-
   /** Inbox sync queue (polling provider comments every 30 minutes) */
   INBOX_SYNC: "inbox-sync",
 
@@ -51,9 +45,6 @@ export const QUEUE_NAMES = {
   /** Trend radar — fetch and score trending topics */
   TREND_RADAR: "trend-radar",
 
-  /** Auto-renewal — convert expired trials to paid subscriptions (daily cron) */
-  AUTO_RENEWAL: "auto-renewal",
-
   /** Gateway switch — reminder + suspend jobs for gateway transitions */
   GATEWAY_SWITCH: "gateway-switch",
 } as const;
@@ -71,5 +62,3 @@ export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
  * requirement is stated over this narrow set and not over every queue.
  */
 export const PUBLISH_PIPELINE_QUEUES = [QUEUE_NAMES.PUBLISH] as const;
-
-export type PublishPipelineQueue = (typeof PUBLISH_PIPELINE_QUEUES)[number];

@@ -27,7 +27,6 @@ import type { RoleManagementRepository } from "@core/domain/repositories/RoleMan
 import { RbacCacheInvalidatorAdapter } from "../../auth/RbacCacheInvalidatorAdapter.js";
 import type { RbacCacheInvalidatorPort } from "@core/domain/repositories/RbacCacheInvalidatorPort.js";
 import { AuditService } from "../../audit/auditService.js";
-import { ActivityFeedService } from "../../audit/activityFeedService.js";
 import { AIService } from "../../ai/aiService.js";
 import type { AIServicePort } from "@core/domain/repositories/AIServicePort.js";
 import type { HttpClientPort } from "@core/domain/repositories/HttpClientPort.js";
@@ -62,7 +61,7 @@ import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
 import { ComplianceService } from "@core/compliance/ComplianceService.js";
 import { DataRetentionService } from "@core/compliance/DataRetentionService.js";
-import { RedisCacheManager, RedisCacheAdapter, createCacheManager } from "@adapters/cache-redis";
+import { RedisCacheManager, RedisCacheAdapter } from "@adapters/cache-redis";
 import type { CachePort } from "@ports/core";
 import { getRedisUrl } from "../../lib/redis.js";
 import { createLogger } from "../../lib/logger.js";
@@ -122,7 +121,7 @@ import {
   BullMQDeadLetterQueueAdapter,
   QUEUE_NAMES,
 } from "@adapters/queue-bullmq";
-import type { QueuePort, QueuePortRegistry, DeadLetterQueuePort } from "@ports/core";
+import type { QueuePortRegistry, DeadLetterQueuePort } from "@ports/core";
 import { Redis } from "ioredis";
 import {
   DefaultBackgroundTaskScheduler,
@@ -240,11 +239,6 @@ export function setupServices(container: Container): void {
     () => new AuditService(container.resolve(TOKENS.PrismaClient)),
     true
   );
-  container.register<ActivityFeedService>(
-    TOKENS.ActivityFeedService,
-    () => new ActivityFeedService(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
   // Single per-process circuit breaker shared by every orchestrator instance
   // (the per-request orchestrators built inside AIRequestExecutorAdapter and
   // the admin orchestrator in AIService). Sharing it is the whole point:
@@ -343,7 +337,7 @@ export function setupServices(container: Container): void {
   container.register<RedisCacheManager>(
     TOKENS.RedisCacheManager,
     () =>
-      createCacheManager(
+      new RedisCacheManager(
         {
           redisUrl: getRedisUrl(),
           keyPrefix: "api:",
@@ -420,8 +414,7 @@ export function setupServices(container: Container): void {
     () =>
       new AdminUserAdminService(
         container.resolve<AdminUserRepositoryPort>(TOKENS.AdminUserRepository),
-        container.resolve<RoleRepository>(TOKENS.RoleRepository),
-        container.resolve<AdminSessionRepository>(TOKENS.AdminSessionRepository)
+        container.resolve<RoleRepository>(TOKENS.RoleRepository)
       ),
     true
   );
@@ -565,11 +558,7 @@ export function setupServices(container: Container): void {
     true
   );
 
-  container.register<ProviderService>(
-    TOKENS.ProviderService,
-    () => new ProviderService(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
+  container.register<ProviderService>(TOKENS.ProviderService, () => new ProviderService(), true);
   container.registerInstance(TOKENS.ProviderRegistry, providerRegistry);
 
   // Role-separated Redis connections, owned by the composition root and
@@ -632,12 +621,6 @@ export function setupServices(container: Container): void {
       };
       return new BullMQQueuePortRegistry({ connection, defaultJobOptionsByQueue });
     },
-    true
-  );
-  container.register<QueuePort>(
-    TOKENS.QueuePort,
-    () =>
-      container.resolve<QueuePortRegistry>(TOKENS.QueuePortRegistry).forQueue(QUEUE_NAMES.PUBLISH),
     true
   );
   container.register<DeadLetterQueuePort>(

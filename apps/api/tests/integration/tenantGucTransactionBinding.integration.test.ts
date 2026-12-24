@@ -32,8 +32,9 @@
  *
  *   The probe extension below records observations the shipped extension does not expose
  *   (which operations took the wrapping path, whether the marker was held at a given write)
- *   but DELEGATES the decision itself to `bindGucForOperation` — the function the shipped
- *   extension runs — so this suite cannot pass over a look-alike.
+ *   but DELEGATES both decisions, to `tenantGuardCheck` and `bindGucForOperation` — the
+ *   functions the shipped extension runs, nested in its order inside one hook, so each
+ *   operation is checked once and bound once — and this suite cannot pass over a look-alike.
  *
  *   ## Why every arm binds the ambient tenant context
  *
@@ -58,7 +59,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Prisma, createTestPrismaClient, type PrismaClient } from "@infra/prisma";
 import {
-  tenantGuardExtension,
+  tenantGuardCheck,
   type TenantContextProvider,
 } from "@infra/prisma/extensions/tenantGuard.js";
 import { isGucBound } from "@infra/prisma/extensions/tenantGuc.js";
@@ -70,7 +71,6 @@ import {
 import { PostAggregate, ProjectId, TrackedLink } from "@core/domain/index.js";
 import { PrismaPostRepository, PrismaUnitOfWork } from "@adapters/db-prisma";
 import { PrismaCrisisProjectRepository } from "../../src/infrastructure/repositories/PrismaCrisisProjectRepository.js";
-import { PrismaProjectRepository } from "../../src/infrastructure/repositories/PrismaProjectRepository.js";
 import { PrismaTrackedLinkRepository } from "../../src/infrastructure/repositories/PrismaTrackedLinkRepository.js";
 import {
   ambientTenantContextProvider,
@@ -93,11 +93,13 @@ interface ProbeControl {
 
 /**
  * @function bindingProbeExtension
- * @description The SHIPPED per-operation binding, with an observation sink around it. The
- *   decision — pass through under an ambient marker, wrap in a two-statement batch otherwise,
- *   leave a scope-less operation alone — is `bindGucForOperation`, not a re-implementation of
- *   it; only the recording and the forced failure belong to the probe.
- * @param root - The client the batch transaction is opened on.
+ * @description The SHIPPED guard and per-operation binding, with an observation sink between
+ *   them. The guard's decision is `tenantGuardCheck`; the binding's — pass through under an
+ *   ambient marker, wrap in a two-statement batch otherwise, leave a scope-less operation
+ *   alone — is `bindGucForOperation`. Neither is re-implemented; only the recording and the
+ *   forced failure belong to the probe.
+ * @param root - The client the batch transaction is opened on, which is the client the
+ *   extension is applied to.
  * @param scope - Tenant scope the probe's provider reports.
  * @param control - Observation sink for the assertions.
  * @returns A Prisma extension definition.
@@ -113,21 +115,31 @@ function bindingProbeExtension(root: unknown, scope: string, control: ProbeContr
     query: {
       $allModels: {
         async $allOperations({ model, operation, query, args }) {
-          if (model === "Post" && operation === "create") {
-            control.markerHeldAtPostCreate = isGucBound();
-          }
-          if (
-            control.failNestedContentCreate &&
-            model === "PostContent" &&
-            operation === "create"
-          ) {
-            throw new Error("forced failure on the nested content write");
-          }
-          if (!isGucBound()) {
-            control.wrappedOperations.push(`${model}.${operation}`);
-          }
-          return bindGucForOperation(
-            { client, args, query: query as (a: unknown) => Promise<unknown> },
+          return tenantGuardCheck(
+            {
+              model,
+              operation,
+              args: args as Record<string, unknown>,
+              query: async (guardedArgs: unknown) => {
+                if (model === "Post" && operation === "create") {
+                  control.markerHeldAtPostCreate = isGucBound();
+                }
+                if (
+                  control.failNestedContentCreate &&
+                  model === "PostContent" &&
+                  operation === "create"
+                ) {
+                  throw new Error("forced failure on the nested content write");
+                }
+                if (!isGucBound()) {
+                  control.wrappedOperations.push(`${model}.${operation}`);
+                }
+                return bindGucForOperation(
+                  { client, args: guardedArgs, query: query as (a: unknown) => Promise<unknown> },
+                  provider
+                );
+              },
+            },
             provider
           );
         },
@@ -165,14 +177,8 @@ describe("GUC binding and a repository-opened transaction", () => {
       data: { id: projectId, accountId, name: "GUC tx project", locale: "en" },
     });
 
-    const guarded = applicationClient.$extends(
-      tenantGuardExtension({
-        getTenantContext: () => ({ accountId }),
-        getSystemContext: () => undefined,
-      })
-    );
-    extendedClient = guarded.$extends(
-      bindingProbeExtension(guarded, accountId, control)
+    extendedClient = applicationClient.$extends(
+      bindingProbeExtension(applicationClient, accountId, control)
     ) as unknown as PrismaClient;
     repository = new PrismaPostRepository(extendedClient, undefined, ambientTenantContextProvider);
   });
@@ -367,40 +373,6 @@ describe("a repository write inside a unit of work runs on the transaction's con
     await seedClient.account.deleteMany({ where: { id: accountId } });
     await seedClient.$disconnect();
     await appRoleClient.$disconnect();
-  });
-
-  it("persists a project through the unit of work instead of failing the tenant policy", async () => {
-    // The project starts out of crisis mode whichever test of this describe ran before.
-    await seedClient.project.update({
-      where: { id: projectId },
-      data: { isInCrisisMode: false, crisisStartedAt: null, crisisReason: null },
-    });
-
-    const repository = new PrismaProjectRepository(guardedClient);
-
-    await withTenantContext({ accountId }, async () => {
-      const found = await repository.findById(ProjectId.fromStringUnsafe(projectId));
-      assert.ok(found.ok, "the seeded project must be readable under a bound tenant context");
-
-      const project = found.value;
-      assert.ok(project.enterCrisisMode("unit-of-work write channel"), "fixture precondition");
-
-      await unitOfWork.executeInTransaction(async () => {
-        const saved = await repository.save(project);
-        assert.ok(
-          saved.ok,
-          "the save was refused inside the unit of work: it ran on the base client, on a " +
-            "connection the unit of work never bound `app.account_id` on, so the tenant " +
-            `policy rejected the row (${saved.ok ? "" : String(saved.error).slice(0, 200)})`
-        );
-      });
-    });
-
-    const persisted = await seedClient.project.findUnique({
-      where: { id: projectId },
-      select: { isInCrisisMode: true },
-    });
-    assert.equal(persisted?.isInCrisisMode, true, "the committed row does not carry the write");
   });
 
   it("persists a crisis-mode change through the unit of work instead of failing the tenant policy", async () => {

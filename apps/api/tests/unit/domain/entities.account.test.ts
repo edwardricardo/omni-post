@@ -7,11 +7,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import assert from "node:assert/strict";
-import {
-  Account,
-  SUBSCRIPTION_TIER,
-  type CreateAccountInput,
-} from "@core/domain/entities/Account.js";
+import { Account, type CreateAccountInput } from "@core/domain/entities/Account.js";
 import { AccountId } from "@core/domain/value-objects/EntityId.js";
 
 // ---------------------------------------------------------------------------
@@ -49,16 +45,11 @@ describe("Account Entity — Tenant Fields", () => {
   describe("default values", () => {
     it("returns UTC timezone and en locale when not provided", () => {
       const account = makeAccount();
-      assert.strictEqual(account.timezone, "UTC");
-      assert.strictEqual(account.locale, "en");
+      const json = account.toJSON();
+      assert.strictEqual(json.timezone, "UTC");
+      assert.strictEqual(json.locale, "en");
       assert.strictEqual(account.slug, undefined);
-      assert.strictEqual(account.phone, undefined);
-    });
-
-    it("uses provided timezone and locale from create input", () => {
-      const account = makeAccount({ timezone: "America/New_York", locale: "es" });
-      assert.strictEqual(account.timezone, "America/New_York");
-      assert.strictEqual(account.locale, "es");
+      assert.strictEqual(json.phone, undefined);
     });
 
     it("uses provided slug from create input", () => {
@@ -67,51 +58,7 @@ describe("Account Entity — Tenant Fields", () => {
     });
   });
 
-  describe("BASIC tier defaults", () => {
-    it("sets correct team, storage, and recurring limits", () => {
-      const account = makeAccount({ subscription: SUBSCRIPTION_TIER.BASIC });
-      assert.strictEqual(account.maxTeamMembers, 5);
-      assert.strictEqual(account.maxStorageBytes, 5_368_709_120n);
-      assert.strictEqual(account.maxRecurringPosts, 5);
-    });
-  });
-
-  describe("PRO tier defaults", () => {
-    it("sets correct team, storage, and recurring limits", () => {
-      const account = makeAccount({ subscription: SUBSCRIPTION_TIER.PRO });
-      assert.strictEqual(account.maxTeamMembers, 15);
-      assert.strictEqual(account.maxStorageBytes, 53_687_091_200n);
-      assert.strictEqual(account.maxRecurringPosts, 20);
-    });
-  });
-
-  describe("ENTERPRISE tier defaults", () => {
-    it("sets unlimited team members, storage, and recurring posts", () => {
-      const account = makeAccount({ subscription: SUBSCRIPTION_TIER.ENTERPRISE });
-      assert.strictEqual(account.maxTeamMembers, Infinity);
-      assert.strictEqual(account.maxStorageBytes, BigInt(Number.MAX_SAFE_INTEGER));
-      assert.strictEqual(account.maxRecurringPosts, Infinity);
-    });
-  });
-
   describe("reconstitute with overrides", () => {
-    it("respects explicit maxTeamMembers from persistence", () => {
-      const account = makeReconstitutedAccount("BASIC", { maxTeamMembers: 99 });
-      assert.strictEqual(account.maxTeamMembers, 99);
-    });
-
-    it("respects explicit maxStorageBytes from persistence", () => {
-      const account = makeReconstitutedAccount("BASIC", {
-        maxStorageBytes: 1_000_000n,
-      });
-      assert.strictEqual(account.maxStorageBytes, 1_000_000n);
-    });
-
-    it("respects explicit maxRecurringPosts from persistence", () => {
-      const account = makeReconstitutedAccount("PRO", { maxRecurringPosts: 50 });
-      assert.strictEqual(account.maxRecurringPosts, 50);
-    });
-
     it("preserves slug, timezone, locale, and phone from persistence", () => {
       const account = makeReconstitutedAccount("BASIC", {
         slug: "acme-corp",
@@ -119,10 +66,11 @@ describe("Account Entity — Tenant Fields", () => {
         locale: "fr",
         phone: "+33612345678",
       });
+      const json = account.toJSON();
       assert.strictEqual(account.slug, "acme-corp");
-      assert.strictEqual(account.timezone, "Europe/London");
-      assert.strictEqual(account.locale, "fr");
-      assert.strictEqual(account.phone, "+33612345678");
+      assert.strictEqual(json.timezone, "Europe/London");
+      assert.strictEqual(json.locale, "fr");
+      assert.strictEqual(json.phone, "+33612345678");
     });
   });
 });

@@ -2,7 +2,7 @@
  * @file types.ts
  * @description TypeScript interfaces and union types used across the predictive
  * analytics components, including ROIForecast, AudienceInsight, CompetitorAnalysis,
- * AnalysisTab, Timeframe, and PredictiveAnalyticsProps.
+ * AnalysisTab and Timeframe.
  * @layer infrastructure
  */
 
@@ -60,15 +60,6 @@ export interface CompetitorAnalysis {
     reach: "above" | "below" | "similar";
     growth: "above" | "below" | "similar";
   };
-}
-
-export interface PredictiveAnalyticsProps {
-  accountId: string;
-  contentId?: string;
-  platforms?: string[];
-  timeframe?: "7d" | "30d" | "90d";
-  analysisType?: "roi" | "audience" | "competitive";
-  showAdvanced?: boolean;
 }
 
 export type AnalysisTab = "roi" | "audience" | "competitive";

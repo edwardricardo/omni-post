@@ -41,34 +41,6 @@ interface ThreadPerformanceScore {
   recommendations: string[];
 }
 
-interface EngagementTrend {
-  tweetSequence: number;
-  views: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  engagementRate: number;
-  timestamp: Date;
-}
-
-interface ThreadAnalyticsSummary {
-  totalThreads: number;
-  completedThreads: number;
-  avgCompletionRate: number;
-  avgEngagementRate: number;
-  topPerformingThreads: ThreadMetrics[];
-  engagementTrends: {
-    daily: Array<{ date: string; engagement: number; threads: number }>;
-    weekly: Array<{ week: string; engagement: number; threads: number }>;
-  };
-  strategyComparison: Array<{
-    strategy: string;
-    count: number;
-    avgEngagement: number;
-    avgCompletion: number;
-  }>;
-}
-
 export class ThreadAnalytics {
   private metrics: ApiMetrics;
   private readonly analyticsRepository: AnalyticsReadRepositoryPort;
@@ -87,7 +59,15 @@ export class ThreadAnalytics {
     this.threadRepository = threadRepository;
   }
 
-  // Calculate comprehensive thread metrics
+  /**
+   * @method getThreadMetrics
+   * @description Reads the metrics of one thread through the cache (300 seconds, tag `analytics:thread`). The
+   *              metrics count the published, failed and pending tweets, sum the X analytics of the thread's tweets,
+   *              and derive the completion rate, the engagement per published tweet, the publish duration and a rating.
+   *              The thread is looked up by id alone, with no account or project scope.
+   * @param threadId - Thread id
+   * @returns The thread metrics, or null when the thread does not exist or the computation failed (the failure is logged)
+   */
   async getThreadMetrics(threadId: string): Promise<ThreadMetrics | null> {
     const cacheKey = `${this.cachePrefix}metrics:${threadId}`;
     return this.cache.getOrSet(cacheKey, () => this.computeThreadMetrics(threadId), {
@@ -173,7 +153,16 @@ export class ThreadAnalytics {
     }
   }
 
-  // Calculate thread performance score with recommendations
+  /**
+   * @method calculatePerformanceScore
+   * @description Scores a thread from its metrics: engagement against a benchmark of 50 engagements per tweet
+   *              (capped at 100), completion as its completion rate, and timing from the publish duration (100 from
+   *              2 to 8 hours, 80 from 1 to 2 and from 8 to 12 hours, 60 under 1 hour, 40 over 12 hours). The overall
+   *              score weighs them 0.5, 0.3 and 0.2. Recommendations are added for low engagement, low completion,
+   *              poor timing, a thread under 3 tweets and engagement above the benchmark.
+   * @param threadId - Thread id
+   * @returns The scores and recommendations, or null when the thread has no metrics or the computation failed (the failure is logged)
+   */
   async calculatePerformanceScore(threadId: string): Promise<ThreadPerformanceScore | null> {
     try {
       const metrics = await this.getThreadMetrics(threadId);
@@ -242,158 +231,16 @@ export class ThreadAnalytics {
     }
   }
 
-  // Get engagement trends for a thread
-  async getEngagementTrends(threadId: string): Promise<EngagementTrend[]> {
-    try {
-      const thread = await this.threadRepository.getById(threadId);
-
-      if (!thread) return [];
-
-      // Get all tweet IDs at once
-      const tweetIds = thread.tweets
-        .filter((tweet) => tweet.tweetId && tweet.publishedAt)
-        .map((tweet) => tweet.tweetId!);
-
-      // Single query to get all analytics (result used for latestAnalyticsMap below)
-      await this.analyticsRepository.getByPostIds(tweetIds, {
-        provider: "X",
-      });
-
-      // Get latest analytics for each tweet
-      const latestAnalyticsMap = new Map(
-        await this.analyticsRepository
-          .getLatestForPosts(tweetIds)
-          .then((data) => data.map((a) => [a.postId, a]))
-      );
-
-      const trends: EngagementTrend[] = [];
-
-      for (const tweet of thread.tweets) {
-        if (!tweet.tweetId || !tweet.publishedAt) continue;
-
-        const analytics = latestAnalyticsMap.get(tweet.tweetId);
-
-        if (analytics) {
-          const totalEngagements =
-            (analytics.likes || 0) + (analytics.comments || 0) + (analytics.shares || 0);
-          const engagementRate = analytics.views ? (totalEngagements / analytics.views) * 100 : 0;
-
-          trends.push({
-            tweetSequence: tweet.sequenceNumber,
-            views: analytics.views || 0,
-            likes: analytics.likes || 0,
-            comments: analytics.comments || 0,
-            shares: analytics.shares || 0,
-            engagementRate,
-            timestamp: tweet.publishedAt,
-          });
-        }
-      }
-
-      return trends;
-    } catch (_error: unknown) {
-      analyticsLogger.error({ err: _error }, "Failed to get engagement trends");
-      return [];
-    }
-  }
-
-  // Get analytics summary for an account/project
-  async getAnalyticsSummary(
-    projectId?: string,
-    accountId?: string,
-    days: number = 30
-  ): Promise<ThreadAnalyticsSummary> {
-    try {
-      const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-      const endDate = new Date();
-
-      // Get all threads in timeframe, scoped to a project or an account.
-      // A scope (projectId or accountId) is required for tenant-safe reads;
-      // with neither, no threads are returned and the empty summary applies.
-      const threads = projectId
-        ? await this.threadRepository.getByProjectIdAndTimeframe(projectId, startDate, endDate)
-        : accountId
-          ? await this.threadRepository.getByAccountIdAndTimeframe(accountId, startDate, endDate)
-          : [];
-
-      const totalThreads = threads.length;
-      const completedThreads = threads.filter((t) =>
-        t.tweets.every((tweet) => tweet.status === "PUBLISHED")
-      ).length;
-
-      const threadMetrics = await this.getThreadMetricsBatch(threads.map((t) => t.id));
-      const validMetrics = threadMetrics.filter(Boolean) as ThreadMetrics[];
-
-      const avgCompletionRate =
-        validMetrics.length > 0
-          ? validMetrics.reduce((sum, m) => sum + m.completionRate, 0) / validMetrics.length
-          : 0;
-
-      const avgEngagementRate =
-        validMetrics.length > 0
-          ? validMetrics.reduce((sum, m) => sum + m.avgEngagementPerTweet, 0) / validMetrics.length
-          : 0;
-
-      // Top performing threads
-      const topPerformingThreads = validMetrics
-        .sort((a, b) => b.avgEngagementPerTweet - a.avgEngagementPerTweet)
-        .slice(0, 5);
-
-      // Strategy comparison
-      const strategyStats = new Map<
-        string,
-        { count: number; engagement: number; completion: number }
-      >();
-
-      validMetrics.forEach((metric) => {
-        const current = strategyStats.get(metric.strategy) || {
-          count: 0,
-          engagement: 0,
-          completion: 0,
-        };
-        current.count++;
-        current.engagement += metric.avgEngagementPerTweet;
-        current.completion += metric.completionRate;
-        strategyStats.set(metric.strategy, current);
-      });
-
-      const strategyComparison = Array.from(strategyStats.entries()).map(([strategy, stats]) => ({
-        strategy,
-        count: stats.count,
-        avgEngagement: stats.engagement / stats.count,
-        avgCompletion: stats.completion / stats.count,
-      }));
-
-      // Generate daily and weekly trends (simplified)
-      const engagementTrends = {
-        daily: await this.generateDailyTrends(validMetrics, days),
-        weekly: await this.generateWeeklyTrends(validMetrics, days),
-      };
-
-      return {
-        totalThreads,
-        completedThreads,
-        avgCompletionRate,
-        avgEngagementRate,
-        topPerformingThreads,
-        engagementTrends,
-        strategyComparison,
-      };
-    } catch (_error: unknown) {
-      analyticsLogger.error({ err: _error }, "Failed to get analytics summary");
-      return {
-        totalThreads: 0,
-        completedThreads: 0,
-        avgCompletionRate: 0,
-        avgEngagementRate: 0,
-        topPerformingThreads: [],
-        engagementTrends: { daily: [], weekly: [] },
-        strategyComparison: [],
-      };
-    }
-  }
-
-  // Compare thread strategies
+  /**
+   * @method compareStrategies
+   * @description Compares the thread strategies of a project, or of an account when no project is given: per
+   *              strategy the average engagement per tweet, the average completion, the thread count and the share
+   *              of threads with a completion rate of at least 90 and more than 10 engagements per tweet. With
+   *              neither a project nor an account no thread is read and the result is empty.
+   * @param projectId - Project to scope the threads to; takes precedence over the account
+   * @param accountId - Account to scope the threads to when no project is given
+   * @returns The strategies, highest success rate first; an empty list when the read failed (the failure is logged)
+   */
   async compareStrategies(
     projectId?: string,
     accountId?: string
@@ -466,7 +313,16 @@ export class ThreadAnalytics {
     }
   }
 
-  // Private helper methods
+  /**
+   * @method calculatePerformanceRating
+   * @description Rates a thread from a weighted score: engagement per tweet over 10 at 0.4, completion rate over
+   *              100 at 0.4 and the tweet count (capped at 10) over 10 at 0.2. A score of 0.8 or more is
+   *              "excellent", 0.6 "good", 0.4 "average" and anything lower "poor".
+   * @param avgEngagement - Average engagements per published tweet
+   * @param completionRate - Share of published tweets, in percent
+   * @param totalTweets - Number of tweets in the thread
+   * @returns The rating
+   */
   public calculatePerformanceRating(
     avgEngagement: number,
     completionRate: number,
@@ -481,58 +337,6 @@ export class ThreadAnalytics {
     if (score >= 0.6) return "good";
     if (score >= 0.4) return "average";
     return "poor";
-  }
-
-  private async generateDailyTrends(metrics: ThreadMetrics[], days: number) {
-    const trends: Array<{ date: string; engagement: number; threads: number }> = [];
-
-    for (let i = 0; i < days; i++) {
-      const date = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
-      const dateStr = date.toISOString().split("T")[0];
-
-      const dayMetrics = metrics.filter((m) => m.createdAt.toISOString().split("T")[0] === dateStr);
-
-      const avgEngagement =
-        dayMetrics.length > 0
-          ? dayMetrics.reduce((sum, m) => sum + m.avgEngagementPerTweet, 0) / dayMetrics.length
-          : 0;
-
-      trends.push({
-        date: dateStr!,
-        engagement: avgEngagement,
-        threads: dayMetrics.length,
-      });
-    }
-
-    return trends.reverse();
-  }
-
-  private async generateWeeklyTrends(metrics: ThreadMetrics[], days: number) {
-    const weeks = Math.ceil(days / 7);
-    const trends: Array<{ week: string; engagement: number; threads: number }> = [];
-
-    for (let i = 0; i < weeks; i++) {
-      const weekStart = new Date(Date.now() - (i + 1) * 7 * 24 * 60 * 60 * 1000);
-      const weekEnd = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
-
-      const weekMetrics = metrics.filter((m) => m.createdAt >= weekStart && m.createdAt < weekEnd);
-
-      const avgEngagement =
-        weekMetrics.length > 0
-          ? weekMetrics.reduce((sum, m) => sum + m.avgEngagementPerTweet, 0) / weekMetrics.length
-          : 0;
-
-      const weekStartStr = weekStart.toISOString().split("T")[0];
-      const weekEndStr = weekEnd.toISOString().split("T")[0];
-
-      trends.push({
-        week: weekStartStr && weekEndStr ? `${weekStartStr} - ${weekEndStr}` : "Unknown Week",
-        engagement: avgEngagement,
-        threads: weekMetrics.length,
-      });
-    }
-
-    return trends.reverse();
   }
 
   /**
@@ -637,11 +441,4 @@ export class ThreadAnalytics {
   }
 
   // Cleanup method — invalidates all entries tagged "analytics:thread"
-  async cleanup(): Promise<void> {
-    try {
-      await this.cache.invalidateByTag("analytics:thread");
-    } catch (_error: unknown) {
-      analyticsLogger.error({ err: _error }, "Failed to cleanup thread analytics cache");
-    }
-  }
 }

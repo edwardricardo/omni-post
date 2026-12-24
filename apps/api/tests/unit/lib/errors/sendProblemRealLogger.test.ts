@@ -84,12 +84,12 @@ describe("sendProblem on the real pino logger", () => {
       sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.FORBIDDEN), request.log)
     );
     app.get("/leak/app-error", async () => {
-      throw new AppError(ErrorCode.VALIDATION_ERROR, 400, "Validation failed", true, {
+      throw new AppError(ErrorCode.BAD_REQUEST, 400, "Validation failed", true, {
         password: PASSWORD,
       });
     });
     app.get("/leak/provider", async () => {
-      throw ProviderError.badRequest("youtube", "The upstream refused the request", {
+      throw ProviderError.unauthorized("youtube", "The upstream refused the request", {
         response: { access_token: TOKEN },
       });
     });
@@ -101,7 +101,7 @@ describe("sendProblem on the real pino logger", () => {
       throw RAISED_TEXT;
     });
     app.get("/caused", async () => {
-      const root = new AppError(ErrorCode.VALIDATION_ERROR, 400, "Validation failed", true, {
+      const root = new AppError(ErrorCode.BAD_REQUEST, 400, "Validation failed", true, {
         password: PASSWORD,
       });
       throw UseCaseError.of(COMMON_ERRORS.INTERNAL_ERROR, {
@@ -207,7 +207,7 @@ describe("sendProblem on the real pino logger", () => {
       400,
       WARN,
       projectionOf("Error", "Validation failed", {
-        code: "VALIDATION_ERROR",
+        code: "BAD_REQUEST",
         isOperational: true,
       }),
       [PASSWORD],
@@ -215,9 +215,11 @@ describe("sendProblem on the real pino logger", () => {
     [
       "a provider error's details",
       "/leak/provider",
-      400,
+      401,
       ERROR,
-      projectionOf("ProviderError", "The upstream refused the request", { code: "BAD_REQUEST" }),
+      projectionOf("ProviderError", "The upstream refused the request", {
+        code: "AUTH_INVALID_CREDENTIALS",
+      }),
       [TOKEN],
     ],
     [
@@ -261,7 +263,7 @@ describe("sendProblem on the real pino logger", () => {
           code: "INTERNAL_ERROR",
           cause: projectionOf("Error", "The query failed", {
             cause: projectionOf("Error", "Validation failed", {
-              code: "VALIDATION_ERROR",
+              code: "BAD_REQUEST",
               isOperational: true,
             }),
           }),

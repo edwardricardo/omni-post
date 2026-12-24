@@ -579,34 +579,11 @@ export class ApiMetrics {
   }
 
   /**
-   * @method recordRateLimit
-   * @description Counts one rate-limit decision, and a block when it refused a known endpoint.
-   * @param clientIp - The key the decision was made for
-   * @param allowed - Whether the request was let through
-   * @param endpoint - The endpoint the request was for, when known
-   */
-  recordRateLimit(clientIp: string, allowed: boolean, endpoint?: string): void {
-    this.metrics.rateLimitHits.inc({ client_ip: clientIp, allowed: allowed ? "true" : "false" });
-
-    if (!allowed && endpoint) {
-      this.metrics.rateLimitBlocks.inc({ client_ip: clientIp, endpoint });
-    }
-  }
-
-  /**
    * @method setHealthy
    * @description Sets the health gauge to healthy.
    */
   setHealthy(): void {
     this.metrics.apiHealth.set(1);
-  }
-
-  /**
-   * @method setUnhealthy
-   * @description Sets the health gauge to unhealthy.
-   */
-  setUnhealthy(): void {
-    this.metrics.apiHealth.set(0);
   }
 
   /**
@@ -619,16 +596,6 @@ export class ApiMetrics {
     this.metrics.memoryUsage.set({ type: "heapUsed" }, memUsage.heapUsed);
     this.metrics.memoryUsage.set({ type: "heapTotal" }, memUsage.heapTotal);
     this.metrics.memoryUsage.set({ type: "external" }, memUsage.external);
-  }
-
-  /**
-   * @method updateQueueDepth
-   * @description Sets the depth gauge of one queue.
-   * @param queueName - The queue
-   * @param depth - Its current depth
-   */
-  updateQueueDepth(queueName: string, depth: number): void {
-    this.metrics.queueDepth.set({ queue_name: queueName }, depth);
   }
 
   /**

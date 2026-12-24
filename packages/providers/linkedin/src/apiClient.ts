@@ -42,8 +42,6 @@ export type {
   LinkedInPollContent,
   LinkedInPollDuration,
   LinkedInPollOption,
-  LinkedInDocumentContent,
-  LinkedInPollPostContent,
 } from "./types.js";
 
 const logger = createLogger("provider:linkedin:api-client");
@@ -95,7 +93,10 @@ export class LinkedInApiClient {
 
   /**
    * @method getProfile
-   * @description Validates credentials by fetching the authenticated user profile.
+   * @description Validates credentials by fetching the authenticated user profile via
+   *   GET /rest/userinfo. The response is cached and the breaker state is scoped per credential.
+   * @returns The authenticated member's profile, possibly a cached or fallback value; the
+   *   promise rejects with the last error when the request and every fallback fail.
    */
   async getProfile(): Promise<LinkedInProfileResponse> {
     return circuitBreaker.call(
@@ -153,6 +154,7 @@ export class LinkedInApiClient {
    * @method initializeImageUpload
    * @description Initializes a LinkedIn image upload via POST /rest/images?action=initializeUpload.
    * @param ownerUrn - The author URN (person or organization)
+   * @returns The upload initialization response; the promise rejects when the request fails.
    */
   async initializeImageUpload(ownerUrn: string): Promise<LinkedInImageUploadResponse> {
     return circuitBreaker.call(
@@ -173,6 +175,7 @@ export class LinkedInApiClient {
    * @description Initializes a LinkedIn video upload via POST /rest/videos?action=initializeUpload.
    * @param ownerUrn - The author URN (person or organization)
    * @param fileSizeBytes - Size of the video file in bytes
+   * @returns The upload initialization response; the promise rejects when the request fails.
    */
   async initializeVideoUpload(
     ownerUrn: string,
@@ -234,6 +237,12 @@ export class LinkedInApiClient {
   /**
    * @method getComments
    * @description Fetches comments on a post via GET /rest/socialActions/{postUrn}/comments.
+   *   The URN is URL-encoded, and the page is cached per credential and post.
+   * @param postUrn - The post identifier URN
+   * @param start - Zero-based offset of the first comment to return
+   * @param count - Maximum number of comments to return
+   * @returns One page of comments, possibly a cached or fallback value; the promise rejects
+   *   with the last error when the request and every fallback fail.
    */
   async getComments(
     postUrn: string,
@@ -267,6 +276,8 @@ export class LinkedInApiClient {
    * @param postUrn - The post identifier URN
    * @param text - The comment body text
    * @param parentCommentUrn - Optional parent comment URN for threaded replies
+   * @returns The created comment; the promise rejects when the request fails. The actor is
+   *   the organization URN when the credentials carry one, otherwise the person URN.
    */
   async postComment(
     postUrn: string,
@@ -302,8 +313,11 @@ export class LinkedInApiClient {
 
   /**
    * @method getPostAnalytics
-   * @description Fetches social metadata / engagement stats for a post.
+   * @description Fetches social metadata / engagement stats for a post via
+   *   GET /rest/organizationalEntityShareStatistics.
    * @param postUrn - The post URN to fetch analytics for
+   * @returns The share statistics, possibly a cached value; when the breaker's fallback runs
+   *   it is a response with every counter at zero.
    */
   async getPostAnalytics(postUrn: string): Promise<LinkedInAnalyticsResponse> {
     const encodedUrn = encodeURIComponent(postUrn);
@@ -348,6 +362,7 @@ export class LinkedInApiClient {
    * @method initializeDocumentUpload
    * @description Initializes a LinkedIn document upload (PDF/PPT/DOC) via POST /rest/documents.
    * @param ownerUrn - The author URN (person or organization)
+   * @returns The upload initialization response; the promise rejects when the request fails.
    */
   async initializeDocumentUpload(ownerUrn: string): Promise<LinkedInDocumentUploadResponse> {
     return circuitBreaker.call(
@@ -365,18 +380,22 @@ export class LinkedInApiClient {
     );
   }
 
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-  clearCache(): void {
-    circuitBreaker.clearCache("linkedin-api");
-  }
+  /**
+   * @method forceCircuitBreakerOpen
+   * @description Forces the circuit breaker open for an operation of `linkedin-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
+   */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("linkedin-api", operation);
   }
+
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Forces the circuit breaker closed for an operation of `linkedin-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("linkedin-api", operation);
   }

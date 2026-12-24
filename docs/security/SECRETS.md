@@ -392,15 +392,12 @@ lifecycle is: issued by API → emailed to user once → consumed (single-use)
 → marked used or expired. There is no graceful window because there is no
 long-lived value.
 
-`CustomerUser.emailVerifyToken` is a column only: the schema has it, the
-repository maps it into the entity on read
-(`apps/api/src/infrastructure/repositories/PrismaCustomerUserRepository.ts:503`),
-and `CustomerUser.markEmailVerified()`
-(`packages/core/domain/src/entities/CustomerUser.ts:383`) clears it in
-memory, but only a unit test calls that method, the repository's save does
-not write the column, and no code issues the token or looks it up. The
-dead-code ledger, [`docs/reports/UNUSED_CODE_INVENTORY.md`](../reports/UNUSED_CODE_INVENTORY.md),
-has no row for it.
+`CustomerUser.emailVerifyToken` is a column only: the schema has it, the entity does not hold it,
+the repository's mapper does not read it (`apps/api/src/infrastructure/repositories/PrismaCustomerUserRepository.ts:34`
+types it in the row) and its save does not write it, and no code issues the token or looks it up.
+`CustomerUser.markEmailVerified()` (`packages/core/domain/src/entities/CustomerUser.ts:343`) sets the
+verified flag, and only a unit test calls it. The dead-code ledger,
+[`docs/reports/UNUSED_CODE_INVENTORY.md`](../reports/UNUSED_CODE_INVENTORY.md), has no row for it.
 
 ### 6.5 Class C — plaintext
 

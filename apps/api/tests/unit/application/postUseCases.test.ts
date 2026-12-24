@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import {
   PostAggregate,
@@ -13,6 +14,7 @@ import {
   ChannelId,
   AccountId,
   PUBLISH_STATUS,
+  PublishStatus,
 } from "@core/domain/index.js";
 import type {
   PaginationParams,
@@ -59,15 +61,6 @@ function createMockPostRepository() {
       store.delete(id.value);
       return ok(undefined);
     }),
-    findByProjectId: vi.fn(),
-    findByStatus: vi.fn(),
-    findReadyForPublishing: vi.fn(),
-    findWithFilters: vi.fn(),
-    countByProjectId: vi.fn(),
-    countByStatus: vi.fn(),
-    getProjectStats: vi.fn(),
-    bulkUpdateStatus: vi.fn(),
-    hardDelete: vi.fn(),
     findOwnerAccountId: vi.fn(async (_id: PostId): Promise<AccountId | null> => null),
     // Resolves by default so the create path's project-ownership gate lets the
     // aggregate through; the arms that exercise a FOREIGN project override it
@@ -164,15 +157,13 @@ function createMockQueryRepository() {
         };
       }
     ),
-    getUpcoming: vi.fn<PostQueryRepository["getUpcoming"]>(),
-    getRecentlyPublished: vi.fn<PostQueryRepository["getRecentlyPublished"]>(),
     getByIdWithThread: vi.fn<PostQueryRepository["getByIdWithThread"]>(),
     listGlobal: vi.fn<PostQueryRepository["listGlobal"]>(),
   } satisfies PostQueryRepository;
   return { store, ...repo };
 }
 
-const TEST_PROJECT_ID = ProjectId.generate().value;
+const TEST_PROJECT_ID = randomUUID();
 // Server-derived caller account threaded into the read use cases (CWE-639 scope).
 const TEST_ACCOUNT_ID = AccountId.generate().value;
 
@@ -522,15 +513,20 @@ describe("DeletePostUseCase", () => {
       expect(repo.delete).toHaveBeenCalled();
     });
 
-    it("deletes a failed post", async () => {
-      draftPost.startPublishing(["X"]);
-      draftPost.markAsFailed("error", ["X"]);
-      const result = await useCase.execute({ postId: draftPost.id.value, caller: SYSTEM_CALLER });
-      expect(result.ok).toBe(true);
-    });
-
     it("deletes a cancelled post", async () => {
-      draftPost.cancel("no longer needed");
+      const cancelled = PublishStatus.fromString(PUBLISH_STATUS.CANCELLED);
+      if (!cancelled.ok) throw cancelled.error;
+      const cancelledPost = PostAggregate.reconstitute({
+        id: draftPost.id,
+        projectId: draftPost.projectId,
+        content: draftPost.content,
+        status: cancelled.value,
+        media: [],
+        createdAt: draftPost.createdAt,
+        updatedAt: draftPost.updatedAt,
+        version: draftPost.version,
+      });
+      repo.store.set(cancelledPost.id.value, cancelledPost);
       const result = await useCase.execute({ postId: draftPost.id.value, caller: SYSTEM_CALLER });
       expect(result.ok).toBe(true);
     });

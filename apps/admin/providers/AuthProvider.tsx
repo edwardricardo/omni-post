@@ -29,7 +29,6 @@ interface AuthContextValue {
   permissions: string[];
   permissionsLoaded: boolean;
   hasPermission: (permission: string) => boolean;
-  hasAnyPermission: (...permissions: string[]) => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue>({
@@ -40,9 +39,13 @@ const AuthContext = createContext<AuthContextValue>({
   permissions: [],
   permissionsLoaded: false,
   hasPermission: () => false,
-  hasAnyPermission: () => false,
 });
 
+/**
+ * Provides the signed-in admin's identity and permissions to its children. It loads the
+ * permissions once per user and role, and holds none when that load fails; a super admin holds
+ * every permission.
+ */
 export function AuthProvider({
   userId,
   userName,
@@ -94,14 +97,6 @@ export function AuthProvider({
     [isSuperAdmin, permissions]
   );
 
-  const hasAnyPermission = useCallback(
-    (...perms: string[]) => {
-      if (isSuperAdmin) return true;
-      return perms.some((p) => permissions.includes(p));
-    },
-    [isSuperAdmin, permissions]
-  );
-
   const value = useMemo(
     () => ({
       userId,
@@ -111,23 +106,19 @@ export function AuthProvider({
       permissions,
       permissionsLoaded,
       hasPermission,
-      hasAnyPermission,
     }),
-    [
-      userId,
-      userName,
-      userRole,
-      isSuperAdmin,
-      permissions,
-      permissionsLoaded,
-      hasPermission,
-      hasAnyPermission,
-    ]
+    [userId, userName, userRole, isSuperAdmin, permissions, permissionsLoaded, hasPermission]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/**
+ * @hook useCurrentUser
+ * @description Reads the signed-in admin's context; outside an `AuthProvider` it reads the default,
+ *   an anonymous user with no permissions.
+ * @returns The admin's identity, permissions, whether they have loaded, and `hasPermission`
+ */
 export function useCurrentUser() {
   return useContext(AuthContext);
 }

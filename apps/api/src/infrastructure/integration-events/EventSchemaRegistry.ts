@@ -19,7 +19,7 @@ export type ValidationResult = { ok: true } | { ok: false; errors: string[] };
 type SchemaVersionMap = Map<number, z.ZodTypeAny>;
 
 // ---------------------------------------------------------------------------
-// Built-in schemas for all 12 production events at version 1
+// Built-in schemas for all 11 production events at version 1
 // ---------------------------------------------------------------------------
 
 /** PostCreated v1 */
@@ -80,13 +80,6 @@ const postPublishingFailedV1 = z.object({
   retryable: z.boolean(),
 });
 
-/** PostCancelled v1 */
-const postCancelledV1 = z.object({
-  postId: z.string(),
-  previousStatus: z.string(),
-  reason: z.string().optional(),
-});
-
 /** PostMediaAdded v1 */
 const postMediaAddedV1 = z.object({
   postId: z.string(),
@@ -131,14 +124,14 @@ const crisisModeExitedV1 = z.object({
  * if (!result.ok) { ... }
  * ```
  *
- * Pre-populated with schemas for all 12 production events at v1.
+ * Pre-populated with schemas for all 11 production events at v1.
  * New schemas can be registered via `register()` for future versions.
  */
 export class EventSchemaRegistry {
   private readonly schemas: Map<string, SchemaVersionMap> = new Map();
 
   constructor() {
-    // Register all 12 production event schemas at v1
+    // Register all 11 production event schemas at v1
     this.register("PostCreated", 1, postCreatedV1);
     this.register("PostContentUpdated", 1, postContentUpdatedV1);
     this.register("PostScheduled", 1, postScheduledV1);
@@ -146,7 +139,6 @@ export class EventSchemaRegistry {
     this.register("PostPublishingStarted", 1, postPublishingStartedV1);
     this.register("PostPublished", 1, postPublishedV1);
     this.register("PostPublishingFailed", 1, postPublishingFailedV1);
-    this.register("PostCancelled", 1, postCancelledV1);
     this.register("PostMediaAdded", 1, postMediaAddedV1);
     this.register("PostMediaRemoved", 1, postMediaRemovedV1);
     this.register("CrisisModeEntered", 1, crisisModeEnteredV1);

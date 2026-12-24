@@ -8,8 +8,8 @@ import { type Result, ok, err } from "@shared/types";
 import { AggregateRoot } from "../aggregates/AggregateRoot.js";
 import { type EntityProps } from "./Entity.js";
 import { ProjectId, AccountId, ChannelId, PostId } from "../value-objects/EntityId.js";
-import { type ContentLocale, CONTENT_LOCALES } from "../value-objects/Content.js";
-import { InvalidValueError, InvariantViolationError } from "../errors/index.js";
+import { type ContentLocale } from "../value-objects/Content.js";
+import { InvalidValueError } from "../errors/index.js";
 import { CrisisModeEntered, CrisisModeExited } from "../events/ProjectEvents.js";
 
 /**
@@ -38,16 +38,6 @@ export interface ProjectProps extends EntityProps {
 }
 
 /**
- * Project creation input
- */
-export interface CreateProjectInput {
-  accountId: AccountId;
-  name: string;
-  locale?: ContentLocale;
-  description?: string;
-}
-
-/**
  * Project statistics
  */
 export interface ProjectStats {
@@ -64,14 +54,7 @@ export interface ProjectStats {
  * Invariants:
  * - Name cannot be empty
  * - Name must be unique within an account (enforced at repository level)
- * - Locale must be a valid supported locale
- *
- * @example
- * const result = Project.create({
- *   accountId: accountId,
- *   name: 'Marketing Campaign Q1',
- *   locale: 'en'
- * });
+ * - Locale is a `ContentLocale`, held by its type
  */
 export class Project extends AggregateRoot<ProjectId> {
   private readonly _accountId: AccountId;
@@ -116,46 +99,11 @@ export class Project extends AggregateRoot<ProjectId> {
   }
 
   /**
-   * Factory method to create a new Project
-   */
-  static create(input: CreateProjectInput): Result<Project, InvalidValueError> {
-    // Validate name
-    if (!input.name || input.name.trim().length === 0) {
-      return err(new InvalidValueError("name", input.name, "Project name cannot be empty"));
-    }
-
-    if (input.name.trim().length > 100) {
-      return err(
-        new InvalidValueError("name", input.name, "Project name cannot exceed 100 characters")
-      );
-    }
-
-    // Validate locale
-    const locale = input.locale ?? "en";
-    if (!CONTENT_LOCALES.includes(locale)) {
-      return err(
-        new InvalidValueError(
-          "locale",
-          locale,
-          `Invalid locale. Valid locales: ${CONTENT_LOCALES.join(", ")}`
-        )
-      );
-    }
-
-    const trimmedDescription = input.description?.trim();
-    return ok(
-      new Project(ProjectId.generate(), {
-        accountId: input.accountId,
-        name: input.name.trim(),
-        locale,
-        ...(trimmedDescription !== undefined &&
-          trimmedDescription.length > 0 && { description: trimmedDescription }),
-      })
-    );
-  }
-
-  /**
-   * Reconstruct a Project from persistence
+   * @method reconstitute
+   * @description Rebuilds a project from its persisted state, with its post counts by status.
+   * @param id - Identifier of the persisted project
+   * @param props - The stored fields of the project and its draft, scheduled and published counts
+   * @returns The reconstituted Project
    */
   static reconstitute(
     id: ProjectId,
@@ -174,40 +122,12 @@ export class Project extends AggregateRoot<ProjectId> {
 
   // Getters
 
-  get entityType(): string {
-    return "Project";
-  }
-
   get accountId(): AccountId {
     return this._accountId;
   }
 
   get name(): string {
     return this._name;
-  }
-
-  get locale(): ContentLocale {
-    return this._locale;
-  }
-
-  get description(): string | undefined {
-    return this._description;
-  }
-
-  get channelIds(): readonly ChannelId[] {
-    return [...this._channelIds];
-  }
-
-  get postIds(): readonly PostId[] {
-    return [...this._postIds];
-  }
-
-  get channelCount(): number {
-    return this._channelIds.length;
-  }
-
-  get postCount(): number {
-    return this._postIds.length;
   }
 
   /**
@@ -221,20 +141,6 @@ export class Project extends AggregateRoot<ProjectId> {
       scheduledCount: this._scheduledCount,
       publishedCount: this._publishedCount,
     };
-  }
-
-  /**
-   * Check if project has any channels
-   */
-  get hasChannels(): boolean {
-    return this._channelIds.length > 0;
-  }
-
-  /**
-   * Check if project has any posts
-   */
-  get hasPosts(): boolean {
-    return this._postIds.length > 0;
   }
 
   // Crisis Mode Getters
@@ -280,7 +186,10 @@ export class Project extends AggregateRoot<ProjectId> {
   // Domain behavior
 
   /**
-   * Update project name
+   * @method updateName
+   * @description Renames the project to the trimmed name.
+   * @param newName - The new name, not blank and at most 100 characters once trimmed
+   * @returns Ok once renamed, or InvalidValueError when the name is blank or too long
    */
   updateName(newName: string): Result<void, InvalidValueError> {
     if (!newName || newName.trim().length === 0) {
@@ -300,133 +209,21 @@ export class Project extends AggregateRoot<ProjectId> {
   }
 
   /**
-   * Update project description
+   * @method updateDescription
+   * @description Replaces the description with its trimmed value, or clears it when given
+   *   undefined.
+   * @param description - The new description
    */
   updateDescription(description: string | undefined): void {
     this._description = description?.trim();
     this.markUpdated();
   }
 
-  /**
-   * Update project locale
-   */
-  updateLocale(locale: ContentLocale): Result<void, InvalidValueError> {
-    if (!CONTENT_LOCALES.includes(locale)) {
-      return err(
-        new InvalidValueError(
-          "locale",
-          locale,
-          `Invalid locale. Valid locales: ${CONTENT_LOCALES.join(", ")}`
-        )
-      );
-    }
-
-    this._locale = locale;
-    this.markUpdated();
-
-    return ok(undefined);
-  }
-
-  /**
-   * Add a channel to the project
-   */
-  addChannel(channelId: ChannelId): Result<void, InvariantViolationError> {
-    // Check if channel already exists
-    if (this._channelIds.some((id) => id.equals(channelId))) {
-      return err(new InvariantViolationError("Channel already exists in project"));
-    }
-
-    this._channelIds.push(channelId);
-    this.markUpdated();
-
-    return ok(undefined);
-  }
-
-  /**
-   * Remove a channel from the project
-   */
-  removeChannel(channelId: ChannelId): boolean {
-    const index = this._channelIds.findIndex((id) => id.equals(channelId));
-    if (index !== -1) {
-      this._channelIds.splice(index, 1);
-      this.markUpdated();
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * Check if project has a specific channel
-   */
-  hasChannel(channelId: ChannelId): boolean {
-    return this._channelIds.some((id) => id.equals(channelId));
-  }
-
-  /**
-   * Add a post to the project
-   */
-  addPost(postId: PostId): Result<void, InvariantViolationError> {
-    if (this._postIds.some((id) => id.equals(postId))) {
-      return err(new InvariantViolationError("Post already exists in project"));
-    }
-
-    this._postIds.push(postId);
-    this._draftCount += 1; // New posts start as drafts
-    this.markUpdated();
-
-    return ok(undefined);
-  }
-
-  /**
-   * Remove a post from the project
-   */
-  removePost(postId: PostId): boolean {
-    const index = this._postIds.findIndex((id) => id.equals(postId));
-    if (index !== -1) {
-      this._postIds.splice(index, 1);
-      this.markUpdated();
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * Check if project has a specific post
-   */
-  hasPost(postId: PostId): boolean {
-    return this._postIds.some((id) => id.equals(postId));
-  }
-
-  /**
-   * Update post counts (called when post status changes)
-   */
-  updatePostCounts(counts: { drafts: number; scheduled: number; published: number }): void {
-    this._draftCount = counts.drafts;
-    this._scheduledCount = counts.scheduled;
-    this._publishedCount = counts.published;
-  }
-
-  /**
-   * Record a post status change
-   */
-  recordPostStatusChange(fromStatus: string, toStatus: string): void {
-    // Decrement old status count
-    if (fromStatus === "DRAFT") this._draftCount = Math.max(0, this._draftCount - 1);
-    else if (fromStatus === "SCHEDULED")
-      this._scheduledCount = Math.max(0, this._scheduledCount - 1);
-    else if (fromStatus === "PUBLISHED")
-      this._publishedCount = Math.max(0, this._publishedCount - 1);
-
-    // Increment new status count
-    if (toStatus === "DRAFT") this._draftCount += 1;
-    else if (toStatus === "SCHEDULED") this._scheduledCount += 1;
-    else if (toStatus === "PUBLISHED") this._publishedCount += 1;
-  }
-
   // Crisis Mode Methods
 
   /**
-   * Enter crisis mode - pauses all scheduled posts
+   * @method enterCrisisMode
+   * @description Enter crisis mode - pauses all scheduled posts
    * @param reason The reason for entering crisis mode
    * @returns true if entered, false if already in crisis mode
    */
@@ -454,7 +251,8 @@ export class Project extends AggregateRoot<ProjectId> {
   }
 
   /**
-   * Exit crisis mode - allows scheduled posts to resume
+   * @method exitCrisisMode
+   * @description Exit crisis mode - allows scheduled posts to resume
    * @returns true if exited, false if not in crisis mode
    */
   exitCrisisMode(): boolean {
@@ -485,6 +283,11 @@ export class Project extends AggregateRoot<ProjectId> {
     return true;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the project to primitives, its stats and crisis history included.
+   * @returns Plain object of the project's state
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),

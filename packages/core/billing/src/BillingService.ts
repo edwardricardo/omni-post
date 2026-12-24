@@ -1,41 +1,14 @@
 /**
  * @file BillingService.ts
- * @description Service for billing events, change type detection, and billing calculations.
- *   Uses price comparison instead of legacy tier hierarchy.
+ * @description Service for billing events and billing calculations.
  * @layer application
  */
 
 import type { AuditEmitterPort } from "@core/domain/repositories/AuditEmitterPort.js";
 import type { BillingEvent } from "./types.js";
 
-export type ChangeType = "UPGRADE" | "DOWNGRADE" | "LATERAL";
-
 export class BillingService {
   constructor(private readonly auditEmitter: AuditEmitterPort) {}
-
-  /**
-   * @method getChangeType
-   * @description Determines whether a subscription change is an upgrade, downgrade, or lateral move by comparing prices or legacy tier strings.
-   * @param from - Current price or tier name
-   * @param to - Target price or tier name
-   * @returns The change type: UPGRADE, DOWNGRADE, or LATERAL
-   */
-  getChangeType(from: number | string, to: number | string): ChangeType {
-    if (typeof from === "string" && typeof to === "string") {
-      // Legacy tier comparison — to be removed when all callers use prices
-      const tierOrder: Record<string, number> = { BASIC: 1, PRO: 2, ENTERPRISE: 3 };
-      const fromVal = tierOrder[from] ?? 0;
-      const toVal = tierOrder[to] ?? 0;
-      if (toVal > fromVal) return "UPGRADE";
-      if (toVal < fromVal) return "DOWNGRADE";
-      return "LATERAL";
-    }
-    const fromPrice = Number(from);
-    const toPrice = Number(to);
-    if (toPrice > fromPrice) return "UPGRADE";
-    if (toPrice < fromPrice) return "DOWNGRADE";
-    return "LATERAL";
-  }
 
   /**
    * @method logBillingEvent

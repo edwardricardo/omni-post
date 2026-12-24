@@ -1,7 +1,7 @@
 /**
  * @file entities.approvalWorkflow.test.ts
  * @description Unit tests for the ApprovalWorkflow domain entity.
- *   Covers creation validation, level management, and completion logic.
+ *   Covers creation validation and level management.
  * @layer domain
  */
 
@@ -195,59 +195,6 @@ describe("ApprovalWorkflow", () => {
       expect(sortedLevels[0]?.order).toBe(1);
       expect(sortedLevels[1]?.order).toBe(2);
       expect(sortedLevels[2]?.order).toBe(3);
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // isComplete
-  // ---------------------------------------------------------------------------
-
-  describe("isComplete", () => {
-    it("returns false when currentLevel is within range", () => {
-      const wf = createValidWorkflow(); // 2 levels
-      expect(wf.isComplete(1)).toBe(false);
-      expect(wf.isComplete(2)).toBe(false);
-    });
-
-    it("returns true when currentLevel exceeds total levels", () => {
-      const wf = createValidWorkflow(); // 2 levels
-      expect(wf.isComplete(3)).toBe(true);
-    });
-
-    it("returns true for single-level workflow at level 2", () => {
-      const wf = createValidWorkflow({ levels: makeLevels(1) });
-      expect(wf.isComplete(2)).toBe(true);
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // getLevel
-  // ---------------------------------------------------------------------------
-
-  describe("getLevel", () => {
-    it("returns correct level by order number", () => {
-      const levels: WorkflowLevel[] = [
-        { id: "l1", order: 1, role: "editor", requireAll: false },
-        { id: "l2", order: 2, role: "manager", requireAll: true },
-      ];
-
-      const wf = createValidWorkflow({ levels });
-
-      const level1 = wf.getLevel(1);
-      expect(level1).toBeDefined();
-      expect(level1?.role).toBe("editor");
-      expect(level1?.requireAll).toBe(false);
-
-      const level2 = wf.getLevel(2);
-      expect(level2).toBeDefined();
-      expect(level2?.role).toBe("manager");
-      expect(level2?.requireAll).toBe(true);
-    });
-
-    it("returns undefined for out-of-range order", () => {
-      const wf = createValidWorkflow(); // 2 levels
-      expect(wf.getLevel(0)).toBeUndefined();
-      expect(wf.getLevel(3)).toBeUndefined();
     });
   });
 

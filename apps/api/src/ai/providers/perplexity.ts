@@ -1,27 +1,18 @@
 /**
  * @file perplexity.ts
  * @description Perplexity AI provider adapter implementing the AIProvider interface
- *              for content generation, analysis, optimization, and predictions.
+ *              for text and structured generation.
  * @layer infrastructure
  */
 import {
   AIProvider,
   AIMessage,
   GenerationOptions,
-  ContentAnalysis,
-  ContentOptimization,
-  PerformancePrediction,
   AIProviderConfig,
   StructuredOutputSpec,
 } from "../types.js";
 import { logger } from "../../lib/logger.js";
 import { errorFromFetchResponse, toAIProviderError } from "./AIProviderError.js";
-import {
-  analysisSpec,
-  optimizationSpec,
-  predictionSpec,
-  variationsSpec,
-} from "../structuredSchemas.js";
 
 const aiLogger = logger.child({ module: "ai", provider: "perplexity" });
 
@@ -36,6 +27,11 @@ export class PerplexityProvider implements AIProvider {
     this.baseUrl = config.baseUrl || "https://api.perplexity.ai";
   }
 
+  /**
+   * @method isAvailable
+   * @description Checks that the Perplexity API answers a minimal chat request within ten seconds.
+   * @returns `true` when the response status is a success, `false` otherwise
+   */
   async isAvailable(): Promise<boolean> {
     try {
       const response = await fetch(`${this.baseUrl}/chat/completions`, {
@@ -60,6 +56,15 @@ export class PerplexityProvider implements AIProvider {
     }
   }
 
+  /**
+   * @method generateText
+   * @description Generates text through Perplexity chat completions, without streaming, for up to two minutes.
+   * @param messages - Conversation messages
+   * @param options - Generation options (model, maxTokens, temperature and the other sampling
+   *   settings)
+   * @returns The generated text, empty when the response carries none;
+   *   it throws an `AIProviderError` when the request fails
+   */
   async generateText(messages: AIMessage[], options: GenerationOptions = {}): Promise<string> {
     try {
       const response = await fetch(`${this.baseUrl}/chat/completions`, {
@@ -145,112 +150,5 @@ export class PerplexityProvider implements AIProvider {
       aiLogger.error({ err: error }, "Perplexity structured generation failed");
       throw toAIProviderError("perplexity", error, "Perplexity structured generation failed");
     }
-  }
-
-  async analyzeContent(
-    content: string,
-    analysisType: "sentiment" | "tone" | "readability" | "engagement"
-  ): Promise<Partial<ContentAnalysis>> {
-    const prompts = {
-      sentiment: `Search for the latest research on sentiment analysis techniques and apply them to analyze this content. Return a JSON response with score (-1 to 1), label, and confidence:
-
-"${content}"`,
-
-      tone: `Research current best practices for tone analysis and apply them to this content. Return a JSON response with detected tone, confidence, and improvement suggestions:
-
-"${content}"`,
-
-      readability: `Use current readability assessment standards to analyze this content. Return a JSON response with score (0-100), level, and suggestions:
-
-"${content}"`,
-
-      engagement: `Research the latest social media engagement factors and analyze this content accordingly. Return a JSON response with score and engagement factors:
-
-"${content}"`,
-    };
-
-    return this.generateStructured(
-      [
-        {
-          role: "system",
-          content: "You are an expert content analyst with access to current research.",
-        },
-        { role: "user", content: prompts[analysisType] },
-      ],
-      analysisSpec(analysisType)
-    );
-  }
-
-  async optimizeContent(
-    content: string,
-    platform: string,
-    brandVoice?: string
-  ): Promise<ContentOptimization> {
-    const prompt = `Research the latest ${platform} algorithm updates and best practices for 2024. Optimize this content accordingly${brandVoice ? ` while maintaining a ${brandVoice} brand voice` : ""}.
-
-Return a JSON response with optimizedText, changes, hashtags, mentions, mediasuggestions, and platformSpecific optimizations.
-
-Content: "${content}"`;
-
-    return this.generateStructured(
-      [
-        {
-          role: "system",
-          content:
-            "You are an expert social media optimizer with access to current platform data and research.",
-        },
-        { role: "user", content: prompt },
-      ],
-      optimizationSpec
-    );
-  }
-
-  async predictPerformance(
-    content: string,
-    platform: string,
-    historicalData?: unknown[]
-  ): Promise<PerformancePrediction> {
-    const prompt = `Research current ${platform} performance trends, algorithm preferences, and user behavior patterns. Estimate the likely performance of this content based on latest data and trends.
-
-${historicalData ? `Historical context: ${JSON.stringify(historicalData.slice(0, 3))}` : ""}
-
-Return a JSON response with platform, metrics (expectedEngagement, expectedReach, viralPotential, conversionPotential), optimalTiming, and competitiveAnalysis.
-
-Content: "${content}"`;
-
-    return this.generateStructured(
-      [
-        {
-          role: "system",
-          content:
-            "You are an expert social media performance analyst with access to current platform data and trends.",
-        },
-        { role: "user", content: prompt },
-      ],
-      predictionSpec
-    );
-  }
-
-  async generateVariations(
-    content: string,
-    variationType: "tone" | "length" | "audience",
-    count: number
-  ): Promise<string[]> {
-    const prompt = `Research current content creation best practices and generate ${count} high-quality variations of this content, varying the ${variationType}. Base your approach on latest research in content optimization and audience engagement.
-
-Return as a JSON array of exactly ${count} strings.
-
-Original content: "${content}"`;
-
-    return this.generateStructured(
-      [
-        {
-          role: "system",
-          content: "You are an expert content creator with access to current research and trends.",
-        },
-        { role: "user", content: prompt },
-      ],
-      variationsSpec()
-    );
   }
 }

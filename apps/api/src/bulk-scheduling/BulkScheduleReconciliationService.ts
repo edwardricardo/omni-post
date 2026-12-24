@@ -14,7 +14,7 @@
  *   is guaranteed by the existing worker item-status guard (already-SCHEDULED ⇒ SKIPPED).
  *
  *   Boot wiring: `apps/api/src/infrastructure/container/setupPostUseCases.ts` registers
- *   this service; `index.ts` calls `start()` after `outboxRelay.start()`.
+ *   this service; `index.ts` resolves it after `outboxRelay.start()`, which arms the sweep.
  * @layer infrastructure
  */
 
@@ -67,19 +67,8 @@ export class BulkScheduleReconciliationService {
     private readonly scheduler: BackgroundTaskScheduler,
     private readonly queue: QueuePort
   ) {
-    // Register the sweep immediately in the constructor so that DI wiring in
-    // setupPostUseCases.ts does not need a separate start() call convention.
+    // Registered in the constructor: resolving the singleton is what arms the sweep.
     this.scheduler.register(TASK_ID, () => this.sweep(), 60_000);
-  }
-
-  /**
-   * @method start
-   * @description No-op — registration happens in the constructor. Kept for
-   *   symmetry with other lifecycle services (e.g. OutboxRelay, recurrenceScheduler)
-   *   so the boot wiring in index.ts has a consistent call site.
-   */
-  start(): void {
-    // Registration already done in constructor.
   }
 
   /**

@@ -233,33 +233,6 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
   }
 
   /**
-   * @method findByInviteToken
-   * @description Reads the live customer user an invitation token belongs to.
-   * @param token - The invitation token.
-   * @returns The invitee, or EntityNotFoundError when no live row holds the token or the read
-   *   failed.
-   */
-  async findByInviteToken(token: string): Promise<Result<CustomerUser, DomainError>> {
-    try {
-      const row = await this.getClient().customerUser.findFirst({
-        where: { inviteToken: token, deletedAt: null },
-        include: CUSTOMER_ROLE_INCLUDE,
-      });
-      if (!row) {
-        return err(new EntityNotFoundError("CustomerUser", `inviteToken:${token}`));
-      }
-      return ok(this.toDomain(row as unknown as PrismaCustomerUserRowWithRole));
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "CustomerUser",
-          `inviteToken query failed: ${error instanceof Error ? error.message : String(error)}`
-        )
-      );
-    }
-  }
-
-  /**
    * @method claimPasswordReset
    * @description Consumes a password-reset token in one conditional write that also stores the new
    *   hash, so two presentations of one token cannot both succeed.
@@ -454,26 +427,6 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
   }
 
   /**
-   * @method delete
-   * @description Deletes one customer user's row.
-   * @param userId - The user to delete.
-   * @returns Ok, or EntityNotFoundError when the delete failed.
-   */
-  async delete(userId: string): Promise<Result<void, DomainError>> {
-    try {
-      await this.getClient().customerUser.delete({ where: { id: userId } });
-      return ok(undefined);
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "CustomerUser",
-          `${userId} (delete failed: ${error instanceof Error ? error.message : String(error)})`
-        )
-      );
-    }
-  }
-
-  /**
    * Map a Prisma row (with joined CustomerRole + permissions) to a CustomerUser
    * domain entity. If the role join is missing (data integrity issue or a row
    * with a null roleId), fall back to a "VIEWER-like" snapshot with no
@@ -500,12 +453,8 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
       permissions,
       isActive: row.isActive,
       isEmailVerified: row.isEmailVerified,
-      ...(row.emailVerifyToken !== null && { emailVerifyToken: row.emailVerifyToken }),
-      ...(row.emailVerifyExpiry !== null && { emailVerifyExpiry: row.emailVerifyExpiry }),
-      ...(row.resetToken !== null && { resetToken: row.resetToken }),
       ...(row.resetTokenExpiry !== null && { resetTokenExpiry: row.resetTokenExpiry }),
       mfaEnabled: row.mfaEnabled,
-      ...(row.mfaSecret !== null && { mfaSecret: row.mfaSecret }),
       ...(row.lastLoginAt !== null && { lastLoginAt: row.lastLoginAt }),
       ...(row.invitedBy !== null && { invitedBy: row.invitedBy }),
       ...(row.inviteToken !== null && { inviteToken: row.inviteToken }),
@@ -513,7 +462,6 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
       joinedAt: row.joinedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
-      ...(row.deletedAt !== null && { deletedAt: row.deletedAt }),
     };
 
     return CustomerUser.reconstitute(props);

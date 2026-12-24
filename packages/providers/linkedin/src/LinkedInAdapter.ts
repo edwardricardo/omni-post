@@ -21,13 +21,11 @@ import type {
 import type {
   CanonicalPost,
   RenderedContent,
-  ThreadPlan,
   ThreadPublishInput,
   ThreadReceipt,
   Result,
   RenderError,
   PublishError,
-  ThreadError,
 } from "@shared/types";
 import { ok, err } from "@shared/types";
 import {
@@ -114,7 +112,12 @@ export class LinkedInAdapter implements ProviderAdapter {
   /**
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and accepted
-   *   by LinkedIn. Used by ConnectChannel before persisting a channel.
+   *   by LinkedIn. Used by ConnectChannel before persisting a channel. The API check is the
+   *   client's own validateCredentials when it has one, otherwise a profile fetch.
+   * @param credentials - Raw credential payload; it must carry accessToken, refreshToken and
+   *   personUrn
+   * @returns `ok` when the API accepts the credentials; `AUTH_INVALID` when the structure is
+   *   invalid or the call fails, `AUTH_EXPIRED` when the call fails with status 401.
    */
   async validateCredentials(
     credentials: unknown
@@ -158,7 +161,12 @@ export class LinkedInAdapter implements ProviderAdapter {
   /**
    * @method render
    * @description Renders a canonical post into LinkedIn-specific format.
-   *   Supports text, media, polls, and document posts.
+   *   Supports text, media, polls, and document posts. A `poll:` tag is parsed into poll
+   *   metadata and dropped silently when it is malformed.
+   * @param canonical - The canonical post to render
+   * @returns A `single` content with the body, media and metadata; `TEXT_TOO_LONG` when the
+   *   body exceeds the character limit, `VALIDATION_ERROR` when it carries more media than the
+   *   limit allows.
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const text = canonical.body || "";
@@ -202,16 +210,11 @@ export class LinkedInAdapter implements ProviderAdapter {
   }
 
   /**
-   * @method planThread
-   * @description LinkedIn does not support threading. Always returns an error.
-   */
-  planThread(_canonical: CanonicalPost): Result<ThreadPlan, ThreadError> {
-    return err("THREAD_PLANNING_FAILED");
-  }
-
-  /**
    * @method publishThread
    * @description LinkedIn does not support threading. Always returns an error.
+   * @param _input - Thread publish input, unused
+   * @param _credentials - Raw credential payload, unused
+   * @returns Always `err("VALIDATION")`.
    */
   async publishThread(
     _input: ThreadPublishInput,
@@ -223,7 +226,16 @@ export class LinkedInAdapter implements ProviderAdapter {
   /**
    * @method publish
    * @description Publishes a single post to LinkedIn. Handles media upload
-   *   (images/videos/documents) before creating the post.
+   *   (images/videos/documents) before creating the post. The author is the organization URN
+   *   when the credentials carry one, otherwise the person URN. A poll in the post meta takes
+   *   precedence over media; media whose URL ends in a document extension is uploaded as a
+   *   document.
+   * @param input - The post to publish, with its body, media and meta
+   * @param credentials - Raw credential payload; it must carry accessToken, refreshToken and
+   *   personUrn
+   * @returns The provider post id, its LinkedIn feed URL and the publication time; `AUTH` when
+   *   the credential structure is invalid, `NETWORK` when the circuit breaker is open,
+   *   otherwise the publish error mapped from the failure.
    */
   async publish(
     input: PublishInput,
@@ -314,7 +326,15 @@ export class LinkedInAdapter implements ProviderAdapter {
 
   /**
    * @method fetchAnalytics
-   * @description Fetches engagement analytics for a LinkedIn channel.
+   * @description Fetches engagement analytics for a LinkedIn channel. It reads the share
+   *   statistics for the author URN (the organization URN when present, otherwise the person
+   *   URN); the `since` and `until` bounds are echoed back and do not filter the data.
+   * @param q - The channel id and the optional window bounds
+   * @param credentials - Raw credential payload; it must carry accessToken, refreshToken and
+   *   personUrn
+   * @returns The channel id, the window and the metrics (views, likes, shares, comments,
+   *   clicks, engagement); `AUTH` when the credential structure is invalid, otherwise
+   *   `NETWORK` on any failure.
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -361,7 +381,11 @@ export class LinkedInAdapter implements ProviderAdapter {
 
   /**
    * @method getComments
-   * @description Fetches comments on a LinkedIn post.
+   * @description Fetches comments on a LinkedIn post. The cursor is the numeric start offset
+   *   as a string, and the next cursor is returned while the offset stays under the total.
+   * @param params - The channel credentials, the post URN, and the cursor and page size
+   * @returns The comments of the page and the next cursor when more remain; `AUTH` when the
+   *   credential structure is invalid, otherwise `NETWORK` on any failure.
    */
   async getComments(params: {
     channelCredentials: unknown;
@@ -416,7 +440,11 @@ export class LinkedInAdapter implements ProviderAdapter {
 
   /**
    * @method postReply
-   * @description Posts a reply comment on a LinkedIn post.
+   * @description Posts a comment on the LinkedIn post whose URN is given as the message to
+   *   reply to; no parent comment is set.
+   * @param params - The channel credentials, the target URN and the comment body
+   * @returns The id and creation time of the comment; `AUTH` when the credential structure is
+   *   invalid, `RATE_LIMIT` when the failure carries status 429, otherwise `NETWORK`.
    */
   async postReply(params: {
     channelCredentials: unknown;
@@ -512,6 +540,8 @@ export class LinkedInAdapter implements ProviderAdapter {
  * @function createLinkedInAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional apiClient factory for tests).
+ * @param deps - Optional logger and API client factory
+ * @returns A new LinkedInAdapter that uses the given dependencies.
  */
 export function createLinkedInAdapter(deps: LinkedInAdapterDeps = {}): LinkedInAdapter {
   return new LinkedInAdapter(deps);

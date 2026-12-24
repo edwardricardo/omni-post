@@ -8,25 +8,24 @@
  */
 
 import { describe, it, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { ConfigureExternalNotificationUseCase } from "../../src/ConfigureExternalNotificationUseCase.js";
 import type { ExternalNotificationConfigData } from "@core/domain/repositories/ExternalNotificationConfigRepository.js";
 import type { ProjectRepositoryPort } from "@core/domain/repositories/ProjectRepository.js";
 import { Project } from "@core/domain/entities/Project.js";
-import { AccountId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 
 const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
 const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
 
 const makeProject = (): Project => {
-  const result = Project.create({
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });
-  if (!result.ok) throw new Error("fixture: Project.create failed");
-  return result.value;
 };
 
 const makeSavedConfig = (

@@ -1,8 +1,8 @@
 /**
  * @file DashboardLayoutAISubMenu.test.tsx
  * @description Integration tests for the dashboard sidebar's AI
- *              sub-menu: renders 6 sub-entries (Generate, Trends,
- *              Repurpose, Optimizer, Templates, AI Analytics),
+ *              sub-menu: renders 5 sub-entries (Generate, Trends,
+ *              Repurpose, Templates, AI Analytics),
  *              auto-expands when the route starts with `/dashboard/ai/`,
  *              toggles manually on button click, and exposes
  *              `aria-expanded` on the toggle for assistive tech.
@@ -89,7 +89,7 @@ describe("DashboardLayout — AI sub-menu", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("renders all 6 AI sub-entries with the correct hrefs once expanded", () => {
+  it("renders all 5 AI sub-entries with the correct hrefs once expanded", () => {
     mockPathname = "/dashboard/ai/trends";
 
     renderLayout();
@@ -98,7 +98,6 @@ describe("DashboardLayout — AI sub-menu", () => {
       ["Generar", "/dashboard/ai/generate"],
       ["Tendencias", "/dashboard/ai/trends"],
       ["Reutilizar", "/dashboard/ai/repurpose"],
-      ["Optimizador", "/dashboard/ai/optimizer"],
       ["Plantillas", "/dashboard/ai/templates"],
       ["Analíticas de IA", "/dashboard/ai/analytics"],
     ];

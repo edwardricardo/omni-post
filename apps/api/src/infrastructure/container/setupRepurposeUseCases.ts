@@ -17,40 +17,18 @@ import { DetectRepurposeCandidatesUseCase } from "@core/ai/DetectRepurposeCandid
 import { DispatchDetectRepurposeUseCase } from "@core/ai/DispatchDetectRepurposeUseCase.js";
 import { ListRepurposeProposalsQuery } from "@core/ai/ListRepurposeProposalsQuery.js";
 import type { ChannelQueryForIngestion } from "@core/domain/repositories/ChannelQueryForIngestion.js";
-import {
-  GenerateRepurposeVariantsUseCase,
-  type NotificationPort,
-} from "@core/ai/GenerateRepurposeVariantsUseCase.js";
-import {
-  GeneratePlatformVariantsUseCase,
-  type AIGeneratePort,
-} from "@core/ai/GeneratePlatformVariantsUseCase.js";
-import type { GetTopPerformersContextUseCase } from "@core/ai/GetTopPerformersContextUseCase.js";
 import { PrismaApproveVariantAdapter } from "../repositories/PrismaApproveVariantAdapter.js";
 import { PrismaRejectVariantAdapter } from "../repositories/PrismaRejectVariantAdapter.js";
 import { PrismaRepurposeDetectionAdapter } from "../repositories/PrismaRepurposeDetectionAdapter.js";
 import { PrismaRepurposeProposalQueryAdapter } from "../repositories/PrismaRepurposeProposalQueryAdapter.js";
-import { PrismaRepurposeVariantAdapter } from "../repositories/PrismaRepurposeVariantAdapter.js";
 import { BullMQRepurposeJobDispatcher } from "../repositories/BullMQRepurposeJobDispatcher.js";
 
 /**
  * @method setupRepurposeUseCases
  * @description Register all AI repurpose use cases and their port adapters.
+ * @param container - Container the registrations are added to
  */
 export function setupRepurposeUseCases(container: Container): void {
-  // GeneratePlatformVariantsUseCase (dependency of GenerateRepurposeVariantsUseCase)
-  container.register<GeneratePlatformVariantsUseCase>(
-    TOKENS.GeneratePlatformVariantsUseCase,
-    () => {
-      const aiService = container.resolve<AIGeneratePort>(TOKENS.AIService);
-      const topPerformers = container.resolve<GetTopPerformersContextUseCase>(
-        TOKENS.GetTopPerformersContextUseCase
-      );
-      return new GeneratePlatformVariantsUseCase(aiService, topPerformers);
-    },
-    true
-  );
-
   // ApproveRepurposeVariantUseCase
   container.register<ApproveRepurposeVariantUseCase>(
     TOKENS.ApproveRepurposeVariantUseCase,
@@ -115,23 +93,6 @@ export function setupRepurposeUseCases(container: Container): void {
           container.resolve<PrismaClient>(TOKENS.PrismaClient)
         )
       ),
-    true
-  );
-
-  // GenerateRepurposeVariantsUseCase
-  container.register<GenerateRepurposeVariantsUseCase>(
-    TOKENS.GenerateRepurposeVariantsUseCase,
-    () => {
-      const noOpNotification: NotificationPort = {
-        notify: async () => {},
-      };
-      return new GenerateRepurposeVariantsUseCase(
-        new PrismaRepurposeVariantAdapter(container.resolve<PrismaClient>(TOKENS.PrismaClient)),
-        container.resolve<GeneratePlatformVariantsUseCase>(TOKENS.GeneratePlatformVariantsUseCase),
-        noOpNotification,
-        container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
-      );
-    },
     true
   );
 }

@@ -110,8 +110,6 @@ function createMockApiClient() {
       date: MOCK_DATE_UNIX,
     })),
     getChatMemberCount: vi.fn(async () => 100),
-    getCircuitBreakerStatus: vi.fn(() => ({})),
-    clearCache: vi.fn(() => undefined),
   };
 }
 
@@ -151,8 +149,6 @@ function createFailingApiClient(errorMessage = "API error", statusCode?: number)
     getChatMemberCount: vi.fn(async () => {
       throw makeError();
     }),
-    getCircuitBreakerStatus: vi.fn(() => ({})),
-    clearCache: vi.fn(() => undefined),
   } as unknown as MockClient;
 }
 
@@ -352,15 +348,6 @@ describe("TelegramAdapter - render()", { concurrent: false }, () => {
 describe("TelegramAdapter - threading (not supported)", { concurrent: false }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it("planThread returns THREAD_PLANNING_FAILED error", () => {
-    const { adapter } = makeAdapter();
-    const post = createTestCanonicalPost();
-    const result = adapter.planThread(post);
-
-    assert.strictEqual(result.ok, false);
-    assert.strictEqual(result.error, "THREAD_PLANNING_FAILED");
   });
 
   it("publishThread returns THREAD_INTERRUPTED error", async () => {

@@ -1,6 +1,6 @@
 /**
  * @file MediaAsset.ts
- * @description MediaAsset entity for the asset library. Supports tagging,
+ * @description MediaAsset entity for the asset library. Carries tag ids,
  *   folder organization, and usage tracking.
  * @layer domain
  */
@@ -23,6 +23,7 @@ export class MediaAssetId extends EntityId {
   /**
    * @method generate
    * @description Creates a new MediaAssetId with a random UUID.
+   * @returns The new MediaAssetId
    */
   static generate(): MediaAssetId {
     return new MediaAssetId(EntityId.generateUUID());
@@ -39,15 +40,6 @@ export class MediaAssetId extends EntityId {
       return err(new InvalidValueError("MediaAssetId", id, "MediaAssetId cannot be empty"));
     }
     return ok(new MediaAssetId(id));
-  }
-
-  /**
-   * @method fromStringUnsafe
-   * @description Creates a MediaAssetId without validation (for DB reconstitution).
-   * @param id - The raw string identifier from the database
-   */
-  static fromStringUnsafe(id: string): MediaAssetId {
-    return new MediaAssetId(id);
   }
 }
 
@@ -130,6 +122,13 @@ export class MediaAsset extends Entity<MediaAssetId> {
     this._deletedAt = props.deletedAt;
   }
 
+  /**
+   * @method create
+   * @description Builds a new asset with a fresh id, no tags and a usage count of zero, after
+   *   checking that the name, URL and MIME type are not blank and the size is not negative.
+   * @param input - The asset's account, file data and optional project, folder and dimensions
+   * @returns The new MediaAsset, or the InvalidValueError of the first field that fails
+   */
   static create(input: MediaAssetCreateProps): Result<MediaAsset, InvalidValueError> {
     if (!input.name || input.name.trim().length === 0) {
       return err(new InvalidValueError("name", input.name, "Asset name cannot be empty"));
@@ -173,12 +172,14 @@ export class MediaAsset extends Entity<MediaAssetId> {
     );
   }
 
+  /**
+   * @method reconstitute
+   * @description Rebuilds an asset from its persisted state without validation.
+   * @param props - The stored fields of the asset
+   * @returns The reconstituted MediaAsset
+   */
   static reconstitute(props: MediaAssetProps): MediaAsset {
     return new MediaAsset(props.id, props);
-  }
-
-  get entityType(): string {
-    return "MediaAsset";
   }
 
   get accountId(): string {
@@ -241,14 +242,12 @@ export class MediaAsset extends Entity<MediaAssetId> {
     return this._deletedAt;
   }
 
-  get isImage(): boolean {
-    return this._mimeType.startsWith("image/");
-  }
-
-  get isVideo(): boolean {
-    return this._mimeType.startsWith("video/");
-  }
-
+  /**
+   * @method updateName
+   * @description Renames the asset to the trimmed name.
+   * @param name - The new name, which must not be blank
+   * @returns Ok once renamed, or InvalidValueError when the name is blank
+   */
   updateName(name: string): Result<void, InvalidValueError> {
     if (!name || name.trim().length === 0) {
       return err(new InvalidValueError("name", name, "Asset name cannot be empty"));
@@ -258,46 +257,40 @@ export class MediaAsset extends Entity<MediaAssetId> {
     return ok(undefined);
   }
 
+  /**
+   * @method updateDescription
+   * @description Replaces the description, or clears it when given undefined.
+   * @param description - The new description
+   */
   updateDescription(description: string | undefined): void {
     this._description = description;
     this.markUpdated();
   }
 
+  /**
+   * @method moveTo
+   * @description Moves the asset into a folder, or to the library root when given undefined.
+   * @param folderId - The target folder
+   */
   moveTo(folderId: string | undefined): void {
     this._folderId = folderId;
     this.markUpdated();
   }
 
+  /**
+   * @method incrementUsage
+   * @description Counts one more use of the asset.
+   */
   incrementUsage(): void {
     this._usageCount += 1;
     this.markUpdated();
   }
 
-  setTags(tagIds: string[]): void {
-    this._tagIds = [...new Set(tagIds)];
-    this.markUpdated();
-  }
-
-  addTag(tagId: string): void {
-    if (!this._tagIds.includes(tagId)) {
-      this._tagIds.push(tagId);
-      this.markUpdated();
-    }
-  }
-
-  removeTag(tagId: string): void {
-    const idx = this._tagIds.indexOf(tagId);
-    if (idx !== -1) {
-      this._tagIds.splice(idx, 1);
-      this.markUpdated();
-    }
-  }
-
-  softDelete(): void {
-    this._deletedAt = new Date();
-    this.markUpdated();
-  }
-
+  /**
+   * @method toJSON
+   * @description Serialises the asset to primitives, its tag ids and dates included.
+   * @returns Plain object of the asset's state
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.value,

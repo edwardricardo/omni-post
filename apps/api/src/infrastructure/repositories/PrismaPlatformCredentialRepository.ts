@@ -24,6 +24,15 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
   // Platform-wide credentials
   // -------------------------------------------------------------------------
 
+  /**
+   * @method upsertCredential
+   * @description Writes a platform credential's encrypted value, creating the row or replacing its value.
+   * @param group - The credential group
+   * @param key - The credential key within the group
+   * @param encrypted - The encrypted value envelope
+   * @param updatedBy - The id of the administrator who wrote the value
+   * @returns Ok once written, or DATABASE_ERROR
+   */
   async upsertCredential(
     group: CredentialGroup,
     key: string,
@@ -56,6 +65,13 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
     }
   }
 
+  /**
+   * @method findCredential
+   * @description Reads a platform credential's encrypted value.
+   * @param group - The credential group
+   * @param key - The credential key within the group
+   * @returns The envelope, null when the key holds none, or DATABASE_ERROR
+   */
   async findCredential(
     group: CredentialGroup,
     key: string
@@ -76,6 +92,12 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
     }
   }
 
+  /**
+   * @method findGroupCredentials
+   * @description Reads every active platform credential of a group.
+   * @param group - The credential group
+   * @returns The envelopes by key, or DATABASE_ERROR
+   */
   async findGroupCredentials(
     group: CredentialGroup
   ): Promise<Result<Record<string, EncryptedValue>, CredentialStoreError>> {
@@ -98,6 +120,13 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
     }
   }
 
+  /**
+   * @method deleteCredential
+   * @description Deletes a platform credential.
+   * @param group - The credential group
+   * @param key - The credential key within the group
+   * @returns Ok, or DATABASE_ERROR
+   */
   async deleteCredential(
     group: CredentialGroup,
     key: string
@@ -112,19 +141,11 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
     }
   }
 
-  async countGroupCredentials(
-    group: CredentialGroup
-  ): Promise<Result<number, CredentialStoreError>> {
-    try {
-      const count = await this.prisma.platformCredential.count({
-        where: { group, isActive: true },
-      });
-      return ok(count);
-    } catch {
-      return err("DATABASE_ERROR");
-    }
-  }
-
+  /**
+   * @method listGroupsWithActiveCredentials
+   * @description Lists the credential groups that hold at least one active credential.
+   * @returns The groups, or DATABASE_ERROR
+   */
   async listGroupsWithActiveCredentials(): Promise<
     Result<CredentialGroup[], CredentialStoreError>
   > {
@@ -143,6 +164,15 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
   // Per-account credentials
   // -------------------------------------------------------------------------
 
+  /**
+   * @method upsertAccountCredential
+   * @description Writes an account's credential, creating the row or replacing its value.
+   * @param accountId - The account's id
+   * @param group - The account credential group
+   * @param key - The credential key within the group
+   * @param encrypted - The encrypted value envelope
+   * @returns Ok once written, or DATABASE_ERROR
+   */
   async upsertAccountCredential(
     accountId: string,
     group: AccountCredentialGroup,
@@ -174,6 +204,14 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
     }
   }
 
+  /**
+   * @method findAccountCredential
+   * @description Reads an account's credential.
+   * @param accountId - The account's id
+   * @param group - The account credential group
+   * @param key - The credential key within the group
+   * @returns The envelope, null when the key holds none, or DATABASE_ERROR
+   */
   async findAccountCredential(
     accountId: string,
     group: AccountCredentialGroup,
@@ -195,6 +233,14 @@ export class PrismaPlatformCredentialRepository implements PlatformCredentialRep
     }
   }
 
+  /**
+   * @method deleteAccountCredential
+   * @description Deletes an account's credential.
+   * @param accountId - The account's id
+   * @param group - The account credential group
+   * @param key - The credential key within the group
+   * @returns Ok, or DATABASE_ERROR
+   */
   async deleteAccountCredential(
     accountId: string,
     group: AccountCredentialGroup,

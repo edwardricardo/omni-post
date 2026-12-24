@@ -72,19 +72,9 @@ export class StreamConnectionTracker {
   }
 
   /**
-   * @method getActiveCount
-   * @description Returns the current number of active connections for an account.
-   *   Used by tests + ops introspection.
-   * @param accountId - The account to query
-   * @returns Active connection count (0 if account has no active streams)
-   */
-  getActiveCount(accountId: string): number {
-    return this.byAccount.get(accountId)?.size ?? 0;
-  }
-
-  /**
    * @method getMaxPerAccount
    * @description Returns the configured cap (for tests + telemetry).
+   * @returns The maximum number of concurrent streams one account may hold on this process
    */
   getMaxPerAccount(): number {
     return this.maxPerAccount;

@@ -32,22 +32,6 @@ export interface CustomReportDto {
 }
 
 /**
- * Flat DTO for ReportSchedule read/query methods.
- */
-export interface ReportScheduleDto {
-  id: string;
-  reportId: string;
-  cronExpression: string;
-  timezone: string;
-  format: string;
-  recipients: string[];
-  isActive: boolean;
-  lastRunAt: Date | null;
-  nextRunAt: Date | null;
-  createdAt: Date;
-}
-
-/**
  * @interface CustomReportRepository
  * @description Port for CustomReport persistence and querying.
  */
@@ -78,25 +62,7 @@ export interface CustomReportRepository {
 
   /**
    * @method delete
-   * @description Delete a CustomReport by its ID (cascades to schedules).
+   * @description Delete a CustomReport by its ID.
    */
   delete(id: string): Promise<Result<void, EntityNotFoundError>>;
-
-  /**
-   * @method saveSchedule
-   * @description Create a new ReportSchedule for a CustomReport.
-   */
-  saveSchedule(data: {
-    reportId: string;
-    cronExpression: string;
-    timezone: string;
-    format: string;
-    recipients: string[];
-  }): Promise<Result<string, Error>>;
-
-  /**
-   * @method findSchedulesByReportId
-   * @description List all schedules for a given report.
-   */
-  findSchedulesByReportId(reportId: string): Promise<ReportScheduleDto[]>;
 }

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "fixed": {
+    "adapters/cache-redis": 2,
+    "adapters/db-prisma": 16,
+    "adapters/dead-letter-queue": 2,
+    "api/admin": 4,
+    "api/analytics": 13,
+    "api/assets": 3,
+    "api/audit": 2,
+    "api/auth": 18,
+    "api/billing": 2,
+    "api/bulk-scheduling": 1,
+    "api/compliance": 1,
+    "api/events": 2,
+    "api/infrastructure": 21,
+    "api/notifications": 2,
+    "api/projects": 4,
+    "api/providers": 10,
+    "api/reports": 4,
+    "api/services": 1,
+    "api/src": 2,
+    "api/templates": 11,
+    "client": 3,
+    "core/domain": 39,
+    "providers/instagram": 3,
+    "providers/linkedin": 1,
+    "providers/pinterest": 1,
+    "providers/snapchat": 3,
+    "providers/telegram": 1,
+    "providers/youtube": 1
+  }
+}

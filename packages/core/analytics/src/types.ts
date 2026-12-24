@@ -12,7 +12,6 @@ export type TimeRange = "7d" | "30d" | "90d" | "1y" | "custom";
 // Canonical: aliased to ProviderName (11 platforms, Prisma-aligned) so this
 // application DTO type no longer diverges from the shared/domain model.
 export type ProviderType = ProviderName;
-export type ContentType = "text" | "image" | "video" | "carousel" | "story" | "reel";
 export type MetricType =
   "engagement_rate" | "reach" | "views" | "click_through_rate" | "follower_growth" | "roi";
 
@@ -87,48 +86,6 @@ export interface ComparePerformanceOutput {
 
 // ============ PredictEngagement Types ============
 
-export interface PredictEngagementInput {
-  accountId: string;
-  projectId?: string;
-  content: string;
-  contentType: ContentType;
-  provider: ProviderType;
-  scheduledAt?: string;
-  hashtags?: string[];
-  mediaCount?: number;
-  mediaTypes?: string[];
-  targetAudience?: string[];
-  includeOptimization?: boolean;
-  predictOptimalTiming?: boolean;
-}
-
-export interface OptimalTimeSlot {
-  dayOfWeek: number;
-  hour: number;
-  score: number;
-}
-
-export interface TimingPrediction {
-  optimalSlots: OptimalTimeSlot[];
-  recommendations: string[];
-}
-
-export interface PredictEngagementOutput {
-  predictedEngagementRate: number;
-  predictedLikes: number;
-  predictedComments: number;
-  predictedShares: number;
-  predictedReach?: number;
-  confidence: number;
-  factors?: Array<{
-    name: string;
-    impact: number;
-    description: string;
-  }>;
-  recommendations?: string[];
-  optimalTiming?: TimingPrediction;
-}
-
 // ============ CalculateROI Types ============
 
 export interface InvestmentDetails {
@@ -148,13 +105,6 @@ export interface CalculateROIInput {
   providers?: ProviderType[];
   byChannel?: boolean;
   investmentDetails?: InvestmentDetails;
-}
-
-export interface ROIBreakdown {
-  category: string;
-  investment: number;
-  revenue: number;
-  roi: number;
 }
 
 export interface ChannelROI {

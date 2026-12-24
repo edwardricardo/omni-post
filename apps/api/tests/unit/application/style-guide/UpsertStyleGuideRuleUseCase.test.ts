@@ -33,7 +33,6 @@ function makeRule(overrides: Partial<StyleGuideRule> = {}): StyleGuideRule {
 function makeRepo() {
   return {
     upsert: vi.fn().mockResolvedValue(ok(makeRule())),
-    findById: vi.fn(),
     delete: vi.fn(),
     listByAccountLocale: vi.fn(),
     updateEmbedding: vi.fn().mockResolvedValue(ok(undefined)),

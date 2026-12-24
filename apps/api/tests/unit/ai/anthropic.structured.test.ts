@@ -1,16 +1,16 @@
 /**
  * @file anthropic.structured.test.ts
- * @description HTTP-faithful tests for AnthropicProvider structured operations
- *              (analysis, optimization, prediction, variations). Intercepts
- *              the real Anthropic messages wire via MSW and asserts the
- *              adapter forces single-tool use and schema-validates the
- *              returned tool input.
+ * @description HTTP-faithful tests for AnthropicProvider structured generation.
+ *              Intercepts the real Anthropic messages wire via MSW and
+ *              asserts the adapter forces single-tool use and
+ *              schema-validates the returned tool input.
  * @layer infrastructure
  */
 import { context, propagation, trace, type Tracer } from "@opentelemetry/api";
 import { afterEach, describe, it, beforeEach, expect, vi } from "vitest";
 import { AnthropicProvider } from "../../../src/ai/providers/anthropic.js";
-import type { AIProviderConfig } from "../../../src/ai/types.js";
+import { triageSpec } from "../../../src/ai/structuredSchemas.js";
+import type { AIMessage, AIProviderConfig } from "../../../src/ai/types.js";
 import {
   AI_ENDPOINTS,
   aiWireServer,
@@ -35,68 +35,36 @@ const mockConfig: AIProviderConfig = {
   },
 };
 
-const optimizationPayload = {
-  optimizedText: "Optimized!",
-  changes: [{ type: "modified", original: "x", optimized: "y", reason: "Clarity" }],
-  hashtags: ["growth"],
-  mentions: [],
-  mediasuggestions: [],
-  platformSpecific: {},
+const messages: AIMessage[] = [
+  { role: "system", content: "You triage inbox messages." },
+  { role: "user", content: "This is disappointing" },
+];
+
+const triagePayload = {
+  priority: "HIGH",
+  sentimentScore: -0.4,
+  suggestedReplies: ["Sorry about that", "We are on it", "Thank you"],
 };
 
-const predictionPayload = {
-  platform: "linkedin",
-  metrics: {
-    expectedEngagement: { value: 90, confidence: 0.7, range: { min: 60, max: 120 } },
-    expectedReach: { value: 3000, confidence: 0.7, range: { min: 2000, max: 4000 } },
-    viralPotential: 40,
-    conversionPotential: 55,
-  },
-  optimalTiming: { hour: 9, day: "Monday", timezone: "UTC", confidence: 0.8 },
-  competitiveAnalysis: { benchmarkScore: 70, opportunities: [], threats: [] },
-};
-
-describe("AnthropicProvider - Content Analysis", () => {
+describe("AnthropicProvider - Structured Generation", () => {
   let provider: AnthropicProvider;
 
   beforeEach(() => {
     provider = new AnthropicProvider(mockConfig);
   });
 
-  it("returns the schema-validated sentiment slice from the tool_use input", async () => {
+  it("returns the schema-validated value from the tool_use input", async () => {
     aiWireServer.use(
-      http.post(AI_ENDPOINTS.anthropic, () =>
-        anthropicToolResponse("content_sentiment", {
-          sentiment: { score: -0.4, label: "negative", confidence: 0.88 },
-        })
-      )
+      http.post(AI_ENDPOINTS.anthropic, () => anthropicToolResponse("inbox_triage", triagePayload))
     );
 
-    const result = await provider.analyzeContent("This is disappointing", "sentiment");
+    const result = await provider.generateStructured(messages, triageSpec);
 
-    expect(result.sentiment?.score).toBe(-0.4);
-    expect(result.sentiment?.label).toBe("negative");
+    expect(result.sentimentScore).toBe(-0.4);
+    expect(result.priority).toBe("HIGH");
   });
 
-  it("returns the schema-validated engagement slice", async () => {
-    aiWireServer.use(
-      http.post(AI_ENDPOINTS.anthropic, () =>
-        anthropicToolResponse("content_engagement", {
-          engagement: {
-            score: 72,
-            factors: [{ factor: "hook", impact: 65, suggestion: "Stronger opener" }],
-          },
-        })
-      )
-    );
-
-    const result = await provider.analyzeContent("Read this", "engagement");
-
-    expect(result.engagement?.score).toBe(72);
-    expect(result.engagement?.factors[0]?.factor).toBe("hook");
-  });
-
-  it("forces single-tool use named for the analysis type on the wire", async () => {
+  it("forces single-tool use named for the spec on the wire", async () => {
     let sentBody: {
       tools: Array<{ name: string }>;
       tool_choice: { type: string; name: string };
@@ -104,17 +72,15 @@ describe("AnthropicProvider - Content Analysis", () => {
     aiWireServer.use(
       http.post(AI_ENDPOINTS.anthropic, async ({ request }) => {
         sentBody = (await request.json()) as typeof sentBody;
-        return anthropicToolResponse("content_tone", {
-          tone: { detected: "casual", confidence: 0.6, suggestions: [] },
-        });
+        return anthropicToolResponse("inbox_triage", triagePayload);
       })
     );
 
-    await provider.analyzeContent("hey there", "tone");
+    await provider.generateStructured(messages, triageSpec);
 
-    expect(sentBody.tools[0]?.name).toBe("content_tone");
+    expect(sentBody.tools[0]?.name).toBe("inbox_triage");
     expect(sentBody.tool_choice.type).toBe("tool");
-    expect(sentBody.tool_choice.name).toBe("content_tone");
+    expect(sentBody.tool_choice.name).toBe("inbox_triage");
   });
 
   it("throws a structured-generation error when the API rejects the request", async () => {
@@ -124,77 +90,9 @@ describe("AnthropicProvider - Content Analysis", () => {
       )
     );
 
-    await expect(provider.analyzeContent("Test", "sentiment")).rejects.toThrow(
+    await expect(provider.generateStructured(messages, triageSpec)).rejects.toThrow(
       /Anthropic structured generation failed/
     );
-  });
-});
-
-describe("AnthropicProvider - Content Optimization", () => {
-  let provider: AnthropicProvider;
-
-  beforeEach(() => {
-    provider = new AnthropicProvider(mockConfig);
-  });
-
-  it("returns the schema-validated optimization", async () => {
-    aiWireServer.use(
-      http.post(AI_ENDPOINTS.anthropic, () =>
-        anthropicToolResponse("content_optimization", optimizationPayload)
-      )
-    );
-
-    const result = await provider.optimizeContent("Original", "linkedin");
-
-    expect(result.optimizedText).toBe("Optimized!");
-    expect(result.hashtags).toEqual(["growth"]);
-  });
-
-  it("carries the brand voice into the user prompt on the wire", async () => {
-    let sentBody: { messages: Array<{ content: string }> } = { messages: [] };
-    aiWireServer.use(
-      http.post(AI_ENDPOINTS.anthropic, async ({ request }) => {
-        sentBody = (await request.json()) as typeof sentBody;
-        return anthropicToolResponse("content_optimization", optimizationPayload);
-      })
-    );
-
-    await provider.optimizeContent("Original", "linkedin", "professional");
-
-    expect(sentBody.messages[0]?.content.includes("professional brand voice")).toBeTruthy();
-  });
-});
-
-describe("AnthropicProvider - Performance Prediction and Variations", () => {
-  let provider: AnthropicProvider;
-
-  beforeEach(() => {
-    provider = new AnthropicProvider(mockConfig);
-  });
-
-  it("returns the schema-validated prediction", async () => {
-    aiWireServer.use(
-      http.post(AI_ENDPOINTS.anthropic, () =>
-        anthropicToolResponse("performance_prediction", predictionPayload)
-      )
-    );
-
-    const result = await provider.predictPerformance("Great content!", "linkedin");
-
-    expect(result.platform).toBe("linkedin");
-    expect(result.metrics.conversionPotential).toBe(55);
-  });
-
-  it("unwraps the schema-validated variations object into a string array", async () => {
-    aiWireServer.use(
-      http.post(AI_ENDPOINTS.anthropic, () =>
-        anthropicToolResponse("content_variations", { variations: ["A", "B", "C"] })
-      )
-    );
-
-    const result = await provider.generateVariations("Original", "length", 3);
-
-    expect(result).toEqual(["A", "B", "C"]);
   });
 
   it("throws a structured-generation error when no tool_use block is returned", async () => {
@@ -212,7 +110,7 @@ describe("AnthropicProvider - Performance Prediction and Variations", () => {
       )
     );
 
-    await expect(provider.generateVariations("Test", "tone", 3)).rejects.toThrow(
+    await expect(provider.generateStructured(messages, triageSpec)).rejects.toThrow(
       /no tool_use block/
     );
   });
@@ -233,9 +131,7 @@ describe("AnthropicProvider - the request on the wire", () => {
           body: (await request.json()) as Record<string, unknown>,
           headers: request.headers,
         });
-        return anthropicToolResponse("content_tone", {
-          tone: { detected: "casual", confidence: 0.6, suggestions: [] },
-        });
+        return anthropicToolResponse("inbox_triage", triagePayload);
       })
     );
     await call(new AnthropicProvider(mockConfig));
@@ -256,7 +152,7 @@ describe("AnthropicProvider - the request on the wire", () => {
       (provider: AnthropicProvider) =>
         provider.generateStructured(
           [{ role: "user", content: "hi" }],
-          { name: "content_tone", jsonSchema: { type: "object" }, parse: (raw) => raw },
+          { name: "inbox_triage", jsonSchema: { type: "object" }, parse: (raw) => raw },
           { temperature: 0.3 }
         ),
     ],
@@ -275,7 +171,9 @@ describe("AnthropicProvider - the request on the wire", () => {
   );
 
   it("sends the key of the configuration to the API", async () => {
-    const { headers } = await sentBy((provider) => provider.analyzeContent("hi", "tone"));
+    const { headers } = await sentBy((provider) =>
+      provider.generateStructured(messages, triageSpec)
+    );
 
     expect(headers.get("authorization")).toBe(`Bearer ${mockConfig.apiKey}`);
   });
@@ -307,7 +205,9 @@ describe("AnthropicProvider - the request on the wire", () => {
     });
 
     it("hands Claude no trace context and records no span of the request", async () => {
-      const { headers } = await sentBy((provider) => provider.analyzeContent("hi", "tone"));
+      const { headers } = await sentBy((provider) =>
+        provider.generateStructured(messages, triageSpec)
+      );
 
       expect(headers.get("traceparent")).toBeNull();
       expect(startSpan).toHaveBeenCalledTimes(0);

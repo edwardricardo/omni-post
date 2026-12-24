@@ -11,7 +11,6 @@ import { type Result, ok, err } from "@shared/types";
 import { AggregateRoot } from "./AggregateRoot.js";
 import { CommentId } from "../value-objects/CommentId.js";
 import { InvalidValueError, InvariantViolationError } from "../errors/index.js";
-import { BaseDomainEvent } from "../events/DomainEvent.js";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -19,85 +18,6 @@ import { BaseDomainEvent } from "../events/DomainEvent.js";
 
 const MAX_BODY_LENGTH = 2000;
 const MENTION_REGEX = /@(\w+)/g;
-
-// ---------------------------------------------------------------------------
-// Domain events for PostComment lifecycle
-// ---------------------------------------------------------------------------
-
-/**
- * Event raised when a new comment is added to a post
- */
-export class CommentAdded extends BaseDomainEvent {
-  readonly eventType = "CommentAdded";
-  readonly aggregateType = "PostComment";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly postId: string,
-    readonly authorId: string,
-    readonly mentions: string[],
-    readonly parentId?: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      commentId: this.aggregateId,
-      postId: this.postId,
-      authorId: this.authorId,
-      mentions: this.mentions,
-      ...(this.parentId !== undefined && { parentId: this.parentId }),
-    };
-  }
-}
-
-/**
- * Event raised when a comment body is edited
- */
-export class CommentEdited extends BaseDomainEvent {
-  readonly eventType = "CommentEdited";
-  readonly aggregateType = "PostComment";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly authorId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      commentId: this.aggregateId,
-      authorId: this.authorId,
-    };
-  }
-}
-
-/**
- * Event raised when a comment is soft-deleted
- */
-export class CommentDeleted extends BaseDomainEvent {
-  readonly eventType = "CommentDeleted";
-  readonly aggregateType = "PostComment";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly deleterId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      commentId: this.aggregateId,
-      deleterId: this.deleterId,
-    };
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Creation and reconstitution props
@@ -307,10 +227,6 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
       version: 0,
     });
 
-    aggregate.addDomainEvent(
-      new CommentAdded(id.value, props.postId, props.authorId, mentions, props.parentId)
-    );
-
     return ok(aggregate);
   }
 
@@ -371,8 +287,6 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
     this._editedAt = new Date();
     this.markUpdated();
 
-    this.addDomainEvent(new CommentEdited(this._id.value, authorId));
-
     return ok(undefined);
   }
 
@@ -398,18 +312,7 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
     this._deletedAt = new Date();
     this.markUpdated();
 
-    this.addDomainEvent(new CommentDeleted(this._id.value, deleterId));
-
     return ok(undefined);
-  }
-
-  /**
-   * @method isDeleted
-   * @description Checks whether this comment has been soft-deleted.
-   * @returns true if deletedAt is set
-   */
-  isDeleted(): boolean {
-    return this._deletedAt !== undefined;
   }
 
   /**
@@ -421,6 +324,11 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
     return this._parentId !== undefined;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the comment to primitives, its thread and edit state included.
+   * @returns Plain object of the comment's state
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),

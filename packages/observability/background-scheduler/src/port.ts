@@ -17,7 +17,6 @@
 export interface SchedulerLogger {
   error(message: string, data?: unknown): void;
   info?(message: string, data?: unknown): void;
-  debug?(message: string, data?: unknown): void;
 }
 
 /**

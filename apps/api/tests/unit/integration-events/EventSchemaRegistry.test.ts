@@ -6,7 +6,7 @@
  *
  * Strategy:
  * - All tests are pure in-memory — no database, no Redis, no I/O.
- * - The default constructor pre-registers 12 production events at v1.
+ * - The default constructor pre-registers 11 production events at v1.
  * - Custom schemas are registered via registry.register() for multi-version tests.
  *
  * @file EventSchemaRegistry.test.ts
@@ -19,7 +19,7 @@ import { z } from "zod";
 import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
 // ---------------------------------------------------------------------------
-// Default registry (pre-populated with all 12 production events at v1)
+// Default registry (pre-populated with all 11 production events at v1)
 // ---------------------------------------------------------------------------
 
 describe("EventSchemaRegistry — default constructor", () => {
@@ -29,7 +29,7 @@ describe("EventSchemaRegistry — default constructor", () => {
     registry = new EventSchemaRegistry();
   });
 
-  it("registers all 12 production events", () => {
+  it("registers all 11 production events", () => {
     const expected = [
       "PostCreated",
       "PostContentUpdated",
@@ -38,7 +38,6 @@ describe("EventSchemaRegistry — default constructor", () => {
       "PostPublishingStarted",
       "PostPublished",
       "PostPublishingFailed",
-      "PostCancelled",
       "PostMediaAdded",
       "PostMediaRemoved",
       "CrisisModeEntered",
@@ -152,23 +151,6 @@ describe("EventSchemaRegistry — validate correct payloads", () => {
       error: "Connection timeout",
       failedProviders: ["twitter", "instagram"],
       retryable: true,
-    });
-    expect(result.ok).toBe(true);
-  });
-
-  it("validates PostCancelled v1 with optional reason present", () => {
-    const result = registry.validate("PostCancelled", 1, {
-      postId: "post-5",
-      previousStatus: "SCHEDULED",
-      reason: "User cancelled",
-    });
-    expect(result.ok).toBe(true);
-  });
-
-  it("validates PostCancelled v1 without optional reason", () => {
-    const result = registry.validate("PostCancelled", 1, {
-      postId: "post-5",
-      previousStatus: "SCHEDULED",
     });
     expect(result.ok).toBe(true);
   });

@@ -1,7 +1,7 @@
 /**
  * @file shortsTypes.ts
  * @description Type definitions, constants, and the shared circuit breaker instance used by
- *              YouTubeShortsService for uploads, optimization, trends, and channel listing.
+ *              YouTubeShortsService for uploads.
  * @layer infrastructure
  */
 
@@ -51,74 +51,6 @@ export interface ShortsResponse {
     subscribersFromShort: number;
     shareCount: number;
   };
-}
-
-export interface ShortsOptimizationSuggestions {
-  title: {
-    score: number;
-    suggestions: string[];
-    trendingKeywords: string[];
-  };
-  description: {
-    score: number;
-    suggestions: string[];
-    hashtagRecommendations: string[];
-  };
-  content: {
-    score: number;
-    suggestions: string[];
-    durationOptimization: {
-      recommended: number;
-      reasoning: string;
-    };
-  };
-  timing: {
-    optimalPostTimes: string[];
-    competitionAnalysis: {
-      lowCompetition: string[];
-      highCompetition: string[];
-    };
-  };
-  engagement: {
-    callToActionSuggestions: string[];
-    hookStrategies: string[];
-    retentionTips: string[];
-  };
-}
-
-export interface ShortsAnalytics {
-  videoId: string;
-  totalViews: number;
-  totalLikes: number;
-  totalComments: number;
-  totalShares: number;
-  impressions: number;
-  clickThroughRate: number;
-  averageViewPercentage: number;
-  audienceRetention: Array<{
-    timestamp: number;
-    retentionPercentage: number;
-  }>;
-  demographics: {
-    ageGroups: Record<string, number>;
-    genders: Record<string, number>;
-    countries: Record<string, number>;
-  };
-  trafficSources: Record<string, number>;
-  subscribersGained: number;
-  watchTimeFromShorts: number;
-  nextVideoClickRate: number;
-}
-
-export interface ShortsTrend {
-  hashtag: string;
-  popularity: number;
-  growth: number;
-  category: string;
-  relatedTags: string[];
-  averageViews: number;
-  competitionLevel: "low" | "medium" | "high";
-  recommendedFor: string[];
 }
 
 export const registry = new client.Registry();

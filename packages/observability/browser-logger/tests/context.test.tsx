@@ -1,6 +1,6 @@
 /**
  * @file context.test.tsx
- * @description Tests for LoggerProvider + useLogger + useLoggerContext.
+ * @description Tests for LoggerProvider + useLogger.
  *              Covers factory injection, default fallback, and defaultContext
  *              propagation.
  * @layer infrastructure
@@ -9,7 +9,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { LoggerProvider, useLogger, useLoggerContext } from "../src/context.js";
+import { LoggerProvider, useLogger } from "../src/context.js";
 import { ConsoleLoggerAdapter } from "../src/console-adapter.js";
 import type { BrowserLoggerPort, LogContext, LogLevelType } from "../src/port.js";
 import { LogLevel } from "../src/port.js";
@@ -26,9 +26,6 @@ class MockLogger implements BrowserLoggerPort {
   debug(message: string, data?: LogContext): void {
     this.entries.push({ level: "debug", message, ...(data !== undefined && { data }) });
   }
-  info(message: string, data?: LogContext): void {
-    this.entries.push({ level: "info", message, ...(data !== undefined && { data }) });
-  }
   warn(message: string, data?: LogContext): void {
     this.entries.push({ level: "warn", message, ...(data !== undefined && { data }) });
   }
@@ -42,26 +39,20 @@ class MockLogger implements BrowserLoggerPort {
     if (context !== undefined) Object.assign(data, context);
     this.entries.push({ level: "error", message, data });
   }
-  child(bindings: LogContext): BrowserLoggerPort {
-    const c = new MockLogger(this.name);
-    c.entries = this.entries;
-    void bindings;
-    return c;
-  }
 }
 
 describe("LoggerProvider + useLogger", () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
-  let infoSpy: ReturnType<typeof vi.spyOn>;
+  let warnSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
+    warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
   afterEach(() => {
     errorSpy.mockRestore();
-    infoSpy.mockRestore();
+    warnSpy.mockRestore();
   });
 
   it("useLogger returns a ConsoleLoggerAdapter when no provider is present", () => {
@@ -86,8 +77,8 @@ describe("LoggerProvider + useLogger", () => {
     expect(result.current).toBeInstanceOf(MockLogger);
     expect(result.current.name).toBe("injected");
 
-    result.current.info("hello", { foo: "bar" });
-    expect(mocks[0]?.entries).toEqual([{ level: "info", message: "hello", data: { foo: "bar" } }]);
+    result.current.warn("hello", { foo: "bar" });
+    expect(mocks[0]?.entries).toEqual([{ level: "warn", message: "hello", data: { foo: "bar" } }]);
   });
 
   it("useLogger from default factory includes defaultContext as boundContext", () => {
@@ -96,23 +87,7 @@ describe("LoggerProvider + useLogger", () => {
     );
 
     const { result } = renderHook(() => useLogger("with-default-ctx"), { wrapper });
-    result.current.info("hello");
-    expect(infoSpy.mock.calls[0]?.[1]).toEqual({ app: "admin" });
-  });
-
-  it("useLoggerContext returns undefined when no provider is present", () => {
-    const { result } = renderHook(() => useLoggerContext());
-    expect(result.current).toBeUndefined();
-  });
-
-  it("useLoggerContext returns the provider's defaultContext", () => {
-    const wrapper = ({ children }: { children: React.ReactNode }): React.ReactElement => (
-      <LoggerProvider defaultContext={{ correlationId: "c-1", userId: "u-1" }}>
-        {children}
-      </LoggerProvider>
-    );
-
-    const { result } = renderHook(() => useLoggerContext(), { wrapper });
-    expect(result.current).toEqual({ correlationId: "c-1", userId: "u-1" });
+    result.current.warn("hello");
+    expect(warnSpy.mock.calls[0]?.[1]).toEqual({ app: "admin" });
   });
 });

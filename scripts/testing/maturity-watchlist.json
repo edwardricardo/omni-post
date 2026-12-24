@@ -3,54 +3,6 @@
   "entries": [
     {
       "kind": "package",
-      "name": "pnpm",
-      "version": "12.6.0",
-      "published": "2026-09-22T17:08:08.061Z",
-      "members": [
-        "@pnpm/exe@12.6.0",
-        "@pnpm/exe.android-arm64@12.6.0",
-        "@pnpm/exe.android-x64@12.6.0",
-        "@pnpm/exe.darwin-arm64@12.6.0",
-        "@pnpm/exe.darwin-x64@12.6.0",
-        "@pnpm/exe.freebsd-x64@12.6.0",
-        "@pnpm/exe.linux-arm64@12.6.0",
-        "@pnpm/exe.linux-arm64-musl@12.6.0",
-        "@pnpm/exe.linux-ppc64@12.6.0",
-        "@pnpm/exe.linux-riscv64@12.6.0",
-        "@pnpm/exe.linux-s390x@12.6.0",
-        "@pnpm/exe.linux-x64@12.6.0",
-        "@pnpm/exe.linux-x64-musl@12.6.0",
-        "@pnpm/exe.win32-arm64@12.6.0",
-        "@pnpm/exe.win32-x64@12.6.0"
-      ],
-      "entered": {
-        "date": "2026-09-25",
-        "commit": "feb371ae",
-        "pr": 305,
-        "via": "the root packageManager field, 2.4 days after publication"
-      },
-      "milestones": {
-        "maturity": "2026-09-29",
-        "final": "2026-10-06"
-      },
-      "reviews": {
-        "maturity": {
-          "date": "2026-10-05",
-          "outcome": "flagged",
-          "note": "Reviewed 2026-10-05, six days late: the reminder workflow started on 2026-10-03 and carried no day over. OSV: nothing for 12.6.0. Upstream: pnpm 12.7.0 (2026-09-25) ships three security fixes that apply to 12.6.0 — a userAgent env placeholder in pnpm-workspace.yaml was expanded and sent to the registry; on Nix a dependency bin named like a system utility could redirect the shims and launchers; manifests inside the store, cache, state or modules directories counted as workspace projects, letting lifecycle scripts run without allowBuilds approval. 12.8.2 fixes a regression introduced in 12.6.0: pnpm run kept waiting after SIGTERM when pnpm is PID 1 in a container. 12.9.0 stops pnpm login forwarding credentials to another origin on redirect. None is reachable here today (no userAgent or storeDir configured, no Nix, the four Dockerfiles run node directly, pnpm login unused), but a package manager three security fixes behind is not kept: bump packageManager to the latest mature release in its own PR (12.8.1 from 2026-10-05T17:38Z, 12.8.2 from 2026-10-07T01:15Z, 12.9.1 from 2026-10-10T20:48Z)."
-        },
-        "final": {
-          "date": "2026-10-05",
-          "early": {
-            "reason": "Recorded on 2026-10-05, one day before the 2026-10-06 milestone, on the Maintainer's instruction of 2026-10-05. The registry and OSV were re-checked at 2026-10-05T14:05Z, as this record was written, and are unchanged since the research: latest still 12.9.1 (modified 2026-10-03T21:10Z), no OSV entry for 12.6.0 or 12.9.1."
-          },
-          "outcome": "flagged",
-          "note": "Researched 2026-10-05, a day before the milestone, and recorded the same day as an early review. Registry after 12.6.0: 12.7.0 (2026-09-25T10:38Z), 12.8.0 (09-28T07:34Z), 12.8.1 (09-28T17:38Z), 12.8.2 (09-30T01:15Z), 12.9.0 (10-02T22:27Z), 12.9.1 (10-03T20:48Z, latest). OSV: nothing for 12.6.0 or 12.9.1; the newest GitHub pnpm advisories (2026-09-02) cover 10.x, 11.x and 12.0.0 alphas only. Release notes: 12.7.0 carries four security fixes for 12.6.0, not three; the fourth stops hard-linking packages that run a build script into the virtual store, where the script could rewrite an injected package's source or its store copy (#15483). 12.9.0 stops pnpm login forwarding credentials on redirect; 12.8.2 fixes 12.6.0's PID-1 SIGTERM regression. None is reachable beyond the store copies of the three packages allowed to build (prisma, @prisma/engines, esbuild): no userAgent or storeDir set, no Nix, no injected workspace package, the four images run node directly, pnpm login unused. A regression in the newer releases is reachable: 12.7.0 to 12.8.2 fail pnpm install --frozen-lockfile when a workspace project the lockfile records has no directory (pnpm/pnpm#16453, fixed in 12.9.0 by #16462), and each Dockerfile runs that install with three of the four apps absent (main's admin image build at 8400ba05, run 37265374768: 96 of the lockfile's 99 importers in scope, pnpm v12.6.0). Reproduced 2026-10-05 with one of two workspace projects removed: exit 1 ERR_PNPM_OUTDATED_LOCKFILE on 12.7.0, 12.8.0, 12.8.1 and 12.8.2; exit 0 on 12.6.0, 12.9.0 and 12.9.1. 12.9.0's package also unpacks to 55 MB (12.9.1: 4.1 MB). Flagged: the packageManager bump is still owed and its target moves to 12.9.1, mature from 2026-10-10T20:48Z, not the 12.8.1 or 12.8.2 the maturity review named; its PR reads the four 'Build container image' steps, green on main while their Container Security jobs fail at Trivy. The entry stays until that bump takes 12.6.0 out of the tree."
-        }
-      }
-    },
-    {
-      "kind": "package",
       "name": "cross-spawn",
       "version": "7.1.1",
       "published": "2026-11-28T23:09:49.985Z",
@@ -92,7 +44,13 @@
         "maturity": "2026-12-19",
         "final": "2026-12-26"
       },
-      "reviews": {}
+      "reviews": {
+        "maturity": {
+          "date": "2026-12-23",
+          "outcome": "flagged",
+          "note": "Reviewed 2026-12-23, four days after its milestone. OSV, read 2026-12-23T05:19Z: nothing for 11.0.13. GitHub's advisory database, read at the same time: nothing affects 11.0.13. Upstream's repository advisories list one that does: GHSA-x3pc-7mcg-p4r2 (medium, no CVE, published 2026-12-17, `>=11.0.8 <11.0.14`, patched in 11.0.14): the matcher cache does not weigh the rows that `optimizationLevel: 2` adds, so a few short patterns exhaust the heap. Its matcher, `@isaacs/nonrecursive-glob-match`, locked at 1.1.0, has another: GHSA-5r2g-5pfx-4x5m (medium, published 2026-12-17, `<1.1.4`), nested negations that make one match cost seconds to minutes; minimatch requires the fixed 1.1.4 from 11.0.15. No reachable path was found by reading the installed code: the first needs `minimatch()` or `filter()` at level 2, and glob 14.0.9, the one consumer at that level, builds `new Minimatch`, outside the cache; both need an untrusted pattern, and `@fastify/otel` is given no `ignorePaths`, typescript-estree no `allowDefaultProject`, and glob serves build tooling and rimraf. Registry: nine releases followed, 11.0.14 to 11.0.22 (`latest`, 2026-12-22T20:45Z); beyond those two fixes they carry matching, `escape()` and `unescape()` corrections, build changes and dependency updates. Upstream issues and pull requests updated since 2026-12-12: 14, all closed, eleven read in the body and three by title; none reports a regression introduced by 11.0.11 to 11.0.13. Works here: the lockfile holds 11.0.13 under those three consumers, and 3.1.5, outside both ranges, under the ESLint packages; on `main` since 2026-12-14 the security testing, fitness and chaos workflows passed on every run, and the nightly full test suite on eight of nine: the run of 2026-12-17 failed in three random-order jobs, whose cause was not identified, and the five nights after it passed. Flagged because fixed releases exist: 11.0.15, the first that closes both, is mature from 2026-12-24T17:42Z."
+        }
+      }
     },
     {
       "kind": "package",
@@ -120,24 +78,13 @@
         "maturity": "2026-12-22",
         "final": "2026-12-29"
       },
-      "reviews": {}
-    },
-    {
-      "kind": "package",
-      "name": "fastify",
-      "version": "5.12.9",
-      "published": "2026-12-11T11:19:02.392Z",
-      "entered": {
-        "date": "2026-12-16",
-        "commit": "53217522",
-        "pr": 1143,
-        "via": "the security floor for four fastify repository advisories of 2026-12-11, two high, each covering 5.12.8 and fixed in 5.12.9, which neither OSV nor GitHub's global database listed; one of them, GHSA-xf8g-mcp2-r5vm, let a refused request reach its handler in a suite that runs the API's own pre-handlers behind a hook that waits; taken 4.8 days after publication under the line on a security advisory of docs/technical/DEPENDENCIES.md, section \"Update cadence\"; the 27 commits from 5.12.8 were read first"
-      },
-      "milestones": {
-        "maturity": "2026-12-18",
-        "final": "2026-12-25"
-      },
-      "reviews": {}
+      "reviews": {
+        "maturity": {
+          "date": "2026-12-23",
+          "outcome": "clean",
+          "note": "Reviewed 2026-12-23, one day after its milestone. OSV, read 2026-12-23T05:19Z: nothing for 16.5.2 or its nine members. GitHub's advisory database, read at the same time: nothing affects them. Neither lists the eight advisories for 16.5.1 either, so upstream's repository advisories decide: 87 read at 05:19Z, none published after the eight of 2026-12-15, each `<=16.5.1` and patched in 16.5.2. Four of 2026-09-30 keep an open range (`>= 16.0.0`, patched `16.3.?`); the v16.3.8 release notes name them as fixed. Registry: 16.5.3 was published 2026-12-17T05:48Z and is `latest`; its notes name `@next/mcp` made public again, a documentation guide and a test, no security fix and nothing this repository uses; it is mature from 2026-12-24T05:48Z. Upstream issues opened since 2026-12-15: 30 read by title, 15 opened, six of them in full. #103618: a navigation that changes only the search params of a static page without a prefetch entry keeps the scroll position, since 15.6.0-canary.53 and still in 16.5.3; one call of the client meets it, the billing page's `router.replace` that drops the checkout query, with a cosmetic effect (read, not reproduced). #103723: an `_rsc` token can hold `--`, which some WAF rules block; to be read again if a WAF is put in front of the portals. The others need features neither portal uses, concern development only, or describe a build failure the portals' builds do not show. Works here: the lockfile holds one copy, 16.5.2, and on `main` at 5cf4b2feb the nightly full test suite, the security testing workflow, the fitness functions, the chaos suite and CI passed on it, CI with both portals' tests and stories and the first administrator's journey in a browser; no workflow was found that runs the client's e2e suite. Clean: nothing affects the installed version, and 16.5.3 fixes nothing that concerns it."
+        }
+      }
     },
     {
       "kind": "date",
@@ -193,7 +140,7 @@
       "kind": "date",
       "id": "jscpd-rustix-xattr",
       "title": "Is there a jscpd release whose rust/Cargo.lock carries rustix 1.1.6 or later, clearing the RUSTSEC-2026-0486 that jscpd 5.4.3 still carries?",
-      "due": "2026-12-22",
+      "due": "2026-12-29",
       "refs": [
         "Opened 2026-11-15 by the change that moved jscpd 5.4.2 → 5.4.3 and deleted the date entry jscpd-rust-advisories, whose remove-when was met: one OSV batch over v5.4.3's rust/Cargo.lock (394 crates.io packages, read 2026-11-15T22:58Z) returns none of the seven advisories that entry watched and one other, RUSTSEC-2026-0486 (GHSA-jh2m-fhpj-3vr7) on rustix 1.1.5. On 5.4.3, check:duplicates exits 0 with 987 clones and the baseline matched, and a planted 41-line copy of apps/api/src/security/resolveClientIp.ts lines 87 to 127 fails it with exit 1 naming the new clone",
         "RUSTSEC-2026-0486 (https://api.osv.dev/v1/vulns/RUSTSEC-2026-0486, published 2026-10-27, informational: unsound): the extended-attribute functions of rustix::fs (getxattr, lgetxattr, fgetxattr, listxattr, llistxattr, flistxattr) mark as initialized bytes that a zero-length buffer never received, undefined behavior reachable from safe code; affected >=1.0.0 <1.1.6, fixed in 1.1.6. It is a crates.io advisory inside an npm binary, so pnpm audit and the OSV npm query do not see it",
@@ -204,7 +151,8 @@
         "Read 2026-11-24, the due date, by the dependency audit the Product Owner decided that day for the open maturity reviews (issue #968), and re-read 2026-11-25 by the change that records it. Registry at 2026-11-25T00:47Z: npm latest is 5.4.3 (2026-11-08T06:53:40Z, the registry document's last modification), and the newest release and tag of jscpd's GitHub repository is v5.4.3 (2026-11-08T06:54:08Z), so there is no release whose rust/Cargo.lock could be read and the tree's jscpd 5.4.3 still carries rustix 1.1.5. One OSV batch over v5.4.3's rust/Cargo.lock, all 403 packages by name (read 2026-11-25T00:47Z), returns five advisories, not one: rustix 1.1.5 RUSTSEC-2026-0486 (not withdrawn, affected >=1.0.0 <1.1.6), chrono 0.4.45 RUSTSEC-2026-0543 (chrono is unmaintained), cookie 0.18.2 RUSTSEC-2026-0594 (GHSA-8wcq-xq25-7fhm: private cookie nonces can repeat in processes that fork; fixed in 0.18.3), url 2.5.8 RUSTSEC-2026-0592 (GHSA-hrj5-67jp-wqp9: stack overflow in Url::origin() on nested blob: URLs; fixed in 2.5.9) and paste 1.0.15 RUSTSEC-2024-0436 (paste is no longer maintained). The fifth names a crate the build does not take from crates.io: the lock's paste 1.0.15 has no source, because v5.4.3's rust/Cargo.toml replaces it through `[patch.crates-io] paste = { path = \"patches/paste\" }`, a local crate that depends on pastey 0.2.3, so a batch over the 394 crates.io packages alone returns the other four. In the lock, chrono comes through basta and cpd-finder, url through jscpd itself and cookie_store, and cookie and rustix through cpd-semantic only; whether jscpd's default scan reaches the chrono and url advisories was not read. Upstream master's rust/Cargo.lock (newest commit 2130bbce, 2026-11-22T10:41Z, which bumps url to 2.5.9 for RUSTSEC-2026-0592) carries rustix 1.1.6, url 2.5.9, cookie 0.18.2, the paste path patch and no chrono, all unreleased. package.json, .jscpd.json, scripts/testing/jscpd-baseline-gate.mjs and .github/workflows still hold no `semantic`. The watch widens to the set: the review on the due date reads, at the tag of the first jscpd release after 5.4.3, each of the five in its rust/Cargo.lock, beside rustix, and records which it still carries. `due` moved from 2026-11-24 to 2026-12-01, the next Tuesday window.",
         "Read 2026-12-03, two days after the 2026-12-01 due date (reminder #1019): npm latest is 5.4.3 (2026-11-08T06:53:40Z, the registry document's last modification), and `npm view jscpd time` lists no later version; the newest release and tag of jscpd's GitHub repository is v5.4.3 (2026-11-08T06:54:08Z), so there is no release whose rust/Cargo.lock could be read and the tree's jscpd 5.4.3 still carries rustix 1.1.5, with chrono 0.4.45, cookie 0.18.2, url 2.5.8 and the paste 1.0.15 path patch in its lock. Upstream master's rust/Cargo.lock carries rustix 1.1.6, url 2.5.9, cookie 0.18.3 (its newest commit touching that file, 477a63fa of 2026-11-29T07:58:04Z, bumps cookie for RUSTSEC-2026-0594), paste 1.0.15 and no chrono, all unreleased. package.json, .jscpd.json, scripts/testing/jscpd-baseline-gate.mjs and .github/workflows still hold no `semantic`, so the advisory stays unreachable here. `due` moved from 2026-12-01 to 2026-12-08, the next Tuesday window.",
         "Read 2026-12-08, the due date (reminder #1019): the registry document https://registry.npmjs.org/jscpd, fetched at 23:27Z, gives latest 5.4.3 (2026-11-08T06:53:40Z) and was last modified 2026-11-08T06:53:40Z, and its `time` lists no version after 5.4.3, so there is no release whose rust/Cargo.lock could be read and the tree's jscpd 5.4.3 still carries rustix 1.1.5. package.json, .jscpd.json, scripts/testing/jscpd-baseline-gate.mjs and .github/workflows still hold no `semantic`, so the advisory stays unreachable here. `due` moved from 2026-12-08 to 2026-12-15, the next Tuesday window.",
-        "Read 2026-12-15, the due date (reminder #1019): the registry document https://registry.npmjs.org/jscpd, fetched at 21:19Z, gives latest 5.4.3 (2026-11-08T06:53:40Z) and was last modified 2026-11-08T06:53:40Z, and its `time` lists no version after 5.4.3; the newest release and tag of jscpd's GitHub repository is v5.4.3 (2026-11-08T06:54:08Z), so there is no release whose rust/Cargo.lock could be read and the tree's jscpd 5.4.3 still carries rustix 1.1.5. package.json, .jscpd.json, scripts/testing/jscpd-baseline-gate.mjs and .github/workflows still hold no `semantic`, so the advisory stays unreachable here. `due` moved from 2026-12-15 to 2026-12-22, the next Tuesday window."
+        "Read 2026-12-15, the due date (reminder #1019): the registry document https://registry.npmjs.org/jscpd, fetched at 21:19Z, gives latest 5.4.3 (2026-11-08T06:53:40Z) and was last modified 2026-11-08T06:53:40Z, and its `time` lists no version after 5.4.3; the newest release and tag of jscpd's GitHub repository is v5.4.3 (2026-11-08T06:54:08Z), so there is no release whose rust/Cargo.lock could be read and the tree's jscpd 5.4.3 still carries rustix 1.1.5. package.json, .jscpd.json, scripts/testing/jscpd-baseline-gate.mjs and .github/workflows still hold no `semantic`, so the advisory stays unreachable here. `due` moved from 2026-12-15 to 2026-12-22, the next Tuesday window.",
+        "Read 2026-12-23, one day after the 2026-12-22 due date (reminder #1019), at 19:34Z: jscpd 5.4.4 was published 2026-12-17T17:17:04Z and is `latest`. Its rust/Cargo.lock at the tag v5.4.4 carries rustix 1.1.6, url 2.5.9, cookie 0.18.3 and no chrono, so four of the five advisories are cleared; one OSV batch over its 392 packages returns one advisory, RUSTSEC-2024-0436 on paste 1.0.15, which v5.4.3's batch returned too for the crate the build replaces with its own path patch. The release answers this entry's question and is a security-tied move, taken once mature, from 2026-12-24T17:17Z: this window closes before that instant, and the advisory stays unreachable here (package.json, .jscpd.json, scripts/testing/jscpd-baseline-gate.mjs and .github/workflows still hold no `semantic`). Its release notes ask the move to measure two things: a baseline is written as version 2, with the fingerprint a hash of the clone's code tokens, and a JavaScript or TypeScript file the parser gives up on now matches, so the count of clones can rise. `due` moved from 2026-12-22 to 2026-12-29, the next Tuesday window."
       ],
       "reviews": {}
     },
@@ -249,14 +197,14 @@
     },
     {
       "kind": "date",
-      "id": "repository-advisories-wait-for-maturity",
-      "title": "Are the releases that close the repository advisories left open on 2026-12-16 mature, so they are taken?",
-      "due": "2026-12-22",
+      "id": "repository-advisories-next-intl-minimatch",
+      "title": "Are next-intl 4.17.5 and minimatch 11.0.14, which close the repository advisories left open on 2026-12-24, mature, so they are taken?",
+      "due": "2026-12-29",
       "refs": [
-        "Opened 2026-12-16 by #1143, which raised every floor whose fix was mature or whose hole the product reaches. These two wait, because nothing the product runs reaches them",
-        "mysql2 (the Prisma command line alone; the lockfile holds 3.26.4 by an override band): GHSA-c6cg-h79r-5wjp, medium, fixed in 3.26.5, mature from 2026-12-17T00:35Z. Nothing starts a MySQL server or connects to one",
-        "next-intl: GHSA-xccw-x2vr-f6qm, medium, fixed in 4.17.3, mature from 2026-12-21T08:59Z. Both proxies send every form of path the advisory names to the sign-in page when there is no session (probed on 2026-12-16)",
-        "The review, on the due date: take each at its newest mature release in the weekly window, raise its row of docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with that change"
+        "Opened 2026-12-24 by the sweep of the repository advisories of vercel/next.js, fastify/fastify, sidorares/node-mysql2, amannn/next-intl, nodejs/undici and isaacs/minimatch, read at 05:37Z. next 16.5.2, fastify 5.12.10, mysql2 3.27.0 and undici 8.14.1 are outside every range published since 2026-10-01; the four advisories below reach an installed version, and nothing the product runs reaches them",
+        "next-intl (installed 4.17.3): GHSA-j99w-3q5v-q2cw, GHSA-j58q-rphr-6j2w and GHSA-c642-j4jg-pf7h, medium, `<= 4.17.4`, fixed in 4.17.5, mature from 2026-12-30T09:51Z. Each needs a localized pathname, a `pathnames` map in the routing; `apps/admin/i18n/routing.ts` and `apps/client/i18n/routing.ts` declare none",
+        "minimatch (installed 11.0.13): GHSA-x3pc-7mcg-p4r2, medium, `>= 11.0.8, < 11.0.14`, fixed in 11.0.14, mature from 2026-12-24T17:22Z. It needs a caller's patterns in the top-level `minimatch()` with `optimizationLevel: 2`. In the production graph `glob` 14.0.9 builds its own `Minimatch` objects, outside that function's cache, and `@fastify/otel` loads minimatch for its `ignorePaths` option alone, which `packages/observability/opentelemetry/src/index.ts` does not set; its other callers are lint tools, which read the repository's own patterns",
+        "The review, on the due date: take minimatch 11.0.14 through its override band; next-intl 4.17.5 matures the day after, so it is taken on 2026-12-30, inside the same window, or this entry's `due` moves with a dated line. Raise the row of each in docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with the change that takes the last of the two"
       ],
       "reviews": {}
     }

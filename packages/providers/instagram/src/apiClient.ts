@@ -11,7 +11,7 @@ import {
   METADATA_CB_OPTIONS,
   type ExternalApiOptions,
 } from "@adapters/external-apis";
-import { isOk as _isOk, isErr, unwrap, AppError, type Result as _Result } from "@shared/types";
+import { isOk as _isOk, type Result as _Result } from "@shared/types";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
 
@@ -509,105 +509,6 @@ export class InstagramApiClient {
   }
 
   /**
-   * @method uploadMediaToHost
-   * @description Uploads media to S3 storage, because the Instagram API takes media only from a
-   *              publicly accessible URL.
-   * @param mediaBuffer - The media's bytes
-   * @param mediaType - The media's MIME type, which also picks the file's extension
-   * @returns The uploaded media's URL
-   */
-  async uploadMediaToHost(mediaBuffer: ArrayBuffer, mediaType: string): Promise<string> {
-    const { createS3StorageAdapter } = await import("@adapters/storage-s3");
-
-    if (!process.env.AWS_REGION || !process.env.AWS_S3_BUCKET) {
-      throw AppError.configuration(
-        "AWS_REGION and AWS_S3_BUCKET environment variables are required"
-      );
-    }
-
-    const s3Config = {
-      region: process.env.AWS_REGION,
-      bucket: process.env.AWS_S3_BUCKET,
-      ...(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
-        ? {
-            accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-          }
-        : {}),
-      ...(process.env.AWS_ENDPOINT ? { endpoint: process.env.AWS_ENDPOINT } : {}),
-    };
-
-    const mediaCall = async (): Promise<string> => {
-      const storageAdapter = createS3StorageAdapter(s3Config);
-
-      // Generate filename based on media type
-      const extension = mediaType.includes("video")
-        ? "mp4"
-        : mediaType.includes("image")
-          ? "jpg"
-          : "bin";
-      const filename = `instagram-media-${Date.now()}.${extension}`;
-
-      // Generate presigned upload URL
-      const signatureResult = await storageAdapter.generateUploadSignature(filename, mediaType);
-
-      if (isErr(signatureResult)) {
-        throw AppError.externalService(
-          "s3",
-          `Failed to generate upload signature: ${signatureResult.error}`
-        );
-      }
-
-      const signature = unwrap(signatureResult);
-
-      // Upload media to S3 using presigned POST
-      const formData = new FormData();
-
-      // Add all required fields from the signature
-      Object.entries(signature.fields).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-
-      // Add the media file as the last field
-      const mediaBlob = new Blob([mediaBuffer], { type: mediaType });
-      formData.append("file", mediaBlob);
-
-      const uploadResponse = await fetch(signature.url, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw AppError.externalService(
-          "s3",
-          `Upload failed: ${uploadResponse.status} ${uploadResponse.statusText}`
-        );
-      }
-
-      // Construct the final media URL
-      const mediaUrl = `${signature.url}${signature.fields.key}`;
-      return mediaUrl;
-    };
-
-    return circuitBreaker.call("media-upload", "upload", mediaCall, [], {
-      timeout: 120000, // 2 minutes for media upload
-      maxRetries: 2,
-      baseDelay: 2000,
-      maxDelay: 10000,
-      jitterEnabled: true,
-      // Write op (uncached by default): scope circuit STATE per credential +
-      // media type/size (W-1/D2b). Under the generic dispatcher (D8) each call
-      // runs its OWN closure, so two same-type/same-size uploads that collide on
-      // this discriminant only SHARE a STATE partition (a benign availability
-      // nuance) — they never return each other's media URL. A per-upload content
-      // digest is deliberately NOT folded in: hashing multi-MB buffers on every
-      // upload is not justified for a benign STATE collision now that D8 closes
-      // the wrong-media (bound-closure) vector.
-      cacheKeyDiscriminant: hashCallScope(this.credentials, mediaType, mediaBuffer.byteLength),
-    });
-  }
-
-  /**
    * @method getMediaComments
    * @description Fetches comments on a media object via GET /{media-id}/comments.
    *              Requires instagram_manage_comments scope.
@@ -664,34 +565,6 @@ export class InstagramApiClient {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams(body).toString(),
     });
-  }
-
-  /**
-   * @method getCircuitBreakerStatus
-   * @description Returns the current state of all Instagram API circuit breakers.
-   * @returns Each breaker's status, by its key
-   */
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-
-  /**
-   * @method getMetricsRegistry
-   * @description Returns the registry that holds the client's circuit breaker metrics, for
-   *              monitoring.
-   * @returns The metrics registry
-   */
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-
-  /**
-   * @method clearCache
-   * @description Clears the cached responses of the client's circuit breakers.
-   */
-  clearCache(): void {
-    circuitBreaker.clearCache("instagram-api");
-    circuitBreaker.clearCache("media-upload");
   }
 
   /**

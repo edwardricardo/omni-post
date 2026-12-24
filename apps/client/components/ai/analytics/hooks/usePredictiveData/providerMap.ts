@@ -1,7 +1,7 @@
 /**
  * @file providerMap.ts
  * @description Helpers + tunable constants used by the predictive-analytics
- *              mappers: provider name → MLProvider enum, and the heuristic
+ *              mappers: provider name → API provider name, and the heuristic
  *              factors applied to backend scores when shaping UI values (kept
  *              here so callers can audit every magic number in one place).
  * @layer infrastructure

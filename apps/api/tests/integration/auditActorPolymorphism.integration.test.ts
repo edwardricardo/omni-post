@@ -6,8 +6,7 @@
  *              persists and its FK resolves, the exclusive-arc CHECK rejects a
  *              dual-FK insert, deleting a CustomerUser nulls the FK (SetNull)
  *              yet retains the immutable evidence row, a system row persists
- *              with both actor FKs null, an admin row is unchanged, and DSAR
- *              anonymization nulls the customer FK while `actorType` survives.
+ *              with both actor FKs null, and an admin row is unchanged.
  * @layer infrastructure
  */
 
@@ -223,24 +222,5 @@ describe("AuditLog polymorphic actor — real database", () => {
     assert.equal(row?.userId, adminUserId);
     assert.equal(row?.customerUserId, null);
     assert.equal(row?.actorType, ADMIN);
-  });
-
-  it("anonymizeCustomerUser nulls the customer FK while actorType stays CUSTOMER (DSAR)", async () => {
-    const repo = new PrismaAuditLogRepository(prisma);
-
-    const auditId = await trackedAuditCreate({
-      action: "CUSTOMER_DSAR_PROBE",
-      actorType: CUSTOMER,
-      customerUserId,
-      accountId,
-    });
-
-    const count = await repo.anonymizeCustomerUser(customerUserId);
-    assert.ok(count >= 1, "at least the probe row is anonymized");
-
-    const row = await prisma.auditLog.findUnique({ where: { id: auditId } });
-    assert.ok(row);
-    assert.equal(row?.customerUserId, null, "customer FK nulled by DSAR anonymization");
-    assert.equal(row?.actorType, CUSTOMER, "actorType attribution survives anonymization");
   });
 });

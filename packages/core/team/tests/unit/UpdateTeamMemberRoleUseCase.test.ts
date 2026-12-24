@@ -95,7 +95,6 @@ function makeRoleRepo(roleFound = true): CustomerRoleRepository {
     getSnapshotByName: vi.fn(async () =>
       roleFound ? ok(NEW_ROLE) : err(new DomainError("Role not found", "NOT_FOUND"))
     ),
-    getSnapshotById: vi.fn(async () => ok(NEW_ROLE)),
     listAll: vi.fn(async () => []),
   } as unknown as CustomerRoleRepository;
 }

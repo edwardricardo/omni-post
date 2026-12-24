@@ -29,7 +29,6 @@ describe("setupSecretsRotationUseCases", () => {
 
     expect(() => setupSecretsRotationUseCases(mockContainer)).not.toThrow();
 
-    expect(registered).toContain(TOKENS.SecretRotationLogReadRepository);
     expect(registered).toContain(TOKENS.GetSecretRotationStatusQuery);
   });
 });

@@ -21,9 +21,7 @@ import { youtube, youtube_v3 } from "@googleapis/youtube";
 import { youtubeAnalytics, youtubeAnalytics_v2 } from "@googleapis/youtubeanalytics";
 import { OAuth2Client } from "google-auth-library";
 import { Readable } from "stream";
-import { YouTubeAnalyticsService } from "./analytics.js";
 import { YouTubeLiveStreamingService } from "./liveStreaming.js";
-import { YouTubeCommunityService } from "./communityFeatures.js";
 import { YouTubeShortsService } from "./shorts.js";
 import { YouTubePlaylistManager } from "./playlistManager.js";
 
@@ -34,7 +32,6 @@ export type {
   YouTubeVideoUploadRequest,
   YouTubeChannelResponse,
   YouTubeAnalyticsResponse,
-  YouTubeVideoMetadata,
   YouTubeContentDetails,
 } from "./apiClientTypes.js";
 
@@ -58,9 +55,7 @@ export class YouTubeApiClient {
   private youtubeAnalytics: youtubeAnalytics_v2.Youtubeanalytics;
 
   // Enhanced services
-  public readonly analytics: YouTubeAnalyticsService;
   public readonly liveStreaming: YouTubeLiveStreamingService;
-  public readonly community: YouTubeCommunityService;
   public readonly shorts: YouTubeShortsService;
   public readonly playlists: YouTubePlaylistManager;
 
@@ -82,7 +77,7 @@ export class YouTubeApiClient {
     // dynamic namespace whose types did not survive contact, so every
     // construction site in this package reached for `as unknown as` to describe
     // what it was calling. The per-API packages export the factory directly and
-    // typed, so those casts are deleted here and in the four sibling services.
+    // typed, so those casts are deleted here and in the sibling services.
     //
     // The casts that used to sit on individual API CALLS had a different cause
     // and are gone too: `exactOptionalPropertyTypes: true` refuses an
@@ -98,13 +93,20 @@ export class YouTubeApiClient {
       auth: this.oauth2Client,
     });
 
-    this.analytics = new YouTubeAnalyticsService(credentials);
     this.liveStreaming = new YouTubeLiveStreamingService(credentials);
-    this.community = new YouTubeCommunityService(credentials);
     this.shorts = new YouTubeShortsService(credentials);
     this.playlists = new YouTubePlaylistManager(credentials);
   }
 
+  /**
+   * @method validateCredentials
+   * @description Refreshes the OAuth access token, stores a new one on the credentials, then
+   *   reads the configured channel with channels.list (snippet and statistics). The result is
+   *   cached for five minutes per credential.
+   * @returns The channel identity and counters, with "Unknown Channel" and zero defaults for
+   *   missing fields; the promise rejects with a not-found provider error when the channel is
+   *   absent, or with the last error when the call and every fallback fail.
+   */
   async validateCredentials(): Promise<YouTubeChannelResponse> {
     const apiCall = async (): Promise<YouTubeChannelResponse> => {
       const { credentials } = await this.oauth2Client.refreshAccessToken();
@@ -151,6 +153,15 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method uploadVideo
+   * @description Downloads the video from `request.videoUrl` and uploads it with videos.insert
+   *   (snippet and status), declared as not made for kids, default language "en" and category
+   *   "22" when none is given. The call is never cached.
+   * @param request - Video URL, title, description, privacy and optional tags and category
+   * @returns The created video's identity and snippet fields; the promise rejects when the
+   *   download fails, the API returns no data or no video ID, or the token refresh fails.
+   */
   async uploadVideo(request: YouTubeVideoUploadRequest): Promise<YouTubeUploadResponse> {
     const apiCall = async (): Promise<YouTubeUploadResponse> => {
       await this.refreshTokenIfNeeded();
@@ -218,6 +229,15 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method getChannelAnalytics
+   * @description Reads the channel's view and comment totals from channels.list (statistics).
+   *   The window arguments only scope the cache key and do not filter the statistics; likes,
+   *   shares, subscribers gained and lost, and watch time are always 0.
+   * @param _since - Window start, used only to scope the cache key
+   * @param _until - Window end, used only to scope the cache key
+   * @returns The channel analytics totals; when the breaker's fallback runs, every counter is 0.
+   */
   async getChannelAnalytics(_since?: Date, _until?: Date): Promise<YouTubeAnalyticsResponse> {
     const apiCall = async (): Promise<YouTubeAnalyticsResponse> => {
       await this.refreshTokenIfNeeded();
@@ -276,6 +296,13 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method deleteVideo
+   * @description Deletes a video with videos.delete after refreshing the token. The call is
+   *   never cached and has no fallback.
+   * @param videoId - The YouTube video ID
+   * @returns `{ success: true }` once the API call resolves; the promise rejects when it fails.
+   */
   async deleteVideo(videoId: string): Promise<{ success: boolean }> {
     const apiCall = async (): Promise<{ success: boolean }> => {
       await this.refreshTokenIfNeeded();
@@ -299,6 +326,15 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method getVideoDetails
+   * @description Reads a video's snippet, statistics, content details and status with
+   *   videos.list. The response is cached per credential and video.
+   * @param videoId - The YouTube video ID
+   * @returns The four resource parts of the video; the promise rejects with a not-found
+   *   provider error when no video matches, or with the last error when the call and every
+   *   fallback fail.
+   */
   async getVideoDetails(videoId: string): Promise<{
     snippet: youtube_v3.Schema$VideoSnippet | null | undefined;
     statistics: youtube_v3.Schema$VideoStatistics | null | undefined;
@@ -342,6 +378,16 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method searchVideos
+   * @description Searches with search.list, defaulting to type "video", order "relevance" and
+   *   25 results; the optional channel and publication-date bounds are sent only when set. The
+   *   response is cached per credential, query and options.
+   * @param query - The search text
+   * @param options - Optional result limit, order, date bounds, channel filter and resource type
+   * @returns One entry per result, with empty strings for missing fields and a thumbnail URL
+   *   only when the API gives one; the promise rejects when the API returns no data.
+   */
   async searchVideos(
     query: string,
     options?: {
@@ -413,6 +459,17 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method updateVideo
+   * @description Reads the video's current snippet and status with videos.list, then updates it
+   *   with videos.update. A field the caller leaves out or sends empty keeps its current value.
+   *   The call is never cached and has no fallback.
+   * @param videoId - The YouTube video ID
+   * @param updates - New title, description, tags, category and privacy, each optional
+   * @returns The updated video's identity and snippet fields; the promise rejects with a
+   *   not-found provider error when the video, its snippet or its status is missing, or when
+   *   the API returns no data or no video ID.
+   */
   async updateVideo(
     videoId: string,
     updates: {
@@ -495,6 +552,15 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method uploadThumbnail
+   * @description Downloads the image at `thumbnailUrl` and sets it as the video's thumbnail
+   *   with thumbnails.set. The call is never cached and has no fallback.
+   * @param videoId - The YouTube video ID
+   * @param thumbnailUrl - URL of the image to download
+   * @returns `true` once the thumbnail is set; the promise rejects when the download or the
+   *   API call fails.
+   */
   async uploadThumbnail(videoId: string, thumbnailUrl: string): Promise<boolean> {
     const apiCall = async (): Promise<boolean> => {
       await this.refreshTokenIfNeeded();
@@ -530,6 +596,16 @@ export class YouTubeApiClient {
     });
   }
 
+  /**
+   * @method getChannelStats
+   * @description Reads the configured channel's counters, custom URL, country and uploads
+   *   playlist with channels.list (snippet, statistics and content details). The response is
+   *   cached per credential.
+   * @returns Subscriber, video and view counts, the uploads playlist ID ("" when absent) and the
+   *   custom URL and country when present; the promise rejects with a not-found provider error
+   *   when the channel or one of its parts is missing, or with the last error when the call and
+   *   every fallback fail.
+   */
   async getChannelStats(): Promise<{
     subscriberCount: number;
     videoCount: number;
@@ -580,16 +656,6 @@ export class YouTubeApiClient {
     });
   }
 
-  async refreshToken(): Promise<string> {
-    const { credentials } = await this.oauth2Client.refreshAccessToken();
-    if (credentials.access_token) {
-      this.oauth2Client.setCredentials(credentials);
-      this.credentials.accessToken = credentials.access_token;
-      return credentials.access_token;
-    }
-    throw ProviderError.unauthorized("youtube", "Failed to refresh YouTube access token");
-  }
-
   /**
    * @method getVideoComments
    * @description Fetches comment threads for a video via commentThreads.list.
@@ -597,6 +663,9 @@ export class YouTubeApiClient {
    * @param videoId - The YouTube video ID
    * @param maxResults - Max results per page (default 20, max 100)
    * @param pageToken - Pagination token from a previous response
+   * @returns The comment threads of the page, newest first, and the next page token when the
+   *   API gives one; the promise rejects with the last error when the call and every fallback
+   *   fail.
    */
   async getVideoComments(
     videoId: string,
@@ -687,6 +756,8 @@ export class YouTubeApiClient {
    * @param videoId - The YouTube video ID
    * @param text - Comment text
    * @param parentId - Optional parent comment ID for threaded replies
+   * @returns The new comment's ID and publication time; the promise rejects when the token
+   *   refresh or the API call fails. The call is never cached and has no fallback.
    */
   async postComment(
     videoId: string,
@@ -753,22 +824,22 @@ export class YouTubeApiClient {
     });
   }
 
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-
-  clearCache(): void {
-    circuitBreaker.clearCache("youtube-api");
-  }
-
+  /**
+   * @method forceCircuitBreakerOpen
+   * @description Forces the circuit breaker open for an operation of `youtube-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
+   */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("youtube-api", operation);
   }
 
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Forces the circuit breaker closed for an operation of `youtube-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("youtube-api", operation);
   }

@@ -352,20 +352,10 @@ describe("SecurityManager — mutation-killing boundaries", () => {
   });
 
   // --------------------------------------------------------------------------
-  // updateConfig & getConfig
+  // getConfig
   // --------------------------------------------------------------------------
 
-  describe("updateConfig", () => {
-    it("merges new config into existing", () => {
-      const mgr = new SecurityManager();
-      expect(mgr.getConfig().noSniff).toBe(true);
-
-      mgr.updateConfig({ noSniff: false });
-      expect(mgr.getConfig().noSniff).toBe(false);
-      // Other config preserved
-      expect(mgr.getConfig().xssProtection).toBe(true);
-    });
-
+  describe("getConfig", () => {
     it("getConfig returns a copy, not the original", () => {
       const mgr = new SecurityManager();
       const config1 = mgr.getConfig();

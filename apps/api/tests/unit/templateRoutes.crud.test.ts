@@ -115,54 +115,6 @@ describe("Template Routes - GET /projects/:projectId/templates", () => {
   });
 });
 
-describe("Template Routes - GET /projects/:projectId/templates/:templateId", () => {
-  let app: FastifyInstance;
-
-  beforeAll(async () => {
-    app = await createTestApp();
-  });
-
-  afterAll(async () => {
-    await app.close();
-  });
-
-  it("should get template by ID", async () => {
-    const response = await app.inject({
-      method: "GET",
-      url: `/projects/${projectId}/templates/${templateId}`,
-    });
-
-    const body = JSON.parse(response.body);
-
-    expect(response.statusCode).toBe(200);
-    expect(body.ok).toBe(true);
-    expect(typeof body.data).toBe("object");
-  });
-
-  it("should return 404 when template not found", async () => {
-    mockTemplateService.getTemplate.mockImplementationOnce(async () => ({
-      ok: true,
-      value: null,
-    }));
-
-    const response = await app.inject({
-      method: "GET",
-      url: `/projects/${projectId}/templates/${templateId}`,
-    });
-
-    expect(response.statusCode).toBe(404);
-  });
-
-  it("should reject invalid template ID", async () => {
-    const response = await app.inject({
-      method: "GET",
-      url: `/projects/${projectId}/templates/invalid`,
-    });
-
-    expect(response.statusCode).toBe(400);
-  });
-});
-
 describe("Template Routes - POST /projects/:projectId/templates", () => {
   let app: FastifyInstance;
 

@@ -14,7 +14,6 @@ import type {
   AccountSubscriptionListItemDto,
   AccountSubscriptionListResult,
   SubscriptionBundleSummaryDto,
-  SubscriptionTrialStatusDto,
 } from "@core/domain/repositories/AccountSubscriptionQueryRepository.js";
 
 type BundleRow = {
@@ -49,8 +48,11 @@ export class PrismaAccountSubscriptionQueryRepository implements AccountSubscrip
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * Return the subscription joined with its bundle and a minimal account
-   * summary, or null when no subscription exists for the account.
+   * @method getDetailByAccountId
+   * @description Return the subscription joined with its bundle and a minimal account
+   *   summary, or null when no subscription exists for the account.
+   * @param accountId - The account's id
+   * @returns The subscription detail, or null
    */
   async getDetailByAccountId(accountId: string): Promise<AccountSubscriptionDetailDto | null> {
     const sub = await this.prisma.accountSubscription.findUnique({
@@ -77,9 +79,14 @@ export class PrismaAccountSubscriptionQueryRepository implements AccountSubscrip
   }
 
   /**
-   * Return a paginated, filtered subscription list with its total count.
-   * Preserves the bundle/custom planType filter (bundleId not-null / null) and
-   * the case-insensitive account email/name search.
+   * @method list
+   * @description Return a paginated, filtered subscription list with its total count.
+   *   Preserves the bundle/custom planType filter (bundleId not-null / null) and
+   *   the case-insensitive account email/name search.
+   * @param filters - The status, plan type and search filters
+   * @param page - The page number, from 1
+   * @param limit - The page size
+   * @returns The page of subscriptions and the total count
    */
   async list(
     filters: AccountSubscriptionListFilters,
@@ -136,8 +143,11 @@ export class PrismaAccountSubscriptionQueryRepository implements AccountSubscrip
   }
 
   /**
-   * Return the maxProjects limit for an account's subscription, or null when no
-   * subscription exists.
+   * @method getMaxProjects
+   * @description Return the maxProjects limit for an account's subscription, or null when no
+   *   subscription exists.
+   * @param accountId - The account's id
+   * @returns The limit, or null when the account has no subscription
    */
   async getMaxProjects(accountId: string): Promise<number | null> {
     const sub = await this.prisma.accountSubscription.findUnique({
@@ -148,7 +158,9 @@ export class PrismaAccountSubscriptionQueryRepository implements AccountSubscrip
   }
 
   /**
-   * Return all active provider bundles ordered by sort position.
+   * @method listBundles
+   * @description Return all active provider bundles ordered by sort position.
+   * @returns The active bundles, by sort position
    */
   async listBundles(): Promise<SubscriptionBundleSummaryDto[]> {
     const rows = await this.prisma.providerBundle.findMany({
@@ -156,24 +168,5 @@ export class PrismaAccountSubscriptionQueryRepository implements AccountSubscrip
       orderBy: { sortOrder: "asc" },
     });
     return rows.map((row) => mapBundle(row as BundleRow));
-  }
-
-  /**
-   * Return trial status from the AccountSubscription model, or null when no
-   * subscription exists.
-   */
-  async getTrialStatusByAccountId(accountId: string): Promise<SubscriptionTrialStatusDto | null> {
-    const sub = await this.prisma.accountSubscription.findUnique({
-      where: { accountId },
-    });
-    if (!sub) return null;
-    return {
-      isTrialing: sub.status === "TRIALING",
-      trialEndsAt: sub.trialEndsAt,
-      daysRemaining: sub.trialEndsAt
-        ? Math.max(0, Math.ceil((sub.trialEndsAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
-        : 0,
-      status: sub.status,
-    };
   }
 }

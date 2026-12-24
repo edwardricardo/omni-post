@@ -9,18 +9,7 @@
 
 "use client";
 
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-  useMemo,
-  useTransition,
-  startTransition,
-} from "react";
-import { ConsoleLoggerAdapter } from "@observability/browser-logger";
-
-const virtualScrollListLogger = new ConsoleLoggerAdapter("VirtualScrollList");
+import React, { useState, useEffect, useRef, useCallback, useMemo, useTransition } from "react";
 
 interface VirtualScrollListProps<T> {
   items: T[];
@@ -50,6 +39,10 @@ interface ItemMetadata {
   size: number;
 }
 
+/**
+ * Renders only the items inside the viewport plus an overscan margin, with fixed or per-item
+ * heights, and asks for the next page when the scroll nears the end.
+ */
 export function VirtualScrollList<T>({
   items,
   itemHeight = 50,
@@ -339,67 +332,4 @@ export function VirtualScrollList<T>({
       )}
     </div>
   );
-}
-
-export function memoizeVirtualItem<T>(
-  component: React.ComponentType<{ item: T; index: number; style: React.CSSProperties }>
-): React.ComponentType<{ item: T; index: number; style: React.CSSProperties }> {
-  return React.memo(component, (prevProps, nextProps) => {
-    return (
-      prevProps.index === nextProps.index &&
-      prevProps.item === nextProps.item &&
-      JSON.stringify(prevProps.style) === JSON.stringify(nextProps.style)
-    );
-  });
-}
-
-// Custom hook for virtual scrolling with external data fetching
-export function useVirtualScroll<T>({
-  fetchData,
-  pageSize = 50,
-  initialData = [],
-}: {
-  fetchData: (page: number, size: number) => Promise<{ items: T[]; hasMore: boolean }>;
-  pageSize?: number;
-  initialData?: T[];
-}) {
-  const [items, setItems] = useState<T[]>(initialData);
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasNextPage, setHasNextPage] = useState(true);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  const loadMore = useCallback(async () => {
-    if (isLoading || !hasNextPage) return;
-
-    setIsLoading(true);
-
-    try {
-      const result = await fetchData(currentPage + 1, pageSize);
-
-      startTransition(() => {
-        setItems((prev) => [...prev, ...result.items]);
-        setHasNextPage(result.hasMore);
-        setCurrentPage((prev) => prev + 1);
-      });
-    } catch (error) {
-      virtualScrollListLogger.error("Failed to load more items", error as Error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fetchData, pageSize, currentPage, isLoading, hasNextPage]);
-
-  const reset = useCallback(() => {
-    setItems(initialData);
-    setCurrentPage(0);
-    setHasNextPage(true);
-    setIsLoading(false);
-  }, [initialData]);
-
-  return {
-    items,
-    isLoading,
-    hasNextPage,
-    loadMore,
-    reset,
-  };
 }

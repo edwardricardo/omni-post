@@ -58,10 +58,6 @@ function makeAI(): AIServicePort {
     generateStructured: vi.fn().mockResolvedValue(ok(CANONICAL_CLASSIFICATION)),
     generateText: vi.fn(),
     generateContent: vi.fn(),
-    analyzeContent: vi.fn(),
-    optimizeContent: vi.fn(),
-    predictPerformance: vi.fn(),
-    generateVariations: vi.fn(),
   } as unknown as AIServicePort;
 }
 

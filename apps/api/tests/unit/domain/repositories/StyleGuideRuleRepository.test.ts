@@ -2,8 +2,8 @@
  * @file StyleGuideRuleRepository.test.ts
  * @description Contract tests for the `StyleGuideRuleRepository` port.
  *              An in-memory fake exercises `upsert` (with and without
- *              caller-supplied id), `findById`, `delete`,
- *              `listByAccountLocale`, and `updateEmbedding`, and asserts
+ *              caller-supplied id), `delete`, `listByAccountLocale`, and
+ *              `updateEmbedding`, and asserts
  *              the Result<error union> shape.
  * @layer infrastructure
  */
@@ -54,6 +54,7 @@ class InMemoryStyleGuideRuleRepository implements StyleGuideRuleRepository {
     return ok(created);
   }
 
+  // An inspection helper for the cases: it lets updateEmbedding be read back by id.
   async findById(id: string): Promise<Result<StyleGuideRule, StyleGuideRuleRepositoryError>> {
     const rule = this.store.get(id);
     return rule ? ok(rule) : err("NOT_FOUND");
@@ -129,13 +130,6 @@ describe("StyleGuideRuleRepository contract", () => {
     const list = await repo.listByAccountLocale("acc-1", "es");
     expect(list.ok).toBe(true);
     if (list.ok) expect(list.value).toHaveLength(1);
-  });
-
-  it("findById returns NOT_FOUND for unknown ids", async () => {
-    const repo = new InMemoryStyleGuideRuleRepository();
-    const result = await repo.findById("missing");
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("NOT_FOUND");
   });
 
   it("delete returns NOT_FOUND for unknown ids", async () => {

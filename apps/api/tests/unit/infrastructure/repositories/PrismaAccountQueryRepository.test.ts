@@ -57,31 +57,6 @@ describe("PrismaAccountQueryRepository soft-delete contract", () => {
     });
   });
 
-  it("findByEmail excludes soft-deleted accounts (email frees for re-registration)", async () => {
-    prisma.account.findFirst.mockResolvedValue(null);
-    await repo.findByEmail("USER@Example.com");
-    expect(prisma.account.findFirst).toHaveBeenCalledWith({
-      where: { email: "user@example.com", deletedAt: null },
-    });
-  });
-
-  it("findManyWithProjects excludes soft-deleted accounts", async () => {
-    prisma.account.findMany.mockResolvedValue([]);
-    await repo.findManyWithProjects(["a", "b"]);
-    expect(prisma.account.findMany).toHaveBeenCalledWith({
-      where: { id: { in: ["a", "b"] }, deletedAt: null },
-      include: { projects: true },
-    });
-  });
-
-  it("getExpiringTrials never reminds a deleted account", async () => {
-    prisma.account.findMany.mockResolvedValue([]);
-    await repo.getExpiringTrials(3);
-    const call = prisma.account.findMany.mock.calls[0]?.[0] as { where: Record<string, unknown> };
-    expect(call.where.deletedAt).toBeNull();
-    expect(call.where.isOnTrial).toBe(true);
-  });
-
   it("findExpiringTrials excludes deleted accounts", async () => {
     prisma.account.findMany.mockResolvedValue([]);
     await repo.findExpiringTrials(new Date(), new Date());

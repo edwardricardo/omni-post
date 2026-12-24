@@ -36,10 +36,4 @@ export interface OidcConfigurationRepository {
    * @description Persists an OidcConfiguration entity (create or replace).
    */
   save(config: OidcConfiguration): Promise<Result<void, Error>>;
-
-  /**
-   * @method delete
-   * @description Removes OIDC configuration for the given account.
-   */
-  delete(accountId: string): Promise<Result<void, Error>>;
 }

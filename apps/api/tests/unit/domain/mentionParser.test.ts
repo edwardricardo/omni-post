@@ -101,31 +101,6 @@ describe("MentionParser", () => {
     });
   });
 
-  describe("toPlainText", () => {
-    it("replaces mention markup with plain @Name", () => {
-      const text = "Hey @[Alice Smith](uuid-001), please review.";
-      const result = MentionParser.toPlainText(text);
-
-      expect(result).toBe("Hey @Alice Smith, please review.");
-    });
-
-    it("handles multiple mentions", () => {
-      const text = "@[Alice](id-1) and @[Bob](id-2) should check.";
-      const result = MentionParser.toPlainText(text);
-
-      expect(result).toBe("@Alice and @Bob should check.");
-    });
-
-    it("returns original text when no mentions present", () => {
-      const text = "No mentions here.";
-      expect(MentionParser.toPlainText(text)).toBe(text);
-    });
-
-    it("handles empty string", () => {
-      expect(MentionParser.toPlainText("")).toBe("");
-    });
-  });
-
   describe("extractUniqueIds", () => {
     it("extracts unique team member IDs from text", () => {
       const text = "@[Alice](id-1) and @[Bob](id-2) need to see this.";

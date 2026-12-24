@@ -1,7 +1,7 @@
 /**
  * @file billingService.test.ts
  * @description Mutation-killing tests for BillingService pure business logic.
- * Covers getChangeType, calculateNextBillingDate, calculateBillingAmount.
+ * Covers calculateNextBillingDate and calculateBillingAmount.
  * @layer infrastructure
  */
 
@@ -16,42 +16,6 @@ describe("BillingService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     service = new BillingService(new InMemoryAuditEmitter());
-  });
-
-  // =========================================================================
-  // getChangeType
-  // =========================================================================
-
-  describe("getChangeType", () => {
-    it("returns UPGRADE when moving from BASIC to PRO", () => {
-      assert.equal(service.getChangeType("BASIC", "PRO"), "UPGRADE");
-    });
-
-    it("returns UPGRADE when moving from BASIC to ENTERPRISE", () => {
-      assert.equal(service.getChangeType("BASIC", "ENTERPRISE"), "UPGRADE");
-    });
-
-    it("returns UPGRADE when moving from PRO to ENTERPRISE", () => {
-      assert.equal(service.getChangeType("PRO", "ENTERPRISE"), "UPGRADE");
-    });
-
-    it("returns DOWNGRADE when moving from PRO to BASIC", () => {
-      assert.equal(service.getChangeType("PRO", "BASIC"), "DOWNGRADE");
-    });
-
-    it("returns DOWNGRADE when moving from ENTERPRISE to BASIC", () => {
-      assert.equal(service.getChangeType("ENTERPRISE", "BASIC"), "DOWNGRADE");
-    });
-
-    it("returns DOWNGRADE when moving from ENTERPRISE to PRO", () => {
-      assert.equal(service.getChangeType("ENTERPRISE", "PRO"), "DOWNGRADE");
-    });
-
-    it("returns LATERAL when same tier (equal price)", () => {
-      // Same tier has equal order → LATERAL
-      const result = service.getChangeType("PRO", "PRO");
-      assert.equal(result, "LATERAL");
-    });
   });
 
   // =========================================================================

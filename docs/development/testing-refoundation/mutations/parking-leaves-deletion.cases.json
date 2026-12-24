@@ -1,0 +1,14 @@
+[
+  {
+    "id": "plan-records-no-parking-idea",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/planRecords.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/planRecords.test.ts::returns a parking idea that writes no id as an item with a null id"
+    ],
+    "subject": "scripts/plan/plan-records.mjs",
+    "search": "        writtenId: parsed === null ? null : (parsed[1] ?? \"\").trim(),",
+    "replace": "        writtenId: parsed === null ? \"\" : (parsed[1] ?? \"\").trim(),",
+    "note": "The block read an idea of `parking.md`, a file the plan no longer has: a bullet that writes no id is an item with a null id. The block `returns a null id and a null written id when a bullet writes no id` holds the same on a bullet of `cross-cutting.md`. Measured against a commit of this pull request in which the block alone keeps its earlier body, since the change of contract fails other blocks of the file at the merge base."
+  }
+]

@@ -27,24 +27,12 @@ interface PrismaCustomerRoleRow {
 export class PrismaCustomerRoleRepository implements CustomerRoleRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async getSnapshotById(roleId: string): Promise<Result<CustomerRoleSnapshot, DomainError>> {
-    try {
-      const row = await this.prisma.customerRole.findUnique({
-        where: { id: roleId },
-        include: ROLE_INCLUDE,
-      });
-      if (!row) return err(new EntityNotFoundError("CustomerRole", roleId));
-      return ok(this.toSnapshot(row as unknown as PrismaCustomerRoleRow));
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "CustomerRole",
-          `${roleId} (query failed: ${error instanceof Error ? error.message : String(error)})`
-        )
-      );
-    }
-  }
-
+  /**
+   * @method getSnapshotByName
+   * @description Reads a customer role by name with its level and permission names, the snapshot a customer user carries.
+   * @param roleName - The role's name
+   * @returns The snapshot, or EntityNotFoundError when no role has that name or the read fails
+   */
   async getSnapshotByName(roleName: string): Promise<Result<CustomerRoleSnapshot, DomainError>> {
     try {
       const row = await this.prisma.customerRole.findUnique({
@@ -63,6 +51,11 @@ export class PrismaCustomerRoleRepository implements CustomerRoleRepository {
     }
   }
 
+  /**
+   * @method listAll
+   * @description Lists every active customer role with its level and permission names, highest level first.
+   * @returns The snapshots of the active roles
+   */
   async listAll(): Promise<CustomerRoleSnapshot[]> {
     const rows = await this.prisma.customerRole.findMany({
       where: { isActive: true },

@@ -53,8 +53,6 @@ export interface AccessPattern {
   avgResponseTime: number;
 }
 
-export type CacheInvalidationStrategy = "immediate" | "lazy" | "scheduled" | "smart";
-
 export interface InternalCacheStats {
   l1Hits: number;
   l2Hits: number;

@@ -1028,14 +1028,11 @@
       "dead-letter-queue": "Dead Letter Queue",
       "failed-operations-dlq": "Failed Operations DLQ",
       "analytics-aggregation": "Analytics Aggregation",
-      "report-generation": "Report Generation",
-      "recurring-posts": "Recurring Posts",
       "inbox-sync": "Inbox Sync",
       "detect-repurpose": "Detect Repurpose",
       "generate-repurpose": "Generate Repurpose",
       "triage-inbox": "Triage Inbox",
-      "trend-radar": "Trend Radar",
-      "auto-renewal": "Auto Renewal"
+      "trend-radar": "Trend Radar"
     },
     "failedJobsTable": {
       "noFailed": "No failed jobs",
