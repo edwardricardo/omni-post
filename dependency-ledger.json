@@ -8,8 +8,8 @@
     "types": 6,
     "aboveFloor": 44,
     "underFloor": 101,
-    "atZero": 13,
-    "underFloorWithSites": 88,
+    "atZero": 12,
+    "underFloorWithSites": 89,
     "kept": 100,
     "remove": 0,
     "pending": 1
@@ -598,32 +598,15 @@
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 0,
-      "decision": "kept",
-      "sites": {
-        "test-mock": {
-          "test": ["packages/observability/opentelemetry/tests/queryRedactionPure.test.ts"]
-        }
-      }
-    },
-    {
-      "name": "@opentelemetry/exporter-prometheus",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "packages/observability/opentelemetry/package.json",
-          "block": "dependencies",
-          "specifier": "catalog:otel"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
       "real": 1,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": ["packages/observability/opentelemetry/src/index.ts"]
+          "production": ["packages/observability/opentelemetry/src/spanQueryRedaction.ts"],
+          "test": ["packages/observability/opentelemetry/tests/redactionGuard.test.ts"]
+        },
+        "test-mock": {
+          "test": ["packages/observability/opentelemetry/tests/queryRedactionPure.test.ts"]
         }
       }
     },
@@ -682,15 +665,44 @@
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 2,
+      "real": 1,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": [
-            "packages/observability/opentelemetry/src/index.ts",
-            "packages/observability/opentelemetry/src/spanQueryRedaction.ts"
-          ],
+          "production": ["packages/observability/opentelemetry/src/index.ts"],
           "test": [
+            "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
+            "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
+            "packages/observability/opentelemetry/tests/fsSpans.test.ts",
+            "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
+            "packages/observability/opentelemetry/tests/querySecretSpans.test.ts"
+          ]
+        },
+        "test-mock": {
+          "test": ["packages/observability/opentelemetry/tests/queryRedactionPure.test.ts"]
+        }
+      }
+    },
+    {
+      "name": "@opentelemetry/sdk-trace",
+      "scope": "production",
+      "typedTarget": null,
+      "declarations": [
+        {
+          "manifest": "packages/observability/opentelemetry/package.json",
+          "block": "dependencies",
+          "specifier": "catalog:otel"
+        }
+      ],
+      "bins": [],
+      "verdict": "under-floor",
+      "real": 1,
+      "decision": "kept",
+      "sites": {
+        "runtime-import": {
+          "production": ["packages/observability/opentelemetry/src/index.ts"],
+          "test": [
+            "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
             "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
             "packages/observability/opentelemetry/tests/fsSpans.test.ts",
             "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
@@ -698,8 +710,8 @@
             "packages/observability/opentelemetry/tests/redactionGuard.test.ts"
           ]
         },
-        "test-mock": {
-          "test": ["packages/observability/opentelemetry/tests/queryRedactionPure.test.ts"]
+        "type-only": {
+          "production": ["packages/observability/opentelemetry/src/spanQueryRedaction.ts"]
         }
       }
     },

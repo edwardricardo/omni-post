@@ -62,6 +62,16 @@ describe("duplicateForSubscriber", () => {
     expect(subscriber.options.commandTimeout).toBeUndefined();
   });
 
+  it("speaks the parent's protocol and maps replies as the parent does", () => {
+    const parent = track(
+      new Redis({ lazyConnect: true, commandTimeout: 5_000, protocol: 3, replyMapping: "resp3" })
+    );
+
+    const { protocol, replyMapping } = track(duplicateForSubscriber(parent)).options;
+
+    expect({ protocol, replyMapping }).toEqual({ protocol: 3, replyMapping: "resp3" });
+  });
+
   it("preserves host, port, db, and password from the parent connection", () => {
     const parent = track(
       new Redis({

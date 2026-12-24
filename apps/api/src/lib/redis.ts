@@ -9,8 +9,9 @@ import { Redis } from "ioredis";
 import { env } from "../config/env.js";
 
 /**
- * Get Redis connection URL from environment
- * Supports both REDIS_URL and individual REDIS_HOST/PORT/PASSWORD
+ * @description The address of Redis: `REDIS_URL` when it is set, else one built from `REDIS_HOST`,
+ *   `REDIS_PORT` and `REDIS_PASSWORD`.
+ * @returns A `redis://` or `rediss://` address, its password included
  */
 export function getRedisUrl(): string {
   // Priority 1: REDIS_URL (Railway, Heroku, etc.)
@@ -32,8 +33,7 @@ export function getRedisUrl(): string {
 }
 
 /**
- * Create a new Redis connection with standard options
- * Uses environment variables for configuration
+ * @description Creates a Redis connection with the standard options, on the address of the environment.
  *
  * `maxRetriesPerRequest: null` is the canonical signal for a BullMQ Worker
  * connection. When detected, this factory omits `commandTimeout` because
@@ -45,6 +45,10 @@ export function getRedisUrl(): string {
  *
  * For default (cache / producer) callers, a 5 s commandTimeout fails fast
  * on a hung Redis without stalling request handlers.
+ *
+ * @param options - The database index, 0 by default, and the retries of each command, 3 by default;
+ *   `null` retries mark the connection of a worker
+ * @returns The connection, which opens on its first command
  */
 export function createRedisConnection(
   options: {
@@ -66,7 +70,7 @@ export function createRedisConnection(
 }
 
 /**
- * Duplicate a Redis connection for subscribe-mode (pub/sub) use.
+ * @description Duplicates a Redis connection for subscribe-mode (pub/sub) use.
  *
  * A subscribe-mode connection blocks indefinitely waiting for messages, so it
  * must carry NO command timeout at all. `parent.duplicate({ commandTimeout: 0 })`
@@ -88,6 +92,6 @@ export function createRedisConnection(
  * @returns A new, distinct Redis connection with no `commandTimeout` set.
  */
 export function duplicateForSubscriber(parent: Redis): Redis {
-  const { commandTimeout: _commandTimeout, ...rest } = parent.options;
-  return new Redis(rest);
+  const { commandTimeout: _commandTimeout, replyMapping, ...rest } = parent.options;
+  return new Redis({ ...rest, ...(replyMapping !== undefined && { replyMapping }) });
 }

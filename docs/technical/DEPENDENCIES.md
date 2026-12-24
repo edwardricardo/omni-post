@@ -13,7 +13,7 @@
 | Tool       | Version | Purpose                                   |
 | ---------- | ------- | ----------------------------------------- |
 | pnpm       | 12.29.0 | Package manager with workspace support    |
-| Turbo      | 2.11.14 | Monorepo build orchestration with caching |
+| Turbo      | 2.11.17 | Monorepo build orchestration with caching |
 | Node.js    | 26      | Runtime (LTS from 2026-10-28; ADR-0038)   |
 | TypeScript | 6.0.3   | Language — strict mode throughout         |
 
@@ -95,7 +95,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | Package | Version | Purpose      | Why Chosen                                              |
 | ------- | ------- | ------------ | ------------------------------------------------------- |
 | bullmq  | 6.7.13  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
-| ioredis | 5.11.1  | Redis client | Required by BullMQ                                      |
+| ioredis | 6.1.1   | Redis client | Required by BullMQ                                      |
 
 **13 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 
@@ -161,12 +161,12 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                                   | Version | Purpose                                           |
 | ----------------------------------------- | ------- | ------------------------------------------------- |
-| @opentelemetry/sdk-node                   | 0.219.0 | OpenTelemetry SDK                                 |
-| @opentelemetry/api                        | 1.9.1   | Tracing API                                       |
-| @fastify/otel                             | 0.21.2  | Fastify route and hook spans                      |
-| @opentelemetry/auto-instrumentations-node | 0.77.0  | HTTP, fs, ioredis and other auto-instrumentations |
-| @opentelemetry/exporter-prometheus        | 0.219.0 | Prometheus metrics export                         |
-| @opentelemetry/exporter-trace-otlp-http   | 0.219.0 | OTLP trace export                                 |
+| @opentelemetry/sdk-node                   | 0.303.0 | OpenTelemetry SDK                                 |
+| @opentelemetry/sdk-trace                  | 3.2.0   | Span processors and exporters, for the redaction  |
+| @opentelemetry/api                        | 1.10.0  | Tracing API                                       |
+| @fastify/otel                             | 1.0.3   | Fastify route and hook spans                      |
+| @opentelemetry/auto-instrumentations-node | 0.85.0  | HTTP, fs, ioredis and other auto-instrumentations |
+| @opentelemetry/exporter-trace-otlp-http   | 0.303.0 | OTLP trace export                                 |
 | pino                                      | 10.4.0  | High-performance structured logging               |
 | prom-client                               | 15.1.3  | Prometheus metrics client                         |
 
@@ -307,8 +307,8 @@ Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | @testing-library/react    | 16.3.3  | Component testing                    |
 | @testing-library/dom      | 10.4.2  | DOM utilities                        |
 | @testing-library/jest-dom | 8.0.0   | Custom matchers                      |
-| jsdom                     | 31.0.1  | Browser environment simulation       |
-| @playwright/test          | 1.65.2  | E2E testing                          |
+| jsdom                     | 31.3.0  | Browser environment simulation       |
+| @playwright/test          | 1.66.0  | E2E testing                          |
 | @faker-js/faker           | 10.6.0  | Test data generation                 |
 | fast-check                | 4.11.0  | Property-based testing               |
 | yaml                      | 2.9.1   | Workflow parsing in the reach engine |

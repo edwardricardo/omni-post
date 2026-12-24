@@ -11,15 +11,16 @@
  */
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { NodeSDK, tracing } from "@opentelemetry/sdk-node";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { InMemorySpanExporter, SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
 import { trace } from "@opentelemetry/api";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelemetryInstrumentations } from "../src/index.js";
 
 const READ_SPAN_NAME = "fs readFileSync";
 
-const exporter = new tracing.InMemorySpanExporter();
-const processor = new tracing.SimpleSpanProcessor(exporter);
+const exporter = new InMemorySpanExporter();
+const processor = new SimpleSpanProcessor({ exporter: exporter });
 let sdk: NodeSDK;
 
 interface ParentSpanIds {

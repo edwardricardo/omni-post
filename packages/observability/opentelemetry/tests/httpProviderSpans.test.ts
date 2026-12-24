@@ -19,7 +19,12 @@
 import { createServer, type Server } from "node:http";
 import type { LookupFunction } from "node:net";
 import { createRequire } from "node:module";
-import { NodeSDK, tracing } from "@opentelemetry/sdk-node";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import {
+  InMemorySpanExporter,
+  type ReadableSpan,
+  SimpleSpanProcessor,
+} from "@opentelemetry/sdk-trace";
 import { SpanKind } from "@opentelemetry/api";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelemetryInstrumentations } from "../src/index.js";
@@ -29,8 +34,8 @@ const LOOPBACK = "127.0.0.1";
 const PROVIDER_PATH = "/2/tweets";
 const OTHER_HOST = "internal.example";
 
-const exporter = new tracing.InMemorySpanExporter();
-const processor = new tracing.SimpleSpanProcessor(exporter);
+const exporter = new InMemorySpanExporter();
+const processor = new SimpleSpanProcessor({ exporter: exporter });
 let sdk: NodeSDK;
 let server: Server;
 let port: number;
@@ -65,10 +70,10 @@ const send = async (host: string, path: string = PROVIDER_PATH): Promise<void> =
   await processor.forceFlush();
 };
 
-const clientSpans = (): tracing.ReadableSpan[] =>
+const clientSpans = (): ReadableSpan[] =>
   exporter.getFinishedSpans().filter((span) => span.kind === SpanKind.CLIENT);
 
-const serverSpans = (): tracing.ReadableSpan[] =>
+const serverSpans = (): ReadableSpan[] =>
   exporter.getFinishedSpans().filter((span) => span.kind === SpanKind.SERVER);
 
 beforeAll(async () => {

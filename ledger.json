@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1181,
+      "total": 1184,
       "byShape": {
-        "test": 945,
+        "test": 948,
         "integration-test": 90,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 37,
-        "KEEP": 1040,
-        "ADJUDICATE": 82,
+        "KEEP": 1042,
+        "ADJUDICATE": 83,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1173,
+      "machine": 1176,
       "confirmed": 8,
-      "total": 1181
+      "total": 1184
     },
     "blocks": {
-      "total": 12912,
+      "total": 12925,
       "decorative": 195,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12712
+        "BEHAVIOURAL": 12725
       }
     },
     "deleted": {
@@ -50200,7 +50200,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::returns a connection whose options omit the commandTimeout key entirely",
@@ -50217,22 +50217,29 @@
           "bodyHash": "2d56f0353ce2794628757dbc0cf4f0acb7bcff42bcddda2e2fbde0696b331dea"
         },
         {
-          "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::preserves host, port, db, and password from the parent connection",
+          "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::speaks the parent's protocol and maps replies as the parent does",
           "line": 65,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cb0cf0da13317a0ee71de8bde37de2df54f1a6b5c1c1eadfaa0fa7c9c4592c00"
+        },
+        {
+          "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::preserves host, port, db, and password from the parent connection",
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04feb30a102b552569288076d462363004a3e75f0309b712d63b69dd1475d2b5"
         },
         {
           "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::preserves lazyConnect semantics from the parent (no eager connection)",
-          "line": 85,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35b68300489eca381fe9a844a759e153dbff235cf218c69f8f3d0d1a31986b1f"
         },
         {
           "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::returns a distinct connection instance from the parent",
-          "line": 97,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bbc6db0da5f1a70a18eed489ba82f08559889b01ff85a7a0654e482ea851011b"
@@ -103024,6 +103031,55 @@
       "importers": null
     },
     {
+      "path": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::returns the answer of $title and records its success",
+          "line": 117,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "41049ed1840e9a577c86def4f4542d1f68d5911b745becb88e0156ae27e4d375"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::rethrows the error of $title and records its failure",
+          "line": 142,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7d3875d878c047e3e4b8f9d7ddc69547672ca52206dd3efe28f16f787fef0dac"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::writes one information line when the publication succeeds",
+          "line": 184,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "656e4a59830b17a70409c8d230972db53bd3ab5861c5f7e1e528146522b48350"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::writes one error line that holds the error when the publication fails",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "80c8c0afe73d0cb8b4e7d39df7d78d25c8784e23552ff942e0753821761faa82"
+        }
+      ],
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "customInstrumentation",
+        "module": "packages/observability/opentelemetry/src/customInstrumentation.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -103033,28 +103089,28 @@
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts::emits one request span with the route pattern for one request to a parameterised route",
-          "line": 73,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f23433174d187b66d1489b6bd032a665114e7a0d05db03d82a2ec590c0d90fea"
         },
         {
           "id": "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts::nests one handler span named after the route handler under the request span",
-          "line": 89,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c73d0d3cfbe65299bf19fb7d384205b9758c03b32d7aa23b173935fb7c2da3ba"
         },
         {
           "id": "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts::emits one request span per request, each in its own trace",
-          "line": 102,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0dcb91b78fdfb68b9a795227d9b636cb74fb8c782ddb230d5c2302ae06e22428"
         },
         {
           "id": "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts::emits no span from the deprecated @opentelemetry/instrumentation-fastify",
-          "line": 111,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f49f61004e46b8b1f63d690e33a0883d289a7cbde241e57d0290eb64d3d9472"
@@ -103078,7 +103134,7 @@
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/fsSpans.test.ts::emits exactly one span, child of the active span, for one synchronous file read",
-          "line": 62,
+          "line": 63,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bae4b4e2e434ea5cc26c8d2cb25080bdb2b8f58eb7da0eb3d2b5a5bf0d9936cf"
@@ -103102,56 +103158,56 @@
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::sets the provider attributes on the client span of a request to a provider host",
-          "line": 104,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f7e7dcc3a16e720e18d1635a4eebe6363cd9e49672fd0c1e0d64eaca1b44d44"
         },
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::sets no provider attribute on the client span of a host that only starts with a provider host",
-          "line": 114,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "452a3e52f2069fa9cc44c88d7129a740ae18215f623ca7c2be77677c2cc0803c"
         },
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::sets no provider attribute on the server span of a request whose Host header names a provider host",
-          "line": 124,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "021a71418fee6df043232eb9e43849499d095cd673d6ef4aef709e819994b3e1"
         },
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::starts exactly one client span for an outgoing request to a path other than /health and /metrics",
-          "line": 137,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f3b142b1f290e219768a180a86bad44a9f9bdc7495f8545a4704fab7069445ba"
         },
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::suppresses the client span of an outgoing /health request",
-          "line": 144,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "873ab0c6b86d41bb727941d37428dfbdecd60ddab0d7baebf6f08b50cd6343b6"
         },
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::suppresses the client span of an outgoing /metrics request",
-          "line": 151,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "26beb4d95f6577ee2af8c3e701e991226fc63d923056232bf8a6364ff7dfb2f3"
         },
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::writes REDACTED for every listed name on the client and the server span, and keeps the other parameters",
-          "line": 160,
+          "line": 165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ddd4d75e9dafa9e39eb28f521d7c332471e994b3306cda163c02182cdd56bdb"
         },
         {
           "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::keeps the HTTP instrumentation when OTEL_NODE_DISABLED_INSTRUMENTATIONS names it",
-          "line": 177,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c862576e757f9f905b7e34794dc012a1cae82e24d1f60213605beb8a8436cd8c"
@@ -103283,7 +103339,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 19,
+      "blockCount": 23,
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::replaces the value of every listed name with REDACTED and keeps the name",
@@ -103417,6 +103473,34 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e511cee187c04b6f6135f7a2ba580264f7bbf8d300563fbb2bdf70558121cd6f"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::is redacted inside: %s",
+          "line": 187,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4556d41b36e4cfed7b671a222d96acc4ad3cada4f87803566f29d83ffd759457"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::is replaced whole when it is bytes, which may hold a text",
+          "line": 201,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "26e6adb1297097ab237518cd1ec9e069dab638bc051cb888d258e214a6b97493"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::is replaced below the last depth that is read, however deep it goes",
+          "line": 207,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "37b528d1edbc070c6995f593fd03d8cb1d498b05138b0ea6891f58bc44e98ae2"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::comes back itself: %s",
+          "line": 216,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ad93056bc623327287d6d84402c02e94b0a5e591b68198abec6f70ec4a9939b"
         }
       ],
       "verdict": "KEEP",
@@ -103485,67 +103569,74 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the HTTP server span with code, state and access_token redacted in url.query",
-          "line": 157,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aaf92422679093c264da0d505db5fe563a383ae8cdfeeace3c9918a13f2c6ad4"
         },
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the Fastify request span with code, state and access_token redacted in url.path",
-          "line": 171,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "169af3fcbbcd94816db85a246fb8bf20ce348e1a5ce6e8e2c2efb3c04b10b577"
         },
         {
-          "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the exception event of a Fastify handler error with access_token redacted in its message and stack trace",
-          "line": 191,
+          "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the error of a Fastify handler, on its span and on the request's, with access_token redacted",
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a6c72bccbc0dafab63797170e842989b7b5b15539b18be51808348080d03a4f0"
+          "bodyHash": "14ab76b05cd31ca088c652229c6e1c07ff7db4248ca61604b369ed7b5409c944"
         },
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the HTTP client span with access_token redacted in url.full",
-          "line": 222,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d5a594d34def08a29608eb6bd448fb609d916f706b704aff1454644c0060937"
         },
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the fetch client span with access_token redacted in url.full and url.query",
-          "line": 236,
+          "line": 243,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f6d55bd42698de96cc941964d90222a0139baed06ca490c349cef35aa4c8c0be"
+          "bodyHash": "01aa27d671994d855d57da471f8176ac5fa6aefd2340bc5e9e0900e89ac0f0b5"
         },
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the fetch client span with key redacted, the form of the Gemini connection test",
-          "line": 253,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4181b1c56ef4b90917a35913d2c42faa5958fb3ace9fb83d364cb80bc28ebf26"
+          "bodyHash": "3e86a2beb544260d1ba77f96775894cb5e0a271b23c2034da9805f4cbbaeea27"
         },
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the error spans of a refused request and a refused fetch with access_token redacted",
-          "line": 267,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a04a54c1c94567ac3b674f41bb904aa4a031a7dcd0f0bfa9f3aa1236b34f5326"
         },
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the span with every sensitive value redacted and every other value as it was set",
-          "line": 289,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b7e41104f8b5db3a243c0ea2125be0d5b6695090dbbd06ee2ba206a77e88e01"
         },
         {
+          "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the structured attributes of a span redacted at every depth",
+          "line": 338,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8fec870a01fe22e32a5eb7cbe70043b8bdc68ee3c19cd89d7a5ba19b3b19d432"
+        },
+        {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports an event with its name and its string attributes redacted and its other attributes as set",
-          "line": 331,
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2f51e0853edc9d62a85bc3fd591cb8aedf433d4ceade8adc13ec1cd65a692f0"
@@ -103569,49 +103660,49 @@
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/redactionGuard.test.ts::forwards no span the redaction did not process and reports that once, at error level",
-          "line": 77,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2a7200fea4a2d336c40146db42d1ae8cf9c0be01d96814dd465e9732d995f539"
+          "bodyHash": "ed77f85855f79696d6c614140f91758d30ad0a99ba3ac172e5972cc30ef72277"
         },
         {
           "id": "packages/observability/opentelemetry/tests/redactionGuard.test.ts::reports the drop once for the whole set-up, across exporters and flushes, with no span data",
-          "line": 110,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d7becddbeeaa1121acde9e5fc308e8befbfd84748595315446cc7bba977a767d"
+          "bodyHash": "39ea06fa0b08b07654a6c315a591bb193ea6001c0cdcbb7324e0a2803fc3d803"
         },
         {
           "id": "packages/observability/opentelemetry/tests/redactionGuard.test.ts::never calls the reporter when the SDK calls the hook",
-          "line": 144,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7efc4ccf738cbf3fe710ac83279843a4dff04aef6cf8decda54bd5106394f2bc"
+          "bodyHash": "ce625e1bcbd6b04002342cfca4d9bce1e052529fb993d1843002bfcc7e909e58"
         },
         {
           "id": "packages/observability/opentelemetry/tests/redactionGuard.test.ts::ends and exports a span whose event has no string name, and still redacts its other events",
-          "line": 157,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c6a514d7df80b4c0abf66db3edec59f2f0be0e70f1f1bca5678684e97cf6d195"
+          "bodyHash": "f8fecc825dd20e634fd57b78192861264adf42ae25f812527da1947695cd0fa3"
         },
         {
           "id": "packages/observability/opentelemetry/tests/redactionGuard.test.ts::forwards every span to every exporter, redacted, when the SDK calls the hook",
-          "line": 177,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d66e8ba5645dfc021cd7192ef6966f5f00616130e2bbdde1141c9850353fa9d6"
+          "bodyHash": "086289d590e774b6752eba52614f51bc2bd780e5c0738eecf53bdf65e14ca815"
         },
         {
           "id": "packages/observability/opentelemetry/tests/redactionGuard.test.ts::shuts every exporter down when the tracer provider shuts down",
-          "line": 198,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "aadf3f996bae895d084b48d83ecef3a6375b7b0d7bb4ac4885730ed95ecdc982"
+          "bodyHash": "c111b275ddda44894018ac1738e7144fb0ecf13e4b905e98f96d8133bebef1fe"
         },
         {
           "id": "packages/observability/opentelemetry/tests/redactionGuard.test.ts::passes forceFlush and shutdown through to the exporter it wraps",
-          "line": 209,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23d1031d2a8759cec03d73cf432173b6dfe7235e41220b02d1ee3389bf8fb56f"
@@ -103675,6 +103766,30 @@
       "importers": null
     },
     {
+      "path": "packages/observability/opentelemetry/tests/singleApi.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "packages/observability/opentelemetry/tests/singleApi.test.ts::resolves to one version",
+          "line": 15,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ee507a7577f4156220e6a977311201b6e6dc74b6da77d115e289161fc91fc02"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "packages/observability/opentelemetry/tests/telemetryResource.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -103688,6 +103803,37 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "417403bee3d0bc90ae8edf4c7a683dd6fe7b79ab385b182a52c18e9d47cb442a"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts::sends no metric and no log record to the OTLP endpoint the environment names",
+          "line": 52,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3174cd722a4ed79bc2573c2f27845fcecfd983dbd6cc73cabfc6e2c71846ee2f"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts::opens no port when the environment names the Prometheus exporter",
+          "line": 67,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e6b24bfcb673c7047dba5f1d31d25c74397f71639ac72947c8a2387fd2a8e95d"
         }
       ],
       "verdict": "KEEP",
