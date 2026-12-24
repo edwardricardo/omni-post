@@ -297,7 +297,8 @@ export class InstagramMediaProcessor {
     const optimizeCall = async (): Promise<string> => this.withDownloadedVideo(videoUrl, optimize);
 
     return circuitBreaker.call("reel-optimization", "optimize-reel", optimizeCall, [], {
-      timeout: 180000, // 3 minutes for Reel optimization
+      // The whole download, and what each of the two programs may take over the file.
+      timeout: DOWNLOAD_TIMEOUT_MS + PROBE_TIMEOUT_MS + ENCODE_TIMEOUT_MS,
       maxRetries: 1,
       baseDelay: 3000,
       jitterEnabled: true,
