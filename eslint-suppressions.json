@@ -1155,11 +1155,6 @@
       "count": 1
     }
   },
-  "apps/api/src/security/securityHeaders.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "apps/api/src/security/tenantContext.ts": {
     "errors/no-inline-error": {
       "count": 1

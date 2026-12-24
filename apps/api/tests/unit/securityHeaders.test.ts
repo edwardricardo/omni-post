@@ -85,6 +85,34 @@ function createMockReply(elapsedTime = 42.5): MockReply & FastifyReply {
   return reply as MockReply & FastifyReply;
 }
 
+/**
+ * The hook `register` installs, called with a reply double, so a case can set the time Fastify
+ * measured or a header another plugin left, which a real response does not let it do.
+ */
+async function customHeadersHook(manager: SecurityManager) {
+  const hooks: Array<(request: unknown, reply: unknown, payload: unknown) => Promise<unknown>> = [];
+  const app = {
+    register: async () => undefined,
+    addHook: (_name: string, hook: (typeof hooks)[number]) => hooks.push(hook),
+  };
+  await manager.register(app as unknown as Parameters<SecurityManager["register"]>[0]);
+  const [hook] = hooks;
+  if (!hook) throw new Error("register installed no hook");
+  return (request: FastifyRequest, reply: FastifyReply) => hook(request, reply, "payload");
+}
+
+/** The headers of a real response, sent by an app `manager` is registered on. */
+async function responseHeaders(manager: SecurityManager) {
+  const app = Fastify({ logger: false }).withTypeProvider<ZodTypeProvider>();
+  await manager.register(app);
+  app.get("/", async () => ({ ok: true }));
+  try {
+    return (await app.inject({ method: "GET", url: "/" })).headers;
+  } finally {
+    await app.close();
+  }
+}
+
 // ============================================================================
 // Test Setup
 // ============================================================================
@@ -101,27 +129,26 @@ describe("SecurityManager Tests", () => {
   // ============================================================================
 
   describe("Initialization and Configuration", () => {
-    it("should initialize with default config", () => {
+    it("should initialize with default config", async () => {
       securityManager = new SecurityManager();
-      const config = securityManager.getConfig();
+      const headers = await responseHeaders(securityManager);
 
-      expect(config).toBeTruthy();
-      expect(config.contentSecurityPolicy.enabled).toBe(true);
-      expect(config.hsts.enabled).toBe(true);
-      expect(config.xssProtection).toBe(true);
-      expect(config.noSniff).toBe(true);
-      expect(config.frameOptions).toBe("DENY");
+      expect(headers["content-security-policy"]).toContain("default-src 'self'");
+      expect(headers["strict-transport-security"]).toContain("max-age=");
+      expect(headers["x-xss-protection"]).toBe("0");
+      expect(headers["x-content-type-options"]).toBe("nosniff");
+      expect(headers["x-frame-options"]).toBe("DENY");
     });
 
-    it("should initialize with custom config", () => {
+    it("should initialize with custom config", async () => {
       securityManager = new SecurityManager({
         frameOptions: "SAMEORIGIN",
         xssProtection: false,
       });
+      const headers = await responseHeaders(securityManager);
 
-      const config = securityManager.getConfig();
-      expect(config.frameOptions).toBe("SAMEORIGIN");
-      expect(config.xssProtection).toBe(false);
+      expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+      expect(headers["x-xss-protection"]).toBeUndefined();
     });
   });
 
@@ -130,14 +157,13 @@ describe("SecurityManager Tests", () => {
   // ============================================================================
 
   describe("CSP Header Building", () => {
-    it("should build CSP header with default directives", () => {
+    it("should build CSP header with default directives", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
 
-      // Access private method via middleware
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const csp = reply.getHeader("content-security-policy");
       expect(csp).toBeTruthy();
@@ -145,7 +171,7 @@ describe("SecurityManager Tests", () => {
       expect(csp.includes("default-src")).toBeTruthy();
     });
 
-    it("should build CSP with custom directives", () => {
+    it("should build CSP with custom directives", async () => {
       securityManager = new SecurityManager({
         contentSecurityPolicy: {
           enabled: true,
@@ -160,8 +186,8 @@ describe("SecurityManager Tests", () => {
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const csp = reply.getHeader("content-security-policy") as string;
       expect(csp.includes("default-src 'self'")).toBeTruthy();
@@ -169,7 +195,7 @@ describe("SecurityManager Tests", () => {
       expect(csp.includes("style-src 'self' 'unsafe-inline'")).toBeTruthy();
     });
 
-    it("should handle empty directive arrays", () => {
+    it("should handle empty directive arrays", async () => {
       securityManager = new SecurityManager({
         contentSecurityPolicy: {
           enabled: true,
@@ -182,14 +208,14 @@ describe("SecurityManager Tests", () => {
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const csp = reply.getHeader("content-security-policy") as string;
       expect(csp.includes("upgrade-insecure-requests")).toBeTruthy();
     });
 
-    it("defaults Cache-Control to no-store, which is what the ZAP baseline asks for", () => {
+    it("defaults Cache-Control to no-store, which is what the ZAP baseline asks for", async () => {
       // The baseline scan reports "Storable and Cacheable Content" (10049)
       // against an API that serves authenticated JSON with no cache directive:
       // a shared intermediary may store a response keyed by URL and hand one
@@ -199,13 +225,13 @@ describe("SecurityManager Tests", () => {
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("cache-control")).toBe("no-store");
     });
 
-    it("leaves a Cache-Control the route already chose, instead of overwriting it", () => {
+    it("leaves a Cache-Control the route already chose, instead of overwriting it", async () => {
       // Two route families set their own policy deliberately (notifications,
       // analytics). `reply.header()` overwrites, so the default is guarded by
       // `hasHeader` — without that guard this middleware would trade one defect
@@ -216,13 +242,13 @@ describe("SecurityManager Tests", () => {
       const reply = createMockReply();
       reply.header("Cache-Control", "public, max-age=60");
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("cache-control")).toBe("public, max-age=60");
     });
 
-    it("should disable CSP when configured", () => {
+    it("should disable CSP when configured", async () => {
       securityManager = new SecurityManager({
         contentSecurityPolicy: {
           enabled: false,
@@ -232,8 +258,8 @@ describe("SecurityManager Tests", () => {
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const csp = reply.getHeader("content-security-policy");
       expect(csp).toBe(undefined);
@@ -245,7 +271,7 @@ describe("SecurityManager Tests", () => {
   // ============================================================================
 
   describe("Permissions Policy Header", () => {
-    it("should build Permissions-Policy header", () => {
+    it("should build Permissions-Policy header", async () => {
       securityManager = new SecurityManager({
         permissionsPolicy: {
           geolocation: ["self"],
@@ -257,8 +283,8 @@ describe("SecurityManager Tests", () => {
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const policy = reply.getHeader("permissions-policy") as string;
       expect(policy).toBeTruthy();
@@ -267,7 +293,7 @@ describe("SecurityManager Tests", () => {
       expect(policy.includes("camera=()")).toBeTruthy();
     });
 
-    it("should handle empty allowlist", () => {
+    it("should handle empty allowlist", async () => {
       securityManager = new SecurityManager({
         permissionsPolicy: {
           payment: [],
@@ -277,14 +303,14 @@ describe("SecurityManager Tests", () => {
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const policy = reply.getHeader("permissions-policy") as string;
       expect(policy.includes("payment=()")).toBeTruthy();
     });
 
-    it("should handle multiple sources", () => {
+    it("should handle multiple sources", async () => {
       securityManager = new SecurityManager({
         permissionsPolicy: {
           geolocation: ["self", "https://maps.example.com"],
@@ -294,8 +320,8 @@ describe("SecurityManager Tests", () => {
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const policy = reply.getHeader("permissions-policy") as string;
       expect(policy.includes("geolocation=(self")).toBeTruthy();
@@ -307,94 +333,94 @@ describe("SecurityManager Tests", () => {
   // ============================================================================
 
   describe("Security Headers Application", () => {
-    it("should apply X-Content-Type-Options header", () => {
+    it("should apply X-Content-Type-Options header", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("x-content-type-options")).toBe("nosniff");
     });
 
-    it("should apply X-Download-Options header", () => {
+    it("should apply X-Download-Options header", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("x-download-options")).toBe("noopen");
     });
 
-    it("should apply X-Permitted-Cross-Domain-Policies header", () => {
+    it("should apply X-Permitted-Cross-Domain-Policies header", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("x-permitted-cross-domain-policies")).toBe("none");
     });
 
-    it("should apply Cross-Origin headers", () => {
+    it("should apply Cross-Origin headers", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("cross-origin-embedder-policy")).toBe("require-corp");
       expect(reply.getHeader("cross-origin-opener-policy")).toBe("same-origin");
       expect(reply.getHeader("cross-origin-resource-policy")).toBe("cross-origin");
     });
 
-    it("should remove X-Powered-By header", () => {
+    it("should remove X-Powered-By header", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
       reply.header("X-Powered-By", "Express");
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("x-powered-by")).toBe(undefined);
     });
 
-    it("should remove Server header", () => {
+    it("should remove Server header", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
       reply.header("Server", "nginx/1.0");
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("server")).toBe(undefined);
     });
 
-    it("should add X-API-Version header", () => {
+    it("should add X-API-Version header", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply();
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       expect(reply.getHeader("x-api-version")).toBe("1.0");
     });
 
-    it("should add X-Response-Time header", () => {
+    it("should add X-Response-Time header", async () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
       const reply = createMockReply(12.5);
 
-      const middleware = securityManager.createSecurityMiddleware();
-      middleware(request, reply);
+      const middleware = await customHeadersHook(securityManager);
+      await middleware(request, reply);
 
       const responseTime = reply.getHeader("x-response-time");
       expect(responseTime).toBeTruthy();
@@ -408,194 +434,17 @@ describe("SecurityManager Tests", () => {
   // Test Group 5: Request Validation
   // ============================================================================
 
-  describe("Request Validation", () => {
-    it("should validate normal request successfully", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest();
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(true);
-      expect(validation.violations.length).toBe(0);
-    });
-
-    it("should detect suspicious user agents", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        headers: { "user-agent": "sqlmap/1.0" },
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-      expect(validation.violations.includes("Suspicious user agent detected")).toBeTruthy();
-    });
-
-    it("should detect nmap user agent", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        headers: { "user-agent": "Nmap Scripting Engine" },
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-      expect(validation.violations.includes("Suspicious user agent detected")).toBeTruthy();
-    });
-
-    it("should detect nikto user agent", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        headers: { "user-agent": "Nikto/2.1.5" },
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-    });
-
-    it("should detect directory traversal in URL", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        url: "/api/files/../../../etc/passwd",
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-      expect(validation.violations.includes("Malicious URL pattern detected")).toBeTruthy();
-    });
-
-    it("should detect encoded directory traversal", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        url: "/api/files/%2e%2e/%2e%2e/etc/passwd",
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-      expect(validation.violations.includes("Malicious URL pattern detected")).toBeTruthy();
-    });
-
-    it("should detect XSS attempts in URL", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        url: "/api/search?q=<script>alert('xss')</script>",
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-      expect(validation.violations.includes("Malicious URL pattern detected")).toBeTruthy();
-    });
-
-    it("should detect javascript: protocol", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        url: "/redirect?url=javascript:alert('xss')",
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-    });
-
-    it("should detect data URLs", () => {
-      securityManager = new SecurityManager();
-      const request = createMockRequest({
-        url: "/api/image?src=data:image/png;base64,iVBORw0KG",
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-    });
-
-    it("should detect oversized headers", () => {
-      securityManager = new SecurityManager();
-      const largeHeader = "x".repeat(9000);
-      const request = createMockRequest({
-        headers: {
-          "x-custom-header": largeHeader,
-          "user-agent": "Test",
-        },
-      });
-
-      const validation = securityManager.validateRequest(request);
-
-      expect(validation.isValid).toBe(false);
-      expect(validation.violations.includes("Oversized headers detected")).toBeTruthy();
-    });
-  });
-
-  // ============================================================================
-  // Test Group 6: Security Middleware Integration
-  // ============================================================================
-
-  describe("Security Middleware Integration", () => {
-    it("should allow valid requests through middleware", async () => {
-      securityManager = new SecurityManager();
-      const middleware = securityManager.createSecurityMiddleware();
-
-      const request = createMockRequest();
-      const reply = createMockReply();
-
-      await middleware(request, reply);
-
-      expect(reply.getHeader("x-api-version")).toBe("1.0");
-      expect(reply.sent).toBe(false);
-    });
-
-    it("should block malicious URL patterns", async () => {
-      securityManager = new SecurityManager();
-      const middleware = securityManager.createSecurityMiddleware();
-
-      const request = createMockRequest({
-        url: "/api/../../../etc/passwd",
-      });
-      const reply = createMockReply();
-
-      await middleware(request, reply);
-
-      expect(reply.sent).toBe(true);
-      expect(reply.statusCode).toBe(400);
-      expect(reply.body?.error).toBeTruthy();
-    });
-
-    it("should warn about suspicious user agents", async () => {
-      securityManager = new SecurityManager();
-      const middleware = securityManager.createSecurityMiddleware();
-
-      const request = createMockRequest({
-        headers: { "user-agent": "curl/7.0" },
-      });
-      const reply = createMockReply();
-
-      await middleware(request, reply);
-
-      // Should warn but not block (not a serious violation)
-      expect(reply.sent).toBe(false);
-      expect(reply.getHeader("x-api-version")).toBe("1.0");
-    });
-  });
-
-  // ============================================================================
-  // Test Group 7: HSTS Configuration
-  // ============================================================================
-
   describe("HSTS Configuration", () => {
-    it("should enable HSTS by default", () => {
+    it("should enable HSTS by default", async () => {
       securityManager = new SecurityManager();
-      const config = securityManager.getConfig();
+      const headers = await responseHeaders(securityManager);
 
-      expect(config.hsts.enabled).toBe(true);
-      expect(config.hsts.maxAge).toBe(31536000); // 1 year
-      expect(config.hsts.includeSubDomains).toBe(true);
-      expect(config.hsts.preload).toBe(true);
+      expect(headers["strict-transport-security"]).toBe(
+        "max-age=31536000; includeSubDomains; preload"
+      );
     });
 
-    it("should allow disabling HSTS", () => {
+    it("should allow disabling HSTS", async () => {
       securityManager = new SecurityManager({
         hsts: {
           enabled: false,
@@ -604,12 +453,12 @@ describe("SecurityManager Tests", () => {
           preload: false,
         },
       });
+      const headers = await responseHeaders(securityManager);
 
-      const config = securityManager.getConfig();
-      expect(config.hsts.enabled).toBe(false);
+      expect(headers["strict-transport-security"]).toBeUndefined();
     });
 
-    it("should allow custom HSTS maxAge", () => {
+    it("should allow custom HSTS maxAge", async () => {
       securityManager = new SecurityManager({
         hsts: {
           enabled: true,
@@ -618,9 +467,9 @@ describe("SecurityManager Tests", () => {
           preload: false,
         },
       });
+      const headers = await responseHeaders(securityManager);
 
-      const config = securityManager.getConfig();
-      expect(config.hsts.maxAge).toBe(15552000);
+      expect(headers["strict-transport-security"]).toBe("max-age=15552000; includeSubDomains");
     });
   });
 
@@ -629,29 +478,20 @@ describe("SecurityManager Tests", () => {
   // ============================================================================
 
   describe("Frame Options", () => {
-    it("should default to DENY", () => {
+    it("should default to DENY", async () => {
       securityManager = new SecurityManager();
-      const config = securityManager.getConfig();
+      const headers = await responseHeaders(securityManager);
 
-      expect(config.frameOptions).toBe("DENY");
+      expect(headers["x-frame-options"]).toBe("DENY");
     });
 
-    it("should allow SAMEORIGIN", () => {
+    it("should allow SAMEORIGIN", async () => {
       securityManager = new SecurityManager({
         frameOptions: "SAMEORIGIN",
       });
+      const headers = await responseHeaders(securityManager);
 
-      const config = securityManager.getConfig();
-      expect(config.frameOptions).toBe("SAMEORIGIN");
-    });
-
-    it("should allow ALLOW-FROM", () => {
-      securityManager = new SecurityManager({
-        frameOptions: "ALLOW-FROM",
-      });
-
-      const config = securityManager.getConfig();
-      expect(config.frameOptions).toBe("ALLOW-FROM");
+      expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
     });
   });
 
@@ -660,20 +500,20 @@ describe("SecurityManager Tests", () => {
   // ============================================================================
 
   describe("Referrer Policy", () => {
-    it("should default to strict-origin-when-cross-origin", () => {
+    it("should default to strict-origin-when-cross-origin", async () => {
       securityManager = new SecurityManager();
-      const config = securityManager.getConfig();
+      const headers = await responseHeaders(securityManager);
 
-      expect(config.referrerPolicy).toBe("strict-origin-when-cross-origin");
+      expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
     });
 
-    it("should allow custom referrer policy", () => {
+    it("should allow custom referrer policy", async () => {
       securityManager = new SecurityManager({
         referrerPolicy: "no-referrer",
       });
+      const headers = await responseHeaders(securityManager);
 
-      const config = securityManager.getConfig();
-      expect(config.referrerPolicy).toBe("no-referrer");
+      expect(headers["referrer-policy"]).toBe("no-referrer");
     });
   });
 
