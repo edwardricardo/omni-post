@@ -116,7 +116,6 @@ describe("Public SSO (OIDC) — two-tenant isolation across both param-seam rout
     container.registerInstance(TOKENS.EnableOidcSsoUseCase, inertToken());
     container.registerInstance(TOKENS.DisableOidcSsoUseCase, inertToken());
     container.registerInstance(TOKENS.GetOidcConfigurationQuery, inertToken());
-    container.registerInstance(TOKENS.AuthService, inertToken());
 
     app = Fastify();
     app.decorate("container", container);

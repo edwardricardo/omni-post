@@ -6,7 +6,7 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import type { PrismaClient } from "@infra/prisma";
-import type { AuthenticatedUser } from "../auth/authService.js";
+import type { AuthenticatedUser } from "../auth/authTypes.js";
 import { AccountIdParamsSchema, UpdateAccountBodySchema } from "./analyticsSchemas.js";
 import { AUDIT_ACTOR_TYPE } from "@core/domain/repositories/AuditLogRepository.js";
 
@@ -29,8 +29,11 @@ export class AnalyticsAccountHandler extends BaseRouteHandler {
   }
 
   /**
-   * PUT /admin/accounts/:id
-   * Update account settings
+   * @method updateAccount
+   * @description Updates the settings of a live account: a deleted one is not found, and an
+   *   e-mail another live account holds is refused.
+   * @param request - The request, whose path names the account and whose body the changes
+   * @param reply - The reply that carries the updated account or the refusal
    */
   async updateAccount(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };

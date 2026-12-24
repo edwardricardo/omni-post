@@ -5,16 +5,12 @@
  */
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { AuthService } from "../src/auth/authService.js";
-import { MfaService } from "../src/admin/auth/MfaService.js";
-import { PrismaAdminMfaUserRepository } from "../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js";
-import { PrismaCustomerMfaUserRepository } from "../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js";
 import { RbacService } from "../src/auth/rbacService.js";
 import { Permission } from "@core/domain/auth/Permission.js";
 import { PrismaAdminUserRepository } from "../src/infrastructure/repositories/PrismaAdminUserRepository.js";
 import { PrismaRoleRepository } from "../src/infrastructure/repositories/PrismaRoleRepository.js";
-import { PrismaAdminSessionRepository } from "../src/infrastructure/repositories/PrismaAdminSessionRepository.js";
 import { PrismaAuditLogRepository } from "../src/infrastructure/repositories/PrismaAuditLogRepository.js";
+import { makeAdministratorFixtures } from "./integration/helpers/administratorFixtures.js";
 import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.js";
 
 /**
@@ -25,19 +21,7 @@ const prisma = createSeedPrismaClient();
 
 const adminUserRepo = new PrismaAdminUserRepository(prisma);
 const roleRepo = new PrismaRoleRepository(prisma);
-const sessionRepo = new PrismaAdminSessionRepository(prisma);
-const mfaService = new MfaService(
-  new PrismaAdminMfaUserRepository(prisma),
-  new PrismaCustomerMfaUserRepository(prisma),
-  new PrismaAuditLogRepository(prisma)
-);
-const authService = new AuthService(
-  adminUserRepo,
-  mfaService,
-  roleRepo,
-  sessionRepo,
-  new PrismaAuditLogRepository(prisma)
-);
+const administrators = makeAdministratorFixtures(prisma);
 const rbacService = new RbacService(adminUserRepo, roleRepo, new PrismaAuditLogRepository(prisma));
 
 /**
@@ -64,39 +48,13 @@ describe("RBAC System", () => {
     let supportId: string;
 
     before(async () => {
-      const timestamp = Date.now();
-
-      // Create Super Admin
-      const superAdminResult = await authService.registerAdmin(
-        `rbac-super-${timestamp}@test.com`,
-        "password123",
-        "Super Admin Test",
-        "SUPER_ADMIN"
-      );
-      assert.ok(superAdminResult.ok);
-      superAdminId = superAdminResult.value.id;
+      superAdminId = (await administrators.create("SUPER_ADMIN")).id;
       testUsers.push(superAdminId);
 
-      // Create Admin
-      const adminResult = await authService.registerAdmin(
-        `rbac-admin-${timestamp}@test.com`,
-        "password123",
-        "Admin Test",
-        "ADMIN"
-      );
-      assert.ok(adminResult.ok);
-      adminId = adminResult.value.id;
+      adminId = (await administrators.create("ADMIN")).id;
       testUsers.push(adminId);
 
-      // Create Support
-      const supportResult = await authService.registerAdmin(
-        `rbac-support-${timestamp}@test.com`,
-        "password123",
-        "Support Test",
-        "SUPPORT"
-      );
-      assert.ok(supportResult.ok);
-      supportId = supportResult.value.id;
+      supportId = (await administrators.create("SUPPORT")).id;
       testUsers.push(supportId);
     });
 
@@ -217,14 +175,7 @@ describe("RBAC System", () => {
     // order, so this describe registers its own ADMIN instead of relying on one another describe
     // created, or on rows an earlier suite left behind.
     before(async () => {
-      const adminResult = await authService.registerAdmin(
-        `rbac-role-mgmt-admin-${Date.now()}@test.com`,
-        "password123",
-        "Role Management Admin",
-        "ADMIN"
-      );
-      assert.ok(adminResult.ok);
-      testUsers.push(adminResult.value.id);
+      testUsers.push((await administrators.create("ADMIN")).id);
     });
 
     it("should retrieve all roles", async () => {
@@ -256,39 +207,16 @@ describe("RBAC System", () => {
     let adminId: string;
 
     before(async () => {
-      const timestamp = Date.now();
-
-      const superAdminResult = await authService.registerAdmin(
-        `rbac-update-super-${timestamp}@test.com`,
-        "password123",
-        "Update Super Admin",
-        "SUPER_ADMIN"
-      );
-      assert.ok(superAdminResult.ok);
-      superAdminId = superAdminResult.value.id;
+      superAdminId = (await administrators.create("SUPER_ADMIN")).id;
       testUsers.push(superAdminId);
 
-      const adminResult = await authService.registerAdmin(
-        `rbac-update-admin-${timestamp}@test.com`,
-        "password123",
-        "Update Admin",
-        "ADMIN"
-      );
-      assert.ok(adminResult.ok);
-      adminId = adminResult.value.id;
+      adminId = (await administrators.create("ADMIN")).id;
       testUsers.push(adminId);
     });
 
     it("should update user role successfully", async () => {
       // Create test user
-      const testUserResult = await authService.registerAdmin(
-        `rbac-modify-${Date.now()}@test.com`,
-        "password123",
-        "Modify Test User",
-        "SUPPORT"
-      );
-      assert.ok(testUserResult.ok);
-      const testUserId = testUserResult.value.id;
+      const { id: testUserId } = await administrators.create("SUPPORT");
       testUsers.push(testUserId);
 
       // Update role (Super Admin promoting Support to Admin)
@@ -311,14 +239,7 @@ describe("RBAC System", () => {
 
     it("should reject unauthorized role updates", async () => {
       // Create test user
-      const testUserResult = await authService.registerAdmin(
-        `rbac-invalid-${Date.now()}@test.com`,
-        "password123",
-        "Invalid Test User",
-        "SUPPORT"
-      );
-      assert.ok(testUserResult.ok);
-      const testUserId = testUserResult.value.id;
+      const { id: testUserId } = await administrators.create("SUPPORT");
       testUsers.push(testUserId);
 
       // Admin trying to create Super Admin (should fail)
@@ -415,27 +336,13 @@ describe("RBAC System", () => {
     let superAdminId: string;
 
     before(async () => {
-      const superAdminResult = await authService.registerAdmin(
-        `rbac-audit-super-${Date.now()}@test.com`,
-        "password123",
-        "Audit Super Admin",
-        "SUPER_ADMIN"
-      );
-      assert.ok(superAdminResult.ok);
-      superAdminId = superAdminResult.value.id;
+      superAdminId = (await administrators.create("SUPER_ADMIN")).id;
       testUsers.push(superAdminId);
     });
 
     it("should create audit log for role updates", async () => {
       // Create test user
-      const testUserResult = await authService.registerAdmin(
-        `rbac-audit-test-${Date.now()}@test.com`,
-        "password123",
-        "Audit Test User",
-        "SUPPORT"
-      );
-      assert.ok(testUserResult.ok);
-      const testUserId = testUserResult.value.id;
+      const { id: testUserId } = await administrators.create("SUPPORT");
       testUsers.push(testUserId);
 
       // Update role
@@ -471,14 +378,7 @@ describe("RBAC System", () => {
 
     it("should record complete audit trail information", async () => {
       // Create test user
-      const testUserResult = await authService.registerAdmin(
-        `rbac-audit-complete-${Date.now()}@test.com`,
-        "password123",
-        "Complete Audit Test",
-        "SUPPORT"
-      );
-      assert.ok(testUserResult.ok);
-      const testUserId = testUserResult.value.id;
+      const { id: testUserId } = await administrators.create("SUPPORT");
       testUsers.push(testUserId);
 
       const reason = "Complete audit trail test";
@@ -519,49 +419,19 @@ describe("RBAC System", () => {
     let supportId: string;
 
     before(async () => {
-      const timestamp = Date.now();
-
-      const superAdminResult = await authService.registerAdmin(
-        `rbac-scenario-super-${timestamp}@test.com`,
-        "password123",
-        "Scenario Super Admin",
-        "SUPER_ADMIN"
-      );
-      assert.ok(superAdminResult.ok);
-      superAdminId = superAdminResult.value.id;
+      superAdminId = (await administrators.create("SUPER_ADMIN")).id;
       testUsers.push(superAdminId);
 
-      const adminResult = await authService.registerAdmin(
-        `rbac-scenario-admin-${timestamp}@test.com`,
-        "password123",
-        "Scenario Admin",
-        "ADMIN"
-      );
-      assert.ok(adminResult.ok);
-      adminId = adminResult.value.id;
+      adminId = (await administrators.create("ADMIN")).id;
       testUsers.push(adminId);
 
-      const supportResult = await authService.registerAdmin(
-        `rbac-scenario-support-${timestamp}@test.com`,
-        "password123",
-        "Scenario Support",
-        "SUPPORT"
-      );
-      assert.ok(supportResult.ok);
-      supportId = supportResult.value.id;
+      supportId = (await administrators.create("SUPPORT")).id;
       testUsers.push(supportId);
     });
 
     it("should handle complete role upgrade workflow", async () => {
       // Create new support user
-      const userResult = await authService.registerAdmin(
-        `rbac-workflow-${Date.now()}@test.com`,
-        "password123",
-        "Workflow Test User",
-        "SUPPORT"
-      );
-      assert.ok(userResult.ok);
-      const userId = userResult.value.id;
+      const { id: userId } = await administrators.create("SUPPORT");
       testUsers.push(userId);
 
       // Verify initial permissions

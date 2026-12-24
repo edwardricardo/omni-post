@@ -18,7 +18,7 @@ import {
   ReactivateAdministratorUseCase,
   UpdateAdministratorUseCase,
 } from "@core/auth";
-import type { AdministratorManagement } from "../../admin/adminUserRoutes.js";
+import type { AdministratorManagement } from "../../admin/administratorManagement.js";
 import { NodeCryptoSingleUsePasswordGenerator } from "../adapters/NodeCryptoSingleUsePasswordGenerator.js";
 
 /**

@@ -2,7 +2,7 @@
  * @file InMemoryAdminUserRepository.ts
  * @description In-memory implementation of AdminUserRepositoryPort for unit tests.
  *              Eliminates the need for a real database in tests that depend on
- *              admin user lookups (MfaService, RbacService, AuthService, etc.).
+ *              admin user lookups (MfaService, RbacService, etc.).
  *              Stores the full credential-bearing record internally and strips
  *              credentials on the public reads, mirroring the Prisma adapter.
  * @layer infrastructure
@@ -237,14 +237,12 @@ export class InMemoryAdminUserRepository implements AdminUserRepositoryPort {
       ...existing,
       ...(data.name !== undefined && { name: data.name }),
       ...(data.email !== undefined && { email: data.email }),
-      ...(data.passwordHash !== undefined && { passwordHash: data.passwordHash }),
       ...(roleName !== undefined && { role: roleName }),
       ...(data.isActive !== undefined && { isActive: data.isActive }),
       ...(data.department !== undefined && { department: data.department }),
       ...(data.team !== undefined && { team: data.team }),
       ...(data.avatarUrl !== undefined && { avatarUrl: data.avatarUrl }),
       ...(data.emailVerified !== undefined && { emailVerified: data.emailVerified }),
-      ...(data.lastLoginAt !== undefined && { lastLoginAt: data.lastLoginAt }),
       ...(data.mfaEnabled !== undefined && { mfaEnabled: data.mfaEnabled }),
       ...(data.mfaSecret !== undefined && { mfaSecret: data.mfaSecret }),
       ...(data.passwordResetToken !== undefined && {

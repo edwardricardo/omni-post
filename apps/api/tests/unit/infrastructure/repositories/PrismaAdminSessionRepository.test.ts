@@ -3,7 +3,7 @@
  * @description Unit tests for the Prisma adapter of the AdminSessionRepository
  *              port. The Prisma client is stubbed with vi-mocked adminSession
  *              methods to assert create payload (optional ipAddress/userAgent),
- *              refresh-token rotation, listing filters, and bulk revoke/delete,
+ *              refresh-token rotation, listing filters, and bulk revoke,
  *              that the bulk revoke stores its reason on every session it ends,
  *              and that it writes through the Unit of Work's transaction client
  *              when one is open.
@@ -29,7 +29,6 @@ interface MockPrisma {
     update: ReturnType<typeof vi.fn>;
     findMany: ReturnType<typeof vi.fn>;
     updateMany: ReturnType<typeof vi.fn>;
-    deleteMany: ReturnType<typeof vi.fn>;
   };
 }
 
@@ -40,7 +39,6 @@ function makePrisma(): MockPrisma {
       update: vi.fn().mockResolvedValue({}),
       findMany: vi.fn().mockResolvedValue([]),
       updateMany: vi.fn().mockResolvedValue({ count: 0 }),
-      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
   };
 }
@@ -116,13 +114,6 @@ describe("PrismaAdminSessionRepository", () => {
       data: { isActive: false, revokedAt: expect.any(Date), revokeReason: "PASSWORD_REISSUED" },
     });
     expect(count).toBe(3);
-  });
-
-  it("deleteAllForUser removes the user's sessions and returns the count", async () => {
-    prisma.adminSession.deleteMany.mockResolvedValue({ count: 2 });
-    const count = await repo.deleteAllForUser("u-1");
-    expect(prisma.adminSession.deleteMany).toHaveBeenCalledWith({ where: { userId: "u-1" } });
-    expect(count).toBe(2);
   });
 });
 

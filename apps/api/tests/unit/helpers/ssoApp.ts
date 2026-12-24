@@ -2,15 +2,16 @@
  * @file ssoApp.ts
  * @description The OIDC sign-on plugin running in Fastify under the real environment module and the
  *   real tenant pre-handler, over a container of doubles: the configuration repository answers one
- *   active configuration, and the sign-in finds no member, so a callback that accepts an answer
- *   ends in the provisioning answer.
+ *   active configuration.
  *
  *   The suite that calls it neutralises `process.loadEnvFile` with its own hoisted spy, and
  *   replaces `openid-client` only when it wants a double.
  * @layer infrastructure
  */
+import fastifyCookie from "@fastify/cookie";
 import Fastify, { type FastifyInstance } from "fastify";
 import { vi } from "vitest";
+import type { AdminUserRepositoryPort } from "@core/domain/repositories/AdminUserRepository.js";
 import type {
   OidcConfigurationData,
   OidcConfigurationRepository,
@@ -68,11 +69,15 @@ export async function closeSsoApp(): Promise<void> {
 /**
  * @function makeSsoApp
  * @description Loads the plugin under an environment the schema accepts and registers it.
- * @param configurations - The stored OIDC configuration.
+ * @param configurations - The stored OIDC configuration, and the administrators' credential store
+ *   when a case observes it.
  * @returns The app, ready until `closeSsoApp`, and the OIDC library the plugin loaded.
  */
 export async function makeSsoApp(
-  configurations: { oidc?: OidcConfigurationData } = {}
+  configurations: {
+    oidc?: OidcConfigurationData;
+    administrators?: Pick<AdminUserRepositoryPort, "findCredentialsByEmail">;
+  } = {}
 ): Promise<{ app: FastifyInstance; library: typeof import("openid-client") }> {
   const loaded = await withEnvironment(makeApiEnv(), async () => ({
     oidc: await import("../../../src/auth/oidcRoutes.js"),
@@ -94,12 +99,15 @@ export async function makeSsoApp(
     findByAccountId: vi.fn(async () => configurations.oidc ?? makeOidcConfiguration()),
   };
   container.registerInstance(TOKENS.OidcConfigurationRepository, oidcRepository);
-  container.registerInstance(TOKENS.AuthService, {
-    login: vi.fn(async () => ({ ok: false, error: new Error("no member") })),
-  });
+  const { administrators } = configurations;
+  if (administrators !== undefined) {
+    container.registerInstance(TOKENS.AdminUserRepository, administrators);
+  }
   const app = Fastify({ logger: false });
   running = app;
   app.decorate("container", container);
+  // The API registers the plugin, so a route of this app can set a cookie as it could there.
+  await app.register(fastifyCookie);
   await app.register(loaded.oidc.oidcRoutes);
   await app.ready();
   return { app, library: loaded.library };

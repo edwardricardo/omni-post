@@ -1,10 +1,9 @@
 /**
  * @file mockAuthMiddleware.ts
  * @description Shared mock factories for admin and customer auth middleware.
- *   These factories decode JWT tokens without verifying the signature, allowing
- *   tests that generate tokens via AuthService (JWT_ACCESS_SECRET) to pass through
- *   routes protected by requireAdminAuth (ADMIN_JWT_ACCESS_SECRET) or
- *   requireClientAuth (CUSTOMER_JWT_SECRET).
+ *   These factories decode JWT tokens without verifying the signature or reading the
+ *   state of a session, allowing a test's own token to pass through routes protected
+ *   by requireAdminAuth or requireClientAuth.
  * @layer infrastructure
  */
 

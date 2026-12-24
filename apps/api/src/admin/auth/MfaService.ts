@@ -581,8 +581,7 @@ export class MfaService extends AuditableService implements MfaVerificationPort 
    * Resolve the audit actor + accountId for a subject — the documented
    * last-resort attribution path for any future call site that lacks the
    * already-loaded record. Admin maps straight to `auditActor.admin` —
-   * `AdminUser` is a global table, so the codebase convention (cf.
-   * `authServiceCore.ts`) uses the admin's own id as the audit `accountId`.
+   * `AdminUser` is a global table, so its own id is the audit `accountId`.
    * Customer loads the record to read its real `accountId` and maps to
    * `auditActor.customer` so the row is attributed via `customerUserId`, never
    * `userId`.

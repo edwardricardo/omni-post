@@ -124,7 +124,6 @@ import {
   StorageHealthChecker,
 } from "@monitoring/health-checks";
 import { providerRegistry } from "./providers/providerRegistry.js";
-import { setRedisInstance } from "./auth/redisSessionHelpers.js";
 import { auditRoutes } from "./audit/auditRoutes.js";
 import { mfaRoutes } from "./auth/mfaRoutes.js";
 import { rbacRoutes } from "./auth/rbacRoutes.js";
@@ -298,9 +297,6 @@ async function createApp(): Promise<FastifyInstance> {
 
   // Initialize Redis for advanced rate limiting
   const redis = createApiRedisConnection(createLogger("redis"));
-
-  // Initialize unified authentication service with Redis
-  setRedisInstance(redis);
 
   // Build the Prometheus-backed metrics collector BEFORE the container so it
   // can be registered as a singleton and resolved by infra wiring that emits

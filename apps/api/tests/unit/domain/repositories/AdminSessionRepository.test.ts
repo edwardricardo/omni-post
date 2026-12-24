@@ -3,8 +3,8 @@
  * @description Contract tests for the admin-session port. Exercises an in-memory
  *              reference implementation against the semantics every adapter must
  *              honour: create, refresh-token rotation, per-user listing
- *              (newest-first, active-only filter, limit), bulk revoke with its
- *              stored reason, and bulk delete.
+ *              (newest-first, active-only filter, limit) and bulk revoke with its
+ *              stored reason.
  * @layer infrastructure
  */
 import { describe, it, beforeEach } from "vitest";
@@ -73,14 +73,6 @@ class InMemoryAdminSessionRepository implements AdminSessionRepository {
     }
     return count;
   }
-
-  async deleteAllForUser(userId: string): Promise<number> {
-    const before = this.rows.length;
-    for (let i = this.rows.length - 1; i >= 0; i--) {
-      if (this.rows[i]?.userId === userId) this.rows.splice(i, 1);
-    }
-    return before - this.rows.length;
-  }
 }
 
 const input = (overrides?: Partial<AdminSessionCreateInput>): AdminSessionCreateInput => ({
@@ -144,14 +136,5 @@ describe("AdminSessionRepository contract", () => {
       (await repo.findByUserId("u-1")).map((row) => row.revokeReason),
       ["PASSWORD_REISSUED", "PASSWORD_REISSUED"]
     );
-  });
-
-  it("deleteAllForUser removes the rows and returns the count", async () => {
-    await repo.create(input());
-    await repo.create(input({ userId: "u-2" }));
-    const count = await repo.deleteAllForUser("u-1");
-    assert.strictEqual(count, 1);
-    assert.strictEqual(repo.rows.length, 1);
-    assert.strictEqual(repo.rows[0]?.userId, "u-2");
   });
 });

@@ -50,6 +50,13 @@ function sign(claims: Record<string, unknown>, algorithm: Algorithm = "HS256"): 
   return jwt.sign(claims, secret, { algorithm, issuer, audience });
 }
 
+/** Signs valid claims as an access token that differs from a valid one in what the case names. */
+function signForeign(foreign: { issuer?: string; audience?: string; secret?: string }): string {
+  const { issuer, audience, accessTokenSecret } = adminAuthConfig.jwt;
+  const { secret, ...names } = { secret: accessTokenSecret, issuer, audience, ...foreign };
+  return jwt.sign(makeClaims(), secret, { algorithm: "HS256", ...names });
+}
+
 /** What the guarded route did with one request. */
 interface Observed {
   readonly status: number;
@@ -170,6 +177,12 @@ describe.each(GUARDS)("$name reads the state of the administrator's session", ({
     ["a token signed with HS384", () => sign(makeClaims(), "HS384")],
     ["a token signed with HS512", () => sign(makeClaims(), "HS512")],
     ["an unsigned token", () => sign(makeClaims(), "none")],
+    [
+      "a token signed with another secret",
+      () => signForeign({ secret: "a-signing-secret-this-service-does-not-hold" }),
+    ],
+    ["a token of another issuer", () => signForeign({ issuer: "another-service" })],
+    ["a token for another audience", () => signForeign({ audience: "another-service-clients" })],
     ["a refresh token", () => new TokenService().generateRefreshToken(ADMIN_ID, SESSION_ID, false)],
     [
       "a token of the refresh kind under the access secret",

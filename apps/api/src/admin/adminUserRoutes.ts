@@ -12,12 +12,6 @@ import { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 import type { UseCaseError } from "@core/application/UseCase.js";
-import type {
-  CreateAdministratorUseCase,
-  DeactivateAdministratorUseCase,
-  ReactivateAdministratorUseCase,
-  UpdateAdministratorUseCase,
-} from "@core/auth";
 import { sendProblem } from "../lib/errors/sendProblem.js";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { requireAdminAuth } from "./auth/adminAuthMiddleware.js";
@@ -25,6 +19,7 @@ import { requirePermission } from "../auth/rbacMiddleware.js";
 import { Permission } from "@core/domain/auth/Permission.js";
 import type { AdminAuthService } from "./auth/AdminAuthService.js";
 import type { AdminUserAdminService } from "./AdminUserAdminService.js";
+import type { AdministratorManagement } from "./administratorManagement.js";
 import type { EmailPort } from "@core/domain/repositories/EmailPort.js";
 import type { PlatformCredentialService } from "@core/security/PlatformCredentialService.js";
 import { TOKENS } from "../infrastructure/container/types.js";
@@ -55,14 +50,6 @@ const UpdateAdminUserSchema = z.object({
   team: z.string().max(200).nullable().optional(),
   avatarUrl: z.string().url().max(2048).nullable().optional(),
 });
-
-/** The use cases that write administrators, the options of the route plugin. */
-export interface AdministratorManagement {
-  readonly createAdministrator: Pick<CreateAdministratorUseCase, "execute">;
-  readonly updateAdministrator: Pick<UpdateAdministratorUseCase, "execute">;
-  readonly deactivateAdministrator: Pick<DeactivateAdministratorUseCase, "execute">;
-  readonly reactivateAdministrator: Pick<ReactivateAdministratorUseCase, "execute">;
-}
 
 /** The status and the text a refusal of a use case is answered with, by its code. */
 type RefusalAnswers = Readonly<Record<string, readonly [status: number, message: string]>>;

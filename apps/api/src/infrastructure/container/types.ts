@@ -123,7 +123,6 @@ export const TOKENS = {
   ROICalculatorAdapter: Symbol.for("ROICalculatorAdapter"),
 
   // Services (DI route migration)
-  AuthService: Symbol.for("AuthService"),
   MfaService: Symbol.for("MfaService"),
   RbacService: Symbol.for("RbacService"),
   RoleManagementService: Symbol.for("RoleManagementService"),

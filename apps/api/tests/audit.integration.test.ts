@@ -6,14 +6,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { AuditService, AuditActions, AuditResources } from "../src/audit/auditService.js";
-import { AuthService } from "../src/auth/authService.js";
-import { MfaService } from "../src/admin/auth/MfaService.js";
-import { PrismaAdminMfaUserRepository } from "../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js";
-import { PrismaCustomerMfaUserRepository } from "../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js";
-import { PrismaAdminUserRepository } from "../src/infrastructure/repositories/PrismaAdminUserRepository.js";
-import { PrismaRoleRepository } from "../src/infrastructure/repositories/PrismaRoleRepository.js";
-import { PrismaAdminSessionRepository } from "../src/infrastructure/repositories/PrismaAdminSessionRepository.js";
-import { PrismaAuditLogRepository } from "../src/infrastructure/repositories/PrismaAuditLogRepository.js";
 import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.js";
 
 /**
@@ -23,41 +15,13 @@ import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.j
 const prisma = createSeedPrismaClient();
 
 const auditService = new AuditService(prisma);
-const adminUserRepo = new PrismaAdminUserRepository(prisma);
-const roleRepo = new PrismaRoleRepository(prisma);
-const sessionRepo = new PrismaAdminSessionRepository(prisma);
-const mfaService = new MfaService(
-  new PrismaAdminMfaUserRepository(prisma),
-  new PrismaCustomerMfaUserRepository(prisma),
-  new PrismaAuditLogRepository(prisma)
-);
-const authService = new AuthService(
-  adminUserRepo,
-  mfaService,
-  roleRepo,
-  sessionRepo,
-  new PrismaAuditLogRepository(prisma)
-);
 
 describe("Audit System", () => {
-  let testUserId: string;
   const testAuditLogIds: string[] = [];
-  const testUserEmails: string[] = [];
 
   after(async () => {
     // Cleanup test data
     try {
-      // Delete test users
-      if (testUserEmails.length > 0) {
-        await prisma.adminUser.deleteMany({
-          where: {
-            email: {
-              in: testUserEmails,
-            },
-          },
-        });
-      }
-
       // Clean up test audit logs
       if (testAuditLogIds.length > 0) {
         await prisma.auditLog.deleteMany({
@@ -110,47 +74,6 @@ describe("Audit System", () => {
       assert.strictEqual(logResult.value.resource, "System", "Resource should match");
 
       testAuditLogIds.push(logResult.value.id);
-    });
-  });
-
-  describe("Audit with Authentication", () => {
-    it("should create audit logs during user registration and login", async () => {
-      const email = `audit-test-${Date.now()}@example.com`;
-      testUserEmails.push(email);
-
-      // Register a test user (this should create audit logs)
-      const registerResult = await authService.registerAdmin(
-        email,
-        "password123",
-        "Audit Test User",
-        "ADMIN"
-      );
-
-      assert.ok(
-        registerResult.ok,
-        `Failed to register user: ${registerResult.ok ? "" : registerResult.error}`
-      );
-      if (!registerResult.ok) return;
-      testUserId = registerResult.value.id;
-
-      // Login the user (this should create more audit logs)
-      const loginResult = await authService.login(
-        { email, password: "password123" },
-        "127.0.0.1",
-        "Test-Browser"
-      );
-
-      assert.ok(loginResult.ok, `Failed to login: ${loginResult.ok ? "" : loginResult.error}`);
-
-      // Get user's audit logs
-      const userLogsResult = await auditService.getLogs({ userId: testUserId, limit: 10 });
-
-      assert.ok(
-        userLogsResult.ok,
-        `Failed to get user logs: ${userLogsResult.ok ? "" : userLogsResult.error}`
-      );
-      if (!userLogsResult.ok) return;
-      assert.ok(userLogsResult.value.length > 0, "Should have at least one audit log for user");
     });
   });
 

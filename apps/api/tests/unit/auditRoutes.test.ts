@@ -50,26 +50,16 @@ const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
 const { auditRoutes } = await import("../../src/audit/auditRoutes.js");
 const { AuditService } = await import("../../src/audit/auditService.js");
-const { setRedisInstance } = await import("../../src/auth/authService.js");
 
 // AuditService is resolved from the container by the routes; this direct instance
 // (same mock prisma store) is used by the test to seed audit rows.
 const auditService = new AuditService(mockPrisma.prisma as never);
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
-const { TOKENS } = await import("../../src/infrastructure/container/types.js");
-
-type AuthServiceType = Awaited<
-  ReturnType<typeof import("../../src/auth/authService.js")>
->["AuthService"];
+const { createTestAdminUser } = await import("./admin/adminTestHelper.js");
 
 // ---------------------------------------------------------------------------
 // Setup
 // ---------------------------------------------------------------------------
-
-setRedisInstance(null as unknown as import("ioredis").default);
-
-// Populated by createTestApp()
-let containerAuthService: InstanceType<AuthServiceType>;
 
 async function createTestApp() {
   const app = Fastify({ logger: false });
@@ -78,7 +68,6 @@ async function createTestApp() {
   app.setSerializerCompiler(serializerCompiler);
 
   const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
-  containerAuthService = container.resolve(TOKENS.AuthService) as InstanceType<AuthServiceType>;
 
   app.decorate("container", container);
 
@@ -109,43 +98,22 @@ describe("auditRoutes Unit Tests", () => {
 
     app = await createTestApp();
 
-    // Create admin user
-    const adminResult = await containerAuthService.registerAdmin(
-      adminEmail,
-      testPassword,
-      "Admin User",
-      "ADMIN"
-    );
-    if (adminResult.ok) {
-      adminUserId = adminResult.value.id;
-    }
+    const admin = await createTestAdminUser({
+      email: adminEmail,
+      name: "Admin User",
+      password: testPassword,
+      role: "ADMIN",
+    });
+    adminUserId = admin.user.id;
+    adminToken = admin.token;
 
-    // Create super admin user
-    await containerAuthService.registerAdmin(
-      superAdminEmail,
-      testPassword,
-      "Super Admin User",
-      "SUPER_ADMIN"
-    );
-
-    // Login to get tokens
-    const adminLogin = await containerAuthService.login(
-      { email: adminEmail, password: testPassword },
-      "127.0.0.1",
-      "test-agent"
-    );
-    if (adminLogin.ok && "tokens" in adminLogin.value) {
-      adminToken = adminLogin.value.tokens.accessToken;
-    }
-
-    const superAdminLogin = await containerAuthService.login(
-      { email: superAdminEmail, password: testPassword },
-      "127.0.0.1",
-      "test-agent"
-    );
-    if (superAdminLogin.ok && "tokens" in superAdminLogin.value) {
-      superAdminToken = superAdminLogin.value.tokens.accessToken;
-    }
+    const superAdmin = await createTestAdminUser({
+      email: superAdminEmail,
+      name: "Super Admin User",
+      password: testPassword,
+      role: "SUPER_ADMIN",
+    });
+    superAdminToken = superAdmin.token;
 
     // Create test audit logs
     await auditService.log({

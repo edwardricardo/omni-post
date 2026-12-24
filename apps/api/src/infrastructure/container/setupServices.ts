@@ -7,13 +7,11 @@ import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
 import { registerRedisConnections } from "./registerRedisConnections.js";
 import type { AdminUserRepositoryPort } from "@core/domain/repositories/AdminUserRepository.js";
-import type { AdminSessionRepository } from "@core/domain/repositories/AdminSessionRepository.js";
 import type { RoleRepository } from "@core/domain/repositories/RoleRepository.js";
 import type { AuditLogRepository } from "@core/domain/repositories/AuditLogRepository.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { ThreadReadRepositoryPort } from "@core/domain/repositories/ThreadReadRepository.js";
-import { AuthService } from "../../auth/authService.js";
 import { MfaService } from "../../admin/auth/MfaService.js";
 import { PrismaAdminMfaUserRepository } from "../adapters/PrismaAdminMfaUserRepository.js";
 import { PrismaCustomerMfaUserRepository } from "../adapters/PrismaCustomerMfaUserRepository.js";
@@ -168,11 +166,8 @@ export function setupServices(container: Container): void {
     true
   );
 
-  // Unified, port-based MFA service — the single MFA capability for both admin
-  // and customer subjects. SMELL-37 is closed: the legacy `auth/mfaService.ts`
-  // factory is gone and there is exactly ONE registration under
-  // TOKENS.MfaService, so every consumer (AuthService, AdminAuthService,
-  // mfaRoutes) resolves the same instance.
+  // The one MFA service of administrators and Members: AdminAuthService and mfaRoutes
+  // resolve the same instance.
   container.register<MfaService>(
     TOKENS.MfaService,
     () =>
@@ -182,18 +177,6 @@ export function setupServices(container: Container): void {
         container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository),
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork),
         container.resolve<ApiMetrics>(TOKENS.ApiMetrics)
-      ),
-    true
-  );
-  container.register<AuthService>(
-    TOKENS.AuthService,
-    () =>
-      new AuthService(
-        container.resolve<AdminUserRepositoryPort>(TOKENS.AdminUserRepository),
-        container.resolve<MfaService>(TOKENS.MfaService),
-        container.resolve<RoleRepository>(TOKENS.RoleRepository),
-        container.resolve<AdminSessionRepository>(TOKENS.AdminSessionRepository),
-        container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository)
       ),
     true
   );

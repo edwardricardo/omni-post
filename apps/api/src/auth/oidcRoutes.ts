@@ -4,7 +4,8 @@
  *
  *   Public (OIDC flow):
  *     GET  /auth/oidc/:accountId/login    -> Generate authorization URL with PKCE, redirect
- *     GET  /auth/oidc/:accountId/callback -> Exchange code for tokens, fetch UserInfo, create session
+ *     GET  /auth/oidc/:accountId/callback -> Exchange code for tokens, fetch UserInfo, answer the
+ *                                            profile as needing provisioning; no session is opened
  *
  *   Admin (authenticated):
  *     GET  /api/oidc/config   -> GetOidcConfigurationQuery
@@ -32,7 +33,6 @@ import type {
   OidcConfigurationData,
   OidcConfigurationRepository,
 } from "@core/domain/repositories/OidcConfigurationRepository.js";
-import type { AuthService } from "./authService.js";
 import { env } from "../config/env.js";
 
 // ============================================================================
@@ -262,7 +262,6 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
   const oidcRepo = app.container!.resolve<OidcConfigurationRepository>(
     TOKENS.OidcConfigurationRepository
   );
-  const authService = app.container!.resolve<AuthService>(TOKENS.AuthService);
 
   const adminHandler = new OidcAdminHandler(
     configureUseCase,
@@ -441,49 +440,15 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
           return reply.code(401).send({ error: "No email found in OIDC UserInfo" });
         }
 
-        // Find or create user session via AuthService
-        const loginResult = await authService.login(
-          { email, password: "__oidc_sso__" },
-          request.ip,
-          request.headers["user-agent"]
-        );
-
-        // If login fails, the user may need to be provisioned
-        if (!loginResult.ok) {
-          const firstName = (userInfo as Record<string, unknown>).given_name as string | undefined;
-          const lastName = (userInfo as Record<string, unknown>).family_name as string | undefined;
-          return reply.code(200).send({
-            ssoAuthenticated: true,
-            email,
-            sub: userInfo.sub,
-            ...(firstName ? { firstName } : {}),
-            ...(lastName ? { lastName } : {}),
-            requiresProvisioning: true,
-          });
-        }
-
-        const loginData = loginResult.value;
-        if ("mfaRequired" in loginData) {
-          return reply.code(200).send({
-            ssoAuthenticated: true,
-            mfaRequired: true,
-            userId: loginData.userId,
-          });
-        }
-
-        reply.setCookie("refreshToken", loginData.tokens.refreshToken, {
-          httpOnly: true,
-          secure: env.NODE_ENV === "production",
-          sameSite: "strict",
-          maxAge: 7 * 24 * 60 * 60 * 1000,
-          path: "/auth",
-        });
-
+        const firstName = (userInfo as Record<string, unknown>).given_name as string | undefined;
+        const lastName = (userInfo as Record<string, unknown>).family_name as string | undefined;
         return reply.code(200).send({
           ssoAuthenticated: true,
-          user: loginData.user,
-          accessToken: loginData.tokens.accessToken,
-          expiresAt: loginData.tokens.expiresAt,
+          email,
+          sub: userInfo.sub,
+          ...(firstName ? { firstName } : {}),
+          ...(lastName ? { lastName } : {}),
+          requiresProvisioning: true,
         });
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : "OIDC authentication failed";

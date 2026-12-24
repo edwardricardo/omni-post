@@ -124,12 +124,4 @@ export interface AdminSessionRepository {
    * @returns Count of sessions revoked
    */
   revokeAllForUser(userId: string, reason: AdminSessionRevokeReason): Promise<number>;
-
-  /**
-   * Permanently delete every session belonging to a user.
-   *
-   * @param userId - Owning AdminUser id
-   * @returns Count of sessions deleted
-   */
-  deleteAllForUser(userId: string): Promise<number>;
 }

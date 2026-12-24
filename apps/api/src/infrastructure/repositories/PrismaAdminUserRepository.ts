@@ -121,8 +121,7 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
   /**
    * @method findCredentialsByEmail
    * @description Find an admin user by email including credential material.
-   *   Email is reduced to its canonical identity form before the query. For the
-   *   login flow only.
+   *   Email is reduced to its canonical identity form before the query.
    * @param email - Email address to look up
    * @returns Ok(user with credentials) when found, Err("NOT_FOUND") otherwise
    */
@@ -208,11 +207,9 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
     const updateData: Prisma.AdminUserUncheckedUpdateInput = {
       ...(data.name !== undefined && { name: data.name }),
       ...(data.email !== undefined && { email: normalizeEmail(data.email) }),
-      ...(data.passwordHash !== undefined && { passwordHash: data.passwordHash }),
       ...(data.roleId !== undefined && { roleId: data.roleId }),
       ...(data.isActive !== undefined && { isActive: data.isActive }),
       ...(data.emailVerified !== undefined && { emailVerified: data.emailVerified }),
-      ...(data.lastLoginAt !== undefined && { lastLoginAt: data.lastLoginAt }),
       ...(data.mfaEnabled !== undefined && { mfaEnabled: data.mfaEnabled }),
       ...(data.mfaSecret !== undefined && { mfaSecret: data.mfaSecret }),
       ...(data.passwordResetToken !== undefined && {
