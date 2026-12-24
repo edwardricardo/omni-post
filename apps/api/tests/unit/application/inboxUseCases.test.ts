@@ -5,6 +5,7 @@
  * @layer infrastructure
  */
 
+import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
@@ -618,6 +619,7 @@ describe("MarkMessageReadUseCase", () => {
 describe("AssignMessageUseCase", () => {
   let msgRepo: ReturnType<typeof makeMsgRepo>;
   let dispatcher: ReturnType<typeof makeEventDispatcher>;
+  const memberRepo = { findById: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -625,26 +627,43 @@ describe("AssignMessageUseCase", () => {
     dispatcher = makeEventDispatcher();
   });
 
-  it("assigns message to team member", async () => {
-    let uc: any;
-    try {
-      const mod = await import("@core/inbox/AssignMessageUseCase.js");
-      uc = new mod.AssignMessageUseCase(msgRepo as any, dispatcher as any);
-    } catch {
-      // If module doesn't match expected constructor, skip
-      return;
-    }
-
-    const aggregate = createTestAggregate();
+  async function assign(aggregate: ReturnType<typeof createTestAggregate>) {
+    const { AssignMessageUseCase } = await import("@core/inbox/AssignMessageUseCase.js");
     msgRepo.findById.mockResolvedValueOnce({ ok: true, value: aggregate });
+    return new AssignMessageUseCase(
+      msgRepo as any,
+      dispatcher as any,
+      memberRepo as unknown as CustomerUserRepository
+    ).execute({ messageId: aggregate.id.value, assigneeId: "team-member-1" });
+  }
 
-    const r = await uc.execute({
-      messageId: aggregate.id.value,
-      assigneeId: "team-member-1",
+  it("assigns the message when the assignee is a Member of its Organization", async () => {
+    const aggregate = createTestAggregate();
+    memberRepo.findById.mockResolvedValueOnce({
+      ok: true,
+      value: { accountId: aggregate.accountId.value },
     });
+
+    const r = await assign(aggregate);
 
     assert.ok(r.ok);
     assert.equal(aggregate.assigneeId, "team-member-1");
-    assert.equal(aggregate.isAssigned, true);
+    expect(memberRepo.findById).toHaveBeenCalledWith("team-member-1");
+    expect(msgRepo.save).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["a Member of another Organization", { ok: true, value: { accountId: "another-account" } }],
+    ["nobody", { ok: false, error: new Error("no such Member") }],
+  ])("answers NOT_FOUND and saves nothing when the assignee is %s", async (_who, found) => {
+    const aggregate = createTestAggregate();
+    memberRepo.findById.mockResolvedValueOnce(found);
+
+    const r = await assign(aggregate);
+
+    assert.ok(!r.ok);
+    assert.equal(r.error.code, "NOT_FOUND");
+    assert.equal(aggregate.isAssigned, false);
+    expect(msgRepo.save).not.toHaveBeenCalled();
   });
 });

@@ -7,6 +7,8 @@
 import { type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import type { ConversationNoteRepository } from "@core/domain/repositories/ConversationNoteRepository.js";
+import type { SocialConversationRepository } from "@core/domain/repositories/SocialConversationRepository.js";
+import { requireOwnConversation } from "./requireOwnConversation.js";
 import { ConversationNote } from "@core/domain/entities/ConversationNote.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import type { MentionTrackingPort } from "@ports/core";
@@ -41,14 +43,16 @@ export class AddConversationNoteUseCase implements UseCase<
 > {
   constructor(
     private readonly noteRepo: ConversationNoteRepository,
+    private readonly conversationRepo: SocialConversationRepository,
     private readonly unitOfWork?: UnitOfWork,
     private readonly mentionNotifier?: MentionTrackingPort
   ) {}
 
   /**
    * @method execute
-   * @description Creates and persists a new conversation note.
-   * @param input - Contains conversationId, authorId, and body
+   * @description Creates and persists a new note on a conversation of the author's account;
+   *   `NOT_FOUND` when the account has no such conversation.
+   * @param input - Contains conversationId, authorId, accountId, and body
    * @returns Result containing the note ID on success, UseCaseError on failure
    */
   async execute(
@@ -64,6 +68,13 @@ export class AddConversationNoteUseCase implements UseCase<
     if (!createResult.ok) {
       return err(new UseCaseError(createResult.error.message, USE_CASE_ERRORS.VALIDATION_FAILED));
     }
+
+    const own = await requireOwnConversation(
+      this.conversationRepo,
+      input.conversationId,
+      input.accountId
+    );
+    if (!own.ok) return own;
 
     const note = createResult.value;
 

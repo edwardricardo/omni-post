@@ -25,7 +25,7 @@ describe("InviteMemberModal", () => {
     vi.clearAllMocks();
   });
 
-  it("sends the invitation without naming an inviter", async () => {
+  it("sends the invitation without naming an inviter or an Organization", async () => {
     let sentBody: unknown;
     server.use(
       http.post("/api/backend/team/invite", async ({ request }) => {
@@ -36,7 +36,7 @@ describe("InviteMemberModal", () => {
     const { container } = render(
       <QueryClientProvider client={new QueryClient()}>
         <IntlTestProvider>
-          <InviteMemberModal accountId="account-1" open onClose={onClose} />
+          <InviteMemberModal open onClose={onClose} />
         </IntlTestProvider>
       </QueryClientProvider>
     );
@@ -49,7 +49,6 @@ describe("InviteMemberModal", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(sentBody).toEqual({
-      accountId: "account-1",
       email: "ada@example.com",
       name: "Ada",
       role: "MEMBER",

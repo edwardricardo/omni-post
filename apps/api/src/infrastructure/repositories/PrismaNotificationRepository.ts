@@ -105,6 +105,17 @@ export class PrismaNotificationRepository
   }
 
   /**
+   * @method findById
+   * @description Retrieves a notification by ID, whoever its recipient is.
+   * @param id - The notification ID string
+   * @returns Result with the notification on success, EntityNotFoundError if not found
+   */
+  async findById(id: string): Promise<Result<NotificationEntity, EntityNotFoundError>> {
+    const row = await this.prisma.notification.findUnique({ where: { id } });
+    return row === null ? err(new EntityNotFoundError("Notification", id)) : ok(this.toDomain(row));
+  }
+
+  /**
    * @method save
    * @description Persists a notification (create or update via upsert).
    * @param notification - The NotificationEntity to save
@@ -152,12 +163,10 @@ export class PrismaNotificationRepository
    */
   async markAsRead(id: string): Promise<Result<void, EntityNotFoundError>> {
     try {
-      const existing = await this.prisma.notification.findUnique({
-        where: { id },
-      });
+      const existing = await this.findById(id);
 
-      if (!existing) {
-        return err(new EntityNotFoundError("Notification", id));
+      if (!existing.ok) {
+        return err(existing.error);
       }
 
       await this.prisma.notification.update({

@@ -8,13 +8,15 @@
 import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
-import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { requireClientAuth, type CustomerRequestUser } from "../auth/customerAuthMiddleware.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import type { SubmitForReviewUseCase } from "@core/approvals/SubmitForReviewUseCase.js";
 import type { ApprovePostUseCase } from "@core/approvals/ApprovePostUseCase.js";
 import type { RejectPostUseCase } from "@core/approvals/RejectPostUseCase.js";
 import type { GetApprovalHistoryQuery } from "@core/approvals/GetApprovalHistoryQuery.js";
 import type { GetPendingApprovalsQuery } from "@core/approvals/GetPendingApprovalsQuery.js";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 
 // --- Zod Schemas ---
 
@@ -27,30 +29,20 @@ const ApprovalIdParamsSchema = z.object({
 });
 
 const SubmitForReviewBodySchema = z.object({
-  submitterId: z.string().uuid(),
-  accountId: z.string().min(1).optional(),
   comment: z.string().max(2000).optional(),
   workflowId: z.string().min(1).optional(),
 });
 
-const ApproveBodySchema = z.object({
-  reviewerId: z.string().uuid(),
+const ReviewBodySchema = z.object({
   comment: z.string().max(2000).optional(),
-});
-
-const RejectBodySchema = z.object({
-  reviewerId: z.string().uuid(),
-  comment: z.string().max(2000).optional(),
-});
-
-const PendingQuerySchema = z.object({
-  reviewerId: z.string().uuid(),
 });
 
 /**
  * @class ApprovalRouteHandler
  * @description Route handler for content approval workflow endpoints.
- *   All operations delegate to application-layer use cases.
+ *   All operations delegate to application-layer use cases. The Member who submits or reviews,
+ *   and the Organization it acts for, are the principal of the access token, never a value of
+ *   the request.
  */
 class ApprovalRouteHandler extends BaseRouteHandler {
   protected routeName = "approvals";
@@ -67,7 +59,12 @@ class ApprovalRouteHandler extends BaseRouteHandler {
 
   /**
    * @method submitForReview
-   * @description POST /posts/:postId/submit-for-review -- Submits a post for content review
+   * @description POST /posts/:postId/submit-for-review -- Submits a post for content review in the
+   *   name of the signed-in Member. With no workflow named, the default one of the Member's
+   *   Organization applies
+   * @param request - The request, whose params name the post and whose body carries the optional
+   *   comment and workflow
+   * @param reply - The reply the new request's id is sent on, with 201
    */
   async submitForReview(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -88,13 +85,16 @@ class ApprovalRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
+    const principal = this.principal(ctx);
+    if (principal === null) return;
+
     const { postId } = paramsValidation.value.params;
     const body = bodyValidation.value.body;
 
     const result = await this.submitUseCase.execute({
       postId,
-      submitterId: body.submitterId,
-      ...(body.accountId !== undefined && { accountId: body.accountId }),
+      submitterId: principal.id,
+      accountId: principal.accountId,
       ...(body.comment !== undefined && { comment: body.comment }),
       ...(body.workflowId !== undefined && { workflowId: body.workflowId }),
     });
@@ -114,7 +114,11 @@ class ApprovalRouteHandler extends BaseRouteHandler {
 
   /**
    * @method approve
-   * @description POST /approvals/:id/approve -- Approves an approval request
+   * @description POST /approvals/:id/approve -- Approves an approval request in the name of the
+   *   signed-in Member
+   * @param request - The request, whose params name the approval request and whose body carries
+   *   the optional comment
+   * @param reply - The reply the outcome is sent on
    */
   async approve(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -128,19 +132,23 @@ class ApprovalRouteHandler extends BaseRouteHandler {
     }
 
     const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof ApproveBodySchema>;
-    }>(ctx, { body: ApproveBodySchema });
+      body: z.infer<typeof ReviewBodySchema>;
+    }>(ctx, { body: ReviewBodySchema });
 
     if (!bodyValidation.ok) {
       return this.sendError(ctx, 400, "Invalid request body");
     }
+
+    const principal = this.principal(ctx);
+    if (principal === null) return;
 
     const { id } = paramsValidation.value.params;
     const body = bodyValidation.value.body;
 
     const result = await this.approveUseCase.execute({
       requestId: id,
-      reviewerId: body.reviewerId,
+      accountId: principal.accountId,
+      reviewerId: principal.id,
       ...(body.comment !== undefined && { comment: body.comment }),
     });
 
@@ -158,7 +166,11 @@ class ApprovalRouteHandler extends BaseRouteHandler {
 
   /**
    * @method reject
-   * @description POST /approvals/:id/reject -- Rejects an approval request
+   * @description POST /approvals/:id/reject -- Rejects an approval request in the name of the
+   *   signed-in Member
+   * @param request - The request, whose params name the approval request and whose body carries
+   *   the optional comment
+   * @param reply - The reply the outcome is sent on
    */
   async reject(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -172,19 +184,23 @@ class ApprovalRouteHandler extends BaseRouteHandler {
     }
 
     const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof RejectBodySchema>;
-    }>(ctx, { body: RejectBodySchema });
+      body: z.infer<typeof ReviewBodySchema>;
+    }>(ctx, { body: ReviewBodySchema });
 
     if (!bodyValidation.ok) {
       return this.sendError(ctx, 400, "Invalid request body");
     }
+
+    const principal = this.principal(ctx);
+    if (principal === null) return;
 
     const { id } = paramsValidation.value.params;
     const body = bodyValidation.value.body;
 
     const result = await this.rejectUseCase.execute({
       requestId: id,
-      reviewerId: body.reviewerId,
+      accountId: principal.accountId,
+      reviewerId: principal.id,
       ...(body.comment !== undefined && { comment: body.comment }),
     });
 
@@ -202,7 +218,10 @@ class ApprovalRouteHandler extends BaseRouteHandler {
 
   /**
    * @method getHistory
-   * @description GET /posts/:postId/approvals -- Returns approval history for a post
+   * @description GET /posts/:postId/approvals -- Returns approval history for a post of the
+   *   signed-in Member's Organization; any other post has an empty one
+   * @param request - The request, whose params name the post
+   * @param reply - The reply the approval requests are sent on
    */
   async getHistory(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -215,8 +234,12 @@ class ApprovalRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid post ID");
     }
 
+    const principal = this.principal(ctx);
+    if (principal === null) return;
+
     const result = await this.historyQuery.execute({
       postId: validation.value.params.postId,
+      accountId: principal.accountId,
     });
 
     if (!result.ok) {
@@ -228,21 +251,20 @@ class ApprovalRouteHandler extends BaseRouteHandler {
 
   /**
    * @method getPending
-   * @description GET /approvals/pending -- Returns pending approvals for a reviewer
+   * @description GET /approvals/pending -- Returns the requests of the signed-in Member's
+   *   Organization that wait for its review
+   * @param request - The request; its principal is the reviewer
+   * @param reply - The reply the approval requests are sent on
    */
   async getPending(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const validation = await this.validateRequest<{
-      query: z.infer<typeof PendingQuerySchema>;
-    }>(ctx, { query: PendingQuerySchema });
-
-    if (!validation.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters (reviewerId required)");
-    }
+    const principal = this.principal(ctx);
+    if (principal === null) return;
 
     const result = await this.pendingQuery.execute({
-      reviewerId: validation.value.query.reviewerId,
+      reviewerId: principal.id,
+      accountId: principal.accountId,
     });
 
     if (!result.ok) {
@@ -251,10 +273,21 @@ class ApprovalRouteHandler extends BaseRouteHandler {
 
     this.sendSuccess(ctx, { approvals: result.value });
   }
+
+  /** The signed-in Member, or null once the 401 of a request with no principal is sent. */
+  private principal({ request, reply }: RouteContext): CustomerRequestUser | null {
+    if (request.customerUser === undefined) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+      return null;
+    }
+    return request.customerUser;
+  }
 }
 
 /**
- * Fastify plugin that registers content approval workflow routes
+ * @description Registers the content approval routes, each behind customer authentication, with
+ *   the use cases resolved from the container.
+ * @param app - The instance the routes are registered on
  */
 export const approvalRoutes: FastifyPluginAsync = async (app) => {
   const submitUseCase = app.container.resolve<SubmitForReviewUseCase>(

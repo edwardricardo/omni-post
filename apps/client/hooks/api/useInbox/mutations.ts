@@ -45,13 +45,7 @@ export function useSendReply(conversationId: string) {
 export function useResolveConversation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      conversationId,
-      resolvedById,
-    }: {
-      conversationId: string;
-      resolvedById: string;
-    }) => resolveConversation(conversationId, resolvedById),
+    mutationFn: (conversationId: string) => resolveConversation(conversationId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["inbox"] });
     },

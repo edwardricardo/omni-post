@@ -54,20 +54,27 @@ interface PrismaApprovalReviewRow {
  * @class PrismaApprovalRequestRepository
  * @description Adapter for ApprovalRequestRepository using Prisma.
  *   Converts between Prisma database records and ApprovalRequestAggregate domain objects.
+ *   The table has no account column and the tenant guard does not cover it, so every read holds
+ *   the Organization through the post's.
  */
 export class PrismaApprovalRequestRepository implements ApprovalRequestRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
    * @method findById
-   * @description Finds an approval request by its unique identifier, including reviews.
+   * @description Finds an approval request of an Organization by its unique identifier, including
+   *   reviews.
    * @param id - The approval request ID string
+   * @param accountId - The Organization the request's post must belong to
    * @returns Result containing the aggregate on success, EntityNotFoundError if missing
    */
-  async findById(id: string): Promise<Result<ApprovalRequestAggregate, EntityNotFoundError>> {
+  async findById(
+    id: string,
+    accountId: string
+  ): Promise<Result<ApprovalRequestAggregate, EntityNotFoundError>> {
     try {
       const row = await this.prisma.approvalRequest.findUnique({
-        where: { id },
+        where: { id, post: { accountId } },
         include: { reviews: true },
       });
 
@@ -88,13 +95,15 @@ export class PrismaApprovalRequestRepository implements ApprovalRequestRepositor
 
   /**
    * @method findByPostId
-   * @description Retrieves all approval requests for a given post, including reviews.
+   * @description Retrieves all approval requests for a given post of an Organization, including
+   *   reviews.
    * @param postId - The post ID to search by
+   * @param accountId - The Organization the post must belong to
    * @returns Array of matching ApprovalRequestAggregate instances
    */
-  async findByPostId(postId: string): Promise<ApprovalRequestAggregate[]> {
+  async findByPostId(postId: string, accountId: string): Promise<ApprovalRequestAggregate[]> {
     const rows = await this.prisma.approvalRequest.findMany({
-      where: { postId },
+      where: { postId, post: { accountId } },
       include: { reviews: true },
       orderBy: { createdAt: "desc" },
     });
@@ -104,14 +113,19 @@ export class PrismaApprovalRequestRepository implements ApprovalRequestRepositor
 
   /**
    * @method findPendingForReviewer
-   * @description Retrieves all pending approval requests where the given member
-   *   has not yet submitted a review and is not the submitter.
+   * @description Retrieves all pending approval requests of an Organization where the given
+   *   member has not yet submitted a review and is not the submitter.
    * @param reviewerId - The reviewer's member ID
+   * @param accountId - The Organization whose requests are read
    * @returns Array of pending ApprovalRequestAggregate instances
    */
-  async findPendingForReviewer(reviewerId: string): Promise<ApprovalRequestAggregate[]> {
+  async findPendingForReviewer(
+    reviewerId: string,
+    accountId: string
+  ): Promise<ApprovalRequestAggregate[]> {
     const rows = await this.prisma.approvalRequest.findMany({
       where: {
+        post: { accountId },
         status: "PENDING",
         submitterId: { not: reviewerId },
         reviews: {

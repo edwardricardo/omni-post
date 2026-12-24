@@ -27,13 +27,11 @@ const CommentIdParamsSchema = z.object({
 });
 
 const CreateCommentBodySchema = z.object({
-  authorId: z.string().uuid(),
   body: z.string().min(1).max(2000),
   parentId: z.string().uuid().optional(),
 });
 
 const EditCommentBodySchema = z.object({
-  editorId: z.string().uuid(),
   body: z.string().min(1).max(2000),
 });
 
@@ -49,7 +47,8 @@ const ListCommentsQuerySchema = z.object({
 /**
  * @class CommentRouteHandler
  * @description Route handler for in-context comment endpoints.
- *   All operations delegate to application-layer use cases.
+ *   All operations delegate to application-layer use cases. The Member who writes, edits or
+ *   deletes is the principal of the access token, never a value of the request.
  */
 class CommentRouteHandler extends BaseRouteHandler {
   protected routeName = "comments";
@@ -65,7 +64,12 @@ class CommentRouteHandler extends BaseRouteHandler {
 
   /**
    * @method createComment
-   * @description POST /posts/:postId/comments -- Creates a new comment on a post
+   * @description POST /posts/:postId/comments -- Creates a new comment on a post, written by the
+   *   signed-in Member
+   * @param request - The request, whose params name the post and whose body carries the text and
+   *   the optional parent comment
+   * @param reply - The reply the new comment's id is sent on, with 201; 404 when the post or the
+   *   parent comment does not exist in the Member's Organization
    */
   async createComment(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -94,13 +98,15 @@ class CommentRouteHandler extends BaseRouteHandler {
     const body = bodyValidation.value.body;
     const result = await this.createUseCase.execute({
       postId: paramsValidation.value.params.postId,
-      authorId: body.authorId,
+      accountId: user.accountId,
+      authorId: user.id,
       body: body.body,
       ...(body.parentId !== undefined && { parentId: body.parentId }),
     });
 
     if (!result.ok) {
-      return this.sendError(ctx, 400, result.error.message);
+      const statusCode = result.error.code === "NOT_FOUND" ? 404 : 400;
+      return this.sendError(ctx, statusCode, result.error.message);
     }
 
     this.sendSuccess(ctx, result.value, 201);
@@ -109,6 +115,8 @@ class CommentRouteHandler extends BaseRouteHandler {
   /**
    * @method listComments
    * @description GET /posts/:postId/comments -- Lists comments with threaded pagination
+   * @param request - The request, whose params name the post and whose query carries the page
+   * @param reply - The reply the comments are sent on
    */
   async listComments(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -137,6 +145,7 @@ class CommentRouteHandler extends BaseRouteHandler {
     const query = queryValidation.value.query;
     const result = await this.getCommentsQuery.execute({
       postId: paramsValidation.value.params.postId,
+      accountId: user.accountId,
       ...(query.cursor !== undefined && { cursor: query.cursor }),
       ...(query.limit !== undefined && { limit: query.limit }),
       ...(query.parentOnly !== undefined && { parentOnly: query.parentOnly }),
@@ -151,7 +160,9 @@ class CommentRouteHandler extends BaseRouteHandler {
 
   /**
    * @method editComment
-   * @description PATCH /comments/:id -- Edits a comment body
+   * @description PATCH /comments/:id -- Edits a comment body; only its author can
+   * @param request - The request, whose params name the comment and whose body carries the text
+   * @param reply - The reply the outcome is sent on
    */
   async editComment(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -177,11 +188,11 @@ class CommentRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 401, "Authentication required");
     }
 
-    const editBody = bodyValidation.value.body;
     const result = await this.editUseCase.execute({
       commentId: paramsValidation.value.params.id,
-      editorId: editBody.editorId,
-      body: editBody.body,
+      accountId: user.accountId,
+      editorId: user.id,
+      body: bodyValidation.value.body.body,
     });
 
     if (!result.ok) {
@@ -194,7 +205,9 @@ class CommentRouteHandler extends BaseRouteHandler {
 
   /**
    * @method deleteComment
-   * @description DELETE /comments/:id -- Soft-deletes a comment
+   * @description DELETE /comments/:id -- Soft-deletes a comment; only its author can
+   * @param request - The request, whose params name the comment
+   * @param reply - The reply the outcome is sent on
    */
   async deleteComment(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -214,6 +227,7 @@ class CommentRouteHandler extends BaseRouteHandler {
 
     const result = await this.deleteUseCase.execute({
       commentId: paramsValidation.value.params.id,
+      accountId: user.accountId,
       deleterId: user.id,
       isAdmin: false,
     });
@@ -229,7 +243,9 @@ class CommentRouteHandler extends BaseRouteHandler {
 }
 
 /**
- * Fastify plugin that registers in-context comment routes
+ * @description Registers the in-context comment routes, each behind customer authentication, with
+ *   the use cases resolved from the container.
+ * @param app - The instance the routes are registered on
  */
 export const commentRoutes: FastifyPluginAsync = async (app) => {
   const createUseCase = app.container.resolve<CreateCommentUseCase>(TOKENS.CreateCommentUseCase);

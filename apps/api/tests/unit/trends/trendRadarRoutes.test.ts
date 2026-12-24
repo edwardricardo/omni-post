@@ -105,7 +105,7 @@ describe("trendRadarRoutes — GET /trends/radar", () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
-  it("returns 403 when the accountId query param does not match the JWT account", async () => {
+  it("reads the session's account when the query names another", async () => {
     const { query, execute } = makeQuery({ scored: [], total: 0 });
     app = await buildApp(query);
 
@@ -114,21 +114,8 @@ describe("trendRadarRoutes — GET /trends/radar", () => {
       url: "/trends/radar?accountId=other-account",
     });
 
-    expect(response.statusCode).toBe(403);
-    expect(execute).not.toHaveBeenCalled();
-  });
-
-  it("accepts a matching accountId query param", async () => {
-    const { query, execute } = makeQuery({ scored: [], total: 0 });
-    app = await buildApp(query);
-
-    const response = await app.inject({
-      method: "GET",
-      url: `/trends/radar?accountId=${FAKE_AUTHED_ACCOUNT}`,
-    });
-
     expect(response.statusCode).toBe(200);
-    expect(execute).toHaveBeenCalled();
+    expect(execute.mock.calls).toEqual([[{ accountId: FAKE_AUTHED_ACCOUNT, limit: 20 }]]);
   });
 
   it("returns 400 when limit is over the 50 ceiling", async () => {

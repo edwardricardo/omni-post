@@ -16,7 +16,8 @@ vi.mock("@infra/prisma", async (importOriginal) => {
   const { buildModelMock, createStore } = await import("./helpers/mockPrisma.js");
 
   const p: Record<string, unknown> = {
-    template: buildModelMock(createStore()),
+    template: { ...buildModelMock(createStore()), findFirst: async () => ({ id: "template-1" }) },
+    customerUser: { findFirst: async () => ({ firstName: "Ana", lastName: "Paz" }) },
     templateVersion: buildModelMock(createStore()),
     project: buildModelMock(createStore()),
     aBTest: buildModelMock(createStore()),
@@ -138,7 +139,7 @@ describe("TemplateService - Duplicate Template", () => {
       })
     );
 
-    const result = await service.duplicateTemplate("project-123", "original-template");
+    const result = await service.duplicateTemplate("project-123", "original-template", "user-1");
 
     expect(result.ok).toBe(true);
     expect(result.value).toBeTruthy();
@@ -211,7 +212,7 @@ describe("TemplateService - Duplicate Template", () => {
       })
     );
 
-    await service.duplicateTemplate("project-123", "original", "Custom Name");
+    await service.duplicateTemplate("project-123", "original", "user-1", "Custom Name");
   });
 });
 
@@ -288,17 +289,21 @@ describe("TemplateService - Version Management", () => {
       })
     );
 
-    const result = await service.createTemplateVersion("project-123", "template-1", {
-      templateId: "template-1",
-      version: 2,
-      content: "Version 2 content",
-      variables: [],
-      platforms: ["TWITTER"],
-      tags: [],
-      changeLog: "Updated content",
-      author: { id: "user-1", name: "User" },
-      isActive: true,
-    });
+    const result = await service.createTemplateVersion(
+      "project-123",
+      "template-1",
+      {
+        templateId: "template-1",
+        version: 2,
+        content: "Version 2 content",
+        variables: [],
+        platforms: ["TWITTER"],
+        tags: [],
+        changeLog: "Updated content",
+        isActive: true,
+      },
+      "user-1"
+    );
 
     expect(result.ok).toBe(true);
     expect(result.value).toBeTruthy();
@@ -332,17 +337,21 @@ describe("TemplateService - Version Management", () => {
       })
     );
 
-    await service.createTemplateVersion("project-123", "template-1", {
-      templateId: "template-1",
-      version: 3,
-      content: "Content",
-      variables: [],
-      platforms: ["TWITTER"],
-      tags: [],
-      changeLog: "Change",
-      author: { id: "user-1", name: "User" },
-      isActive: true,
-    });
+    await service.createTemplateVersion(
+      "project-123",
+      "template-1",
+      {
+        templateId: "template-1",
+        version: 3,
+        content: "Content",
+        variables: [],
+        platforms: ["TWITTER"],
+        tags: [],
+        changeLog: "Change",
+        isActive: true,
+      },
+      "user-1"
+    );
 
     expect(deactivateCalled).toBe(true);
   });

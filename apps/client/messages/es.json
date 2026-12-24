@@ -2257,7 +2257,6 @@
     "title": "Cola de aprobación",
     "subtitle": "Publicaciones pendientes de tu revisión.",
     "components": {
-      "noContent": "(sin contenido)",
       "review": "Revisar",
       "loadFailed": "No se pudieron cargar las aprobaciones pendientes",
       "retry": "Reintentar",
@@ -2268,9 +2267,7 @@
       "toastRejected": "Publicación rechazada: \"{reason}…\"",
       "toastRejectFailed": "No se pudo rechazar. Inténtalo de nuevo.",
       "reviewPostTitle": "Revisar publicación",
-      "submittedBy": "Enviada por {name}",
       "closePanelAria": "Cerrar panel de revisión",
-      "postContentLabel": "Contenido de la publicación",
       "approving": "Aprobando…",
       "approve": "✓ Aprobar",
       "reject": "✗ Rechazar",

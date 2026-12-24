@@ -8,14 +8,22 @@ import type { AIPromptTemplateDto, CreateTemplateInput, UpdateTemplateInput } fr
 
 const BASE = "/api/backend/ai-templates";
 
-export async function fetchTemplates(accountId?: string): Promise<AIPromptTemplateDto[]> {
-  const url = accountId ? `${BASE}?accountId=${accountId}` : BASE;
-  const res = await fetch(url, { credentials: "include" });
+/**
+ * @description Reads the AI prompt templates of the signed-in Member's Organization.
+ * @returns The templates; raises when the backend refuses
+ */
+export async function fetchTemplates(): Promise<AIPromptTemplateDto[]> {
+  const res = await fetch(BASE, { credentials: "include" });
   if (!res.ok) throw new Error("Failed to fetch templates");
   const json = (await res.json()) as { ok: boolean; data?: AIPromptTemplateDto[] };
   return json.data ?? [];
 }
 
+/**
+ * @description Creates an AI prompt template.
+ * @param input - The template's fields
+ * @returns The new template's id; raises with the backend's message when it refuses
+ */
 export async function createTemplate(input: CreateTemplateInput): Promise<{ id: string }> {
   const res = await fetch(BASE, {
     method: "POST",
@@ -31,6 +39,11 @@ export async function createTemplate(input: CreateTemplateInput): Promise<{ id: 
   return json.data ?? { id: "" };
 }
 
+/**
+ * @description Changes the given fields of an AI prompt template.
+ * @param input - The template's id and the fields to change
+ * @returns The template as it is now; raises with the backend's message when it refuses
+ */
 export async function updateTemplate(input: UpdateTemplateInput): Promise<AIPromptTemplateDto> {
   const { templateId, ...body } = input;
   const res = await fetch(`${BASE}/${templateId}`, {
@@ -48,8 +61,12 @@ export async function updateTemplate(input: UpdateTemplateInput): Promise<AIProm
   return json.data;
 }
 
-export async function deleteTemplate(templateId: string, accountId: string): Promise<void> {
-  const res = await fetch(`${BASE}/${templateId}?accountId=${accountId}`, {
+/**
+ * @description Deletes an AI prompt template; raises with the backend's message when it refuses.
+ * @param templateId - The template
+ */
+export async function deleteTemplate(templateId: string): Promise<void> {
+  const res = await fetch(`${BASE}/${templateId}`, {
     method: "DELETE",
     credentials: "include",
   });

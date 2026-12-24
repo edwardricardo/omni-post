@@ -9,6 +9,7 @@ import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import type { TemplateService } from "./templateService.js";
 import type { Template } from "./templateTypes.js";
+import { signedInMemberId } from "./signedInMemberId.js";
 import {
   ProjectIdParamsSchema,
   TemplateIdParamsSchema,
@@ -82,6 +83,9 @@ export class TemplateCrudHandler extends BaseRouteHandler {
 
     if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
 
+    const authorId = signedInMemberId(ctx);
+    if (authorId === null) return;
+
     const { params, body } = validation.value;
     this.logInfo(ctx, "Creating template", { projectId: params.projectId });
 
@@ -97,7 +101,11 @@ export class TemplateCrudHandler extends BaseRouteHandler {
       ...(body.tags && { tags: body.tags }),
     };
 
-    const result = await this.templateService.createTemplate(params.projectId, templateData);
+    const result = await this.templateService.createTemplate(
+      params.projectId,
+      templateData,
+      authorId
+    );
     if (!result.ok) return this.sendError(ctx, 500, result.error);
     this.sendSuccess(ctx, result.value, 201);
   }
@@ -185,6 +193,9 @@ export class TemplateCrudHandler extends BaseRouteHandler {
 
     if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
 
+    const authorId = signedInMemberId(ctx);
+    if (authorId === null) return;
+
     const { params, body } = validation.value;
     this.logInfo(ctx, "Duplicating template", {
       projectId: params.projectId,
@@ -194,6 +205,7 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     const result = await this.templateService.duplicateTemplate(
       params.projectId,
       params.templateId,
+      authorId,
       body.name
     );
     if (!result.ok) return this.sendError(ctx, 500, result.error);

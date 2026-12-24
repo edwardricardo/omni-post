@@ -11,6 +11,8 @@ import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 import type { ListAIPromptTemplatesQuery } from "@core/aiPromptTemplates/ListAIPromptTemplatesQuery.js";
 import type { CreateAIPromptTemplateUseCase } from "@core/aiPromptTemplates/CreateAIPromptTemplateUseCase.js";
 import type { UpdateAIPromptTemplateUseCase } from "@core/aiPromptTemplates/UpdateAIPromptTemplateUseCase.js";
@@ -30,7 +32,6 @@ const TemplateVariableSchema = z.object({
 });
 
 const CreateTemplateBodySchema = z.object({
-  accountId: z.string().uuid(),
   name: z.string().min(1).max(100),
   category: z.string().min(1).max(50),
   platforms: z.array(z.string()).min(1),
@@ -48,13 +49,7 @@ const UpdateTemplateBodySchema = z.object({
   tone: z.array(z.string()).optional(),
 });
 
-const ListQuerySchema = z.object({
-  accountId: z.string().uuid().optional(),
-});
-
 const UuidParamsSchema = z.object({ id: z.string().uuid() });
-
-const DeleteQuerySchema = z.object({ accountId: z.string().uuid() });
 
 // ============================================================================
 // Route Handler Class
@@ -82,19 +77,23 @@ class PromptTemplateRouteHandler extends BaseRouteHandler {
     return mapping[code] ?? 500;
   }
 
+  /** The signed-in Member's Organization, or null once the 401 of a request with none is sent. */
+  private organizationId({ request, reply }: RouteContext): string | null {
+    const principal = request.customerUser;
+    if (principal === undefined) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+      return null;
+    }
+    return principal.accountId;
+  }
+
   async list(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const queryValidation = await this.validateQuery(ctx, ListQuerySchema);
-    if (!queryValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
+    const accountId = this.organizationId(ctx);
+    if (accountId === null) return;
 
-    const result = await this.listQuery.execute({
-      ...(queryValidation.value.accountId !== undefined && {
-        accountId: queryValidation.value.accountId,
-      }),
-    });
+    const result = await this.listQuery.execute({ accountId });
 
     if (!result.ok) {
       return this.sendError(ctx, 500, result.error.message);
@@ -110,9 +109,12 @@ class PromptTemplateRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
+    const accountId = this.organizationId(ctx);
+    if (accountId === null) return;
+
     const body = bodyValidation.value;
     const result = await this.createUseCase.execute({
-      accountId: body.accountId,
+      accountId,
       name: body.name,
       category: body.category,
       platforms: body.platforms,
@@ -168,14 +170,12 @@ class PromptTemplateRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid template ID format");
     }
 
-    const queryValidation = await this.validateQuery(ctx, DeleteQuerySchema);
-    if (!queryValidation.ok) {
-      return this.sendError(ctx, 400, "accountId query parameter is required and must be a UUID");
-    }
+    const accountId = this.organizationId(ctx);
+    if (accountId === null) return;
 
     const result = await this.deleteUseCase.execute({
       templateId: paramsValidation.value.id,
-      accountId: queryValidation.value.accountId,
+      accountId,
     });
 
     if (!result.ok) {
@@ -189,6 +189,11 @@ class PromptTemplateRouteHandler extends BaseRouteHandler {
 // Fastify Plugin Export
 // ============================================================================
 
+/**
+ * @description Registers the prompt template routes, each behind customer authentication and for
+ *   the signed-in Member's Organization.
+ * @param app - Fastify instance whose container supplies the query and the use cases
+ */
 export const promptTemplateRoutes: FastifyPluginAsync = async (app) => {
   const handler = new PromptTemplateRouteHandler(
     app.container.resolve<ListAIPromptTemplatesQuery>(TOKENS.ListAIPromptTemplatesQuery),

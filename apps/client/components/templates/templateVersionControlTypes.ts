@@ -47,7 +47,9 @@ export interface TemplateVersionControlProps {
   branches?: VersionBranch[];
   onVersionRestore?: (version: TemplateVersion) => Promise<void>;
   onVersionDelete?: (versionId: string) => Promise<void>;
-  onVersionCreate?: (version: Omit<TemplateVersion, "id" | "createdAt">) => Promise<void>;
+  onVersionCreate?: (
+    version: Omit<TemplateVersion, "id" | "createdAt" | "author">
+  ) => Promise<void>;
   onBranchCreate?: (
     branch: Omit<VersionBranch, "latestVersion" | "versionCount" | "createdAt">
   ) => Promise<void>;

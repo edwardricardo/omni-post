@@ -15,7 +15,6 @@ interface DsarSubmitParams {
   name?: string;
   type: "EXPORT" | "DELETION" | "ACCESS";
   jurisdiction?: "GDPR" | "LGPD" | "CCPA" | "PIPEDA" | "OTHER";
-  accountId?: string;
 }
 
 interface DsarSubmitResult {

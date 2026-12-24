@@ -29,6 +29,9 @@ interface TemplateVersion {
   createdAt: Date;
 }
 
+/** A version to create: the backend gives its id, its creation time and its author. */
+type NewTemplateVersion = Omit<TemplateVersion, "id" | "createdAt" | "author">;
+
 function makeVersionsApi(projectId: string, templateId: string) {
   const base = `/projects/${projectId}/templates/${templateId}/versions`;
   return {
@@ -36,9 +39,7 @@ function makeVersionsApi(projectId: string, templateId: string) {
       const res = await request<{ data: TemplateVersion[] }>(PROXY_BASE, base);
       return res.data;
     },
-    async createVersion(
-      version: Omit<TemplateVersion, "id" | "createdAt">
-    ): Promise<TemplateVersion> {
+    async createVersion(version: NewTemplateVersion): Promise<TemplateVersion> {
       const res = await request<{ data: TemplateVersion }>(PROXY_BASE, base, {
         method: "POST",
         body: JSON.stringify(version),
@@ -66,6 +67,8 @@ function makeVersionsApi(projectId: string, templateId: string) {
  * @description Version-history hook for a single template, scoped to a project. List query
  *              plus create / restore / delete mutations, all delegating to the canonical
  *              proxy `request<T>` helper (handles `/api/backend` prefix + session cookie).
+ * @param templateId - The template; nothing is read without it
+ * @param projectId - The template's project; nothing is read without it
  * @returns Query state plus three mutation handles.
  */
 export function useTemplateVersions(templateId?: string, projectId?: string) {
@@ -89,7 +92,7 @@ export function useTemplateVersions(templateId?: string, projectId?: string) {
   });
 
   const createVersion = useMutation({
-    mutationFn: (version: Omit<TemplateVersion, "id" | "createdAt">) => api!.createVersion(version),
+    mutationFn: (version: NewTemplateVersion) => api!.createVersion(version),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["template-versions", projectId, templateId] });
       queryClient.invalidateQueries({ queryKey: ["templates", projectId] });

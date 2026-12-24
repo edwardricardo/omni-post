@@ -25,18 +25,15 @@ export interface TaskDto {
 }
 
 export interface CreateTaskInput {
-  accountId: string;
   title: string;
   description?: string;
   assigneeId?: string;
   priority?: TaskPriority;
   dueDate?: string;
   postId?: string;
-  createdById: string;
 }
 
 export interface UpdateTaskInput {
-  accountId: string;
   title?: string;
   description?: string;
   assigneeId?: string;
@@ -45,7 +42,6 @@ export interface UpdateTaskInput {
 }
 
 export interface ListTasksParams {
-  accountId: string;
   status?: string;
   priority?: string;
   assigneeId?: string;

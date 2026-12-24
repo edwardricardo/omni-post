@@ -198,12 +198,18 @@ describe("Client trend radar route integration", () => {
     assert.strictEqual(status, 401);
   });
 
-  it("rejects a cross-tenant accountId query param with 403", async () => {
-    const { status } = await getJson(
+  it("answers the caller's own rows when the query names another account", async () => {
+    const { status, body } = await getJson(
       `/trends/radar?accountId=${fixture.otherAccountId}`,
       fixture.authHeader
     );
-    assert.strictEqual(status, 403);
+
+    assert.strictEqual(status, 200);
+    const topics = (body as { data: { scored: Array<Record<string, unknown>> } }).data.scored.map(
+      (r) => r["topic"]
+    );
+    assert.ok(topics.includes("#AIArt"), "the caller's own row should appear");
+    assert.ok(!topics.includes("#OtherTenantTopic"), "the named account's row must not appear");
   });
 
   it("does not leak rows across tenants", async () => {

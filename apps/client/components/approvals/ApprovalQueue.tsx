@@ -14,21 +14,16 @@ import { ApprovalCard } from "./ApprovalCard";
 import { ReviewPanel } from "./ReviewPanel";
 import { CheckSquare } from "lucide-react";
 
-interface ApprovalQueueProps {
-  reviewerId: string;
-}
-
 /**
  * @component ApprovalQueue
- * @description Renders a responsive grid of pending approval cards with a slide-in
- *              ReviewPanel sheet for reviewing individual posts. Handles loading,
- *              error, and empty states.
- * @param props.reviewerId - ID of the current reviewer used for approve/reject actions
+ * @description Renders a responsive grid of the cards that wait for the signed-in Member's
+ *              review, with a slide-in ReviewPanel sheet for reviewing individual posts.
+ *              Handles loading, error, and empty states.
  */
-export function ApprovalQueue({ reviewerId }: ApprovalQueueProps) {
+export function ApprovalQueue() {
   const t = useTranslations("approvals.components");
   const [selectedApproval, setSelectedApproval] = useState<ApprovalRequest | null>(null);
-  const { data: approvals = [], isLoading, isError, refetch } = usePendingApprovals(reviewerId);
+  const { data: approvals = [], isLoading, isError, refetch } = usePendingApprovals();
 
   if (isLoading) {
     return (
@@ -87,11 +82,7 @@ export function ApprovalQueue({ reviewerId }: ApprovalQueueProps) {
         ))}
       </div>
 
-      <ReviewPanel
-        approval={selectedApproval}
-        reviewerId={reviewerId}
-        onClose={() => setSelectedApproval(null)}
-      />
+      <ReviewPanel approval={selectedApproval} onClose={() => setSelectedApproval(null)} />
     </>
   );
 }

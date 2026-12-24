@@ -9,7 +9,6 @@
 
 import { useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { useAuth } from "@/lib/auth/authContext";
 import { Button } from "@packages/ui";
 import { Plus } from "lucide-react";
 import { TaskList } from "@/components/tasks/TaskList";
@@ -18,32 +17,29 @@ import { TaskDetailPanel } from "@/components/tasks/TaskDetailPanel";
 import { useCompleteTask, useCancelTask } from "@/hooks/api/useTasks";
 import type { TaskDto } from "@/hooks/api/useTasks";
 
+/** The task list, the creation modal and the detail panel of the selected task. */
 export default function TasksPage() {
   const t = useTranslations("tasks");
-  const { user } = useAuth();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskDto | null>(null);
-
-  const accountId = ((user as Record<string, unknown> | null)?.accountId as string) ?? "";
-  const userId = user?.id ?? "";
 
   const completeMutation = useCompleteTask();
   const cancelMutation = useCancelTask();
 
   const handleComplete = useCallback(
     (taskId: string) => {
-      completeMutation.mutate({ taskId, accountId, completedById: userId });
+      completeMutation.mutate({ taskId });
       setSelectedTask(null);
     },
-    [accountId, userId, completeMutation]
+    [completeMutation]
   );
 
   const handleCancel = useCallback(
     (taskId: string) => {
-      cancelMutation.mutate({ taskId, accountId, cancelledById: userId });
+      cancelMutation.mutate({ taskId });
       setSelectedTask(null);
     },
-    [accountId, userId, cancelMutation]
+    [cancelMutation]
   );
 
   return (
@@ -59,14 +55,9 @@ export default function TasksPage() {
         </Button>
       </div>
 
-      <TaskList accountId={accountId} userId={userId} onTaskClick={setSelectedTask} />
+      <TaskList onTaskClick={setSelectedTask} />
 
-      <CreateTaskModal
-        accountId={accountId}
-        userId={userId}
-        open={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-      />
+      <CreateTaskModal open={showCreateModal} onClose={() => setShowCreateModal(false)} />
 
       <TaskDetailPanel
         task={selectedTask}

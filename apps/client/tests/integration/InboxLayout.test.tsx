@@ -104,7 +104,7 @@ function renderInbox() {
   return render(
     <QueryClientProvider client={client}>
       <IntlTestProvider>
-        <InboxLayout userId="user-1" />
+        <InboxLayout />
       </IntlTestProvider>
     </QueryClientProvider>
   );

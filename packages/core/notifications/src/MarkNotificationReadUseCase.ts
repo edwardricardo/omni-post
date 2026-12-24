@@ -15,6 +15,8 @@ import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
  */
 export interface MarkNotificationReadInput {
   notificationId: string;
+  /** The Member who reads it; only the notification's recipient can. */
+  recipientId: string;
 }
 
 /**
@@ -26,7 +28,9 @@ export interface MarkAllNotificationsReadInput {
 
 /**
  * @class MarkNotificationReadUseCase
- * @description Marks a single notification as read by ID.
+ * @description Marks a single notification as read for the Member who received it. Another
+ *   Member's notification is answered as one that does not exist, so the answer never confirms
+ *   that the id names something.
  */
 export class MarkNotificationReadUseCase implements UseCase<
   MarkNotificationReadInput,
@@ -41,24 +45,27 @@ export class MarkNotificationReadUseCase implements UseCase<
   /**
    * @method execute
    * @description Marks the specified notification as read.
-   * @param input - Contains notificationId
-   * @returns Result<void> on success, NOT_FOUND error if notification does not exist
+   * @param input - The notification and the Member who reads it
+   * @returns Result<void> on success, NOT_FOUND when the notification does not exist or is
+   *   another Member's
    */
   async execute(input: MarkNotificationReadInput): Promise<Result<void, UseCaseError>> {
+    const notFound = (cause?: Error): Result<void, UseCaseError> =>
+      err(
+        new UseCaseError(
+          `Notification not found: ${input.notificationId}`,
+          USE_CASE_ERRORS.NOT_FOUND,
+          cause
+        )
+      );
+
     const doWork = async (): Promise<Result<void, UseCaseError>> => {
-      const result = await this.repository.markAsRead(input.notificationId);
+      const found = await this.repository.findById(input.notificationId);
+      if (!found.ok) return notFound(found.error);
+      if (found.value.recipientId !== input.recipientId) return notFound();
 
-      if (!result.ok) {
-        return err(
-          new UseCaseError(
-            `Notification not found: ${input.notificationId}`,
-            USE_CASE_ERRORS.NOT_FOUND,
-            result.error
-          )
-        );
-      }
-
-      return ok(undefined);
+      const marked = await this.repository.markAsRead(input.notificationId);
+      return marked.ok ? ok(undefined) : notFound(marked.error);
     };
 
     try {

@@ -9,18 +9,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchTemplates } from "./api";
 
-const QUERY_KEY = (accountId?: string) => ["ai-templates", accountId ?? "system"];
-
 /**
  * @hook useAIPromptTemplates
- * @description Fetches AI prompt templates, optionally filtered by account.
- * @param accountId - Optional account ID to filter templates; omit for system templates
+ * @description Fetches the AI prompt templates of the signed-in Member's Organization.
  * @returns TanStack Query result with prompt template array
  */
-export function useAIPromptTemplates(accountId?: string) {
+export function useAIPromptTemplates() {
   return useQuery({
-    queryKey: QUERY_KEY(accountId),
-    queryFn: () => fetchTemplates(accountId),
+    queryKey: ["ai-templates"],
+    queryFn: fetchTemplates,
     staleTime: 5 * 60 * 1000,
   });
 }

@@ -15,7 +15,8 @@ import type { UpdateApprovalWorkflowUseCase } from "@core/approvals/UpdateApprov
 import type { DeleteApprovalWorkflowUseCase } from "@core/approvals/DeleteApprovalWorkflowUseCase.js";
 import type { ListApprovalWorkflowsQuery } from "@core/approvals/ListApprovalWorkflowsQuery.js";
 import type { UseCaseError } from "@core/application/UseCase.js";
-import { findErrorDefinition } from "@shared/types";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError, findErrorDefinition } from "@shared/types";
 
 // --- Zod Schemas ---
 
@@ -31,7 +32,6 @@ const WorkflowLevelSchema = z.object({
 });
 
 const CreateWorkflowBodySchema = z.object({
-  accountId: z.string().min(1),
   name: z.string().min(1).max(200),
   description: z.string().max(2000).optional(),
   levels: z.array(WorkflowLevelSchema).min(1).max(10),
@@ -39,7 +39,6 @@ const CreateWorkflowBodySchema = z.object({
 });
 
 const UpdateWorkflowBodySchema = z.object({
-  accountId: z.string().min(1),
   name: z.string().min(1).max(200).optional(),
   description: z.string().max(2000).optional(),
   levels: z.array(WorkflowLevelSchema).min(1).max(10).optional(),
@@ -47,17 +46,11 @@ const UpdateWorkflowBodySchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-const ListWorkflowsQuerySchema = z.object({
-  accountId: z.string().min(1),
-});
-
-const DeleteWorkflowBodySchema = z.object({
-  accountId: z.string().min(1),
-});
-
 /**
  * @class ApprovalWorkflowRouteHandler
- * @description Route handler for multi-level approval workflow CRUD endpoints.
+ * @description Route handler for multi-level approval workflow CRUD endpoints. The Organization
+ *   whose workflows a request reads or changes is the one of the access token's principal, never
+ *   a value of the request.
  */
 class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   protected routeName = "approval-workflows";
@@ -73,24 +66,18 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
 
   /**
    * @method list
-   * @description GET /approval-workflows -- Lists all workflows for an account
-   * @param request - The request, whose query carries the account id
+   * @description GET /approval-workflows -- Lists all workflows of the signed-in Member's
+   *   Organization
+   * @param request - The request; its principal names the Organization
    * @param reply - The reply the workflows are sent on
    */
   async list(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const validation = await this.validateRequest<{
-      query: z.infer<typeof ListWorkflowsQuerySchema>;
-    }>(ctx, { query: ListWorkflowsQuerySchema });
+    const accountId = this.accountId(ctx);
+    if (accountId === null) return;
 
-    if (!validation.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters (accountId required)");
-    }
-
-    const result = await this.listQuery.execute({
-      accountId: validation.value.query.accountId,
-    });
+    const result = await this.listQuery.execute({ accountId });
 
     if (!result.ok) {
       return this.sendError(ctx, 500, result.error.message);
@@ -102,8 +89,8 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   /**
    * @method create
    * @description POST /approval-workflows -- Creates a new workflow
-   * @param request - The request, whose body carries the account, the name, the description, the
-   *   levels and whether the workflow is the default
+   * @param request - The request, whose body carries the name, the description, the levels and
+   *   whether the workflow is the default
    * @param reply - The reply the creation's result is sent on, with 201
    */
   async create(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -117,10 +104,13 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
+    const accountId = this.accountId(ctx);
+    if (accountId === null) return;
+
     const body = bodyValidation.value.body;
 
     const result = await this.createUseCase.execute({
-      accountId: body.accountId,
+      accountId,
       name: body.name,
       ...(body.description !== undefined && { description: body.description }),
       levels: body.levels.map((l) => ({
@@ -142,8 +132,7 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   /**
    * @method getById
    * @description GET /approval-workflows/:id -- Gets a workflow with levels
-   * @param request - The request, whose params name the workflow and whose query carries the
-   *   account id
+   * @param request - The request, whose params name the workflow
    * @param reply - The reply the workflow is sent on
    */
   async getById(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -151,17 +140,17 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
 
     const validation = await this.validateRequest<{
       params: z.infer<typeof WorkflowIdParamsSchema>;
-      query: z.infer<typeof ListWorkflowsQuerySchema>;
-    }>(ctx, { params: WorkflowIdParamsSchema, query: ListWorkflowsQuerySchema });
+    }>(ctx, { params: WorkflowIdParamsSchema });
 
     if (!validation.ok) {
       return this.sendError(ctx, 400, "Invalid parameters");
     }
 
+    const accountId = this.accountId(ctx);
+    if (accountId === null) return;
+
     // Use list query and filter by ID (avoids needing a separate GetByIdQuery)
-    const result = await this.listQuery.execute({
-      accountId: validation.value.query.accountId,
-    });
+    const result = await this.listQuery.execute({ accountId });
 
     if (!result.ok) {
       return this.sendError(ctx, 500, result.error.message);
@@ -179,7 +168,7 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
    * @method update
    * @description PATCH /approval-workflows/:id -- Updates a workflow
    * @param request - The request, whose params name the workflow and whose body carries the
-   *   account and the fields to change
+   *   fields to change
    * @param reply - The reply the outcome is sent on
    */
   async update(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -201,12 +190,15 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
+    const accountId = this.accountId(ctx);
+    if (accountId === null) return;
+
     const { id } = paramsValidation.value.params;
     const body = bodyValidation.value.body;
 
     const result = await this.updateUseCase.execute({
       workflowId: id,
-      accountId: body.accountId,
+      accountId,
       ...(body.name !== undefined && { name: body.name }),
       ...(body.description !== undefined && { description: body.description }),
       ...(body.levels !== undefined && {
@@ -230,9 +222,9 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
 
   /**
    * @method remove
-   * @description DELETE /approval-workflows/:id -- Deletes a workflow
-   * @param request - The request, whose params name the workflow and whose body carries the
-   *   account id
+   * @description DELETE /approval-workflows/:id -- Deletes a workflow. The request needs no body,
+   *   and one it carries is not read
+   * @param request - The request, whose params name the workflow
    * @param reply - The reply the outcome is sent on
    */
   async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -246,20 +238,12 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid workflow ID");
     }
 
-    const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof DeleteWorkflowBodySchema>;
-    }>(ctx, { body: DeleteWorkflowBodySchema });
-
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body (accountId required)");
-    }
-
-    const { id } = paramsValidation.value.params;
-    const body = bodyValidation.value.body;
+    const accountId = this.accountId(ctx);
+    if (accountId === null) return;
 
     const result = await this.deleteUseCase.execute({
-      workflowId: id,
-      accountId: body.accountId,
+      workflowId: paramsValidation.value.params.id,
+      accountId,
     });
 
     if (!result.ok) {
@@ -267,6 +251,15 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
     }
 
     this.sendSuccess(ctx, { deleted: true });
+  }
+
+  /** The signed-in Member's Organization, or null once the 401 of no principal is sent. */
+  private accountId({ request, reply }: RouteContext): string | null {
+    if (request.customerUser === undefined) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+      return null;
+    }
+    return request.customerUser.accountId;
   }
 
   /**

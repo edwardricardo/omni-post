@@ -52,11 +52,7 @@ export default function TeamSettingsPage() {
 
       <TeamPage accountId={accountId} currentUserId={userId} currentUserRole={typedRole} />
 
-      <InviteMemberModal
-        accountId={accountId}
-        open={showInvite}
-        onClose={() => setShowInvite(false)}
-      />
+      <InviteMemberModal open={showInvite} onClose={() => setShowInvite(false)} />
     </div>
   );
 }

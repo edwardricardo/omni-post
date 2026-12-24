@@ -41,6 +41,7 @@ const { UseCaseError, USE_CASE_ERRORS } = await import("@core/application/UseCas
 // ---------------------------------------------------------------------------
 
 const ACCOUNT_ID = "account-approvals-1";
+const OTHER_ACCOUNT_ID = "account-approvals-2";
 const WORKFLOW_ID = "workflow-1";
 
 /** The use case doubles the container hands the plugin. */
@@ -67,7 +68,7 @@ function makeFailure(code: string, message = `failed with ${code}`) {
  * @returns A body the creation schema accepts
  */
 function makeCreateBody(overrides: Record<string, unknown> = {}) {
-  return { accountId: ACCOUNT_ID, name: "Two-step review", levels: [{ order: 1 }], ...overrides };
+  return { name: "Two-step review", levels: [{ order: 1 }], ...overrides };
 }
 
 /**
@@ -76,7 +77,7 @@ function makeCreateBody(overrides: Record<string, unknown> = {}) {
  * @returns A body the update schema accepts
  */
 function makeUpdateBody(overrides: Record<string, unknown> = {}) {
-  return { accountId: ACCOUNT_ID, name: "Renamed review", ...overrides };
+  return { name: "Renamed review", ...overrides };
 }
 
 /**
@@ -207,7 +208,6 @@ describe("approvalWorkflowRoutes", () => {
         method: "DELETE",
         url: `/approval-workflows/${WORKFLOW_ID}`,
         headers: { authorization: makeBearer() },
-        payload: { accountId: ACCOUNT_ID },
       });
 
       expect(res.statusCode).toBe(200);
@@ -230,7 +230,6 @@ describe("approvalWorkflowRoutes", () => {
         method: "DELETE",
         url: `/approval-workflows/${WORKFLOW_ID}`,
         headers: { authorization: makeBearer() },
-        payload: { accountId: ACCOUNT_ID },
       });
 
       expect(findErrorDefinition(code)?.status).toBe(status);
@@ -239,11 +238,75 @@ describe("approvalWorkflowRoutes", () => {
     });
   });
 
+  describe("the Organization of a request", () => {
+    const own = expect.objectContaining({ accountId: ACCOUNT_ID });
+
+    it("creates in the signed-in Member's Organization when the body names another", async () => {
+      useCases.create.execute.mockResolvedValue(ok({ workflowId: WORKFLOW_ID }));
+
+      const res = await app.inject({
+        method: "POST",
+        url: "/approval-workflows",
+        headers: { authorization: makeBearer() },
+        payload: makeCreateBody({ accountId: OTHER_ACCOUNT_ID }),
+      });
+
+      expect(res.statusCode).toBe(201);
+      expect(useCases.create.execute).toHaveBeenCalledWith(own);
+    });
+
+    it.each([
+      ["PATCH", useCases.update, makeUpdateBody({ accountId: OTHER_ACCOUNT_ID })],
+      ["DELETE", useCases.remove, { accountId: OTHER_ACCOUNT_ID }],
+    ] as const)(
+      "acts in the signed-in Member's Organization when the body of %s names another",
+      async (method, useCase, payload) => {
+        useCase.execute.mockResolvedValue(ok(undefined));
+
+        const res = await app.inject({
+          method,
+          url: `/approval-workflows/${WORKFLOW_ID}`,
+          headers: { authorization: makeBearer() },
+          payload,
+        });
+
+        expect(res.statusCode).toBe(200);
+        expect(useCase.execute).toHaveBeenCalledWith(own);
+      }
+    );
+
+    it.each([
+      ["the list", "/approval-workflows", { workflows: [{ id: WORKFLOW_ID }] }],
+      ["one workflow", `/approval-workflows/${WORKFLOW_ID}`, { workflow: { id: WORKFLOW_ID } }],
+    ])(
+      "reads %s in the signed-in Member's Organization, named in the query or not",
+      async (_case, url, data) => {
+        useCases.list.execute.mockResolvedValue(ok([{ id: WORKFLOW_ID }]));
+        const read = (query: string) =>
+          app.inject({
+            method: "GET",
+            url: `${url}${query}`,
+            headers: { authorization: makeBearer() },
+          });
+
+        const plain = await read("");
+        const naming = await read(`?accountId=${OTHER_ACCOUNT_ID}`);
+
+        expect(plain.json()).toEqual({ ok: true, data });
+        expect(naming.json()).toEqual(plain.json());
+        expect(useCases.list.execute.mock.calls).toEqual([
+          [{ accountId: ACCOUNT_ID }],
+          [{ accountId: ACCOUNT_ID }],
+        ]);
+      }
+    );
+  });
+
   describe("authentication", () => {
     it.each([
       ["POST", "/approval-workflows", makeCreateBody()],
       ["PATCH", `/approval-workflows/${WORKFLOW_ID}`, makeUpdateBody()],
-      ["DELETE", `/approval-workflows/${WORKFLOW_ID}`, { accountId: ACCOUNT_ID }],
+      ["DELETE", `/approval-workflows/${WORKFLOW_ID}`, {}],
     ] as const)(
       "answers 401 to %s %s without a token and runs no use case",
       async (method, url, payload) => {

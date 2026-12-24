@@ -15,6 +15,7 @@ import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/Anal
 import type { ThreadReadRepositoryPort } from "@core/domain/repositories/ThreadReadRepository.js";
 import type { ThreadWithRelations, TweetDto } from "@core/domain/repositories/ReadModelDtos.js";
 
+const ACCOUNT = "acc-1";
 const baseDate = new Date("2026-05-01T00:00:00Z");
 
 function makeTweet(overrides: Partial<TweetDto> = {}): TweetDto {
@@ -54,7 +55,7 @@ function makeThread(): ThreadWithRelations {
         id: "proj-1",
         name: "Project One",
         locale: "en",
-        accountId: "acc-1",
+        accountId: ACCOUNT,
         isInCrisisMode: false,
         crisisStartedAt: null,
         crisisReason: null,
@@ -106,7 +107,7 @@ describe("ThreadAnalytics port-based reads", () => {
     threadRepo.getById.mockResolvedValue(null);
     const service = makeService(threadRepo, analyticsRepo);
 
-    const result = await service.getThreadMetrics("missing");
+    const result = await service.getThreadMetrics("missing", ACCOUNT);
 
     expect(result).toBeNull();
     expect(threadRepo.getById).toHaveBeenCalledWith("missing");
@@ -129,7 +130,7 @@ describe("ThreadAnalytics port-based reads", () => {
     ]);
     const service = makeService(threadRepo, analyticsRepo);
 
-    const result = await service.getThreadMetrics("thread-1");
+    const result = await service.getThreadMetrics("thread-1", ACCOUNT);
 
     expect(result).not.toBeNull();
     expect(result?.totalTweets).toBe(2);

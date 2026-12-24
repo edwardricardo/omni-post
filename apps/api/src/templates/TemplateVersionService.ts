@@ -6,7 +6,7 @@
  */
 import type { PrismaClient } from "@infra/prisma";
 import { BaseService } from "../services/BaseService.js";
-import { Result } from "@shared/types";
+import { COMMON_ERRORS, RegisteredError, Result } from "@shared/types";
 import type { Template, TemplateVersion } from "./templateTypes.js";
 import { AppError } from "../lib/errors/AppError.js";
 
@@ -48,7 +48,9 @@ function mapToTemplateVersion(dbVersion: {
 }
 
 /**
- * Maps a database template record to the Template interface.
+ * @description Maps a database template record to the Template interface.
+ * @param dbTemplate - The row as the client returns it
+ * @returns The template, with an empty list for each list the row leaves out
  */
 export function mapToTemplate(dbTemplate: Record<string, unknown>): Template {
   const t = dbTemplate as {
@@ -81,11 +83,46 @@ export function mapToTemplate(dbTemplate: Record<string, unknown>): Template {
   };
 }
 
+/** A version to write: its id, creation time and author are the service's to give. */
+export type NewTemplateVersion = Omit<TemplateVersion, "id" | "createdAt" | "author">;
+
+/** Writes, lists and restores the versions of the caller's Organization's templates. */
 export class TemplateVersionService extends BaseService {
   constructor(private readonly prisma: PrismaClient) {
     super("TemplateVersionService");
   }
 
+  /**
+   * Whether the caller's Organization has this template in this project. A version names no
+   * account, so the tenant guard covers the read of its template and not a read of the version.
+   */
+  private async ownsTemplate(projectId: string, templateId: string): Promise<boolean> {
+    const template = await this.prisma.template.findFirst({
+      where: { id: templateId, projectId, deletedAt: null },
+      select: { id: true },
+    });
+    return template !== null;
+  }
+
+  /** The Member a version is signed with. */
+  private async authorOf(memberId: string): Promise<TemplateVersion["author"]> {
+    const member = await this.prisma.customerUser.findFirst({
+      where: { id: memberId },
+      select: { firstName: true, lastName: true },
+    });
+    if (member === null) {
+      throw RegisteredError.of(COMMON_ERRORS.NOT_FOUND);
+    }
+    return { id: memberId, name: `${member.firstName} ${member.lastName}`.trim() };
+  }
+
+  /**
+   * @method getTemplateVersions
+   * @description Lists the versions of a template of the caller's Organization, newest first.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @returns The versions; an empty list when the Organization has no such template
+   */
   async getTemplateVersions(
     projectId: string,
     templateId: string
@@ -96,6 +133,8 @@ export class TemplateVersionService extends BaseService {
         metadata: { projectId, templateId },
       },
       async () => {
+        if (!(await this.ownsTemplate(projectId, templateId))) return [];
+
         const versions = await this.prisma.templateVersion.findMany({
           where: {
             template: {
@@ -112,17 +151,31 @@ export class TemplateVersionService extends BaseService {
     );
   }
 
+  /**
+   * @method createTemplateVersion
+   * @description Writes a version of a template of the caller's Organization, signed with the
+   *   Member who makes it. An active version deactivates the one active before it.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @param versionData - Version fields without the id, the creation time and the author
+   * @param authorId - The Member who makes the version
+   * @returns The version, or null when the Organization has no such template
+   */
   async createTemplateVersion(
     projectId: string,
     templateId: string,
-    versionData: Omit<TemplateVersion, "id" | "createdAt">
-  ): Promise<Result<TemplateVersion, string>> {
+    versionData: NewTemplateVersion,
+    authorId: string
+  ): Promise<Result<TemplateVersion | null, string>> {
     return this.executeWithErrorHandling(
       {
         operation: "createTemplateVersion",
         metadata: { projectId, templateId, version: versionData.version },
       },
       async () => {
+        if (!(await this.ownsTemplate(projectId, templateId))) return null;
+        const author = await this.authorOf(authorId);
+
         // Deactivate current active version
         if (versionData.isActive) {
           await this.prisma.templateVersion.updateMany({
@@ -143,7 +196,7 @@ export class TemplateVersionService extends BaseService {
             platforms: versionData.platforms,
             tags: versionData.tags,
             changeLog: versionData.changeLog,
-            author: versionData.author,
+            author,
             isActive: versionData.isActive,
             ...(versionData.parentVersionId !== undefined && {
               parentVersionId: versionData.parentVersionId,
@@ -161,10 +214,21 @@ export class TemplateVersionService extends BaseService {
     );
   }
 
+  /**
+   * @method restoreTemplateVersion
+   * @description Puts a version's content back on its template and records it as a new version,
+   *   signed with the Member who restores it.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @param versionId - Version to restore
+   * @param authorId - The Member who restores it
+   * @returns The template, or null when the Organization has no such template or version
+   */
   async restoreTemplateVersion(
     projectId: string,
     templateId: string,
-    versionId: string
+    versionId: string,
+    authorId: string
   ): Promise<Result<Template | null, string>> {
     return this.executeWithErrorHandling(
       {
@@ -172,6 +236,8 @@ export class TemplateVersionService extends BaseService {
         metadata: { projectId, templateId, versionId },
       },
       async () => {
+        if (!(await this.ownsTemplate(projectId, templateId))) return null;
+
         const version = await this.prisma.templateVersion.findFirst({
           where: {
             id: versionId,
@@ -203,22 +269,23 @@ export class TemplateVersionService extends BaseService {
         });
 
         // Create new version from restored content
-        const newVersionResult = await this.createTemplateVersion(projectId, templateId, {
+        const newVersionResult = await this.createTemplateVersion(
+          projectId,
           templateId,
-          version: template.version,
-          content: version.content,
-          variables: version.variables,
-          platforms: version.platforms,
-          tags: version.tags,
-          changeLog: `Restored from version ${version.version}`,
-          author: {
-            id: "system",
-            name: "System",
+          {
+            templateId,
+            version: template.version,
+            content: version.content,
+            variables: version.variables,
+            platforms: version.platforms,
+            tags: version.tags,
+            changeLog: `Restored from version ${version.version}`,
+            isActive: true,
+            branchName: version.branchName || "main",
+            commitMessage: `Restore version ${version.version}`,
           },
-          isActive: true,
-          branchName: version.branchName || "main",
-          commitMessage: `Restore version ${version.version}`,
-        });
+          authorId
+        );
 
         if (!newVersionResult.ok) {
           throw AppError.internal(`Failed to create restored version: ${newVersionResult.error}`);

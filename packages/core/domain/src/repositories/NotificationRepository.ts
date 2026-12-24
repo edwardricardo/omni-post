@@ -55,6 +55,15 @@ export interface NotificationRepository {
   ): Promise<NotificationPaginatedResult>;
 
   /**
+   * @method findById
+   * @description Retrieves a notification by ID, whoever its recipient is: the caller compares
+   *   the recipient with the Member who asks.
+   * @param id - The notification ID string
+   * @returns Result with the notification on success, EntityNotFoundError if not found
+   */
+  findById(id: string): Promise<Result<NotificationEntity, EntityNotFoundError>>;
+
+  /**
    * @method save
    * @description Persists a notification (create or update).
    * @param notification - The NotificationEntity to save

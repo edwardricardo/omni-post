@@ -11,6 +11,8 @@ import type { AIService } from "./aiService.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import type { GetBrandVoiceQuery } from "@core/brand-voice/GetBrandVoiceQuery.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 
 // ============================================================================
 // Zod Validation Schemas
@@ -34,7 +36,6 @@ const GenerateContentBodySchema = z.object({
   messages: z.array(MessageSchema).min(1, { message: "Messages array cannot be empty" }),
   options: GenerateOptionsSchema,
   provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
 });
 
 // ============================================================================
@@ -53,10 +54,10 @@ class AiRouteHandler extends BaseRouteHandler {
 
   /**
    * Resolves the active brand voice system prompt for the given account.
-   * Returns undefined when no brand voice is configured or accountId is absent.
+   * Returns undefined when no brand voice is configured.
    */
-  private async resolveBrandVoicePrompt(accountId?: string): Promise<string | undefined> {
-    if (!accountId || !this.getBrandVoiceQuery) {
+  private async resolveBrandVoicePrompt(accountId: string): Promise<string | undefined> {
+    if (!this.getBrandVoiceQuery) {
       return undefined;
     }
     const result = await this.getBrandVoiceQuery.execute({ accountId });
@@ -68,9 +69,9 @@ class AiRouteHandler extends BaseRouteHandler {
 
   /**
    * @method generateContent
-   * @description POST /generate. Generates content from the messages; the account's active
-   *   brand voice becomes the system message when the messages carry none.
-   * @param request - The request, whose body carries the messages, the options and the account
+   * @description POST /generate. Generates content from the messages for the signed-in Member's
+   *   account, whose active brand voice becomes the system message when the messages carry none.
+   * @param request - The request, whose body carries the messages and the options
    * @param reply - The reply the content is sent on
    */
   async generateContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -82,7 +83,14 @@ class AiRouteHandler extends BaseRouteHandler {
         return this.sendError(ctx, 400, "Messages array is required");
       }
 
-      const { messages, options, accountId } = validation.value;
+      const principal = request.customerUser;
+      if (principal === undefined) {
+        sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+        return;
+      }
+
+      const { accountId } = principal;
+      const { messages, options } = validation.value;
       const brandVoicePrompt = await this.resolveBrandVoicePrompt(accountId);
       const effectiveMessages =
         brandVoicePrompt && !messages.some((m) => m.role === "system")

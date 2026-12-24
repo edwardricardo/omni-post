@@ -16,6 +16,8 @@ import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
  */
 export interface RejectPostCommand {
   requestId: string;
+  /** The reviewer's Organization; a request of another one does not exist for it. */
+  accountId: string;
   reviewerId: string;
   comment?: string;
 }
@@ -38,7 +40,7 @@ export class RejectPostUseCase implements UseCase<RejectPostCommand, void, UseCa
    */
   async execute(command: RejectPostCommand): Promise<Result<void, UseCaseError>> {
     // Load approval request
-    const findResult = await this.approvalRepo.findById(command.requestId);
+    const findResult = await this.approvalRepo.findById(command.requestId, command.accountId);
     if (!findResult.ok) {
       return err(
         new UseCaseError(
