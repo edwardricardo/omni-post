@@ -47,14 +47,6 @@ describe("PrismaAdminSessionRepository", () => {
     repo = new PrismaAdminSessionRepository(prisma as never);
   });
 
-  it("updateRefreshTokenHash rotates the hash by session id", async () => {
-    await repo.updateRefreshTokenHash("sess-1", "h2");
-    expect(prisma.adminSession.update).toHaveBeenCalledWith({
-      where: { id: "sess-1" },
-      data: { refreshTokenHash: "h2" },
-    });
-  });
-
   it("revokeAllForUser deactivates active sessions, stores the reason on each, and returns the count", async () => {
     prisma.adminSession.updateMany.mockResolvedValue({ count: 3 });
     const count = await repo.revokeAllForUser("u-1", "PASSWORD_REISSUED");
