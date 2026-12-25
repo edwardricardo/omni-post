@@ -7,7 +7,6 @@
  * @layer infrastructure
  */
 
-import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import type { CachePort } from "@ports/core";
 import type {
   AIRequestExecutorPort,
@@ -42,12 +41,20 @@ const PROVIDER_MODEL_MAP: Record<AIProviderName, string> = {
 
 export class AIRequestExecutorAdapter implements AIRequestExecutorPort {
   constructor(
-    private readonly scheduler: BackgroundTaskScheduler,
     private readonly cache: CachePort,
     private readonly circuitBreaker?: AICircuitBreaker,
     private readonly rateLimiter?: RateLimiterPort
   ) {}
 
+  /**
+   * @method executeWithApiKey
+   * @description Runs a task on one provider with an Organization's own key.
+   * @param providerName - The provider the key belongs to
+   * @param apiKey - The Organization's key
+   * @param task - The task
+   * @param onUsage - Receives the provider and the tokens each successful call spent
+   * @returns The provider's answer
+   */
   async executeWithApiKey(
     providerName: AIProviderName,
     apiKey: string,
@@ -59,7 +66,6 @@ export class AIRequestExecutorAdapter implements AIRequestExecutorPort {
 
     const orchestrator = new AIOrchestrator(
       providers,
-      this.scheduler,
       this.cache,
       onUsage,
       this.circuitBreaker,
@@ -69,6 +75,15 @@ export class AIRequestExecutorAdapter implements AIRequestExecutorPort {
     return orchestrator.executeTask(task);
   }
 
+  /**
+   * @method executeWithPool
+   * @description Runs a task on the platform's providers, in order, until one answers.
+   * @param poolCredentials - The keys and models of the platform's pool
+   * @param preferredProvider - The provider tried first, when named
+   * @param task - The task
+   * @param onUsage - Receives the provider and the tokens each successful call spent
+   * @returns The answer, or `NO_PROVIDERS_CONFIGURED` when the pool holds no key
+   */
   async executeWithPool(
     poolCredentials: Record<string, string>,
     preferredProvider: AIProviderName | undefined,
@@ -104,7 +119,6 @@ export class AIRequestExecutorAdapter implements AIRequestExecutorPort {
 
     const orchestrator = new AIOrchestrator(
       providers,
-      this.scheduler,
       this.cache,
       onUsage,
       this.circuitBreaker,

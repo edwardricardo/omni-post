@@ -11,7 +11,6 @@
  */
 
 import { AIOrchestrator } from "../../src/ai/orchestrator.js";
-import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import { InMemoryCacheAdapter } from "@adapters/cache-redis";
 import type { RateLimiterPort } from "@ports/core";
 import type { AIProvider, AIMessage } from "../../src/ai/types.js";
@@ -127,8 +126,7 @@ export interface OrchestratorFixture {
 }
 
 /**
- * @description Builds an AIOrchestrator over three fresh mock providers, an in-memory cache and
- *   a no-op scheduler.
+ * @description Builds an AIOrchestrator over three fresh mock providers and an in-memory cache.
  * @param latencies - Each mock provider's latency, in milliseconds.
  * @param opts - The rate limiter to inject, when the test exercises throttling.
  * @returns The orchestrator and the three mock providers behind it.
@@ -148,7 +146,6 @@ export function createOrchestrator(
 
   const orchestrator = new AIOrchestrator(
     providers,
-    new NoopBackgroundTaskScheduler(),
     new InMemoryCacheAdapter(),
     undefined,
     undefined,
