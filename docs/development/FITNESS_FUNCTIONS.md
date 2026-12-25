@@ -1358,7 +1358,7 @@ for (const file of files) {
         violations.push(`${file}:${line}: ${column} consumed in data, and the call has no where literal to name it`);
         continue;
       }
-      if (!new RegExp(`\\b${column}["']?\\s*:`).test(where)) {
+      if (!new RegExp(`\\b${column}\\s*:|[{,]\\s*(["'])${column}\\1\\s*:`).test(where)) {
         violations.push(`${file}:${line}: ${column} consumed in data but not named in where`);
       }
     }
