@@ -361,8 +361,8 @@ intent for the SMELL-83 rewrite.
 The OWASP ZAP DAST job (`security-testing.yml:172`) runs ZAP's API scan,
 `zaproxy/action-api-scan` at the commit of its release v0.10.0, against the API
 the job starts at `http://localhost:3000`. Before it starts the API, the job
-writes the API's OpenAPI document with `pnpm --filter @apps/api dump:openapi`,
-and the scan sends requests to every route the document lists;
+writes the API's OpenAPI document into its workspace with
+`pnpm --filter @apps/api dump:openapi <absolute path>`, and the scan sends requests to every route the document lists;
 `-O http://localhost:3000` names the host, because the document's only server is
 the relative `/`. The scan sends no credentials, so on a route behind
 authentication it reaches the refusal and no further.

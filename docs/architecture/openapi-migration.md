@@ -13,13 +13,13 @@ Route schema (Zod)
 fastify-type-provider-zod (jsonSchemaTransform)
     ↓
 @fastify/swagger document (OpenAPI 3.0 / JSON Schema)
-    ├── apps/api/scripts/dump-openapi-spec.ts  →  /tmp/omnipost-openapi.json
+    ├── apps/api/scripts/dump-openapi-spec.ts  →  the file its argument names
     └── apps/api/scripts/dump-route-table.ts   →  apps/api/route-table.json
 ```
 
 | Dump                                                              | Command                                                         | Read by                                                                                                                               |
 | ----------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| The whole document                                                | `pnpm --filter @apps/api dump:openapi`                          | The ZAP API scan of `.github/workflows/security-testing.yml`, which sends requests to every route the document lists                  |
+| The whole document                                                | `pnpm --filter @apps/api dump:openapi <absolute path>`          | The ZAP API scan of `.github/workflows/security-testing.yml`, which sends requests to every route the document lists                  |
 | The route table: the document's path templates, each once, sorted | `pnpm generate:route-table` (runs `dump:routes`, then Prettier) | `apps/api/tests/unit/security/httpRateLimitRuleCoverage.test.ts`, which holds every HTTP rate-limit rule to a route the API registers |
 
 The route table is committed. The test job of `.github/workflows/ci.yml` regenerates it from the booted API ("Regenerate the route table") and fails when it differs from the committed copy ("Fail when the committed route table differs from the booted API"); after a change of routes, run `pnpm generate:route-table` and commit the result.

@@ -65,8 +65,6 @@ function stableStringify(value: unknown): string {
  * it routes tasks to third-party LLM APIs (OpenAI, Gemini, Perplexity).
  */
 export class AIOrchestrator {
-  private providers: Map<string, AIProvider> = new Map();
-
   /**
    * @description Builds the orchestrator over the given providers.
    * @param providers - Pre-built provider map (use AIProviderFactory to create)
@@ -77,14 +75,12 @@ export class AIOrchestrator {
    * @param rateLimiter - Skips a provider the limiter denies, when given
    */
   constructor(
-    providers: Map<string, AIProvider>,
+    private readonly providers: Map<string, AIProvider>,
     private readonly cache: CachePort,
     private readonly onTokensUsed?: TokenUsageCallback,
     private readonly circuitBreaker?: AICircuitBreaker,
     private readonly rateLimiter?: RateLimiterPort
-  ) {
-    this.providers = providers;
-  }
+  ) {}
 
   /**
    * @method createFromEnv
