@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1231,
+      "total": 1232,
       "byShape": {
-        "test": 983,
+        "test": 984,
         "integration-test": 95,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 37,
-        "KEEP": 1087,
+        "KEEP": 1088,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1223,
+      "machine": 1224,
       "confirmed": 8,
-      "total": 1231
+      "total": 1232
     },
     "blocks": {
-      "total": 13125,
+      "total": 13126,
       "decorative": 195,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12925
+        "BEHAVIOURAL": 12926
       }
     },
     "deleted": {
@@ -73722,6 +73722,30 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/portalSharedTypesPath.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/portalSharedTypesPath.test.ts::take the shared package from its compiled entry, and name no declaration file",
+          "line": 23,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "81c7b3ca6fbcae2f8783608c91c9d07b3784c1545aa14402625c33d02fb2d74e"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/pullImage.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -103261,77 +103285,77 @@
       "blocks": [
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::reaches an admitted address by its name, and the server reads that name",
-          "line": 64,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02eef06abe4c9685049db54d9757ae6aa67f642638cd4f1fd7333504916d5e34"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::refuses a name that resolves to an address that is not admitted",
-          "line": 71,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ea3007e6c1d3500dbe088ed30104b19e2b6585576ebe6ce41fd47939d81da60"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::refuses a name with one admitted address and one that is not, %s",
-          "line": 78,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4098f5799b9d00697cd43232880c3e1f4420a83aba9465b8f84cd4c078bfb004"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::resolves a name once per connection, so a second answer is never used",
-          "line": 89,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1472140160aa1431e131134a7e17dd91d2959ebb642deaccc19e746c671f2ce1"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::refuses a redirection to an address that is not admitted, by its number and by a name",
-          "line": 98,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "72b402910c71286469e8853dddabb733c0a50ca5f27edc3c0d632e468a1b7707"
+          "bodyHash": "e7620dbfc20c722e17b325b76b28afcfbf84ae1ee8a4f8320ea6117c0233cc2b"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::follows a redirection to an admitted address",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "61d32039167825b85853cb9c4d699e20627025543d243a38fa3f15836366f7fb"
+          "bodyHash": "fc90f6f3e8343411ddbf2cc270d74c7bb78891a9a8c6be6e449db486170fa821"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::passes on the resolver's own failure",
-          "line": 124,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ddb0ef33b12df904249e6281cb120bce41a3ed6e5bcf9dcd1d716254eaf9e43"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::refuses %s, and nothing on this machine is asked",
-          "line": 155,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3bd5eb9040a646fa78c10bc3393ba29ad5942a8dd32b69f704334e3dabba2cff"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::refuses the protocol of %s",
-          "line": 179,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38824db986274b3e4e48adae4c39a0c976aa85940c9ea6f0f55b330f22fb44a1"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::refuses the address when the caller brings a dispatcher of its own",
-          "line": 186,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "083130e1d0a2b1b5f858be45d9e2523c25749f57617b092418d8bfaa35dd89b1"
         },
         {
           "id": "packages/egress/tests/guardedFetch.test.ts::refuses the address of a Request object too",
-          "line": 202,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f9bdc2cf480d81125ef06790e522204755467ebecd4b11466f17dfd86a10434"

@@ -302,7 +302,8 @@ frontend) ships a build: the frontend resolves it via its prebuilt `dist`** (whe
 `.js` points to real emitted `.js`), NOT its src — the apps' tsconfig `paths` map
 `@shared/types` → `packages/shared/dist/index.js`, never `index.d.ts`: Turbopack resolves
 through `paths` and compiles a declaration file to nothing, so every value imported
-through one is `undefined` while the type check passes. The Dockerfile / `predev` build
+through one is `undefined` while the type check passes. The types still arrive, through
+the `allowJs` Next requires. The Dockerfile / `predev` build
 `@shared/types` before `next build` / `next dev`. A fitness check forbids `.js`-on-`.ts`
 relative imports in the frontend dirs so a future path-agnostic codemod cannot re-break
 Turbopack.
