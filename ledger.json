@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1231,
+      "total": 1233,
       "byShape": {
-        "test": 983,
+        "test": 985,
         "integration-test": 95,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 37,
-        "KEEP": 1087,
+        "KEEP": 1089,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1223,
+      "machine": 1225,
       "confirmed": 8,
-      "total": 1231
+      "total": 1233
     },
     "blocks": {
-      "total": 13125,
+      "total": 13132,
       "decorative": 195,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12925
+        "BEHAVIOURAL": 12932
       }
     },
     "deleted": {
@@ -5250,7 +5250,7 @@
           "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6dc856f7043ce127b5fd922a036bcd68210e5272253d2732c92390055fa9ae16"
+          "bodyHash": "4ed37c4dffbcc191fe172805bc8348fa9fdbefa764eabc1a48e5196d430f3112"
         },
         {
           "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::leaves another session of the same Member open when one signs out",
@@ -6041,21 +6041,21 @@
           "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0f037fc9af4c353bc3184f73adfffefb9a943dab4540f0e1efe65d8f2520a634"
+          "bodyHash": "2b6cd48107838721d5e7892ee153719bc4dcdac5635c2273e112dd62380bcced"
         },
         {
           "id": "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts::rejects a malformed challenge token with a generic 401",
           "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "403d9e4eed860960d350815f660c1da1dbe489fca666781f737fe1950a4b68ea"
+          "bodyHash": "111552935104abd2eca964658a76754f1ca73ff08dc1053504391c0fc9179da6"
         },
         {
           "id": "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts::rejects a forged/expired challenge token with a generic 401",
           "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e0c8fefb4fa3007cd4825e9a9343bfee9d3aaee45f0cb5d2b52c1a4b010aecf4"
+          "bodyHash": "55160695ceb4029f64db4f21342a4fb5ef5a7f4688a4b2149e0bf5e3231cb867"
         }
       ],
       "verdict": "KEEP",
@@ -7225,53 +7225,53 @@
           "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4010556caa3e9200f48b90a75dcd5c72ad4558f5061026467c4c657894c2f35f"
+          "bodyHash": "25b53abeb5125a666a236f06333e24ae32c8b1403cfa54ffcb958032197fce82"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::persists an AuditLog row attributed to the customer actor (actorType=CUSTOMER, customerUserId set, userId null)",
-          "line": 199,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a8593f3b04498e63987571a5137e3a1cfbb19e2eee3f83da1729a074389adb2"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::never writes CustomerUser.resetToken — reset and MFA state stay independent",
-          "line": 213,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50671d8f4eda2bc56092fa56c7fb4a2589092d215edc27fc7cc00e255678c431"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::touches CustomerUser and never creates or mutates an AdminUser row",
-          "line": 221,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c8b67d0ac5d3e8e3c99ec7d35833eee1ebf9b9dc6befc1bd2ad63f1230eb550c"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::rejects a token whose accountId does not match its subject's real account",
-          "line": 226,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "70bb0bd2d171c7d7116694dd0b8537750973ccc5d42e162796c577754bae7b03"
+          "bodyHash": "5352cb7aaa215a19d200d2c097abd73e1e96cf3485a055604f57e2f4db2b3611"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::a customer's full setup/disable cycle never reaches a different customer's row (same account)",
-          "line": 238,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0884b9eccc133110060ed7bbde7fc41cf130ef33d25d3891f325b6759cef69ff"
+          "bodyHash": "be64fab4cf1731045c555da6eba93be9bf5e6a41e7ad3812cbf65ca2458454f3"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::the real adapter round-trips mfaBackupUsedAt through Postgres JSONB",
-          "line": 280,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aaed8c9705d0771eb9c7c85507f0469e6dc613accf1733ea160f10fe60af7005"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::admin force-disable over a customer persists its internal audit row attributed to the ACTING ADMIN, never the disabled customer",
-          "line": 326,
+          "line": 330,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "71c102031058d6ee29553afce2187430dac2eb6d53ac7a25a4df4d1224d5c300"
@@ -7840,35 +7840,35 @@
           "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b112b2acb90410aba3e1a429d8da722f601bd073190ecce3f6c723833138199b"
+          "bodyHash": "42710f196bac4180b9e089114a5613d36421d06f783348816f37e8f7621fdcd7"
         },
         {
           "id": "apps/api/tests/integration/preAuthSsoTenantIsolation.integration.test.ts::OIDC login: an account without OIDC config cannot surface another account's config (404)",
           "line": 151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e9c8abfd552ab755f11ea7785becc379e208215b98871c0a98eeeb1a110e013f"
+          "bodyHash": "4b88dbfd440b23e9fa308a46d16ad334c836570e74b0b60d5e726694edc0fbc5"
         },
         {
           "id": "apps/api/tests/integration/preAuthSsoTenantIsolation.integration.test.ts::OIDC callback: reads A's own oidcConfiguration under a bound context (reaches Missing state 400)",
           "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e266465f68072b1dab5f9adafff0978a19eb478cc40011be25cd37a872136523"
+          "bodyHash": "670ca115cd8ce1af56100d952a497fbc7b91b34572399a1dc85be2db0885355a"
         },
         {
           "id": "apps/api/tests/integration/preAuthSsoTenantIsolation.integration.test.ts::OIDC callback: an account without OIDC config cannot surface another account's config (404)",
           "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a05ab476ce898797e32347b503c4932119b7077d11bbdd21b131b69573293402"
+          "bodyHash": "4d9fca04730ed19367d55b921ddc7db6e1caa43cb021df92aad7efe2cce2f2f4"
         },
         {
           "id": "apps/api/tests/integration/preAuthSsoTenantIsolation.integration.test.ts::OIDC callback: absent config resolves to a scoped 404, never a 500 context-miss",
           "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e86681509a1e5cf0a3e21b1fee3fd74742dae781f3e38dcff262d0d2e1b7a3ee"
+          "bodyHash": "5bb2bfb07c3f03bc78ef75a777102c3f4e1f6c7b99bc79ea6d4b51dd42071847"
         }
       ],
       "verdict": "KEEP",
@@ -11187,7 +11187,7 @@
           "line": 381,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
-          "bodyHash": "88e34aa6b9fa98e182ff72ee28e7c1aa25627bcc99f2b8ff4f7eff8366606e3d"
+          "bodyHash": "09f375671cb59609c2da4a84657b17575bb7c28e7addabf1fc8cda0493147f28"
         },
         {
           "id": "apps/api/tests/multiproject.flow.live.test.ts::should create demo account for compatibility testing",
@@ -11337,7 +11337,7 @@
           "line": 503,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
-          "bodyHash": "d9f88d01f7d7096aaa560102ea511ccd1c0e8617d2bd5ab16dcd78cc49cf0ebe"
+          "bodyHash": "3072fe1ace6fa787c12ab7f500ecac14a17785c3b6087ff55b368a3ccc1dc01a"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should test invalid account ID",
@@ -28238,6 +28238,51 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/auth/customerAuthPaths.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/auth/customerAuthPaths.test.ts::returns a registered route for %s %s",
+          "line": 89,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d353b8726afc15eda12e3218b0fdc035fcde41d112e14efd6a97f8e4d7c83665"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/customerAuthPaths.test.ts::returns the router's 404 for the pair of %s %s at %s",
+          "line": 93,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8d086752ac930d8116763efcbcd25294d9123a34a91e0f94c3265c71a3d619d5"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/customerAuthPaths.test.ts::returns 401 for %s %s given no session",
+          "line": 106,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "752c349045ebc46d028be3db845856932d8667e03d3fc9c95713a4daa67e6f64"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/customerAuthPaths.test.ts::returns the AUTH rate-limit rule for %s",
+          "line": 116,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "724f097bc90b751db05b814c303cf94ea89b6643b533a360c788bdeb2cad4c8e"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/auth/customerAuthSystemReasons.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -28766,25 +28811,25 @@
           "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5042d61cd92700226806fe94119933490298051dd486ade4bf90571ec94009e4"
+          "bodyHash": "ca72ab23097870c8896b207f3008e989f06e438bda5e030dc7f484e5117dfc93"
         },
         {
           "id": "apps/api/tests/unit/auth/oidcProviderAddresses.test.ts::sends nothing to an internal %s the document names",
-          "line": 81,
+          "line": 84,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc796c92755fc93cdd19b8cffb4f8cbb020fd02fbb66f0cbad5776ae6c340449"
         },
         {
           "id": "apps/api/tests/unit/auth/oidcProviderAddresses.test.ts::refuses an internal issuer in the handshake that proves a client secret",
-          "line": 93,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fcc9ae1724b77c6ce3f85af99b1ff7bbaae3dfd20d38d9194dbbcec66212f7e3"
         },
         {
           "id": "apps/api/tests/unit/auth/oidcProviderAddresses.test.ts::sends no client secret to an internal token endpoint the document names",
-          "line": 107,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4eb654b4020a63f61452e1b7785326befdac03bb592ddc5341d382e02c55cdcd"
@@ -28811,7 +28856,7 @@
           "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3d310b85a9b908ba2760949a793c25d84ef26916aa712a7894e61f401752ff76"
+          "bodyHash": "207e0d3aa7a5eeac6080ca5fa4cb124268230df58c7a8da03399c519a93123de"
         }
       ],
       "verdict": "KEEP",
@@ -29386,14 +29431,14 @@
           "line": 51,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "70a9be3f7b1e4db1117a5e0d4009c856b6a07d5962654f31e41a6c91009386e2"
+          "bodyHash": "f3dbae71bbbe280bdcc58cbab7bee8838a9457bf85bf5bd196483afb482c0cf2"
         },
         {
           "id": "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts::exchanges the OIDC code against the same redirect_uri, whatever host the request names",
           "line": 69,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fd293240db4ad3645e24c25926a80fffd49e93343b5245a27a306859ac6edcc8"
+          "bodyHash": "38d2bc9ea5aa59b224a8f7b9f3537f2d0885219092ad857b37cf93c0048e3eee"
         }
       ],
       "verdict": "KEEP",
@@ -33937,56 +33982,56 @@
           "line": 77,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ebb6e66818ab60d2ddc05aed2431b48b1206c39c61c9ccc36f1a7670476cd5eb"
+          "bodyHash": "825fde7afcbdf7e54b6db03e0ff396e13b0e5ef8f5e1211f0fef711e78c9edd3"
         },
         {
           "id": "apps/api/tests/unit/customerLoginMfaRoutes.test.ts::maps INVALID_CHALLENGE to a generic 401",
           "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "be275596d9a79d9bdcaf61282cf762a2f0b6686af5e079afbe5b5340c41d07b6"
+          "bodyHash": "269cafdbd7c931d317bffabc3b342de47d49dca2364604560d26b8cfdbca9d4e"
         },
         {
           "id": "apps/api/tests/unit/customerLoginMfaRoutes.test.ts::returns a BYTE-IDENTICAL 401 for binding mismatch (anti-oracle) + emits the WARN",
           "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2859b04020289e8c19ef41cc6d1aea8b8a5b0c71dc62fb0f54f308bc756d4798"
+          "bodyHash": "6e58f70364d2c1e15bfbc445e9e2e3dd92dc7600c2026b6e6566542cc92dc25c"
         },
         {
           "id": "apps/api/tests/unit/customerLoginMfaRoutes.test.ts::fails CLOSED with 503 + WARN on a store outage (MFA_UNAVAILABLE)",
           "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ee4cccc5f78b61dc034f5db96cccfc0ba33a2a0c9d7cf65b84c539583547f734"
+          "bodyHash": "1e5ec4d44e4cdd8dfb9ca0a7096c70fcfbba53d5ba3447d3611cd1d485a770f7"
         },
         {
           "id": "apps/api/tests/unit/customerLoginMfaRoutes.test.ts::mints a session (200) on success",
           "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d2913c9755835cf721a6a2f95f95d4c8ca1ac74be4ffb24c8c9aff0f1c5926bd"
+          "bodyHash": "43e81ce7422822096b1efc6c27909fa5ee0cdbf88e7172e3457c9e7556c1c8f8"
         },
         {
           "id": "apps/api/tests/unit/customerLoginMfaRoutes.test.ts::derives the forensic IP fail-closed — a forged X-Forwarded-For never wins",
           "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5815e8b5592ad8286e9a005cc08f523e9bc629563648e0629f408175f5fc9924"
+          "bodyHash": "fc4fb352f8e5fabe5586189cfc83c76743cfe9c4def0d209915fe8ab0bb4e123"
         },
         {
           "id": "apps/api/tests/unit/customerLoginMfaRoutes.test.ts::passes a challenge body through (mfaRequired, no session tokens)",
           "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ad7f514d24730a6c3d2b14b40c1856d90ad4075d5d698b0682cb00fca6003834"
+          "bodyHash": "b4be956348757620513747684b38a61543f3fafbc9f2950a5b68ee1643bc1842"
         },
         {
           "id": "apps/api/tests/unit/customerLoginMfaRoutes.test.ts::fails CLOSED with 503 + WARN when the challenge store is down at login",
           "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "097a1ebaeb31ca35dc0b4bcb597475dd5f420e29d569298d29948678fd87f865"
+          "bodyHash": "b0b3e3e0168bd4f4033c767df1a8512169a0d88b36442b0d437b80455ad562fa"
         }
       ],
       "verdict": "KEEP",
@@ -52305,105 +52350,105 @@
           "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "54ce260ab4b506a61c011128203e423e24deac7932201bbb9b60126e65d00e7c"
+          "bodyHash": "b7000ec965013ce2b69eda8c4e518a2d7484b73ac604a523c2039a2518c469a0"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication",
           "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "878f63ffeb47d579c887aa24c1f23be3d4ab9bfcbe553d3973b783709122dd7c"
+          "bodyHash": "8c35b6de472e64a0f96bccfd76e08cffbb600fd5540dd89d2408d98ffae1b519"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should setup MFA for authenticated customer",
           "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c13e41deb528bf920f7d925774884b0b8b1d4f6de78e2f7714a2dd9918a01794"
+          "bodyHash": "3348c2a0a7eaa1a865c591fb2d2b92111ad103a9ed17e1cdb23132fe1d3bb56c"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject duplicate setup",
           "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9067c50a2307df280394349d5b8dbf68bc13290664ee1077865b87d40f5ad6a9"
+          "bodyHash": "de8243de13d52f05eafc43dfd1c55a33d01b930b11fcdf8c41433a7360937766"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #2",
           "line": 267,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2e296e849e2dafb15a1381c032fed9ce60bee73f4ec3b6dac99c19d065d3309e"
+          "bodyHash": "a17ef4f456c9be0b1f445467882826a33ed71ac3877cf528d69762c81b0c364f"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid token format",
           "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "dedf31c0693997ab679759e78d4452e4832fd64c9f9b0e6015206880b43a97eb"
+          "bodyHash": "4e578f732d3dff739ba12678301816f7b22d66550a566c216e6365a1b48d9417"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without token",
           "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5dc0547654284f4cfeef2db6141aa4909f60809674afed1f25eabf665b7c3c2a"
+          "bodyHash": "44260bfb9c8ef622cf1026d36e66568cda3af85b00acaea817e227e3ef1b0427"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #3",
           "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7bdffa1b7ea52256244f6bb422b2145d73caabdaf0167acb135a2dbdcafd49b3"
+          "bodyHash": "6b465e7130d3b0e045bdeec7d160a8834e8a97b65ecec77941619fc1418cad37"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::returns 404 — the orphan login-flow route was removed",
           "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fb8684283859ab2c1aeb1efb5be57b0fef8bb93b71dc1d545e4dc80a76bdd888"
+          "bodyHash": "7a78c0a912e76facaacc79e202734d4b46f14aa6ea7d72df86dd9d8f664dfd6e"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject when MFA not enabled",
           "line": 331,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "51480a6bdbfc234b1b9c86f71c71ed1fc6dfec857431b655148a7e5ca210d816"
+          "bodyHash": "e384c5d1f7162cef9aba5b2421a31a1a3b2c38617446d5321093fe8f03287185"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid token format #2",
           "line": 347,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c0edaeaa2459bcc0367406b00442be6afc2ff4553c2fc5a3c37f90e7a1cbfc61"
+          "bodyHash": "ab3859d042fd2217350f94db593520aaf116d00488469bab791c2cc90f950ecf"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #4",
           "line": 360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7951d6ce435e8a4a7a84dd22aeee28b789456875ceb9c6cdf243678d042166bf"
+          "bodyHash": "d55a751f164b03a7968816683b17eb17100ba22e70951f1f267df451561de400"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject when MFA not enabled #2",
           "line": 374,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e18cfcf7f2f415e99714a25960b3303c20b880ee0d96f3ac88cf8f006360697f"
+          "bodyHash": "c1cb988428f57b6d099b0f731618cbb7f19a91d82817527bfdec2875c017e8c8"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid token format #3",
           "line": 390,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a38d47590fb97655f4e1df2aa21f9afafc863f25f06badff9df36c09815352f2"
+          "bodyHash": "a4a1673c3176b9b556cb1d2739f59d4420b19802a5ab70b069f88b17715c0212"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #5",
           "line": 403,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9957bf5e83e7593bb1d118c60ce6c1cdb6a402343f03b05be83a23dcdee6c780"
+          "bodyHash": "2c0f9cc1a6541a7665736f71868e3883b39a009ec1226a64e7a307442510f92e"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should get MFA status for any user as admin",
@@ -76844,7 +76889,7 @@
           "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a3b95519659e02cceb9c08c00a92079c16d71161ab232d4edc8590dbc01279be"
+          "bodyHash": "8413c1dce92f5619bbab2e7a18518c0891a22af6653b56c2e85f20e70c7dc8d6"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::no longer carries the dead /accounts$ rule (would never prefix-match)",
@@ -76893,14 +76938,14 @@
           "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1c5c5d165297cb7f3ce1db36b8f5f668f809652639dfc9d5b77b293fd23b2d9a"
+          "bodyHash": "1b484121e898dd6c296eab0f4045b7da8c0794f6ad28a8ca8e312a66a906d798"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns the route's bucket when the request target carries a fragment",
           "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c1107e3053f239769b6ded516a3cafc440d02f3d420e29111088840129bdf378"
+          "bodyHash": "53576f4b04efe701faa22f55f4b2b3156b38250d5245a242a67673c8346a55a0"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns the parsed parameter values in the key, numeric and wildcard ones included",
@@ -76917,18 +76962,18 @@
           "bodyHash": "ea4032a4e9726e09b0e04d6bb528281dea4687678c977910a3c2a0bda746ad04"
         },
         {
-          "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns one /auth/customer/login bucket under the AUTH rule when each attempt adds a query string",
+          "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns one /customer/auth/login bucket under the AUTH rule when each attempt adds a query string",
           "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9e67d38ff18f0d4790f58c18c23de2fdedaf5d03243005bb5ff7e00449e6b908"
+          "bodyHash": "df0eb935bcbb1646f69a92e820b00fa3c30cc01641c8937f7d49ccbe8c21822d"
         },
         {
-          "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns one /auth/customer/login bucket under the AUTH rule when the path is percent-encoded",
+          "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns one /customer/auth/login bucket under the AUTH rule when the path is percent-encoded",
           "line": 344,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "adedf0ad054314d1acf1c4d6b2b60fc7556e7e5127ee70806bc7cd6a919d270e"
+          "bodyHash": "39d05bf8ee1db9c323a48572a9f2f665b033c3fcbac0abc6c1930331ece1012c"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns the HEALTH rule and the /health bucket when /health carries a query string",
@@ -76949,14 +76994,14 @@
           "line": 382,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "aadd31c4d0bba864fe284765c5dc1d3ad04ec5952da1ebdbca60ecc680ea8368"
+          "bodyHash": "8eb8a8308e47721bb2fabc1e14763b6faa885a0a0a8393ec91d59c835319eaa4"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::returns one per-IP bucket under the default rule for every URL no route matches",
           "line": 392,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0c38dcb1ae7af6151c1e608d570c7270880978cf7c1bff47d2c904dbf73fa4f1"
+          "bodyHash": "7983d573293a7218fd2bbcd3b67c214f21d78f9a4cdf3a6577955e5485c6f234"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts::charges an OPTIONS request to the unrouted bucket under the default rule, apart from the routed one, and answers 429 past it",
@@ -84918,11 +84963,11 @@
           "bodyHash": "55f0636fa8611db2e6f92004187c87e08530a8fdb7a4aa6bbcbbd920b2922b66"
         },
         {
-          "id": "apps/client/app/actions/auth.test.ts::POSTs to /auth/customer/login/mfa with the XFF relay and challenge body",
+          "id": "apps/client/app/actions/auth.test.ts::POSTs to /customer/auth/login/mfa with the XFF relay and challenge body",
           "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e917e7e7999d2650ff091407bf1fd3279fb908b015f834623c8d1bf59d8a7bca"
+          "bodyHash": "058f1a7e8537372cbbda5b2505bf3e3cac0b9b7b92434a51aca06f8e39b583da"
         },
         {
           "id": "apps/client/app/actions/auth.test.ts::keeps the challenge on a wrong code (INVALID_MFA_CODE)",
@@ -84978,28 +85023,28 @@
           "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d0b8396e3a3f2c05d4542c1e10acc624e532a1657bcfd478e4a242c4533e12df"
+          "bodyHash": "551a86250948339d1b9a81c2eddd204d5057e8b1d1453f863b44b0a6a0961bdc"
         },
         {
           "id": "apps/client/app/api/backend/[...path]/route.test.ts::does NOT leak the tokens into the browser-visible response body",
           "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f6d8e8ec98180ac76190e3aa7f5c80702efac912e12ec94e6ce03f20ec8e53c8"
+          "bodyHash": "943efef10bcad453588c7634d07e169d6693c45c1ee74ff9f9efeeb6ebb3a974"
         },
         {
           "id": "apps/client/app/api/backend/[...path]/route.test.ts::extends the refresh cookie TTL when rememberMe is set on step-2",
           "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "aa31d2a8843c488d502e902116e38e0248f26c7aa1fa19b417ab459824db7b60"
+          "bodyHash": "cde90cfa1e767e5d13ffb134aebccb2e0b3ca6d548de62d52a914a21a0c47a73"
         },
         {
           "id": "apps/client/app/api/backend/[...path]/route.test.ts::passes the step-1 challenge through with no cookies",
           "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c661073f59801a10770f886cb7f259e2948a5c44ffb0cab53d5905c3081d5b4d"
+          "bodyHash": "f0e9acfa78236f872d5f42083245c47854c72dd28483a70f27819a668777629c"
         }
       ],
       "verdict": "KEEP",
@@ -85619,7 +85664,7 @@
           "line": 37,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "278ff52d987a5773f3839020e532b71de88fd1510e14d747d6a7271345d47519"
+          "bodyHash": "f62b718f84b4a6f85087a8b8b722ac7580c71c812027d9cb0be95ad8103c2742"
         },
         {
           "id": "apps/client/lib/auth/__tests__/authApi.test.ts::returns user and expiresAt on success",
@@ -85643,11 +85688,11 @@
           "bodyHash": "5143136d39c11c4511e3345f0f652dc6572989bb7f4f656b24063cc34a014a62"
         },
         {
-          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends POST to /api/backend/auth/customer/logout",
+          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends POST to /api/backend/customer/auth/logout",
           "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "cc23b6aebfc803c17cdf58b20000a4d8ab13b5989e7d385ae1ee0a86e0d7b1a1"
+          "bodyHash": "c59287b06c648d89e963d506ab915418f37059306ce041da88c1c41473d815fa"
         },
         {
           "id": "apps/client/lib/auth/__tests__/authApi.test.ts::does not throw even if response is not ok",
@@ -85657,11 +85702,11 @@
           "bodyHash": "ea146d45fdcc734bf53ff95ea43f306830815dbc86eede83616e6efed13f731a"
         },
         {
-          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends POST to /api/backend/auth/customer/refresh",
+          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends POST to /api/backend/customer/auth/refresh",
           "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4b307db2eb99c4022a4b767509083a3bf569fb9c4256b30a8e64449620a25ddd"
+          "bodyHash": "2f1c6fff83ab5dbe8d7e77a50a6f26fa664cb3067e0cb5f9d7fd51e0fc3fdb50"
         },
         {
           "id": "apps/client/lib/auth/__tests__/authApi.test.ts::returns expiresAt on success",
@@ -85685,11 +85730,11 @@
           "bodyHash": "59f47f954cbff7262c18a8c973551976c32da9531da937c14b7f5a625d821c01"
         },
         {
-          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends GET to /api/backend/auth/customer/me",
+          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends GET to /api/backend/customer/auth/me",
           "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3f8b8d326d82a491e070cd74adf7d12e905a243965f8e5d6fb5d26943b98357f"
+          "bodyHash": "acbddc999666b90502edce98c2ce740176c0d7681e86e3f7ab66b8641e01653d"
         },
         {
           "id": "apps/client/lib/auth/__tests__/authApi.test.ts::returns user from { data: { user } } shape",
@@ -85734,11 +85779,11 @@
           "bodyHash": "c979c42fb67bd3ffc0c01f5889da3a9fd56e171716278dc46da0e79ecf7d2d28"
         },
         {
-          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends POST to /api/backend/auth/customer/verify-email/resend",
+          "id": "apps/client/lib/auth/__tests__/authApi.test.ts::sends POST to /api/backend/customer/auth/verify-email/resend",
           "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0f39f8f1826d3225cb4ffdd6f7aafc9fcbed87bbf3bede0f61f56b783dbe84e8"
+          "bodyHash": "0b2d204cc50054aebc141c066eeb6370bd096cbff655bc343317aa972b6af7be"
         }
       ],
       "verdict": "ADJUDICATE",
@@ -90734,7 +90779,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 20
+      "importers": 21
     },
     {
       "path": "apps/client/tests/unit/api/health.test.ts",
@@ -91415,6 +91460,44 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7dff8b9265b7a2d4710fac7ee8240e476d11f37374018dfaadabddad72a9aa3"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/tests/unit/proxySessionCookies.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/client/tests/unit/proxySessionCookies.test.ts::keeps the tokens %s answers in the cookies and out of the body",
+          "line": 77,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "307a3c320d8fa9a91a70396d249ce6e435d48ac6c550964f7992953bd18b9a94"
+        },
+        {
+          "id": "apps/client/tests/unit/proxySessionCookies.test.ts::sends the refresh token of the cookie to the backend on %s",
+          "line": 94,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "874331aab4b3fb4c749f9c91fb8f3ede286e08eb56b24fd73639012f8ca22b29"
+        },
+        {
+          "id": "apps/client/tests/unit/proxySessionCookies.test.ts::leaves no session cookie after a sign-out",
+          "line": 105,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f3f1dab16c716a22fb99fa867ff411f47d2b8c12eb044a62c278d549aeb8a085"
         }
       ],
       "verdict": "KEEP",
