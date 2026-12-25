@@ -1229,7 +1229,7 @@ echo "$BCOUNT"   # expect 0
 # floor may fall and must never rise — it falls only with the deliberate removal of a site, never to
 # absorb a new violation.
 # ALLOWLIST by shape: the dangerous set is open-ended, the admissible shape is one sentence. MARKERS are
-# the literal `data` forms that consume a credential today:
+# the literal `data` forms that consume a credential, whether or not the tree holds one now:
 #   passwordResetToken: null     admin reset consumed
 #   resetToken: null             customer reset consumed
 #   mfaBackupUsedAt: <value>     backup-code used-map extended (`{}` is a re-enrolment
@@ -1238,7 +1238,8 @@ echo "$BCOUNT"   # expect 0
 #   refreshTokenHash <: , }>     refresh token rotated — the property-shorthand form
 #                                `{ refreshTokenHash }` is matched too, so a rotation
 #                                is never exempt by syntax
-# STRUCTURAL, not line-windowed: each `.update(` / `.updateMany(` / `.upsert(` call's argument is sliced
+# STRUCTURAL, not line-windowed: each `.update(` / `.updateMany(` / `.updateManyAndReturn(` /
+# `.upsert(` call's argument is sliced
 # to its balanced close (this step's own string- and comment-aware slicer); the `data:` literal (`update:` for upsert)
 # is tested for a marker, whose column must then appear as a key in that SAME call's `where:` literal. A
 # `select:` cannot satisfy the gate — a line window could not tell the two apart.
@@ -1267,7 +1268,8 @@ echo "$BCOUNT"   # expect 0
 # (`OAuthFlowStore.consume`, a read-then-delete outside Prisma) and raw SQL (fitness #23's domain, itself
 # blind to tagged templates — SMELL-111) are outside. (5) `upsert`'s `create` arm is not checked:
 # creation issues, never consumes. (6) The slicer keeps string-literal bytes and knows no regex literals:
-# a marker inside a string is a false positive it does not filter, and a regex literal with an unbalanced
+# a marker inside a string is a false positive it does not filter, a column
+# named inside a string of `where` passes, a computed key is invisible, and a regex literal with an unbalanced
 # brace or quote inside a write call mis-slices that call — at a marker site the site is dropped, which
 # the floor turns into exit 1 (fail-closed); neither exists in scope today. (7) Line-window matching is
 # NOT a limit here: the #38 form pairs `data` and `where` inside a bounded window and misses a call whose
@@ -1285,11 +1287,11 @@ import { glob } from "node:fs/promises";
 const SCOPE = ["apps/api/src", "apps/workers/src", "packages", "infra/prisma/src"];
 const SKIP = /(^|\/)(node_modules|dist|tests|generated)\//;
 const MARKERS = [
-  { column: "passwordResetToken", re: /\bpasswordResetToken\s*:\s*null\b/ },
-  { column: "resetToken", re: /\bresetToken\s*:\s*null\b/ },
-  { column: "mfaBackupUsedAt", re: /\bmfaBackupUsedAt\s*:\s*(?!\{\s*\})/ },
-  { column: "mfaLastUsedTotpStep", re: /\bmfaLastUsedTotpStep\s*:/ },
-  { column: "refreshTokenHash", re: /\brefreshTokenHash\s*[:,}]/ },
+  { column: "passwordResetToken", re: /\bpasswordResetToken["']?\s*:\s*null\b/ },
+  { column: "resetToken", re: /\bresetToken["']?\s*:\s*null\b/ },
+  { column: "mfaBackupUsedAt", re: /\bmfaBackupUsedAt["']?\s*:\s*(?!\{\s*\})/ },
+  { column: "mfaLastUsedTotpStep", re: /\bmfaLastUsedTotpStep["']?\s*:/ },
+  { column: "refreshTokenHash", re: /\brefreshTokenHash["']?\s*[:,}]/ },
 ];
 const SITE_FLOOR = 7;
 // Slice from `open` at `from` to its balanced `close`, dropping comment bytes and
@@ -1340,7 +1342,7 @@ let sites = 0;
 const violations = [];
 for (const file of files) {
   const src = readFileSync(file, "utf8");
-  const call = /\.(update|updateMany|upsert)\s*\(/g;
+  const call = /\.(update|updateMany|updateManyAndReturn|upsert)\s*\(/g;
   let m;
   while ((m = call.exec(src)) !== null) {
     const args = sliceBalanced(src, m.index + m[0].length - 1, "(", ")");
@@ -1356,7 +1358,7 @@ for (const file of files) {
         violations.push(`${file}:${line}: ${column} consumed in data, and the call has no where literal to name it`);
         continue;
       }
-      if (!new RegExp(`\\b${column}\\s*:`).test(where)) {
+      if (!new RegExp(`\\b${column}["']?\\s*:`).test(where)) {
         violations.push(`${file}:${line}: ${column} consumed in data but not named in where`);
       }
     }

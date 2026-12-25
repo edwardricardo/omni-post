@@ -24,7 +24,6 @@ const { PrismaAdminSessionRepository } =
 
 interface MockPrisma {
   adminSession: {
-    update: ReturnType<typeof vi.fn>;
     updateMany: ReturnType<typeof vi.fn>;
   };
 }
@@ -32,7 +31,6 @@ interface MockPrisma {
 function makePrisma(): MockPrisma {
   return {
     adminSession: {
-      update: vi.fn().mockResolvedValue({}),
       updateMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
   };
