@@ -11,7 +11,7 @@
     "noUncheckedSideEffectImports": false,
     "paths": {
       "@/*": ["./*"],
-      "@shared/types": ["../../packages/shared/dist/index.d.ts"],
+      "@shared/types": ["../../packages/shared/dist/index.js"],
       "@shared/types/*": ["../../packages/shared/dist/*"],
       "@core/domain": ["../../packages/core/domain/src/index.ts"],
       "@core/domain/*": ["../../packages/core/domain/src/*"],

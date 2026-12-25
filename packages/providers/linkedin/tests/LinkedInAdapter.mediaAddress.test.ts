@@ -28,8 +28,8 @@ describe("LinkedInAdapter, an address inside the network", () => {
 
   /** LinkedIn's answers, which name the internal server as the place of every upload. */
   function answer(request: Request): Response {
-    if (request.url.startsWith(PUBLIC_MEDIA)) return new Response("media");
-    const { pathname } = new URL(request.url);
+    const { origin, pathname } = new URL(request.url);
+    if (origin === PUBLIC_MEDIA) return new Response("media");
     sentToLinkedIn.push(pathname);
     const uploadUrl = `${server.url}/upload`;
     const urn = "urn:li:media:1";
