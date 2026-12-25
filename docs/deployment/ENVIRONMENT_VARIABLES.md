@@ -214,7 +214,7 @@ If `RESEND_API_KEY` is not set, the email adapter logs a warning and skips deliv
 
 ## AI Providers
 
-All AI keys are optional. The AI orchestrator auto-detects available providers based on which keys are set. At least one provider should be configured for AI features to work.
+All AI keys are optional. The AI orchestrator auto-detects available providers based on which keys are set. At least one provider should be configured for AI features to work. These keys serve images, embeddings and structured generation; the text a Member asks for uses the Organization's own key or the platform's pool, the `AI_POOL` group of the Admin settings.
 
 | Variable             | Required | Default                             | Description           |
 | -------------------- | -------- | ----------------------------------- | --------------------- |

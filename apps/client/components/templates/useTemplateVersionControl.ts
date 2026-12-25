@@ -39,6 +39,13 @@ interface UseTemplateVersionControlParams {
   currentUser?: TemplateVersionControlProps["currentUser"];
 }
 
+/**
+ * @hook useTemplateVersionControl
+ * @description State and handlers of the version control panel of one template.
+ * @param options - The template, its versions and branches, the callbacks that act on them, and
+ *   the Member a new branch names as its author
+ * @returns The state of the panel's dialogs and forms, and the handlers they call
+ */
 export function useTemplateVersionControl({
   template,
   versions,
@@ -160,7 +167,7 @@ export function useTemplateVersionControl({
         return;
       }
 
-      const newVersion: Omit<TemplateVersion, "id" | "createdAt"> = {
+      const newVersion: Omit<TemplateVersion, "id" | "createdAt" | "author"> = {
         templateId: template.id,
         version: Math.max(...versions.map((v) => v.version), 0) + 1,
         content: createVersionForm.content,
@@ -168,7 +175,6 @@ export function useTemplateVersionControl({
         platforms: template.platforms,
         tags: template.tags || [],
         changeLog: createVersionForm.changeLog,
-        author: currentUser,
         isActive: false,
         branchName: createVersionForm.branchName,
         commitMessage: createVersionForm.commitMessage,
@@ -188,7 +194,7 @@ export function useTemplateVersionControl({
     } catch {
       error({ description: "Failed to create version" });
     }
-  }, [createVersionForm, template, versions, currentUser, onVersionCreate, success, error]);
+  }, [createVersionForm, template, versions, onVersionCreate, success, error]);
 
   const handleCreateBranch = useCallback(async () => {
     try {

@@ -48,6 +48,7 @@ const BatchPostsBodySchema = z.object({
  * cross-tenant one.
  */
 const HardDeleteBatchPostsBodySchema = BatchPostsBodySchema.extend({
+  // eslint-disable-next-line no-restricted-syntax -- the Organization an administrator's hard delete is bounded to
   accountId: z.string().uuid(),
 });
 

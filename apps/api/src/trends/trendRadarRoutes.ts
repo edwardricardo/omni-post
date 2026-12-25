@@ -6,10 +6,7 @@
  *        scored trends ordered by relevance, populated by the TREND_RADAR
  *        worker).
  *
- *   The account is taken from the customer JWT (`request.customerUser`).
- *   When the optional `accountId` query param is supplied, it MUST match
- *   the authenticated account — second barrier against IDOR even though
- *   `requireClientAuth` has already gated the request.
+ *   The account is the signed-in Member's (`request.customerUser`), never a value of the request.
  * @layer infrastructure
  */
 
@@ -21,7 +18,6 @@ import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
 import type { GetTrendRadarQuery } from "@core/trends/GetTrendRadarQuery.js";
 
 const RadarQuerySchema = z.object({
-  accountId: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
@@ -48,11 +44,7 @@ class TrendRadarRouteHandler extends BaseRouteHandler {
     if (!validation.ok) {
       return this.sendError(ctx, 400, "Invalid query parameters");
     }
-    const { accountId: queryAccountId, limit } = validation.value;
-
-    if (queryAccountId !== undefined && queryAccountId !== authedAccountId) {
-      return this.sendError(ctx, 403, "Forbidden");
-    }
+    const { limit } = validation.value;
 
     const result = await this.query.execute({ accountId: authedAccountId, limit });
     if (!result.ok) {
@@ -63,6 +55,10 @@ class TrendRadarRouteHandler extends BaseRouteHandler {
   }
 }
 
+/**
+ * @description Registers the trend radar route, behind customer authentication.
+ * @param app - Fastify instance whose container supplies the query
+ */
 export const trendRadarRoutes: FastifyPluginAsync = async (app) => {
   const handler = new TrendRadarRouteHandler(
     app.container.resolve<GetTrendRadarQuery>(TOKENS.GetTrendRadarQuery)

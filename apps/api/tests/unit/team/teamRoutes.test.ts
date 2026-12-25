@@ -339,16 +339,6 @@ describe("teamRoutes Unit Tests", () => {
       expect(typeof first.isActive === "boolean").toBeTruthy();
       expect(first.joinedAt).toBeTruthy();
     });
-
-    it("rejects invalid accountId format", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/team?accountId=not-a-uuid",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
   });
 
   describe("PATCH /team/:id/role", () => {

@@ -31,34 +31,47 @@ export interface PostCommentPaginatedResult {
 /**
  * @interface PostCommentRepository
  * @description Command + query repository port for PostComment aggregate persistence.
- *   Returns domain objects, never raw Prisma types.
+ *   Returns domain objects, never raw Prisma types. A comment belongs to the Organization of its
+ *   post, and every read names that Organization: one of another Organization does not exist for
+ *   the caller.
  */
 export interface PostCommentRepository {
   /**
    * @method findById
-   * @description Finds a comment by its unique identifier.
+   * @description Finds a comment of an Organization by its unique identifier.
    * @param id - The comment ID string
+   * @param accountId - The Organization the comment's post must belong to
    * @returns Result containing the aggregate on success, EntityNotFoundError if not found
    */
-  findById(id: string): Promise<Result<PostCommentAggregate, EntityNotFoundError>>;
+  findById(
+    id: string,
+    accountId: string
+  ): Promise<Result<PostCommentAggregate, EntityNotFoundError>>;
 
   /**
    * @method findByPost
-   * @description Retrieves comments for a post with cursor-based pagination.
-   *   When parentOnly is true, only top-level comments (no parentId) are returned.
+   * @description Retrieves comments for a post of an Organization with cursor-based pagination.
+   *   When parentOnly is true, only top-level comments (no parentId) are returned. A cursor that
+   *   names no comment of the Organization starts from the first page.
    * @param postId - The post ID to find comments for
+   * @param accountId - The Organization the post must belong to
    * @param options - Pagination and filter options
    * @returns Paginated result with comments and optional next cursor
    */
-  findByPost(postId: string, options: PostCommentFindOptions): Promise<PostCommentPaginatedResult>;
+  findByPost(
+    postId: string,
+    accountId: string,
+    options: PostCommentFindOptions
+  ): Promise<PostCommentPaginatedResult>;
 
   /**
    * @method findReplies
-   * @description Retrieves all direct replies to a given comment.
+   * @description Retrieves all direct replies to a given comment, written in an Organization.
    * @param parentId - The parent comment ID
+   * @param accountId - The Organization the replies' posts must belong to
    * @returns Array of reply comment aggregates
    */
-  findReplies(parentId: string): Promise<PostCommentAggregate[]>;
+  findReplies(parentId: string, accountId: string): Promise<PostCommentAggregate[]>;
 
   /**
    * @method save
@@ -69,9 +82,10 @@ export interface PostCommentRepository {
 
   /**
    * @method countByPost
-   * @description Counts non-deleted comments for a given post.
+   * @description Counts non-deleted comments for a given post of an Organization.
    * @param postId - The post ID
+   * @param accountId - The Organization the post must belong to
    * @returns The count of active (non-deleted) comments
    */
-  countByPost(postId: string): Promise<number>;
+  countByPost(postId: string, accountId: string): Promise<number>;
 }

@@ -134,17 +134,17 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `admin`                              | 41           | 33   |
 | `api/accounts`                       | 26           | 26   |
 | `api/admin`                          | 339          | 241  |
-| `api/ai`                             | 78           | 53   |
+| `api/ai`                             | 78           | 50   |
 | `api/ai-image`                       | 6            | 6    |
 | `api/analytics`                      | 47           | 30   |
 | `api/announcements`                  | 2            | 2    |
-| `api/approvals`                      | 26           | 24   |
+| `api/approvals`                      | 26           | 18   |
 | `api/assets`                         | 35           | 29   |
 | `api/audit`                          | 19           | 6    |
 | `api/auth`                           | 249          | 140  |
 | `api/billing`                        | 56           | 50   |
 | `api/brand-kit`                      | 7            | 7    |
-| `api/brand-voice`                    | 6            | 6    |
+| `api/brand-voice`                    | 6            | 4    |
 | `api/bulk-scheduling`                | 12           | 11   |
 | `api/campaigns`                      | 26           | 26   |
 | `api/channels`                       | 32           | 31   |
@@ -159,8 +159,8 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/external-notifications`         | 9            | 9    |
 | `api/first-comment`                  | 11           | 11   |
 | `api/health`                         | 8            | 8    |
-| `api/inbox`                          | 52           | 52   |
-| `api/infrastructure`                 | 294          | 255  |
+| `api/inbox`                          | 52           | 51   |
+| `api/infrastructure`                 | 294          | 253  |
 | `api/integrations`                   | 42           | 42   |
 | `api/lib`                            | 17           | 6    |
 | `api/links`                          | 11           | 11   |
@@ -183,10 +183,10 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/services`                       | 6            | 5    |
 | `api/settings`                       | 24           | 24   |
 | `api/src`                            | 2            | 0    |
-| `api/tasks`                          | 21           | 21   |
-| `api/team`                           | 12           | 7    |
+| `api/tasks`                          | 21           | 13   |
+| `api/team`                           | 12           | 6    |
 | `api/templates`                      | 60           | 49   |
-| `api/trends`                         | 23           | 4    |
+| `api/trends`                         | 23           | 3    |
 | `api/usage`                          | 4            | 4    |
 | `api/utm`                            | 7            | 7    |
 | `api/video`                          | 16           | 0    |
@@ -261,7 +261,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 63   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3150 |
+| **Total**                            | 4025         | 3126 |
 
 ### Rows
 
@@ -297,5 +297,6 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-16-admin-sign-out-takes-the-refresh-token.json`   | 1 in `api/admin`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | none                                                                                                                                                                                                                       |
 | `2026-12-22-removal-before-t4.json`                        | 2 in `adapters/cache-redis`, 16 in `adapters/db-prisma`, 2 in `adapters/dead-letter-queue`, 4 in `api/admin`, 13 in `api/analytics`, 3 in `api/assets`, 2 in `api/audit`, 18 in `api/auth`, 2 in `api/billing`, 1 in `api/bulk-scheduling`, 1 in `api/compliance`, 2 in `api/events`, 21 in `api/infrastructure`, 2 in `api/notifications`, 4 in `api/projects`, 10 in `api/providers`, 4 in `api/reports`, 1 in `api/services`, 2 in `api/src`, 11 in `api/templates`, 3 in `client`, 39 in `core/domain`, 3 in `providers/instagram`, 1 in `providers/linkedin`, 1 in `providers/pinterest`, 3 in `providers/snapchat`, 1 in `providers/telegram`, 1 in `providers/youtube` | none                                                                                                                                                                                                                       |
 | `2026-12-23-removal-2.json`                                | 18 in `adapters/db-prisma`, 2 in `adapters/queue-bullmq`, 19 in `api/ai`, 3 in `api/assets`, 1 in `api/channels`, 4 in `api/custom-reports`, 3 in `api/infrastructure`, 1 in `client`, 7 in `core/custom-reports`, 5 in `core/domain`, 1 in `core/ml`, 1 in `providers/shared`, 6 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                      | none                                                                                                                                                                                                                       |
+| `2026-12-24-actor-from-session.json`                       | 3 in `api/ai`, 6 in `api/approvals`, 2 in `api/brand-voice`, 1 in `api/inbox`, 2 in `api/infrastructure`, 8 in `api/tasks`, 1 in `api/team`, 1 in `api/trends`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | none                                                                                                                                                                                                                       |
 | `2026-12-24-guarded-egress.json`                           | 3 in `api/infrastructure`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | none                                                                                                                                                                                                                       |
 | `2026-12-24-security-batch.json`                           | 3 in `admin`, 72 in `api/admin`, 57 in `api/auth`, 4 in `api/billing`, 4 in `api/infrastructure`, 1 in `api/security`, 3 in `client`, 15 in `core/auth`, 6 in `core/billing`, 1 in `core/customer-auth`, 3 in `core/domain`                                                                                                                                                                                                                                                                                                                                                                                                                                                   | none                                                                                                                                                                                                                       |

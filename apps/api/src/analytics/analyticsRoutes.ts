@@ -15,7 +15,8 @@ import {
 } from "@packages/api-common";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
-import { findErrorDefinition } from "@shared/types";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError, findErrorDefinition } from "@shared/types";
 import type { AuthenticatedUser } from "../auth/authTypes.js";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import { ThreadAnalytics } from "./threadAnalytics.js";
@@ -119,6 +120,11 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
     private readonly streamTracker: StreamConnectionTracker
   ) {
     super();
+  }
+
+  /** Answers 401 to a request that carries no signed-in Member. */
+  private refuseAnonymous({ request, reply }: RouteContext): void {
+    sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
   }
 
   /** The status the error registry gives a UseCaseError code; 500 for a code it does not hold. */
@@ -326,8 +332,19 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
     });
   }
 
+  /**
+   * @method getThreadPerformance
+   * @description GET /threads/:threadId/performance — metrics of a thread of the signed-in
+   *   Member's account; a thread of another account answers 404, as one that does not exist.
+   * @param request - Carries the thread's id and the account `requireClientAuth` resolved.
+   * @param reply - Answers the metrics, or the refusal.
+   */
   async getThreadPerformance(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
+    const user = request.customerUser;
+    if (!user) {
+      return this.refuseAnonymous(ctx);
+    }
 
     const validated = await this.validateRequest<z.infer<typeof ThreadPerformanceParamsSchema>>(
       ctx,
@@ -343,7 +360,7 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
     const { threadId } = validated.value.params;
 
     try {
-      const metrics = await this.threadAnalytics.getThreadMetrics(threadId);
+      const metrics = await this.threadAnalytics.getThreadMetrics(threadId, user.accountId);
 
       if (!metrics) {
         return this.sendError(ctx, 404, "Thread not found", { threadId });
@@ -358,8 +375,19 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
     }
   }
 
+  /**
+   * @method compareThreads
+   * @description GET /threads/compare — compares the thread strategies of the project whose id
+   *   `postId` carries; 403 when that project is not of the signed-in Member's account.
+   * @param request - Carries the query and the account `requireClientAuth` resolved.
+   * @param reply - Answers the strategies, or the refusal.
+   */
   async compareThreads(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
+    const user = request.customerUser;
+    if (!user) {
+      return this.refuseAnonymous(ctx);
+    }
 
     const validated = await this.validateRequest<z.infer<typeof ThreadCompareQuerySchema>>(ctx, {
       query: ThreadCompareQuerySchema.shape.query,
@@ -371,9 +399,15 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
 
     const { postId, provider: _provider, timeRange: _timeRange } = validated.value.query;
 
+    const hasAccess = await this.projectRepository.getProjectAccess(user.accountId, postId);
+    if (!hasAccess) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.FORBIDDEN), request.log);
+      return;
+    }
+
     try {
-      // compareStrategies takes (projectId?, accountId?)
-      // For now, we'll return a placeholder since the signature doesn't match
+      // `compareStrategies` reads its first argument as a project id, so the gate above
+      // checks the same value as one.
       const comparison = await this.threadAnalytics.compareStrategies(postId);
 
       return this.sendSuccess(ctx, comparison);

@@ -14,7 +14,6 @@ import type { InboxConversation } from "@/hooks/api/useInbox";
 
 interface ConversationHeaderProps {
   conversation: InboxConversation;
-  userId: string;
 }
 
 /**
@@ -23,10 +22,8 @@ interface ConversationHeaderProps {
  *              platform, subject (if any), status pill, and a Resolve/Reopen
  *              toggle.
  * @param props.conversation - The full conversation entity DTO.
- * @param props.userId - The current user id used as `resolvedById` when
- *   marking the conversation resolved.
  */
-export function ConversationHeader({ conversation, userId }: ConversationHeaderProps) {
+export function ConversationHeader({ conversation }: ConversationHeaderProps) {
   const t = useTranslations("inbox.components");
   const resolveMutation = useResolveConversation();
   const reopenMutation = useReopenConversation();
@@ -60,9 +57,7 @@ export function ConversationHeader({ conversation, userId }: ConversationHeaderP
         </button>
       ) : (
         <button
-          onClick={() =>
-            resolveMutation.mutate({ conversationId: conversation.id, resolvedById: userId })
-          }
+          onClick={() => resolveMutation.mutate(conversation.id)}
           disabled={resolveMutation.isPending}
           className="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-60"
         >

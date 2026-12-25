@@ -2257,7 +2257,6 @@
     "title": "Approval Queue",
     "subtitle": "Posts pending your review.",
     "components": {
-      "noContent": "(no content)",
       "review": "Review",
       "loadFailed": "Failed to load pending approvals",
       "retry": "Retry",
@@ -2268,9 +2267,7 @@
       "toastRejected": "Post rejected: \"{reason}…\"",
       "toastRejectFailed": "Failed to reject. Please try again.",
       "reviewPostTitle": "Review post",
-      "submittedBy": "Submitted by {name}",
       "closePanelAria": "Close review panel",
-      "postContentLabel": "Post content",
       "approving": "Approving…",
       "approve": "✓ Approve",
       "reject": "✗ Reject",

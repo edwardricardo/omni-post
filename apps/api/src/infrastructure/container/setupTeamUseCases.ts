@@ -195,6 +195,7 @@ export function setupTeamUseCases(container: Container): void {
     () =>
       new CreateCommentUseCase(
         container.resolve<PostCommentRepository>(TOKENS.PostCommentRepository),
+        container.resolve<PostRepository>(TOKENS.PostRepository),
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
       ),
     true

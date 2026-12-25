@@ -18,12 +18,12 @@ import {
 import { AVAILABLE_PLATFORMS, EMPTY_FORM, type CreateFormState } from "./types";
 
 interface CreateTemplateFormProps {
-  accountId: string;
   onClose: () => void;
   onCreated: () => void;
 }
 
-export function CreateTemplateForm({ accountId, onClose, onCreated }: CreateTemplateFormProps) {
+/** The form that creates an AI prompt template of the signed-in Member's Organization. */
+export function CreateTemplateForm({ onClose, onCreated }: CreateTemplateFormProps) {
   const t = useTranslations("ai.components");
   const [form, setForm] = useState<CreateFormState>(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +55,6 @@ export function CreateTemplateForm({ accountId, onClose, onCreated }: CreateTemp
     }
 
     const input: CreateTemplateInput = {
-      accountId,
       name: form.name.trim(),
       category: form.category.trim() || "Custom",
       platforms: form.platforms,
@@ -73,7 +72,7 @@ export function CreateTemplateForm({ accountId, onClose, onCreated }: CreateTemp
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("createForm.errorCreateFailed"));
     }
-  }, [form, accountId, createMutation, onCreated, t]);
+  }, [form, createMutation, onCreated, t]);
 
   return (
     <div className="bg-white border rounded-lg p-5 space-y-4">

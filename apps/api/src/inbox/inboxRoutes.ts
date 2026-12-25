@@ -72,10 +72,6 @@ const ReplyBodySchema = z.object({
   body: z.string().min(1, { message: "Reply body must not be empty" }),
 });
 
-const ResolveBodySchema = z.object({
-  resolvedById: z.string().uuid(),
-});
-
 // ============================================================================
 // Route Handler Implementation
 // ============================================================================
@@ -147,6 +143,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method listInbox
    * @description GET /api/inbox -- Returns cursor-paginated inbox messages
    *   with optional filters for provider, channelId, messageType, status, and assigneeId.
+   * @param request - The request, whose query carries the page and the filters
+   * @param reply - The reply the messages are sent on
    */
   async listInbox(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -186,6 +184,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method getUnreadCount
    * @description GET /api/inbox/unread-count -- Returns unread message count
    *   for the authenticated account, optionally filtered by project.
+   * @param request - The request, whose query may name a project
+   * @param reply - The reply the count is sent on
    */
   async getUnreadCount(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -220,6 +220,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method listMentions
    * @description GET /api/inbox/mentions -- Returns cursor-paginated mention
    *   messages for the authenticated account.
+   * @param request - The request, whose query carries the page and may name a project
+   * @param reply - The reply the mentions are sent on
    */
   async listMentions(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -255,6 +257,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method getConversation
    * @description GET /api/inbox/conversations/:id -- Returns a single
    *   conversation by its ID.
+   * @param request - The request, whose params name the conversation
+   * @param reply - The reply the conversation is sent on
    */
   async getConversation(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -284,6 +288,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method getConversationMessages
    * @description GET /api/inbox/conversations/:id/messages -- Returns
    *   cursor-paginated messages within a conversation.
+   * @param request - The request, whose params name the conversation and whose query the page
+   * @param reply - The reply the messages are sent on
    */
   async getConversationMessages(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -325,6 +331,8 @@ class InboxRouteHandler extends BaseRouteHandler {
   /**
    * @method markRead
    * @description PATCH /api/inbox/messages/:id/read -- Marks a message as read.
+   * @param request - The request, whose params name the message
+   * @param reply - The reply the outcome is sent on
    */
   async markRead(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -353,6 +361,8 @@ class InboxRouteHandler extends BaseRouteHandler {
   /**
    * @method markArchived
    * @description PATCH /api/inbox/messages/:id/archive -- Archives a message.
+   * @param request - The request, whose params name the message
+   * @param reply - The reply the outcome is sent on
    */
   async markArchived(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -382,6 +392,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method assignMessage
    * @description PATCH /api/inbox/messages/:id/assign -- Assigns a message
    *   to a team member.
+   * @param request - The request, whose params name the message and whose body the assignee
+   * @param reply - The reply the outcome is sent on
    */
   async assignMessage(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -420,6 +432,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method sendReply
    * @description POST /api/inbox/messages/:id/reply -- Sends a reply to a
    *   social message. The authorId is derived from the authenticated user.
+   * @param request - The request, whose params name the message and whose body carries the text
+   * @param reply - The reply the created reply is sent on
    */
   async sendReply(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -461,7 +475,9 @@ class InboxRouteHandler extends BaseRouteHandler {
   /**
    * @method resolveConversation
    * @description PATCH /api/inbox/conversations/:id/resolve -- Marks a
-   *   conversation as resolved.
+   *   conversation as resolved by the signed-in Member. The request needs no body.
+   * @param request - The request, whose params name the conversation
+   * @param reply - The reply the outcome is sent on
    */
   async resolveConversation(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -471,11 +487,6 @@ class InboxRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid conversation ID format");
     }
 
-    const bodyValidation = await this.validateBody(ctx, ResolveBodySchema);
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body: resolvedById (UUID) is required");
-    }
-
     const user = request.customerUser;
     if (!user) {
       return this.sendError(ctx, 401, "Authentication required");
@@ -483,7 +494,7 @@ class InboxRouteHandler extends BaseRouteHandler {
 
     const result = await this.resolveConversationUseCase.execute({
       conversationId: paramsValidation.value.id,
-      resolvedById: bodyValidation.value.resolvedById,
+      resolvedById: user.id,
     });
 
     if (!result.ok) {
@@ -500,6 +511,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method reopenConversation
    * @description PATCH /api/inbox/conversations/:id/reopen -- Reopens a
    *   previously resolved conversation.
+   * @param request - The request, whose params name the conversation
+   * @param reply - The reply the outcome is sent on
    */
   async reopenConversation(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -536,6 +549,8 @@ class InboxRouteHandler extends BaseRouteHandler {
    * @method syncProviderComments
    * @description POST /api/inbox/sync/:channelId -- Triggers a synchronization
    *   of comments from the provider for the specified channel.
+   * @param request - The request, whose params name the channel
+   * @param reply - The reply the outcome is sent on
    */
   async syncProviderComments(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };

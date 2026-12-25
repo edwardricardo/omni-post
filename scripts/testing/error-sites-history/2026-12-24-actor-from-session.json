@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/ai": 3,
+    "api/approvals": 6,
+    "api/brand-voice": 2,
+    "api/inbox": 1,
+    "api/infrastructure": 2,
+    "api/tasks": 8,
+    "api/team": 1,
+    "api/trends": 1
+  }
+}

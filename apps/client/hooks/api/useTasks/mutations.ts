@@ -50,15 +50,7 @@ export function useUpdateTask() {
 export function useCompleteTask() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      taskId,
-      accountId,
-      completedById,
-    }: {
-      taskId: string;
-      accountId: string;
-      completedById: string;
-    }) => completeTask(taskId, accountId, completedById),
+    mutationFn: ({ taskId }: { taskId: string }) => completeTask(taskId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
@@ -73,15 +65,7 @@ export function useCompleteTask() {
 export function useCancelTask() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      taskId,
-      accountId,
-      cancelledById,
-    }: {
-      taskId: string;
-      accountId: string;
-      cancelledById: string;
-    }) => cancelTask(taskId, accountId, cancelledById),
+    mutationFn: ({ taskId }: { taskId: string }) => cancelTask(taskId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },

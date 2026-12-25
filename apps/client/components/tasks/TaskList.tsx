@@ -14,8 +14,6 @@ import type { TaskDto } from "@/hooks/api/useTasks";
 import { TaskCard } from "./TaskCard";
 
 interface TaskListProps {
-  accountId: string;
-  userId: string;
   onTaskClick: (task: TaskDto) => void;
 }
 
@@ -34,18 +32,18 @@ const PRIORITY_OPTIONS = [
   { labelKey: "priorityFilter.low", value: "LOW" },
 ] as const;
 
-export function TaskList({ accountId, userId, onTaskClick }: TaskListProps) {
+/** The tasks of the signed-in Member's Organization, with their status and priority filters. */
+export function TaskList({ onTaskClick }: TaskListProps) {
   const t = useTranslations("tasks.components");
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
   const [priorityFilter, setPriorityFilter] = useState<string | undefined>(undefined);
 
   const taskParams = useMemo(
     () => ({
-      accountId,
       ...(statusFilter ? { status: statusFilter } : {}),
       ...(priorityFilter ? { priority: priorityFilter } : {}),
     }),
-    [accountId, statusFilter, priorityFilter]
+    [statusFilter, priorityFilter]
   );
 
   const { data: tasks = [], isLoading } = useTasks(taskParams);
@@ -55,16 +53,16 @@ export function TaskList({ accountId, userId, onTaskClick }: TaskListProps) {
 
   const handleComplete = useCallback(
     (taskId: string) => {
-      completeMutation.mutate({ taskId, accountId, completedById: userId });
+      completeMutation.mutate({ taskId });
     },
-    [accountId, userId, completeMutation]
+    [completeMutation]
   );
 
   const handleCancel = useCallback(
     (taskId: string) => {
-      cancelMutation.mutate({ taskId, accountId, cancelledById: userId });
+      cancelMutation.mutate({ taskId });
     },
-    [accountId, userId, cancelMutation]
+    [cancelMutation]
   );
 
   return (

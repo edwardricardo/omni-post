@@ -33,7 +33,7 @@ export function PromptTemplateManager({ accountId }: PromptTemplateManagerProps)
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
-  const { data: templates = [], isLoading, error } = useAIPromptTemplates(accountId);
+  const { data: templates = [], isLoading, error } = useAIPromptTemplates();
   const deleteMutation = useDeleteAIPromptTemplate();
 
   const categories = useMemo(
@@ -57,11 +57,11 @@ export function PromptTemplateManager({ accountId }: PromptTemplateManagerProps)
   const handleConfirmDelete = useCallback(async () => {
     if (!deleteTarget) return;
     try {
-      await deleteMutation.mutateAsync({ templateId: deleteTarget, accountId });
+      await deleteMutation.mutateAsync(deleteTarget);
     } finally {
       setDeleteTarget(null);
     }
-  }, [deleteMutation, deleteTarget, accountId]);
+  }, [deleteMutation, deleteTarget]);
 
   if (isLoading) {
     return (
@@ -109,7 +109,6 @@ export function PromptTemplateManager({ accountId }: PromptTemplateManagerProps)
 
       {showCreateForm && (
         <CreateTemplateForm
-          accountId={accountId}
           onClose={() => setShowCreateForm(false)}
           onCreated={() => setShowCreateForm(false)}
         />

@@ -14,6 +14,7 @@ import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { requireCallerOwnsAccountParam } from "../auth/requireCallerOwnsAccountParam.js";
 import type { GetBrandKitQuery } from "@core/brand-kit/GetBrandKitQuery.js";
 import type { UpsertBrandKitUseCase } from "@core/brand-kit/UpsertBrandKitUseCase.js";
 import type { DeleteBrandKitUseCase } from "@core/brand-kit/DeleteBrandKitUseCase.js";
@@ -132,7 +133,13 @@ class BrandKitRouteHandler extends BaseRouteHandler {
 // Plugin
 // ============================================================================
 
+/**
+ * @description Registers the brand kit routes. Each requires a signed-in Member and answers 404
+ *   when the path names an Organization other than the Member's.
+ * @param app - Fastify instance whose container supplies the query and the use cases
+ */
 export const brandKitRoutes: FastifyPluginAsync = async (app) => {
+  const preHandler = [requireClientAuth, requireCallerOwnsAccountParam("brand-kit")];
   const handler = new BrandKitRouteHandler(
     app.container.resolve<GetBrandKitQuery>(TOKENS.GetBrandKitQuery),
     app.container.resolve<UpsertBrandKitUseCase>(TOKENS.UpsertBrandKitUseCase),
@@ -142,7 +149,7 @@ export const brandKitRoutes: FastifyPluginAsync = async (app) => {
   app.get(
     "/brand-kit/:accountId",
     {
-      preHandler: [requireClientAuth],
+      preHandler,
       schema: { tags: ["Brand Kit"], summary: "Get brand kit for account" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.get(request, reply)
@@ -151,7 +158,7 @@ export const brandKitRoutes: FastifyPluginAsync = async (app) => {
   app.put(
     "/brand-kit/:accountId",
     {
-      preHandler: [requireClientAuth],
+      preHandler,
       schema: { tags: ["Brand Kit"], summary: "Upsert brand kit for account" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.upsert(request, reply)
@@ -160,7 +167,7 @@ export const brandKitRoutes: FastifyPluginAsync = async (app) => {
   app.delete(
     "/brand-kit/:accountId",
     {
-      preHandler: [requireClientAuth],
+      preHandler,
       schema: { tags: ["Brand Kit"], summary: "Delete brand kit for account" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.delete(request, reply)

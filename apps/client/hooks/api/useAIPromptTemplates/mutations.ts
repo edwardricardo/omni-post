@@ -47,8 +47,7 @@ export function useUpdateAIPromptTemplate() {
 export function useDeleteAIPromptTemplate() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ templateId, accountId }: { templateId: string; accountId: string }) =>
-      deleteTemplate(templateId, accountId),
+    mutationFn: (templateId: string) => deleteTemplate(templateId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["ai-templates"] });
     },

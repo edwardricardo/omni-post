@@ -1,12 +1,17 @@
 /**
  * @file commentRoutes.test.ts
  * @description Unit tests for in-context comments system endpoints.
- *   Uses mocked Prisma stores and a real Fastify instance to test HTTP endpoint behavior.
+ *   Uses mocked Prisma stores and a real Fastify instance to test HTTP endpoint behavior. The
+ *   customer guard, the token signer, the use cases and the repository run for real, and the
+ *   Prisma double sits behind the real tenant guard. Two Members of one Organization and one of
+ *   another sign the requests.
  * @layer infrastructure
  */
 
+import { randomUUID } from "node:crypto";
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
+import { joinRows, withTenantGuard } from "../helpers/tenantScopedPrisma.js";
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -36,16 +41,17 @@ const commentDefaults = {
   parentId: null,
 };
 
+const postStore = createStore<Record<string, unknown>>();
+const postMock = buildModelMock(postStore, postDefaults);
+const commentStore = joinRows(createStore<Record<string, unknown>>(), (comment) => ({
+  post: postStore.get(comment.postId as string),
+}));
+const commentMock = buildModelMock(commentStore, commentDefaults);
+
 // Add extra models needed by comment routes and their repositories
 const extraModels = {
-  postComment: buildModelMock(createStore(), commentDefaults),
-  post: buildModelMock(createStore(), postDefaults),
-  teamMember: buildModelMock(createStore(), {
-    isActive: true,
-    role: "MEMBER",
-    avatarUrl: null,
-    invitedBy: null,
-  }),
+  postComment: commentMock,
+  post: postMock,
   projectMember: buildModelMock(createStore()),
   channel: buildModelMock(createStore()),
 };
@@ -54,11 +60,6 @@ Object.assign(mockPrisma.prisma, extraModels);
 vi.mock("@infra/prisma", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   return { ...original, prisma: mockPrisma.prisma };
-});
-
-vi.mock("../../../src/auth/customerAuthMiddleware.js", async () => {
-  const { createCustomerAuthMock } = await import("../helpers/mockAuthMiddleware.js");
-  return createCustomerAuthMock();
 });
 
 vi.mock("../../../src/lib/logger.js", () => {
@@ -82,24 +83,44 @@ vi.mock("../../../src/lib/logger.js", () => {
 const Fastify = (await import("fastify")).default;
 const { commentRoutes } = await import("../../../src/comments/commentRoutes.js");
 const { createRouteTestContainer } = await import("../helpers/testContainer.js");
-const { generateAdminToken } = await import("../admin/adminTestHelper.js");
+const { FIXTURE_SESSION_ID } = await import("../helpers/sessionStateDouble.js");
 const { signCustomerAccessToken } = await import("../../../src/auth/customerJwt.js");
 
 // ---------------------------------------------------------------------------
 // Test setup
 // ---------------------------------------------------------------------------
 
-const timestamp = Date.now();
-const adminEmail = `comment-admin-${timestamp}@example.com`;
+const COLLEAGUE_ID = randomUUID();
+const ACCOUNT_ID = randomUUID();
+const OTHER_ACCOUNT_ID = randomUUID();
 
 let app: import("fastify").FastifyInstance;
-let adminToken: string;
+let authorToken: string;
+let colleagueToken: string;
 let testPostId: string;
 let testMemberId: string;
 
+/** The access token of a signed-in Member. */
+function tokenOf(
+  memberId: string,
+  roleName: "MEMBER" | "OWNER",
+  accountId: string = ACCOUNT_ID
+): string {
+  return signCustomerAccessToken({
+    sub: memberId,
+    sid: FIXTURE_SESSION_ID,
+    accountId,
+    roleId: `role-${roleName.toLowerCase()}`,
+    roleName,
+    permissions: [],
+  });
+}
+
 async function createTestApp() {
   const localApp = Fastify({ logger: false });
-  const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
+  const container = createRouteTestContainer({
+    prisma: withTenantGuard(mockPrisma.prisma) as never,
+  });
 
   localApp.decorate("container", container);
   await localApp.register(commentRoutes);
@@ -107,60 +128,21 @@ async function createTestApp() {
   return { app: localApp };
 }
 
+async function seedPost(accountId: string): Promise<string> {
+  const post = await postMock.create({ data: { projectId: randomUUID(), accountId } });
+  return post.id as string;
+}
+
 describe("commentRoutes Integration Tests", () => {
   beforeAll(async () => {
     const result = await createTestApp();
     app = result.app;
 
-    // Create account
-    const account = await (mockPrisma.prisma.account as { create: Function }).create({
-      data: {
-        email: `comment-account-${timestamp}@example.com`,
-        name: "Comment Test Account",
-        subscription: "PRO",
-        maxProjects: 5,
-      },
-    });
-    const testAccountId = account.id;
+    testPostId = await seedPost(ACCOUNT_ID);
+    testMemberId = randomUUID();
 
-    // Create project
-    const project = await (mockPrisma.prisma.project as { create: Function }).create({
-      data: {
-        accountId: testAccountId,
-        name: "Comment Test Project",
-      },
-    });
-
-    // Create post
-    const post = await (mockPrisma.prisma as Record<string, { create: Function }>).post.create({
-      data: {
-        projectId: project.id,
-        status: "DRAFT",
-        contents: [],
-        media: [],
-      },
-    });
-    testPostId = post.id;
-
-    // Create team member (comment author)
-    const member = await (
-      mockPrisma.prisma as Record<string, { create: Function }>
-    ).teamMember.create({
-      data: {
-        accountId: testAccountId,
-        email: `commenter-${timestamp}@example.com`,
-        name: "Comment Author",
-        role: "MEMBER",
-      },
-    });
-    testMemberId = member.id;
-
-    adminToken = generateAdminToken({
-      id: `admin-${timestamp}`,
-      email: adminEmail,
-      name: "Comment Admin",
-      role: "ADMIN",
-    });
+    authorToken = tokenOf(testMemberId, "MEMBER");
+    colleagueToken = tokenOf(COLLEAGUE_ID, "OWNER");
   });
 
   afterAll(async () => {
@@ -175,7 +157,6 @@ describe("commentRoutes Integration Tests", () => {
         method: "POST",
         url: `/posts/${testPostId}/comments`,
         payload: {
-          authorId: testMemberId,
           body: "Unauthenticated comment",
         },
       });
@@ -186,9 +167,8 @@ describe("commentRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
         payload: {
-          authorId: testMemberId,
           body: "This is a test comment",
         },
       });
@@ -199,14 +179,25 @@ describe("commentRoutes Integration Tests", () => {
       expect(parsed.data?.id).toBeTruthy();
     });
 
+    it("records the signed-in Member as the author when the body names another", async () => {
+      const response = await app.inject({
+        method: "POST",
+        url: `/posts/${testPostId}/comments`,
+        headers: { authorization: `Bearer ${colleagueToken}` },
+        payload: { authorId: testMemberId, body: "Signed by a colleague" },
+      });
+
+      expect(response.statusCode).toBe(201);
+      expect(commentStore.get(response.json().data.id)?.authorId).toBe(COLLEAGUE_ID);
+    });
+
     it("creates reply to existing comment", async () => {
       // First create a parent comment
       const parentResponse = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
         payload: {
-          authorId: testMemberId,
           body: "Parent comment for reply test",
         },
       });
@@ -220,9 +211,8 @@ describe("commentRoutes Integration Tests", () => {
       const replyResponse = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
         payload: {
-          authorId: testMemberId,
           body: "This is a reply",
           parentId,
         },
@@ -238,9 +228,8 @@ describe("commentRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
         payload: {
-          authorId: testMemberId,
           body: "",
         },
       });
@@ -264,7 +253,7 @@ describe("commentRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "GET",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
       });
 
       const parsed = JSON.parse(response.body);
@@ -277,7 +266,7 @@ describe("commentRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "GET",
         url: `/posts/${testPostId}/comments?parentOnly=true`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
       });
 
       const parsed = JSON.parse(response.body);
@@ -296,9 +285,8 @@ describe("commentRoutes Integration Tests", () => {
       const createResponse = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
         payload: {
-          authorId: testMemberId,
           body: "Comment to be edited",
         },
       });
@@ -313,7 +301,6 @@ describe("commentRoutes Integration Tests", () => {
         method: "PATCH",
         url: `/comments/${editableCommentId}`,
         payload: {
-          editorId: testMemberId,
           body: "Updated without auth",
         },
       });
@@ -324,9 +311,8 @@ describe("commentRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "PATCH",
         url: `/comments/${editableCommentId}`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
         payload: {
-          editorId: testMemberId,
           body: "Updated comment body",
         },
       });
@@ -337,13 +323,26 @@ describe("commentRoutes Integration Tests", () => {
       expect(parsed.data?.updated).toBe(true);
     });
 
+    it("refuses a Member that names the comment's author as the editor", async () => {
+      const before = commentStore.get(editableCommentId)?.body;
+
+      const response = await app.inject({
+        method: "PATCH",
+        url: `/comments/${editableCommentId}`,
+        headers: { authorization: `Bearer ${colleagueToken}` },
+        payload: { editorId: testMemberId, body: "Rewritten by a colleague" },
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(commentStore.get(editableCommentId)?.body).toBe(before);
+    });
+
     it("rejects edit with empty body", async () => {
       const response = await app.inject({
         method: "PATCH",
         url: `/comments/${editableCommentId}`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${authorToken}` },
         payload: {
-          editorId: testMemberId,
           body: "",
         },
       });
@@ -357,43 +356,23 @@ describe("commentRoutes Integration Tests", () => {
   describe("DELETE /comments/:id", () => {
     let deletableCommentId: string;
     let foreignCommentId: string;
-    let authorToken: string;
-    let strangerToken: string;
 
     beforeAll(async () => {
-      // Mint customer tokens for the author and for an unrelated user.
-      // Moderation does not exist yet: only the comment author can delete.
-      authorToken = signCustomerAccessToken({
-        sub: testMemberId,
-        sid: "fixture-session",
-        accountId: "test-account",
-        roleId: "role-member",
-        roleName: "MEMBER",
-        permissions: [],
-      });
-      strangerToken = signCustomerAccessToken({
-        sub: "stranger-user-id",
-        sid: "fixture-session",
-        accountId: "test-account",
-        roleId: "role-owner",
-        roleName: "OWNER",
-        permissions: [],
-      });
-
-      // Create two comments authored by testMemberId
+      // Two comments of the author. Moderation does not exist: only the author can delete one,
+      // whatever the role of the caller.
       const createDeletable = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: { authorId: testMemberId, body: "Comment to be deleted by author" },
+        headers: { authorization: `Bearer ${authorToken}` },
+        payload: { body: "Comment to be deleted by author" },
       });
       deletableCommentId = JSON.parse(createDeletable.body).data.id;
 
       const createForeign = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/comments`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: { authorId: testMemberId, body: "Comment a stranger cannot delete" },
+        headers: { authorization: `Bearer ${authorToken}` },
+        payload: { body: "Comment a stranger cannot delete" },
       });
       foreignCommentId = JSON.parse(createForeign.body).data.id;
     });
@@ -423,12 +402,133 @@ describe("commentRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "DELETE",
         url: `/comments/${foreignCommentId}`,
-        headers: { authorization: `Bearer ${strangerToken}` },
+        headers: { authorization: `Bearer ${colleagueToken}` },
       });
 
       expect(response.statusCode).toBe(403);
       const parsed = JSON.parse(response.body);
       expect(parsed.ok).toBe(false);
+    });
+  });
+
+  // --- Two Organizations ---
+
+  describe("a Member of another Organization", () => {
+    const UNKNOWN_ID = randomUUID();
+    let strangerToken: string;
+    let commentId: string;
+
+    /** The status and the body of a request by the stranger, with the id it named taken out. */
+    async function answerFor(
+      method: "GET" | "POST" | "PATCH" | "DELETE",
+      urlOf: (id: string) => string,
+      id: string,
+      payload?: Record<string, unknown>
+    ) {
+      const response = await app.inject({
+        method,
+        url: urlOf(id),
+        headers: { authorization: `Bearer ${strangerToken}` },
+        ...(payload !== undefined && { payload }),
+      });
+      return { status: response.statusCode, body: response.body.replaceAll(id, "<id>") };
+    }
+
+    beforeAll(async () => {
+      strangerToken = tokenOf(randomUUID(), "OWNER", OTHER_ACCOUNT_ID);
+      const comment = await commentMock.create({
+        data: { postId: testPostId, authorId: testMemberId, body: "Private", mentions: [] },
+      });
+      commentId = comment.id as string;
+    });
+
+    it("writes no comment on the post, which it is told does not exist", async () => {
+      const urlOf = (id: string) => `/posts/${id}/comments`;
+      const before = commentStore.all().length;
+
+      const foreign = await answerFor("POST", urlOf, testPostId, { body: "From elsewhere" });
+
+      expect(foreign.status).toBe(404);
+      expect(foreign).toEqual(
+        await answerFor("POST", urlOf, UNKNOWN_ID, { body: "From elsewhere" })
+      );
+      expect(commentStore.all()).toHaveLength(before);
+    });
+
+    it("cannot reply to the comment from a post of its own", async () => {
+      const ownPostId = await seedPost(OTHER_ACCOUNT_ID);
+      const reply = async (parentId: string) => {
+        const { status, body } = await answerFor(
+          "POST",
+          (id) => `/posts/${id}/comments`,
+          ownPostId,
+          { body: "Planted", parentId }
+        );
+        return { status, body: body.replaceAll(parentId, "<id>") };
+      };
+
+      const foreign = await reply(commentId);
+
+      expect(foreign.status).toBe(404);
+      expect(foreign).toEqual(await reply(UNKNOWN_ID));
+      expect(commentStore.all().filter((c) => c.parentId === commentId)).toEqual([]);
+    });
+
+    it("lists the post's comments as those of a post that does not exist", async () => {
+      const urlOf = (id: string) => `/posts/${id}/comments`;
+
+      const foreign = await answerFor("GET", urlOf, testPostId);
+
+      expect(foreign.status).toBe(200);
+      expect(JSON.parse(foreign.body).data).toEqual({ items: [], totalCount: 0 });
+      expect(foreign).toEqual(await answerFor("GET", urlOf, UNKNOWN_ID));
+    });
+
+    it("does not appear in the thread of a comment its own row names as parent", async () => {
+      const ownPostId = await seedPost(OTHER_ACCOUNT_ID);
+      const planted = await commentMock.create({
+        data: { postId: ownPostId, authorId: randomUUID(), parentId: commentId, body: "Planted" },
+      });
+
+      const response = await app.inject({
+        method: "GET",
+        url: `/posts/${testPostId}/comments`,
+        headers: { authorization: `Bearer ${authorToken}` },
+      });
+      commentStore.remove(planted.id as string);
+
+      const thread = response.json().data.items.find((c: { id: string }) => c.id === commentId);
+      expect(thread).toMatchObject({ id: commentId, body: "Private" });
+      expect(thread).not.toHaveProperty("replies");
+    });
+
+    it("pages its own post from a foreign cursor as from one that does not exist", async () => {
+      const ownPostId = await seedPost(OTHER_ACCOUNT_ID);
+      await commentMock.create({
+        data: { postId: ownPostId, authorId: randomUUID(), body: "Own", mentions: [] },
+      });
+      const page = (cursor: string) =>
+        answerFor("GET", (id) => `/posts/${ownPostId}/comments?cursor=${id}`, cursor);
+      const cursorRow = commentStore.get(commentId);
+      commentStore.update(commentId, { createdAt: new Date(0) });
+
+      const foreign = await page(commentId);
+      commentStore.update(commentId, { createdAt: cursorRow?.createdAt });
+
+      expect(foreign).toEqual(await page(UNKNOWN_ID));
+    });
+
+    it.each([
+      ["edits", "PATCH", { body: "Rewritten" }],
+      ["deletes", "DELETE", undefined],
+    ] as const)("%s the comment as one that does not exist", async (_verb, method, payload) => {
+      const urlOf = (id: string) => `/comments/${id}`;
+
+      const foreign = await answerFor(method, urlOf, commentId, payload);
+
+      expect(foreign.status).toBe(404);
+      expect(foreign).toEqual(await answerFor(method, urlOf, UNKNOWN_ID, payload));
+      expect(commentStore.get(commentId)).toMatchObject({ body: "Private", deletedAt: null });
     });
   });
 });

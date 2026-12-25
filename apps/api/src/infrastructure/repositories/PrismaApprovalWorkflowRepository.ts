@@ -5,7 +5,8 @@
  * @layer infrastructure
  */
 
-import type { PrismaClient } from "@infra/prisma";
+import { PrismaUnitOfWork } from "@adapters/db-prisma";
+import type { Prisma, PrismaClient } from "@infra/prisma";
 import { type Result, ok, err } from "@shared/types";
 import { withTenantTransaction } from "../unitofwork/tenantTransaction.js";
 import type { ApprovalWorkflowRepository } from "@core/domain/repositories/ApprovalWorkflowRepository.js";
@@ -49,12 +50,23 @@ export class PrismaApprovalWorkflowRepository implements ApprovalWorkflowReposit
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
+   * The client of the unit of work in progress, else the base one. A write on the base client while
+   * a unit of work is open runs on another connection, which holds no tenant scope: the row policy
+   * refuses it, and it would not roll back with the rest.
+   */
+  private getClient(): PrismaClient | Prisma.TransactionClient {
+    return PrismaUnitOfWork.getTransactionClient() ?? this.prisma;
+  }
+
+  /**
    * @method findById
    * @description Finds an approval workflow by its unique identifier, including levels.
+   * @param id - The workflow's id
+   * @returns The workflow, or `EntityNotFoundError`
    */
   async findById(id: string): Promise<Result<ApprovalWorkflow, EntityNotFoundError>> {
     try {
-      const row = await this.prisma.approvalWorkflow.findUnique({
+      const row = await this.getClient().approvalWorkflow.findUnique({
         where: { id },
         include: { levels: { orderBy: { order: "asc" } } },
       });
@@ -77,9 +89,11 @@ export class PrismaApprovalWorkflowRepository implements ApprovalWorkflowReposit
   /**
    * @method findByAccountId
    * @description Retrieves all approval workflows for a given account, including levels.
+   * @param accountId - The Organization
+   * @returns Its workflows, which may be none
    */
   async findByAccountId(accountId: string): Promise<ApprovalWorkflow[]> {
-    const rows = await this.prisma.approvalWorkflow.findMany({
+    const rows = await this.getClient().approvalWorkflow.findMany({
       where: { accountId },
       include: { levels: { orderBy: { order: "asc" } } },
       orderBy: { createdAt: "desc" },
@@ -98,9 +112,11 @@ export class PrismaApprovalWorkflowRepository implements ApprovalWorkflowReposit
   /**
    * @method findDefaultByAccountId
    * @description Retrieves the default approval workflow for a given account.
+   * @param accountId - The Organization
+   * @returns Its default workflow, or null when it has none
    */
   async findDefaultByAccountId(accountId: string): Promise<ApprovalWorkflow | null> {
-    const row = await this.prisma.approvalWorkflow.findFirst({
+    const row = await this.getClient().approvalWorkflow.findFirst({
       where: { accountId, isDefault: true, isActive: true },
       include: { levels: { orderBy: { order: "asc" } } },
     });
@@ -116,6 +132,8 @@ export class PrismaApprovalWorkflowRepository implements ApprovalWorkflowReposit
   /**
    * @method save
    * @description Persists an approval workflow (upsert + replace all levels).
+   * @param workflow - The workflow to store
+   * @returns Nothing, or the domain error of a write that failed
    */
   async save(workflow: ApprovalWorkflow): Promise<Result<void, DomainError>> {
     try {
@@ -176,10 +194,12 @@ export class PrismaApprovalWorkflowRepository implements ApprovalWorkflowReposit
   /**
    * @method delete
    * @description Deletes an approval workflow by its unique identifier.
+   * @param id - The workflow's id
+   * @returns Nothing, or `EntityNotFoundError` when nothing was deleted
    */
   async delete(id: string): Promise<Result<void, EntityNotFoundError>> {
     try {
-      await this.prisma.approvalWorkflow.delete({ where: { id } });
+      await this.getClient().approvalWorkflow.delete({ where: { id } });
       return ok(undefined);
     } catch (error: unknown) {
       return err(
@@ -194,9 +214,11 @@ export class PrismaApprovalWorkflowRepository implements ApprovalWorkflowReposit
   /**
    * @method hasActiveRequests
    * @description Checks if a workflow has any PENDING approval requests.
+   * @param workflowId - The workflow's id
+   * @returns Whether a pending request uses it
    */
   async hasActiveRequests(workflowId: string): Promise<boolean> {
-    const count = await this.prisma.approvalRequest.count({
+    const count = await this.getClient().approvalRequest.count({
       where: { workflowId, status: "PENDING" },
     });
     return count > 0;

@@ -4,6 +4,7 @@
  *              in the DI container. Extracted from setupUseCases.ts.
  * @layer infrastructure
  */
+import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
 import type {
@@ -115,6 +116,7 @@ export function setupInboxUseCases(container: Container): void {
       new AssignMessageUseCase(
         container.resolve<SocialMessageRepository>(TOKENS.SocialMessageRepository),
         container.resolve<EventDispatcher>(TOKENS.EventDispatcher),
+        container.resolve<CustomerUserRepository>(TOKENS.CustomerUserRepository),
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
       ),
     true
@@ -216,6 +218,7 @@ export function setupInboxUseCases(container: Container): void {
     () =>
       new AddConversationNoteUseCase(
         container.resolve<ConversationNoteRepository>(TOKENS.ConversationNoteRepository),
+        container.resolve<SocialConversationRepository>(TOKENS.SocialConversationRepository),
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork),
         (() => {
           const svc = container.tryResolve<NotifyMentionedUsersService>(
@@ -239,7 +242,8 @@ export function setupInboxUseCases(container: Container): void {
     TOKENS.ListConversationNotesQuery,
     () =>
       new ListConversationNotesQuery(
-        container.resolve<ConversationNoteRepository>(TOKENS.ConversationNoteRepository)
+        container.resolve<ConversationNoteRepository>(TOKENS.ConversationNoteRepository),
+        container.resolve<SocialConversationRepository>(TOKENS.SocialConversationRepository)
       ),
     true
   );

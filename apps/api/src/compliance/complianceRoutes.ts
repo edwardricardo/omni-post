@@ -237,9 +237,6 @@ export const complianceRoutes: FastifyPluginAsync = async (fastify) => {
       ...(parsed.data.jurisdiction !== undefined && {
         jurisdiction: parsed.data.jurisdiction,
       }),
-      ...(parsed.data.accountId !== undefined && {
-        accountId: parsed.data.accountId,
-      }),
       ipAddress: request.ip,
     });
 

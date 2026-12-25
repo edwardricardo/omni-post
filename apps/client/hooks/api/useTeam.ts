@@ -24,7 +24,6 @@ export interface TeamMemberDto {
 }
 
 export interface InviteTeamMemberInput {
-  accountId: string;
   email: string;
   name: string;
   role?: "MANAGER" | "MEMBER" | "VIEWER";
@@ -34,8 +33,8 @@ export interface InviteTeamMemberInput {
 // API helpers
 // ---------------------------------------------------------------------------
 
-async function fetchTeamMembers(accountId: string): Promise<TeamMemberDto[]> {
-  const res = await fetch(`/api/backend/team?accountId=${accountId}`, {
+async function fetchTeamMembers(): Promise<TeamMemberDto[]> {
+  const res = await fetch("/api/backend/team", {
     cache: "no-store",
     credentials: "include",
   });
@@ -91,7 +90,7 @@ async function removeTeamMember(memberId: string): Promise<void> {
 export function useTeamMembers(accountId: string) {
   return useQuery({
     queryKey: ["team", accountId],
-    queryFn: () => fetchTeamMembers(accountId),
+    queryFn: fetchTeamMembers,
     staleTime: 30_000,
     enabled: !!accountId,
   });

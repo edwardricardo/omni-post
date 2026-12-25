@@ -7,6 +7,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import React from "react";
 import { renderHook, waitFor, act } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -35,9 +36,13 @@ try {
   // Will be set in beforeEach
 }
 
-function createWrapper() {
+function createWrapper(client = new QueryClient()) {
   return function Wrapper({ children }: { children: React.ReactNode }) {
-    return React.createElement(AuthProvider, null, children);
+    return (
+      <QueryClientProvider client={client}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    );
   };
 }
 
@@ -112,6 +117,30 @@ describe("AuthProvider + useAuthContext", () => {
   });
 
   describeIf("logout", () => {
+    it.each([
+      ["ends the session", () => Promise.resolve()],
+      ["fails", () => Promise.reject(new Error("Network error"))],
+    ])("forgets every cached answer when the API %s", async (_what, answer) => {
+      vi.mocked(authApi.getCurrentUser).mockResolvedValueOnce({
+        id: "u1",
+        email: "user@test.com",
+        name: "User",
+        createdAt: "",
+        updatedAt: "",
+      });
+      vi.mocked(authApi.logout).mockImplementationOnce(answer);
+      const client = new QueryClient();
+      const { result } = renderHook(() => useAuthContext(), { wrapper: createWrapper(client) });
+      await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+      client.setQueryData(["ai-templates"], [{ id: "template-of-the-first-member" }]);
+
+      await act(async () => {
+        await result.current.logout();
+      });
+
+      expect(client.getQueryData(["ai-templates"])).toBeUndefined();
+    });
+
     it("clears user on logout", async () => {
       vi.mocked(authApi.getCurrentUser).mockResolvedValueOnce({
         id: "u1",

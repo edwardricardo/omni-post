@@ -14,6 +14,8 @@ import type { ApprovalRequestRepository } from "@core/domain/repositories/Approv
  */
 export interface GetApprovalHistoryInput {
   postId: string;
+  /** The reader's Organization; a post of another one has no history for it. */
+  accountId: string;
 }
 
 /**
@@ -62,7 +64,7 @@ export class GetApprovalHistoryQuery implements UseCase<
     input: GetApprovalHistoryInput
   ): Promise<Result<ApprovalRequestDTO[], UseCaseError>> {
     try {
-      const aggregates = await this.approvalRepo.findByPostId(input.postId);
+      const aggregates = await this.approvalRepo.findByPostId(input.postId, input.accountId);
 
       const dtos: ApprovalRequestDTO[] = aggregates.map((agg) => {
         const json = agg.toJSON();

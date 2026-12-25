@@ -7,12 +7,15 @@
 import { type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import type { ConversationNoteRepository } from "@core/domain/repositories/ConversationNoteRepository.js";
+import type { SocialConversationRepository } from "@core/domain/repositories/SocialConversationRepository.js";
+import { requireOwnConversation } from "./requireOwnConversation.js";
 
 /**
  * Input DTO for listing conversation notes.
  */
 export interface ListConversationNotesInput {
   conversationId: string;
+  accountId: string;
 }
 
 /**
@@ -36,18 +39,29 @@ export class ListConversationNotesQuery implements UseCase<
   ConversationNoteDTO[],
   UseCaseError
 > {
-  constructor(private readonly noteRepo: ConversationNoteRepository) {}
+  constructor(
+    private readonly noteRepo: ConversationNoteRepository,
+    private readonly conversationRepo: SocialConversationRepository
+  ) {}
 
   /**
    * @method execute
-   * @description Fetches notes from the repository and maps to DTOs.
-   * @param input - Contains the conversationId
+   * @description Fetches the notes of a conversation of the account and maps them to DTOs;
+   *   `NOT_FOUND` when the account has no such conversation.
+   * @param input - Contains the conversationId and the accountId
    * @returns Result containing an array of note DTOs
    */
   async execute(
     input: ListConversationNotesInput
   ): Promise<Result<ConversationNoteDTO[], UseCaseError>> {
     try {
+      const own = await requireOwnConversation(
+        this.conversationRepo,
+        input.conversationId,
+        input.accountId
+      );
+      if (!own.ok) return own;
+
       const notes = await this.noteRepo.findByConversation(input.conversationId);
 
       const dtos: ConversationNoteDTO[] = notes.map((note) => ({

@@ -15,6 +15,8 @@ import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
  */
 export interface EditCommentCommand {
   commentId: string;
+  /** The editor's Organization; a comment of another one does not exist for it. */
+  accountId: string;
   editorId: string;
   body: string;
 }
@@ -33,12 +35,12 @@ export class EditCommentUseCase implements UseCase<EditCommentCommand, void, Use
   /**
    * @method execute
    * @description Edits the body of an existing comment.
-   * @param command - The edit parameters (commentId, editorId, new body)
+   * @param command - The edit parameters (commentId, accountId, editorId, new body)
    * @returns Result<void> on success, UseCaseError on failure
    */
   async execute(command: EditCommentCommand): Promise<Result<void, UseCaseError>> {
     // Load comment by ID
-    const findResult = await this.commentRepo.findById(command.commentId);
+    const findResult = await this.commentRepo.findById(command.commentId, command.accountId);
 
     if (!findResult.ok) {
       return err(

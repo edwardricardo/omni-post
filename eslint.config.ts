@@ -60,6 +60,12 @@ const EGRESS_GLOBALS = ["fetch", "WebSocket", "EventSource"].map((name) => ({
   message: EGRESS_MESSAGE,
 }));
 
+const REQUEST_IDENTITY =
+  "/^(accountId|organizationId|tenantId|userId|actorId|author|authorId|editorId|submitterId|reviewerId|approverId|requesterId|requestedBy|createdBy|createdById|updatedBy|updatedById|completedBy|completedById|cancelledBy|cancelledById|resolvedBy|resolvedById|submittedBy|approvedBy|rejectedBy|deletedBy|invitedBy|invitedById|assignedBy|assignedById|performedBy|senderId|callerId)$/";
+
+const REQUEST_IDENTITY_MESSAGE =
+  "Who acts and for which Organization come from the session (request.customerUser or request.adminUser), never from a field of the request.";
+
 export default defineConfig([
   {
     ignores: [
@@ -440,6 +446,43 @@ export default defineConfig([
           message:
             "Tailwind 4 removed this utility: write the opacity after the colour (bg-black/50), shrink-* and grow-*, text-ellipsis, or box-decoration-*.",
         })),
+      ],
+    },
+  },
+  // Who acts and for which Organization come from the session, never from the request: a body, a
+  // query or a header that names them lets a Member act as a colleague or reach another
+  // Organization. The rule reads the Zod objects of the API and the direct reads of a request. It
+  // leaves alone a schema of path parameters, which `requireCallerOwnsAccountParam` holds to the
+  // session, and a name that says who receives (`assigneeId`, `recipientId`). A field that filters
+  // what an administrator reads, or names the target of an administrator's action, carries a disable
+  // with its reason. It reads names and shapes: an identity under another name, or read off a value
+  // already taken from the request, is not seen. The block may leave when the schemas of the requests
+  // are generated from a contract that has no identity field. requestIdentityLint.test.ts holds its red.
+  {
+    files: ["apps/api/src/**/*.ts"],
+    ignores: testFiles,
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `CallExpression[callee.property.name=/^(object|strictObject|looseObject|extend|safeExtend)$/] > ObjectExpression > Property[key.name=${REQUEST_IDENTITY}]:not(VariableDeclarator[id.name=/^(?!.*(Query|Body|Header)).*Param/] Property, Property[key.name='params'] Property)`,
+          message: REQUEST_IDENTITY_MESSAGE,
+        },
+        ...["object", "object.expression"].flatMap((read) =>
+          ["property.name", "property.value"].map((name) => ({
+            selector: `MemberExpression[${read}.property.name=/^(body|query|headers)$/][${name}=${REQUEST_IDENTITY}]`,
+            message: REQUEST_IDENTITY_MESSAGE,
+          }))
+        ),
+        {
+          selector:
+            "MemberExpression[object.property.name='headers'][property.value=/^x-(account|organization|tenant|user|member|customer|actor)(-id)?$/i]",
+          message: REQUEST_IDENTITY_MESSAGE,
+        },
+        {
+          selector: `VariableDeclarator[init.property.name=/^(body|query|headers)$/] > ObjectPattern > Property[key.name=${REQUEST_IDENTITY}]`,
+          message: REQUEST_IDENTITY_MESSAGE,
+        },
       ],
     },
   },

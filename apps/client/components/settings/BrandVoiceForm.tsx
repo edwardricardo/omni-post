@@ -42,6 +42,7 @@ interface BrandVoiceFormProps {
   accountId: string;
 }
 
+/** The form that sets, changes and deletes the brand voice of the Member's Organization. */
 export function BrandVoiceForm({ accountId }: BrandVoiceFormProps) {
   const t = useTranslations("settings.components");
   const { data: existing, isLoading } = useBrandVoice(accountId);
@@ -91,7 +92,6 @@ export function BrandVoiceForm({ accountId }: BrandVoiceFormProps) {
     setSaveStatus("saving");
     try {
       await upsertMutation.mutateAsync({
-        accountId,
         name: name.trim(),
         systemPrompt: systemPrompt.trim(),
         tone: selectedTones,
@@ -103,7 +103,7 @@ export function BrandVoiceForm({ accountId }: BrandVoiceFormProps) {
       setSaveStatus("error");
       setTimeout(() => setSaveStatus("idle"), 3000);
     }
-  }, [accountId, name, systemPrompt, selectedTones, examples, upsertMutation]);
+  }, [name, systemPrompt, selectedTones, examples, upsertMutation]);
 
   const handleDelete = useCallback(async () => {
     if (!deleteConfirm) {
