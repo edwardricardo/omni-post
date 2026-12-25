@@ -1,0 +1,14 @@
+[
+  {
+    "id": "scan-reads-the-dumped-file",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/imageSupply.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/imageSupply.test.ts::scans, as an OpenAPI document, the one file a step of the job copies into the workspace"
+    ],
+    "subject": ".github/workflows/security-testing.yml",
+    "search": "dump:openapi \"$PWD/zap-openapi.json\"",
+    "replace": "dump:openapi \"$PWD/another.json\"",
+    "note": "The block expected a step that copies the document out of the shared temporary directory; the dump now writes it straight into the workspace, so no step copies and the base block fails on the new tree. The head holds the same claims under the title `scans, as an OpenAPI document, the one file the job dumps into the workspace`: the scan reads an OpenAPI document, and the file it names is the one the dump of the same job writes. The gate reads the renamed title as an addition."
+  }
+]
