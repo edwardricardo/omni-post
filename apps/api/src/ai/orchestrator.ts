@@ -6,7 +6,6 @@
  * @layer infrastructure
  */
 import { createHash } from "node:crypto";
-import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import type { CachePort } from "@ports/core";
 import {
   AIProvider,
@@ -66,12 +65,9 @@ function stableStringify(value: unknown): string {
  * it routes tasks to third-party LLM APIs (OpenAI, Gemini, Perplexity).
  */
 export class AIOrchestrator {
-  private providers: Map<string, AIProvider> = new Map();
-
   /**
    * @description Builds the orchestrator over the given providers.
    * @param providers - Pre-built provider map (use AIProviderFactory to create)
-   * @param scheduler - The background task scheduler; the orchestrator registers no task on it
    * @param cache - Distributed cache port for AI response caching. L1+L2 tier
    *   handled by the underlying RedisCacheAdapter; cross-pod hit rate.
    * @param onTokensUsed - Optional callback invoked after each successful request
@@ -79,29 +75,24 @@ export class AIOrchestrator {
    * @param rateLimiter - Skips a provider the limiter denies, when given
    */
   constructor(
-    providers: Map<string, AIProvider>,
-    private readonly scheduler: BackgroundTaskScheduler,
+    private readonly providers: Map<string, AIProvider>,
     private readonly cache: CachePort,
     private readonly onTokensUsed?: TokenUsageCallback,
     private readonly circuitBreaker?: AICircuitBreaker,
     private readonly rateLimiter?: RateLimiterPort
-  ) {
-    this.providers = providers;
-  }
+  ) {}
 
   /**
    * @method createFromEnv
    * @description Creates an orchestrator from environment variables: OpenAI, Perplexity and
    *   Gemini, each when its API key is set.
    * @deprecated Use AIProviderFactory + constructor injection instead.
-   * @param scheduler - The background task scheduler handed to the orchestrator
    * @param cache - The cache port of the AI responses
    * @param circuitBreaker - Skips a provider whose breaker is open, when given
    * @param rateLimiter - Skips a provider the limiter denies, when given
    * @returns The orchestrator over the providers whose keys are configured
    */
   static createFromEnv(
-    scheduler: BackgroundTaskScheduler,
     cache: CachePort,
     circuitBreaker?: AICircuitBreaker,
     rateLimiter?: RateLimiterPort
@@ -163,7 +154,7 @@ export class AIOrchestrator {
       );
     }
 
-    return new AIOrchestrator(providers, scheduler, cache, undefined, circuitBreaker, rateLimiter);
+    return new AIOrchestrator(providers, cache, undefined, circuitBreaker, rateLimiter);
   }
 
   private getOptimalProvider(): ("openai" | "perplexity" | "gemini")[] {

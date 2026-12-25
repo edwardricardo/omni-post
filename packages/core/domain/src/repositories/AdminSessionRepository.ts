@@ -43,14 +43,6 @@ export type AdminSessionRevokeReason =
  */
 export interface AdminSessionRepository {
   /**
-   * Rotate the stored refresh-token hash for a session.
-   *
-   * @param id - AdminSession primary key
-   * @param refreshTokenHash - New SHA-256 hex digest of the refresh token
-   */
-  updateRefreshTokenHash(id: string, refreshTokenHash: string): Promise<void>;
-
-  /**
    * Revoke every active session belonging to a user, recording why on each.
    *
    * @param userId - Owning AdminUser id

@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1233,
+      "total": 1234,
       "byShape": {
-        "test": 985,
+        "test": 986,
         "integration-test": 95,
         "live-test": 17,
         "spec": 10,
@@ -16,15 +16,15 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 37,
-        "KEEP": 1089,
+        "KEEP": 1090,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1225,
+      "machine": 1226,
       "confirmed": 8,
-      "total": 1233
+      "total": 1234
     },
     "blocks": {
       "total": 13132,
@@ -18189,14 +18189,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiService.test.ts::generates with the credentials of the Organization, and never with the environment's",
-          "line": 70,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2314ca5fd00cb5fa2ae281ee7dc555921c6981814b6b53342a26ca25e775d8d3"
         },
         {
           "id": "apps/api/tests/unit/aiService.test.ts::raises %s and does not fall back to the environment's keys",
-          "line": 97,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4182f97a47edf37d85ecda27599ef286ee9586b2bcdec181b248e848127e87b6"
@@ -46987,25 +46987,18 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminSessionRepository.test.ts::updateRefreshTokenHash rotates the hash by session id",
-          "line": 50,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3e160e50cf980c5e3abbd412d694c90510ae39886ffedbbc9f302e23598a7a36"
-        },
-        {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminSessionRepository.test.ts::revokeAllForUser deactivates active sessions, stores the reason on each, and returns the count",
-          "line": 58,
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d212e05516fb1716697a18d60d6b3a45e097127bf0c40996cfde30af0b49b8f"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminSessionRepository.test.ts::returns the count of the transaction's client, and writes nothing through the base client, when revokeAllForUser runs inside an open unit of work",
-          "line": 84,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7eb364e75ca92420c17712569923f395cb4fff6a191fb8f312d6afa24766e97"
@@ -62529,6 +62522,30 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/dumpOpenapiSpec.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/dumpOpenapiSpec.test.ts::exits 2 and writes nothing when it is given %s",
+          "line": 30,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bd0cdac3e3b4fa89cacccba28d81193a80da35a41fa8bd20224cc1f225b1ec30"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/editorTasks.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -66789,22 +66806,22 @@
           "bodyHash": "32cf40162a50c63a9183af6f5f120855dd79c7a4732d9a2caf0816e9db6b9d08"
         },
         {
-          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::scans, as an OpenAPI document, the one file a step of the job copies into the workspace",
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::scans, as an OpenAPI document, the one file the job dumps into the workspace",
           "line": 1031,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b4cb10df07f18d972744c027a52dcc59538b49f9e439c17321835299e8820fe7"
+          "bodyHash": "79a2e3d48d212c6922f11a96b6c358b1bc1a68cd91638c5f2e517b83a5237bfa"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::lowers a rule only by its exact id with a level and a reason, and holds the IGNORE line without which the action does not hand ZAP the file",
-          "line": 1044,
+          "line": 1043,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb460238bb416f1158bd3db66b1bcac348ba780b8deeeb2f8ce2f01b4383c8cf"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::ignores Fetch Metadata [90005] and HTTP Only Site [10106] and names no other rule",
-          "line": 1061,
+          "line": 1060,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ed325e2ac4f48530a741cb757da6ba4d9c122fb831bb015d2e6dbb3a5eb8195"

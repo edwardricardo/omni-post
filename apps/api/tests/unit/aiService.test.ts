@@ -30,7 +30,6 @@ vi.mock("../../src/ai/orchestrator.js", () => ({
 
 import { AIService } from "../../src/ai/aiService.js";
 import type { AiRequestService } from "@core/ai/AiRequestService.js";
-import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import { InMemoryCacheAdapter } from "@adapters/cache-redis";
 
 // ============================================================================
@@ -45,12 +44,11 @@ function createMockAiRequestService(): AiRequestService {
 }
 
 /**
- * Constructs an AIService with all 3 dependencies (request service, scheduler,
- * cache). The orchestrator is intercepted via `vi.mock` above so scheduler/cache
- * are never exercised — but the constructor signature requires them.
+ * Constructs an AIService over a request service and an in-memory cache. The orchestrator is
+ * intercepted via `vi.mock` above, so the cache is never exercised.
  */
 function buildAIService(requests = createMockAiRequestService()): AIService {
-  return new AIService(requests, new NoopBackgroundTaskScheduler(), new InMemoryCacheAdapter());
+  return new AIService(requests, new InMemoryCacheAdapter());
 }
 
 beforeEach(() => {

@@ -1,0 +1,31 @@
+{
+  "base": "0f0558e3cbbcafd87f66cde6d77291c57221dcc3",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b4cb10df07f18d972744c027a52dcc59538b49f9e439c17321835299e8820fe7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::scans, as an OpenAPI document, the one file a step of the job copies into the workspace"
+        }
+      ],
+      "id": "scan-reads-the-dumped-file",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the ZAP API scan of the security workflow > scans, as an OpenAPI document, the one file a step of the job copies into the workspace"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/imageSupply.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/imageSupply.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

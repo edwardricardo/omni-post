@@ -262,7 +262,6 @@ export function setupServices(container: Container): void {
     TOKENS.AIRequestExecutorPort,
     () =>
       new AIRequestExecutorAdapter(
-        container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
         container.resolve<CachePort>(TOKENS.CachePort),
         container.resolve<AICircuitBreaker>(TOKENS.AICircuitBreaker),
         container.resolve<RateLimiterPort>(TOKENS.RateLimiterPort)
@@ -291,7 +290,6 @@ export function setupServices(container: Container): void {
     () =>
       new AIService(
         container.resolve<AiRequestService>(TOKENS.AiRequestService),
-        container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
         container.resolve<CachePort>(TOKENS.CachePort),
         container.resolve<AICircuitBreaker>(TOKENS.AICircuitBreaker),
         container.resolve<RateLimiterPort>(TOKENS.RateLimiterPort)
