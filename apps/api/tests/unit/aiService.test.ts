@@ -9,7 +9,7 @@
 import { describe, it, vi, expect, beforeEach } from "vitest";
 
 // ============================================================================
-// Shared mock orchestrator instance — replaced per-test via stubOrchestrator()
+// Shared mock orchestrator instance
 // ============================================================================
 
 const mockOrchestrator = {
@@ -34,22 +34,10 @@ import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler
 import { InMemoryCacheAdapter } from "@adapters/cache-redis";
 
 // ============================================================================
-// Minimal fixtures — shape mirrors what aiOrchestrator actually returns
-// ============================================================================
-
-const METADATA = {
-  provider: "openai" as const,
-  model: "gpt-4",
-  tokensUsed: 150,
-  latency: 250,
-  cached: false,
-};
-
-// ============================================================================
 // Helpers
 // ============================================================================
 
-/** Builds a minimal AiRequestService stub. Tests without accountId never hit it. */
+/** Builds a minimal AiRequestService stub. */
 function createMockAiRequestService(): AiRequestService {
   return {
     executeRequest: vi.fn(),
@@ -61,20 +49,8 @@ function createMockAiRequestService(): AiRequestService {
  * cache). The orchestrator is intercepted via `vi.mock` above so scheduler/cache
  * are never exercised — but the constructor signature requires them.
  */
-function buildAIService(): AIService {
-  return new AIService(
-    createMockAiRequestService(),
-    new NoopBackgroundTaskScheduler(),
-    new InMemoryCacheAdapter()
-  );
-}
-
-/** Sets a mocked implementation on the shared orchestrator stub. */
-function stubOrchestrator<K extends keyof typeof mockOrchestrator>(
-  method: K,
-  impl: (...args: any[]) => any
-) {
-  mockOrchestrator[method].mockImplementation(impl);
+function buildAIService(requests = createMockAiRequestService()): AIService {
+  return new AIService(requests, new NoopBackgroundTaskScheduler(), new InMemoryCacheAdapter());
 }
 
 beforeEach(() => {
@@ -89,48 +65,46 @@ beforeEach(() => {
 // ============================================================================
 
 describe("AIService - Content Generation", () => {
-  it("should generate content with default options", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("generateContent", async () => ({
+  const MESSAGES = [{ role: "user" as const, content: "Write a tweet about AI" }];
+
+  it("generates with the credentials of the Organization, and never with the environment's", async () => {
+    const requests = createMockAiRequestService();
+    vi.mocked(requests.executeRequest).mockResolvedValueOnce({
       ok: true,
-      value: "AI is transforming content creation.",
-      metadata: METADATA,
-    }));
+      value: {
+        response: "AI is transforming content creation.",
+        provider: "openai",
+        model: "gpt-4",
+        tokensUsed: 150,
+        isByok: true,
+      },
+    } as Awaited<ReturnType<AiRequestService["executeRequest"]>>);
 
-    const result = await aiService.generateContent([
-      { role: "user", content: "Write a tweet about AI" },
-    ]);
+    const result = await buildAIService(requests).generateContent(MESSAGES, undefined, "account-1");
 
-    expect(result.success).toBeTruthy();
-    expect(result.content).toBeTruthy();
-    expect(result.metadata).toBeTruthy();
-    expect(result.metadata.provider).toBe("openai");
-    expect(result.metadata.tokensUsed > 0).toBeTruthy();
+    expect(result).toEqual({
+      success: true,
+      content: "AI is transforming content creation.",
+      metadata: { provider: "openai", model: "gpt-4", tokensUsed: 150, isByok: true },
+    });
+    expect(requests.executeRequest).toHaveBeenCalledExactlyOnceWith({
+      accountId: "account-1",
+      task: { type: "generate", data: { messages: MESSAGES } },
+    });
+    expect(mockOrchestrator.generateContent).not.toHaveBeenCalled();
   });
 
-  it("should throw when orchestrator returns rate-limit error", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("generateContent", async () => ({
-      ok: false,
-      error: { message: "API rate limit exceeded", code: "RATE_LIMIT" },
-      metadata: METADATA,
-    }));
+  it.each(["RATE_LIMIT_EXCEEDED", "NO_PROVIDERS_CONFIGURED"] as const)(
+    "raises %s and does not fall back to the environment's keys",
+    async (error) => {
+      const requests = createMockAiRequestService();
+      vi.mocked(requests.executeRequest).mockResolvedValueOnce({ ok: false, error });
 
-    await expect(
-      aiService.generateContent([{ role: "user", content: "Write something" }])
-    ).rejects.toThrow(/rate limit|failed/);
-  });
+      await expect(
+        buildAIService(requests).generateContent(MESSAGES, undefined, "account-1")
+      ).rejects.toThrow(error);
 
-  it("should handle string error from orchestrator", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("generateContent", async () => ({
-      ok: false,
-      error: "Simple error message",
-      metadata: METADATA,
-    }));
-
-    await expect(
-      aiService.generateContent([{ role: "user", content: "Write something" }])
-    ).rejects.toThrow("Simple error message");
-  });
+      expect(mockOrchestrator.generateContent).not.toHaveBeenCalled();
+    }
+  );
 });

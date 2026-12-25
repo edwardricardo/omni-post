@@ -6,7 +6,8 @@
  * @layer infrastructure
  */
 
-import type { PrismaClient } from "@infra/prisma";
+import { PrismaUnitOfWork } from "@adapters/db-prisma";
+import type { Prisma, PrismaClient } from "@infra/prisma";
 import { type $Enums } from "@infra/prisma";
 import { type Result, ok, err } from "@shared/types";
 
@@ -62,6 +63,15 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
+   * The client of the unit of work in progress, else the base one. A write on the base client while
+   * a unit of work is open runs on another connection, which holds no tenant scope: the row policy
+   * refuses it, and it would not roll back with the rest.
+   */
+  private getClient(): PrismaClient | Prisma.TransactionClient {
+    return PrismaUnitOfWork.getTransactionClient() ?? this.prisma;
+  }
+
+  /**
    * @method findById
    * @description Finds a SocialMessage aggregate by its domain ID.
    * @param id - The SocialMessageId to look up
@@ -70,7 +80,7 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
   async findById(
     id: SocialMessageId
   ): Promise<Result<SocialMessageAggregate, EntityNotFoundError>> {
-    const row = await this.prisma.socialMessage.findUnique({
+    const row = await this.getClient().socialMessage.findUnique({
       where: { id: id.value },
     });
 
@@ -93,7 +103,7 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
     provider: ProviderType,
     providerMessageId: string
   ): Promise<SocialMessageAggregate | null> {
-    const row = await this.prisma.socialMessage.findUnique({
+    const row = await this.getClient().socialMessage.findUnique({
       where: {
         provider_providerMessageId: {
           provider: provider as $Enums.Provider,
@@ -154,7 +164,7 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
         }),
       };
 
-      await this.prisma.socialMessage.upsert({
+      await this.getClient().socialMessage.upsert({
         where: { id: aggregate.id.value },
         create: {
           id: aggregate.id.value,
@@ -178,7 +188,7 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
    * @returns Result<void> on success, EntityNotFoundError if not found
    */
   async softDelete(id: SocialMessageId): Promise<Result<void, EntityNotFoundError>> {
-    const exists = await this.prisma.socialMessage.findUnique({
+    const exists = await this.getClient().socialMessage.findUnique({
       where: { id: id.value },
       select: { id: true },
     });
@@ -187,7 +197,7 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
       return err(new EntityNotFoundError("SocialMessage", id.value));
     }
 
-    await this.prisma.socialMessage.update({
+    await this.getClient().socialMessage.update({
       where: { id: id.value },
       data: {
         isArchived: true,

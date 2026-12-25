@@ -137,6 +137,16 @@ function matchesWhere(record: Record<string, unknown>, where: Record<string, unk
         if (!((recordVal as number) <= (ops.lte as number))) return false;
         continue;
       }
+      // A relation filter, answered by the related rows a suite joined with `joinRows`.
+      if ("none" in ops && Array.isArray(recordVal)) {
+        const clause = ops.none as Record<string, unknown>;
+        if (recordVal.some((related) => matchesWhere(related, clause))) return false;
+        continue;
+      }
+      if (typeof recordVal === "object" && recordVal !== null && !(recordVal instanceof Date)) {
+        if (!matchesWhere(recordVal as Record<string, unknown>, ops)) return false;
+        continue;
+      }
       // Unknown operator object -- fall through to equality
     }
 

@@ -7,13 +7,13 @@
 import type { CreateTaskInput, ListTasksParams, TaskDto, UpdateTaskInput } from "./types";
 
 /**
- * @description Lists an account's tasks through the proxy, filtered and paged by the given params.
- * @param params - The account, the optional status, priority and assignee filters, and the page
+ * @description Lists the tasks of the signed-in Member's Organization through the proxy, filtered
+ *   and paged by the given params.
+ * @param params - The optional status, priority and assignee filters, and the page
  * @returns The tasks; an empty list when the body carries none. Throws when the response fails.
  */
 export async function fetchTasks(params: ListTasksParams): Promise<TaskDto[]> {
   const searchParams = new URLSearchParams();
-  searchParams.set("accountId", params.accountId);
   if (params.status) searchParams.set("status", params.status);
   if (params.priority) searchParams.set("priority", params.priority);
   if (params.assigneeId) searchParams.set("assigneeId", params.assigneeId);
@@ -65,19 +65,11 @@ export async function updateTask(taskId: string, input: UpdateTaskInput): Promis
 /**
  * @description Marks a task completed through the proxy; throws when the response fails.
  * @param taskId - The task to complete
- * @param accountId - The account the task belongs to
- * @param completedById - The member who completed it
  */
-export async function completeTask(
-  taskId: string,
-  accountId: string,
-  completedById: string
-): Promise<void> {
+export async function completeTask(taskId: string): Promise<void> {
   const res = await fetch(`/api/backend/tasks/${taskId}/complete`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ accountId, completedById }),
   });
   if (!res.ok) throw new Error("Failed to complete task");
 }
@@ -85,19 +77,11 @@ export async function completeTask(
 /**
  * @description Cancels a task through the proxy; throws when the response fails.
  * @param taskId - The task to cancel
- * @param accountId - The account the task belongs to
- * @param cancelledById - The member who cancelled it
  */
-export async function cancelTask(
-  taskId: string,
-  accountId: string,
-  cancelledById: string
-): Promise<void> {
+export async function cancelTask(taskId: string): Promise<void> {
   const res = await fetch(`/api/backend/tasks/${taskId}/cancel`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ accountId, cancelledById }),
   });
   if (!res.ok) throw new Error("Failed to cancel task");
 }

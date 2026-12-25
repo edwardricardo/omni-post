@@ -15,6 +15,8 @@ import type { PostCommentAggregate } from "@core/domain/aggregates/PostCommentAg
  */
 export interface GetPostCommentsQueryParams {
   postId: string;
+  /** The reader's Organization; a post of another one has no comments for it. */
+  accountId: string;
   cursor?: string;
   limit?: number;
   parentOnly?: boolean;
@@ -66,7 +68,7 @@ export class GetPostCommentsQuery implements UseCase<
   /**
    * @method execute
    * @description Fetches paginated comments for a post, including replies for each top-level comment.
-   * @param params - Query parameters (postId, cursor, limit, parentOnly)
+   * @param params - Query parameters (postId, accountId, cursor, limit, parentOnly)
    * @returns Result containing threaded comment DTOs with pagination info
    */
   async execute(
@@ -77,7 +79,7 @@ export class GetPostCommentsQuery implements UseCase<
       const parentOnly = params.parentOnly ?? true;
 
       // Fetch top-level comments with pagination
-      const result = await this.commentRepo.findByPost(params.postId, {
+      const result = await this.commentRepo.findByPost(params.postId, params.accountId, {
         limit,
         ...(params.cursor !== undefined && { cursor: params.cursor }),
         ...(parentOnly !== undefined && { parentOnly }),
@@ -91,7 +93,7 @@ export class GetPostCommentsQuery implements UseCase<
 
         // Only load replies for top-level comments
         if (!comment.isReply()) {
-          const replies = await this.commentRepo.findReplies(comment.id.value);
+          const replies = await this.commentRepo.findReplies(comment.id.value, params.accountId);
           if (replies.length > 0) {
             dto.replies = replies.map((reply) => this.toDTO(reply));
           }
@@ -101,7 +103,7 @@ export class GetPostCommentsQuery implements UseCase<
       }
 
       // Get total count for the post
-      const totalCount = await this.commentRepo.countByPost(params.postId);
+      const totalCount = await this.commentRepo.countByPost(params.postId, params.accountId);
 
       return ok({
         items: itemsWithReplies,

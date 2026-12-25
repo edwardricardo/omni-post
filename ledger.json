@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1203,
+      "total": 1213,
       "byShape": {
-        "test": 959,
-        "integration-test": 93,
+        "test": 966,
+        "integration-test": 95,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 118,
+        "helper": 119,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 37,
-        "KEEP": 1059,
+        "KEEP": 1069,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1195,
+      "machine": 1205,
       "confirmed": 8,
-      "total": 1203
+      "total": 1213
     },
     "blocks": {
-      "total": 12952,
+      "total": 13063,
       "decorative": 195,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12752
+        "BEHAVIOURAL": 12863
       }
     },
     "deleted": {
@@ -4984,6 +4984,201 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 17,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::records the signer as the submitter when the body names another Member",
+          "line": 117,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2881b56702d0dba001c55d63c09b71252d07a4e58c966222a5ee522e732d234a"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::refuses the submitter's own ${action} when the body names another reviewer",
+          "line": 125,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "332b1564d4c5195272a1bef30a64b2cea9e07e46b505b5968103428208986f1e"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::records the signer as the reviewer of a ${action} when the body names another",
+          "line": 136,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f0430e9cbee8747c3798c40782541beefe2349f67ac6f4d8269304dae18b0dea"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::answers the signer's own queue when the query names another reviewer",
+          "line": 152,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8d30085cbe1a870be85d7d601a6bf5367f423ada8a7f2695d69087511e432396"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::creates, lists and deletes in the signer's Organization when the request names another",
+          "line": 165,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "838350820507fc3f4a74a007e5c0075b9100727dcf88abbfc27c4c0de3a6075a"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::records the signer as the author when the body names another Member",
+          "line": 194,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3eac79d42c37af6480ccfde29f1e32f02a2edd90170c6ddbb82a754635d1870f"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::refuses an edit whose body names the comment's author as the editor",
+          "line": 205,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ad1b3f9d7ee392acfce176564d4a5765ab047e9064a1c41a65d9f84103bca298"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::holds in the queue no request of another Organization",
+          "line": 249,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "878133f5be7016571de7d1a155e321822e6cc37dbf67893310a490cdf1c4fa35"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::answers a foreign ${action} as one of a request that does not exist",
+          "line": 260,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "76f233d70ff650a3dbdf83ddc0ccee1fd4c0d426f6f2eb305149173f4dfbf5db"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::submits, reads and comments on a foreign post as on one that does not exist",
+          "line": 276,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a219eb76f1cb604efeef2c61069d9379734ed267db3f3adec8a8cfdf3597be8d"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::edits and deletes a foreign comment as one that does not exist",
+          "line": 303,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2b68eccdfbbc347acdad9d01c92925f75bca16dcdc537a2623eca4a32aa82e9d"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::refuses a reply that names a foreign comment as its parent",
+          "line": 316,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "800470c7d40f70d201b5ec7cf16276197c5cffea7567e68b9b7c7666832618c2"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::records the signer and its Organization when the body names others",
+          "line": 335,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8297a81e3f3143ddb78880a4d38e326a710225fdc9975e7614be5f6270d52b68"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::refuses to ${action} a task for a Member that names its creator in the body",
+          "line": 350,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a70b0583d9c3626d222089cfa0e1878923668c5d2a8dd8ddce7aaebb4dbfd5d6"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::answers 404 to a Member of another Organization that names the task's",
+          "line": 365,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6a4fa9a9b4d033807427feeb8fda14b674da5444886036dba7d09a0a8947fcb4"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::lists the signer's Organization when the query names another",
+          "line": 382,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "02a34863cf73ea1bba3ba5e426afa2964e9ab0a27429edee1f5e359a27f19a88"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfReviewsCommentsTasks.integration.test.ts::answers 404 to every Member but the recipient, and leaves the notification unread",
+          "line": 394,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3cb723c6f6eba0a8a4e49779564730214e8a532513bce4e5a83616d78b8ad171"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/auth/actorOfTheOtherRoutes.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/auth/actorOfTheOtherRoutes.integration.test.ts::saves the brand voice of the signer's Organization when the body names another",
+          "line": 131,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6ae4ea125ce3cd703d84d1fbd6b27c2822fc4d648700148aa173cba80f377b6"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfTheOtherRoutes.integration.test.ts::lists the signer's own team when the query names another Organization",
+          "line": 144,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e27df3e229d2ae1601c15866b06fdd2a4b58e9277792ff6b593cde2f2daba780"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfTheOtherRoutes.integration.test.ts::records the signer as the one who resolved, when the body names a colleague",
+          "line": 151,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8f53ac44fadcd682bafbc1dfd665867c41c5c59df2097ce9a529425e3156c614"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfTheOtherRoutes.integration.test.ts::refuses to read or write a note on a conversation of another Organization",
+          "line": 164,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5db45a7a3c3308bce8ff912d8dddf5835f114b3ca0629f5527a95ec4e73ab3a6"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfTheOtherRoutes.integration.test.ts::answers a thread to its own Organization only, before and after it is cached",
+          "line": 177,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ebbc12ddbb7a059127456d24b4acc37a43e9ca6b6e286e826e2bb08a0c0f9fc0"
+        },
+        {
+          "id": "apps/api/tests/integration/auth/actorOfTheOtherRoutes.integration.test.ts::signs a template version with the signer and refuses one on a foreign template",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b87cccea20a282724625bd0df5f69cd6633e8523923a30260e34317d8738cc59"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts",
       "shape": "integration-test",
       "framework": "node",
@@ -6593,7 +6788,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 28
+      "importers": 30
     },
     {
       "path": "apps/api/tests/integration/helpers/migratedScratchDatabase.ts",
@@ -6689,7 +6884,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 92
+      "importers": 94
     },
     {
       "path": "apps/api/tests/integration/inboxRoutes.live.test.ts",
@@ -10633,15 +10828,15 @@
           "bodyHash": "c188d8befac2625b14e3f6daaf5348174ee205dc38727b2c6e7d19d3a09712d1"
         },
         {
-          "id": "apps/api/tests/integration/trendRadarRoutes.live.test.ts::rejects a cross-tenant accountId query param with 403",
+          "id": "apps/api/tests/integration/trendRadarRoutes.live.test.ts::answers the caller's own rows when the query names another account",
           "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "37f2517667d966e009edebf3c88b244e924f0059111d2d6b2799f745353cd45c"
+          "bodyHash": "7443b09aed494f49dbeff334493fe7ea8724e6c766d8b50b478413e7b7d8a04c"
         },
         {
           "id": "apps/api/tests/integration/trendRadarRoutes.live.test.ts::does not leak rows across tenants",
-          "line": 209,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8486a5200d41ef064843a99ad00f42d310e6d267700836524dadf5eb9b364cf6"
@@ -15044,7 +15239,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 16
+      "importers": 13
     },
     {
       "path": "apps/api/tests/unit/admin/adminUserRoutes.test.ts",
@@ -17801,49 +17996,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should generate content successfully",
-          "line": 30,
+          "line": 32,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "76a6991a437c18286903429b02b6a81b76def1ebea27bb5b15d7518afc35a0ab"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should accept minimal payload with messages only",
-          "line": 53,
+          "line": 55,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05b34b6647c3551aeca3671825dd37b9548274b6ecca37bcb44cf5f732269378"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should accept optional provider parameter",
-          "line": 65,
+          "line": 67,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03a0be60be11dfbb33409c19c69f37cb2c8f590740e6b99b4769d1d36852865f"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should reject empty messages array",
-          "line": 78,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bcf839110694daac09795a0c5e0f026ec8c13cc14159898dd04127598b465bb4"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should reject missing messages field",
-          "line": 90,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "594b766f0524a692b774db5e95d6d4bdf8cfdfd4e527f8ad1706aa749770710e"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should reject invalid message format",
-          "line": 102,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21c59244e6a4a50644c39ab4f98601341fc460e06d890c76655184bf021324a6"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should handle service errors gracefully",
-          "line": 114,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4cbdf83932cab52e1450387631b5f6395770f0fa4c9a7544fb37c35541de138"
@@ -17867,49 +18062,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::answers 404 to DELETE /ai/cache",
-          "line": 36,
+          "line": 38,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8feede6e7d9a1ae6164cdc3a51617dc29685f1294fe59022c146a4b1e7349dd6"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should return 500 for unexpected service errors",
-          "line": 56,
+          "line": 58,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ba027a554b43edc9ba551182f0025f7d223365aa379808ae4d2517691856f76"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle malformed JSON gracefully",
-          "line": 74,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b71bb0e25db31906d890d867f8d334adb9e3f0ceaeb2aa64ef02c9c8daff17f3"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should reject requests with invalid content-type",
-          "line": 87,
+          "line": 89,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "522f132eea4d40057329eadbb9aa9fbf5c8d9137d8e13faeaeaf4f57054ea436"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle very long content strings",
-          "line": 115,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a42cf36948acbcecfbec8c7766a4a1542ad9113d1fa60307806d23ab4a82fb34"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle special characters in content",
-          "line": 129,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c9456bc4c2da2e04040dafaa30659a71fdecfec40ef0a249ae4fd2346e43f00"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle unicode characters",
-          "line": 144,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a255e1bdf77cf61f2c79870d03e450bba1539b76703bfb8cc0c3efacc8538461"
@@ -17945,28 +18140,21 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/aiService.test.ts::should generate content with default options",
-          "line": 92,
+          "id": "apps/api/tests/unit/aiService.test.ts::generates with the credentials of the Organization, and never with the environment's",
+          "line": 70,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0c1e566d8d1ad657a64b38c706a9e0cc970721d8ad50abfec3fa59392da8e245"
+          "bodyHash": "2314ca5fd00cb5fa2ae281ee7dc555921c6981814b6b53342a26ca25e775d8d3"
         },
         {
-          "id": "apps/api/tests/unit/aiService.test.ts::should throw when orchestrator returns rate-limit error",
-          "line": 111,
+          "id": "apps/api/tests/unit/aiService.test.ts::raises %s and does not fall back to the environment's keys",
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c6998128f7d3816f954f2d4dc560bd689a8399b2675717321e8e1332d4a817c1"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should handle string error from orchestrator",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e2eb84de71e4967514ae132f680e602d70b64ff7a13d516ca968d518a4f7d21f"
+          "bodyHash": "4182f97a47edf37d85ecda27599ef286ee9586b2bcdec181b248e848127e87b6"
         }
       ],
       "verdict": "KEEP",
@@ -21064,91 +21252,98 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 13,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::creates a note successfully",
-          "line": 64,
+          "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns NOT_FOUND and saves nothing when the conversation %s",
+          "line": 108,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "eb8cfe38896684f32c69e2bc6f6371384d01a44bfae851a457dbf6edcfadc153"
+          "bodyHash": "ead5c59a95a7ccb42a308d124eb2560dc132cb7b9019fa5e6778cd0c7955a0b0"
+        },
+        {
+          "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::creates a note successfully",
+          "line": 130,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5970f718157550cc29740d9dc5c6ebc7b3f048a7c0dc3c58fd954cba1f02115b"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns validation error for empty body",
-          "line": 83,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1e4fb45c3f88ca91442bcdbd53f85e44568d80c0a80ec767ef0391c80e77243d"
+          "bodyHash": "59c495cb02fe7ab1a53b47e5987c618ab50775839e8f785bddacae1ed0cae2c2"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns validation error for body over 5000 chars",
-          "line": 100,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "15a457d398f6937b5225a174da1bdbf7841c6f7d3d317befbbc6a483f06a4933"
+          "bodyHash": "558ea1725be5efa96b896563a9429eb878d7746d57db4be89311d686fdaf3db2"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns INTERNAL_ERROR when save fails",
-          "line": 116,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fabc301d11569240286eb4a10b13920206afd747ec71846c7725948c400c2704"
+          "bodyHash": "9cae33b684ddbd203759ecb9d827639b4c5b31a278f389d4ae545497c78c07ab"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::works without unit of work",
-          "line": 133,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c2d17f3ca28d953e2e415c4f529b828d424e6ac4eb921654d70d9004dc8b9b19"
+          "bodyHash": "91c516be263c7a999599d31e575e0d7868973d992171efb1e119e2e289ce2765"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::deletes a note when author matches",
-          "line": 166,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a25dc03ea5239d9bc38fb00fba8c98fce9c6530321771457c9a0a85908c68948"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns FORBIDDEN when author does not match",
-          "line": 180,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a5d848285b80c1f12706421de1c2cf08911bf69fbd5942fd619ecb8e97a0893"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns NOT_FOUND when note does not exist",
-          "line": 197,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34dfc4c3cc22ffeacaa1bc314a946be76ac91c49ace77b54e2162257efdb9dcf"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns INTERNAL_ERROR when save fails during delete",
-          "line": 211,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "929f1dbc5162279afe8c57d84ba8b78559f3aa52cbecab4e6243471962b99de8"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns notes as DTOs",
-          "line": 242,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "89adff21d2a4d4f57e5c4289e494c05d62fcc9e981e9aec4453e2e40ac9380fe"
+          "bodyHash": "11406d1cddc13c34a63266413b90e98f257fe7e531fdedcfb870f393cf5b41ac"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns empty array when no notes exist",
-          "line": 260,
+          "line": 329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9d64274d250eb8ca119ea63a8237d4c318ad8802ea817db9bc9945666230533a"
+          "bodyHash": "5aa37fe35a1396fec28921d2d46d5fee325a3b3a7f74cd67c3985116e7184a66"
         },
         {
           "id": "apps/api/tests/unit/application/conversationNoteUseCases.test.ts::returns INTERNAL_ERROR when repository throws",
-          "line": 271,
+          "line": 343,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "60713705ffec1f3e529cbb0296b936dd8cb4979bc2c0414a3ff6068624b48d12"
+          "bodyHash": "378e5f16c9c24bb86324c50d450d4adbe005554006956b33ed973c79e6c2d7b3"
         }
       ],
       "verdict": "KEEP",
@@ -22845,266 +23040,273 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 37,
+      "blockCount": 38,
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates new message and returns isNew=true",
-          "line": 112,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5709b5b1adbbc674b28ffa52586aef1af7f62e958344863e0dad7d5e712fc803"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns existing message when duplicate (isNew=false)",
-          "line": 120,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df708e02c066ab2d5e93349cae8b109e5778c6a0e946f0c02002f050883184c5"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::dispatches domain events on new message",
-          "line": 131,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0e8ff47e2149eed7164b4e5a8df95536c7c91e9676c152d0eff0cd35d9ce7d7"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::does not dispatch events on duplicate",
-          "line": 136,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9dbe79b95340148a676acc294dfa1e61467af5857ae008a4d5ff1f8d6628cff3"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::links to conversation when providerParentId present",
-          "line": 142,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "351392720f6ff20732b72cfd583b4e7cd229470a764d56135df47ed0b128055a"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::does not create conversation when no providerParentId",
-          "line": 147,
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8dfe016c9b658346bd0cea79e94bf7bf5141f1e66aee2c73393ebeaefd0c408"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid accountId",
-          "line": 152,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a6da3e15caa27b5df6b5efd261835bae52382549635f4c32f66e835eadc17d7"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid projectId",
-          "line": 158,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62c7ce0645da2d468ea6d7aae3135858ddc9709b0ed6b24779bba442f9725bc4"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid channelId",
-          "line": 163,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81c90bd1e74e05a18eff695bec0daaae6748028572418d7b99211b07cc6fbb7b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid messageType",
-          "line": 168,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac217b5cdbb64541bc7552978e90ebdeb98174f5020d0458361f1f1a9224e59b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects empty body",
-          "line": 173,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ebdb0f6be0d065e7b25596a653dcc7de65bd87191f28c478ab75c455dbc4d7d"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects empty authorName",
-          "line": 178,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d9949fc49a836dd0188b765d1bb1eb7fbce03a6cb37e545512bc1ecb94ff3df"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects empty authorProviderId",
-          "line": 183,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc3e771c80fb4ee4d2d1136c389b8f371ab322841f98421d86aa14ef4f79df6b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when save fails",
-          "line": 188,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bbda7baf8cba6e42f0755bb003f5afb9998fd25f34156ebf13fa24274b0351e"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::increments conversation message count when linking",
-          "line": 197,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c66afa96c324c739b3011d55d3c2ee79653bdb2e82ce0791c70f2d709edd963"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::sets conversationId on aggregate when conversation found",
-          "line": 210,
+          "line": 211,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18fac48d85b08b7202a06200546cda9b8220387351e83187c4c4a35952f12f5d"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::still creates message when conversation findOrCreate fails",
-          "line": 225,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cd1b4833c85019113f47f9401deb7747986ff443c9e40096831c37b19de5496"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::passes correct provider and parentId to findOrCreateByRoot",
-          "line": 238,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ad736a9f1df970a56d08bca27ad730ff4f448b8789d3de775b3d8354cedec3b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with COMMENT type",
-          "line": 259,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ab25ca9366c3e9a05dfa16e0987c77450702b9ba684d46fd4108200f60b1475"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with MENTION type",
-          "line": 265,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c90e159d0804436861f3d5fa91d97028fe0a3d72f2a5f7c00b854d00fa71594"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with DIRECT_MESSAGE type",
-          "line": 270,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "76ba2bfc4ca5ca647f3bdd72b95f735946aa5cece28665df749c009c0c9c7cf6"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with REPLY type",
-          "line": 275,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d4e1529a2aefab91c362e46f6ef7c7290826cdb02247c25d208d43b28c7b3763"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::does not dispatch events when no events produced",
-          "line": 282,
+          "line": 283,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdbfc012605d66cdb120d8849b5dd4ab1117aad2d6c23190ceaa679402f286a5"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::clears domain events after dispatch",
-          "line": 289,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0e8ff47e2149eed7164b4e5a8df95536c7c91e9676c152d0eff0cd35d9ce7d7"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::calls postReply on the provider adapter with correct params",
-          "line": 365,
+          "line": 366,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14092fff20aacae30c6e1e0331caa0f80d999cbb86a4195a89fad8285be4528e"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns providerReplyId on success",
-          "line": 394,
+          "line": 395,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f946050cb3f40998453f096145a400f825cc8f7b37fecd0121129f4c09edd01f"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error for unsupported provider",
-          "line": 417,
+          "line": 418,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "859c627222d6b6e97b18d84c2d558c40013e13d7a6158e26d68c245f4f053083"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when provider API rejects the reply",
-          "line": 452,
+          "line": 453,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "681438bbb391113adeb0e23d965ec0977cb57be7343374b5f349018033c10d51"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::marks outbound reply as SENT with providerReplyId on success",
-          "line": 488,
+          "line": 489,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82aa7d878675038a64cdecdfcab680831f476bb777215f8fd5d4566e4df0c0e3"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when channel not found",
-          "line": 510,
+          "line": 511,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb0f3291c92c5e4a4afb37b1130568584a5572588bc2fe58d4545bfe8904b6ff"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::works without adapter resolver (backward compatible)",
-          "line": 537,
+          "line": 538,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "978423165fb23cc6389d8680da1445dda7da9b18a8169b21c9f0ee9e67035a7f"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::marks unread message as read",
-          "line": 571,
+          "line": 572,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeb7408e0b39e39f7ad6774191067c817d3ca165a6924bcd83640f41165fd801"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error for invalid messageId format",
-          "line": 581,
+          "line": 582,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9634639d71815c903a2705c1b9253cc5f878b1b276b260c056650bd4c44e4ca8"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns NOT_FOUND when message does not exist",
-          "line": 587,
+          "line": 588,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96cf61ef9b14333efd75e2c23ce460f6f9b623395423966ba97f28a4d678153c"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns CONFLICT when message is already archived",
-          "line": 595,
+          "line": 596,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eaa73085679716f4ae9b06d4b5f91b4578a966aa34b3897af433b4e9dab955a8"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when save fails #2",
-          "line": 604,
+          "line": 605,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e537468743f3f860867192c0e80333e20cda23ca8bb527713a579103ea56bdf"
         },
         {
-          "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::assigns message to team member",
-          "line": 628,
+          "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::assigns the message when the assignee is a Member of its Organization",
+          "line": 640,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2a09bd8afc9871c757c70ca21e51348bc22ee1d2054a276a85343bd5449a387c"
+          "bodyHash": "3546b9c52c3450f949c5f4cf4caba030763bd8af3b9371c9f5debbf7a7e7d2c1"
+        },
+        {
+          "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::answers NOT_FOUND and saves nothing when the assignee is %s",
+          "line": 655,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "92032e89fe7b32493f386057e05eb59f3d9f61e481c5dc1637d7b37e312ebca6"
         }
       ],
       "verdict": "KEEP",
@@ -26723,98 +26925,175 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 13,
+      "blockCount": 24,
       "blocks": [
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token",
-          "line": 201,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "714ecc97d2fd84c2130b00bdbcd17a297ee69af054e085a537441fc826c5f524"
+          "bodyHash": "48ab77db1b58c420dd1e7c5944350eed4ed9123ef697e84040a30671b59b1e6b"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::submits post for review successfully",
-          "line": 212,
+          "line": 205,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "952f46c46147de619bdf0ee3e3bd11e3a0bd33476f028c42b9315a5e87badbce"
+          "bodyHash": "7cb7e2f48b668dca91a184b6e34c265b0ae79412ae408afc89780f76f68cbb54"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::records the signed-in Member as the submitter when the body names another",
+          "line": 223,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2ce0ddb0db890612827cdcb786b502a3b9888080914cb4a8dfa46d84031c488e"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::rejects invalid postId format",
-          "line": 229,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1aa982f06e14a0a08beaf6e05ef991367bd4dcb0cc1bf869cafd9d9914db332d"
+          "bodyHash": "f81954d52b2a1e72b2419b1d271dfb93d28b59c563558a17903a1a5d1de19e43"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::applies the default workflow of the signed-in Member's Organization when the body names another",
+          "line": 247,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "74b822ae5e73559ba1375812fff0ec3dccc9e8f3ab6b7582cd22dc09e275826f"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #2",
-          "line": 273,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f6f74d43d81225b85897d6d86f7387fbda1ecc78d816a4b2c7c547a27b93ccbd"
+          "bodyHash": "750bfb51faf9ffd385155cac0e7a3997138b5cf5c61213c857c9e18e3d0c27dc"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::refuses the submitter's own approval when the body names another reviewer",
+          "line": 283,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c48551484f2df9d0b066f7a8620d3b037eb054a4ce2ce072feb063ee749a3fca"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::approves post successfully",
-          "line": 284,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a7aed6aa1aa330d1d3500397546c815ce13e5febd399670477e2d9f76f070e2c"
+          "bodyHash": "2640bfd76477ee0fd2b17a447204a211ccbf9c63e73644d492a8f410d44096ae"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::records the signed-in Member as the reviewer when the body names another",
+          "line": 310,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6fd1e36a2ff041360a777fbdf56350f28d2c22783ddb3e2854f41c2cea94499f"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 404 for non-existent approval",
-          "line": 301,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1fb270af711bf2e9f9defe304d3f073cd867f3842c2834dbc2e0cfb949644ecd"
+          "bodyHash": "15800c3259bbcf7e58ae783c4a91cb94bceba6734bc3509dee599ee821917874"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #3",
-          "line": 348,
+          "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4cb2b6bb25664d3e6ea96790aa06edcbd24e2b6660180a16395bb4e554929b96"
+          "bodyHash": "6eea2ac25755731d38da5f002421035cdc8d0b55861dc196b5e69c3715b967d1"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::refuses the submitter's own rejection when the body names another reviewer",
+          "line": 358,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "437ddfcb60f2a9b52e9dda2eb95852184e097b95d2d09568596dc498c7b63c8f"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::rejects post successfully",
-          "line": 359,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c5a373cfcbe083db88bedd1f05da30af0dd02fac3eec043efd24a384bf990804"
+          "bodyHash": "c40a62b8f15c19cc7fd5bce805282082a9f2be87c14b8588f96e78eba293aa74"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::records the signed-in Member as the reviewer when the body names another #2",
+          "line": 385,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4e2b46eefddf6c425a59773bc373bdfa5244c3f3f13bc01707961388e9f3d38c"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 404 for non-existent approval #2",
-          "line": 376,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5adf2f73069e5ea5292764863db277c5a3f0c099b6ffe7f49fc8096ba5608794"
+          "bodyHash": "58eff8f68c7caa5c2c85d2f373d9e56630009d7278e6fd3cf425b7e3aca3608e"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #4",
-          "line": 396,
+          "line": 418,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6d27c98fbffa64dd3b4247a1a3f171ce31eb03a0695fb6315d3b3ad9d99091c"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns approval history for post",
-          "line": 404,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "658636519fa7d8a7f9508669aa713d36d1388fa5a0dd8d15e4a25964cbbc6c70"
+          "bodyHash": "09cb6d3db620894d8ff15d1c56cef8169fedbd16a38301df5024dd12fbb72a4b"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #5",
-          "line": 432,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6d45836decc2a11e4ac0872d985b01d1730f658078382fb22a3308b0435b72ed"
+          "bodyHash": "7bdd1c14a729bb4e69d11e61675073adb6b76b8f463a097ba34d0ee08039dce3"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns pending approvals for reviewer",
-          "line": 440,
+          "line": 461,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f2f63f3d116a085d9d38d54308d2d265140b1f007e6e07ca30c75b0dedb90229"
+          "bodyHash": "82f3178dc045b61118bc1454e4e3dbb80beb290fb7176acb1ff25b9c18aa155d"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns the signed-in Member's own queue when the query names another reviewer",
+          "line": 468,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e9b5d99d69b7c09813f0e21b30d9674708aedd2f13be2596bb27b7c893b9d515"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::holds no request of another Organization",
+          "line": 474,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1ec5b2012b314137ec317c8b5a9535e9c6e5bccfc5990625d7dbfc982610061"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::answers each request with its post, its submitter, its comment and its dates",
+          "line": 480,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d472c6cc8adfb89dad0f313434c0e6baaf55be461d9721a063ced1896b98fc2d"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::%s a post as one that does not exist",
+          "line": 521,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "43dc3a3708533a090bd59c60487f98c92e6f48bf0ad9142b01b7d0dce7e4dbfc"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::gets the answer of a request that does not exist to its %s, and records no review",
+          "line": 537,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "84d2a440b344bc2635dfdfcf12b3489befa92b6bfa5f5a40c1ddb56c750865f7"
         }
       ],
       "verdict": "KEEP",
@@ -26835,53 +27114,74 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 201 with the creation's result when the use case succeeds",
-          "line": 127,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0eb561b0aae0c62dbe2cedaee3b0fece8c12e9fe93e4957da80c4bdd60ab464"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers the registry's status for a %s failure",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aad026458acf2876c1e57f68168c817cd6e72a4e20874284cf9550be64cfdbc5"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 200 with updated true when the use case succeeds",
-          "line": 162,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2d50359f264ece8c00ec80dbd2442c37a219b59158ed154474d4cbe970056939"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers the registry's status for a %s failure #2",
-          "line": 181,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46aa6f843ee3bd814d22cb359afc4b7d9716eb74c459d497bf569cd70481cf26"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 200 with deleted true when the use case succeeds",
-          "line": 203,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7b6ba7b5ae2b451868e84391b5dd880f61452b4dad14c4523a07f13e6327064a"
+          "bodyHash": "95c67724971fb53a2f71f11efb009ae78fad3e77569bb36a803cea309de63aa2"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers the registry's status for a %s failure #3",
           "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "bed1cb56ac176e63a2ce574456d0fafb816e20e87150b98f664dddb6a9fd342a"
+          "bodyHash": "c9597c9354240f93b63d5eae808155aa9aa4ce1533e8e55cf87654cb68e0a4ba"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::creates in the signed-in Member's Organization when the body names another",
+          "line": 244,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "73aaef7e3e8b472de6fd62a29be1cd9b55945284def15d36b3bb1446e75da45e"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::acts in the signed-in Member's Organization when the body of %s names another",
+          "line": 258,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "38f682252cfef91ce5ab617b03978488e04d070e75f8b41059e3be404c231d0e"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::reads %s in the signed-in Member's Organization, named in the query or not",
+          "line": 278,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "20bc2fe5c811fc6c6d5381424e576a3bf3c9b2f27f1a7395200e402090e03a8b"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 401 to %s %s without a token and runs no use case",
-          "line": 243,
+          "line": 306,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47b29f0fa921107c8328282f77fcbff7fec1d20ee063fa1a8a67cf1cbd00c127"
@@ -27641,6 +27941,128 @@
         "module": "apps/api/src/audit/auditService.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 15,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::is the session's on $route, whether the request names another or none",
+          "line": 171,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2d33572f95a58e0ddaef0c4633da157341f7ede0ea5a80937b91a888fad92435"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::gives an AI generation the session's Organization and its brand voice",
+          "line": 192,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "58027a73e9247f6134a9a7dd6755093d147461560a8e753b854c152ed90bd1d6"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::answers 404 to %s %s/:accountId when the path names another",
+          "line": 209,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c06d3ae19fefda7e93e385cd2daf3ab0d514925945f198ee1dd10b1fc4ea4132"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::is the signer, whether the body names a colleague or is absent",
+          "line": 236,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f4b288a04d830c23453c2ea68b1b5a3fd244890a14b5f369a78671d0d93e10c0"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::answers 404 to a note on a conversation of another Organization and writes nothing",
+          "line": 268,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "94a7884139a5f9096aba671140f1de807c5465d945f5602e34a848671f4c6e03"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::answers 404 to the notes of a conversation of another Organization and reads none",
+          "line": 282,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "07567450a2ed4ed4ec62c20efea90db5906bab8a355945e80dc6d483aaa7f843"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::writes the note of the signer on a conversation of its own Organization",
+          "line": 295,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1213480dd3e00406533e59ff26d1ea87c8a05b1faa00babb5a2aaa43b7419e2f"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::answers 404 to a thread of another Organization, also once its owner has read it",
+          "line": 337,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "82bac11d6f495e63b9628bd07f7524bb291243600f82388fb06286fd2face9a0"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::answers 403 to a comparison over a project of another Organization and reads no thread",
+          "line": 364,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dcd9adfa46d4007cfa3a45c904ecc2bf8ab7248f1fea7def1f6f9be19be7486d"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::compares the threads of a project of the signer's Organization",
+          "line": 373,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2cf11b31511281d93afdfd045139ec944f10b7b76bf494ea22b5c74657dcc612"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::signs a new version with the signer's id and name, whatever author the body names",
+          "line": 431,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f817bd7b7f87484d560e0947fc5484af060fefca66858b88b55ed22aade0f5c9"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::answers 404 to a version of a template of another Organization and writes nothing",
+          "line": 443,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "890f220bfa0149286c0d7bdd198856d7de2c1d16f170068c46a29856e1ea40b5"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::lists the %s of the signer's Organization and none of another",
+          "line": 452,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f7b45df18379d305fea61e5096254476583308042a717aeae395b2497dc67613"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::answers 404 to the %s of an A/B test of another Organization and changes nothing",
+          "line": 462,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3ca8cb635ff1b005d495e021d16483f4212ad7523f7ed8454ea02e52e068bcc2"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts::starts an A/B test of the signer's Organization",
+          "line": 478,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ab85e8ba5ae73b0461c020172ffc3b83d7b2fde1c368fa753bfb30c48d612df9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -31326,98 +31748,154 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 13,
+      "blockCount": 21,
       "blocks": [
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token",
-          "line": 173,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "774bfb17b725b79714a5ef035ee87609e194461c53da4c3966d93acd4a5f5377"
+          "bodyHash": "a989bd7f8a34410f8092e0898003093c6d096a04636105ac677e06d32eaf4605"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::creates comment successfully",
-          "line": 185,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "45d43fc74d8416ce207ae702e5d1e93c270d15f312097ed62419823e929d9fc9"
+          "bodyHash": "755882e432535d1063668c0b0539142b1d15521eba9478b3effb964a5b51ee4e"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::records the signed-in Member as the author when the body names another",
+          "line": 182,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6c04caf11b17b05e13b1473ed99f669f110e72438ef3e2c2ba18f59b2e72cfce"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::creates reply to existing comment",
-          "line": 202,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e88b3ccd5143a8d317a9bba3c175f414445d6b7fcbb414bc424a8c2643752eff"
+          "bodyHash": "6ec6b331ae729e3ceaa2e6758241bfd74183ffb42367838ca11a0148633c43aa"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::rejects empty body",
-          "line": 237,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b1cd9243af906437e5fcb3e8610300563a6274d9026a2679e8635736ac169483"
+          "bodyHash": "a2b2e80d9523005f2638e6de1955b49ea1d2ef260040c3b9c674b93b6f5e4454"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token #2",
-          "line": 255,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ede4c7ccbd9b42db7c657159fc8d79cffae370b04015ef152e6db0616190784"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::lists comments for post",
-          "line": 263,
+          "line": 252,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6ff127ea3df7153cbf23c5558f7e5a7c07b8b73ee04eeedc280ebcf34ffde322"
+          "bodyHash": "224316b2003f597635bef479bb94bb4dc45945d753e55c0f61b8768c975c6ce3"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::supports parentOnly filter",
-          "line": 276,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5db039b6054d8e2012164225db45e75f7a0ccfbcfb5f86bcb5ebf21167830db9"
+          "bodyHash": "9aeb29d86ce1ceed234e7f18a88faca1e7b25544fda3a3155ca6ad9523e68421"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token #3",
-          "line": 311,
+          "line": 299,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f57a836a340d2c08bcd640341836d084888f3e5a1bb16e0964554c8084140650"
+          "bodyHash": "b81efdb2f733ad64ea944f225de662a61739c12d42ec3ce5c83bb240dbb54110"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::edits comment successfully",
-          "line": 323,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6b46483eee5fa53d7dad5f8020d9e2e4edcd40033fd9cc48d69b30b0fcd718b2"
+          "bodyHash": "599988749e80c0be9a264ace4beb62641c4483129227b477c88ef3d31c0a12e1"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::refuses a Member that names the comment's author as the editor",
+          "line": 326,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "645d9a70c220a13dc0ca216d1c6e7823e58e37f66fc4a2c4bb7901722c745ed3"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::rejects edit with empty body",
           "line": 340,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8cf7651b24dab5163a763b63a0983b54c0d4968ead1b4624c2f78a55a5539d38"
+          "bodyHash": "261034d8db0836d984969ac23c7fa1ff6381d7d157edace5973726559e8aa48b"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token #4",
-          "line": 401,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d42958b8f18d6187a8cf446e602870a6bc042f26c6a55e6b084a5428dbcd9aa7"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::soft deletes own comment when caller is the author",
-          "line": 409,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56cac001a61a97a675ec71a5d3379819a3ff0feb133ed6a21ab12c07e2e0773f"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::rejects delete when caller is not the comment author",
-          "line": 422,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "482209a117a779ffbff08ed9517c675385803c8b11064c3399a55677300c4909"
+          "bodyHash": "62e47ef1019d4ebb4af4cc47e3e8fdf736574e5d1db6a4f612c7acfd1dd8f68a"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::writes no comment on the post, which it is told does not exist",
+          "line": 445,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9ab49becd9218cd0ff65fedf0f771fc191a4bfea9470ec89ce1b4f2b671be757"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::cannot reply to the comment from a post of its own",
+          "line": 458,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d2117fb18e6b8d10172364078148852f02dfaa809a9cdf38e18eb776c6954680"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::lists the post's comments as those of a post that does not exist",
+          "line": 477,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5a89acadcfd8d3c1fd91e33adb26b3dccaf30c59689680f34500c55903ebb4b8"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::does not appear in the thread of a comment its own row names as parent",
+          "line": 487,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "45b3d96121a2ee05d48efedc028afde8b3da2f465c5abbf339e19a9446310fc2"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::pages its own post from a foreign cursor as from one that does not exist",
+          "line": 505,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a286fe7496da979ac5140738278d205c27205c2fce51f59b23d5e411a959d12b"
+        },
+        {
+          "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::%s the comment as one that does not exist",
+          "line": 521,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "41f8089174a044969fb4d14908455f1588f889307a970eea4e63e8f071324c9a"
         }
       ],
       "verdict": "KEEP",
@@ -41528,7 +42006,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 16
+      "importers": 13
     },
     {
       "path": "apps/api/tests/unit/helpers/mockPrisma.ts",
@@ -41544,7 +42022,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 39
+      "importers": 41
     },
     {
       "path": "apps/api/tests/unit/helpers/prismaKnownRequestErrors.ts",
@@ -41737,7 +42215,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 15
+      "importers": 20
     },
     {
       "path": "apps/api/tests/unit/helpers/ssoApp.ts",
@@ -41786,6 +42264,22 @@
       "subject": null,
       "duplicate": null,
       "importers": 3
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/tenantScopedPrisma.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 2
     },
     {
       "path": "apps/api/tests/unit/helpers/testContainer.test.ts",
@@ -41860,7 +42354,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 26
+      "importers": 28
     },
     {
       "path": "apps/api/tests/unit/helpers/totp.test.ts",
@@ -51978,112 +52472,119 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 16,
       "blocks": [
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token",
-          "line": 197,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30a09ca2a92eb7db0751b8b8e2f1a688fa35540df1001d3807f98d47c7d869ac"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::lists notifications for authenticated user",
-          "line": 205,
+          "line": 211,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8966082ca599b5d2a10aff9ae200198f02a4c6b386f1cd96d839a721a151e280"
+          "bodyHash": "2f2ab17f5ed6f6bd6f1d4cf7d11d3aea1eb31bc8cadb7961a18a4a24515a79a2"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::supports unreadOnly filter parameter",
-          "line": 218,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0103cb9d18be988685f368e23f1e43fbe2726de800b3dcb4442c5cebddeea008"
+          "bodyHash": "52020aebce82ea6c5531edba1c7851c4e07eafe687e02dfc75f5bbe9215c8fd3"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #2",
-          "line": 235,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ed0e4bdc77bd1aed976c431ca04ce7c28e87b4574e4e03a6a9ea282a073ed10"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns unread count for authenticated user",
-          "line": 243,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b2db6a805ba29a9b1b386975f26fb0e1d784a41e85011d8425f5454dcebcf6d2"
+          "bodyHash": "bbd33a342029b360756a7691584716543a374d1016c525450934f5852dc368b5"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #3",
-          "line": 276,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca934c260f74669d0ee97a853848103ec2f7b5e64490bedce4aa9e622d22e031"
         },
         {
-          "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::marks notification as read successfully",
-          "line": 284,
+          "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::answers 404 to a Member that is not the recipient and leaves it unread",
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f3bd014830c09552897595565d6dc543b9694b57bf13eab397aa1809a6f5d073"
+          "bodyHash": "6135916ba2702fbe8c41e870e56e3e092b89c0eb63e42ff616d4451ccb231c2e"
+        },
+        {
+          "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::marks notification as read successfully",
+          "line": 302,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "379bab1dff43b8584c9a9f9d8ebf8e7ac180829433784c6d6e70bc7ce6647b9d"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 404 for non-existent notification",
-          "line": 297,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "99aea25f28f6321ab58a70e75b71a0ae9498634ac148dbd9ff1f6a8873e35b0a"
+          "bodyHash": "ec5f0d43902e2ac67fafd18181d23f9b7270e12ffcab5cd4f3454750dbbbde86"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #4",
-          "line": 314,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f427e35a23f6750eeb72ff1b68502cea12aafb5265b69c14168e6bf4b10a9e5"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::marks all notifications as read for authenticated user",
-          "line": 322,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f0d0d7434653fa80b1a787eaaa05e1edb64f5707b87349be06e1a66ffd108b22"
+          "bodyHash": "d2abb682394ea646b18ef7342bb0076e5f063d39cff70135e39689955bdc6efe"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #5",
-          "line": 339,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79a7a68c39ac51f05e52ee6be0f5a01088557778b3fe64a5fbae1fdef8d9fd4e"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns preferences list for authenticated user",
-          "line": 347,
+          "line": 366,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "011b1b597c105d43eec589585a3fcf9202d88227ca6e7a087b1588c85c6bea5d"
+          "bodyHash": "49dc67b040abadd49a83e4b2fead7009556f32d3706c3f769743376a1bc76624"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #6",
-          "line": 364,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3055626b2fd230277943372d1366e58fd97573e9324cd47f350df2c5f1121c1c"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::updates preferences successfully",
-          "line": 375,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "224592fd5ac57049453a0c93cfa0742937d91a6ea6b3525a5c096b5c4f70ded0"
-        },
-        {
-          "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::rejects invalid notification type in preferences",
           "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "743b2bbe0c148854818d0405ed87e9e3235e4e1598b4001aaf955b5818849b6e"
+          "bodyHash": "df5a34e7d528bfbe8bd2e604665fc30a2964e51443aa9bd39ef900d7327b2d69"
+        },
+        {
+          "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::rejects invalid notification type in preferences",
+          "line": 413,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d92d43daa6bd5e22a6f78a8bbc382784abf9be9a9e2f83e7a0325937d7eb4ce1"
         }
       ],
       "verdict": "KEEP",
@@ -74262,6 +74763,51 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/requestIdentityLint.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/requestIdentityLint.test.ts::reads %s",
+          "line": 40,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f3b07a0482ea8a2bf8138425a6048df2aeb4ee6cf3ae5e342165e3212fe0a483"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/requestIdentityLint.test.ts::refuses %s",
+          "line": 47,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5288f7d18ded5d40ff64b733233da1bd6445114c6966f7297d72e2bae1caf6b5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/requestIdentityLint.test.ts::leaves alone %s",
+          "line": 76,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "29dc274f9bc85e925cd48706fa0c8378a1245a150d182f7c7d6486faa1f34abe"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/requestIdentityLint.test.ts::does not read a test",
+          "line": 96,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ff5b2981ab78c2b03f0ba391c5ad148100d630f3567a4aca388f1eebb4b05039"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/scriptBeside.test-helpers.ts",
       "shape": "helper",
       "framework": null,
@@ -82007,12 +82553,145 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/tasks/taskRoutes.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 16,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers 401 to %s %s without a token",
+          "line": 122,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "871508af34f414f1baf9d85c46226bd4b49655763bee7183abc6466c12603749"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::lists the tasks of the signed-in Member's Organization, named in the query or not",
+          "line": 137,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4b89b74c1c2dc0085f6cc95e6c8f169f962122c7d1c6b2729e80ae5666d91ea7"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::filters the list by the assignee the query names",
+          "line": 152,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dfac256e1b0ed0931565987f22afe48dee51208c24ec3760a2e2bc8411686381"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::records the signed-in Member and its Organization when the body names others",
+          "line": 162,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0fe4922ff95c73abec153fddadc0eb68060f2b8891e868de39b5771973c91b35"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::keeps the assignee the body names when the body names no actor",
+          "line": 178,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "03bd856ca5e59b40edf81e3c05384089e49b6ccc0f8f10817bfb50a38dba2e02"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers 400 to a body with no title",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6b707883d4ce87a1de40bd30f4e7926bd969b9e62648679dbadc0bd7968f1aee"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers the task to a Member of its Organization",
+          "line": 206,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d9b03e56135234b0bf664938314633f1aad47d24d4ef0213a298c5abb18626e4"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers 404 to a Member of another Organization that names the task's",
+          "line": 217,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2ee3bccb28821d059d00fc45a5a53683cd5338ce1186332b4a5853079d9e4784"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::updates a task of the signed-in Member's Organization when the body names another",
+          "line": 229,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "59b9e307e20ff734006f2a5cf2896a00512888af0f6143c652b8762aada297dc"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers 404 to a Member of another Organization that names the task's #2",
+          "line": 241,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9eaa31b1fcda9534c2ea19366d668d65113cd53126939cb85d1562d6bbc42438"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::completes the task for its %s, with no body",
+          "line": 255,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "edbe98db4361df3db81ce5a161ec61dad9213e10d43633fbd98ca566ce0b8ed5"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers 403 to another Member that names the task's assignee in the body",
+          "line": 269,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3cdbc59895dc5603538cb02fabfb38f3c971feab6a7610fdba394402a4f26c82"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::cancels the task for its creator, with no body",
+          "line": 283,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "63aae85c066778786eecbc5222fc875df26a95f7cabe090c2fff3ba7c8e67501"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers 403 to another Member that names the task's creator in the body",
+          "line": 294,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a0acaa01bbad6b3852e72d2da77864a9ba8ed06670370c9c96baff0132370932"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::removes a task of the signed-in Member's Organization, with no body",
+          "line": 308,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9e843a6b04ab47501a12d42ded1fc42df28b5e6ca73a9866911de1924e8b0454"
+        },
+        {
+          "id": "apps/api/tests/unit/tasks/taskRoutes.test.ts::answers 404 to a Member of another Organization that names the task's #3",
+          "line": 319,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fa944db49b1845c181e26a524a65b14cabd8586139a9fc45cbb43387b0aa8524"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "taskRoutes",
+        "module": "apps/api/src/tasks/taskRoutes.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/team/teamRoutes.test.ts",
       "shape": "test",
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 23,
+      "blockCount": 22,
       "blocks": [
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 401 without auth token",
@@ -82085,92 +82764,85 @@
           "bodyHash": "ad8a1b523a01a56e4eea92c075060edab0b48c2469ffcd22198e806ef01d9408"
         },
         {
-          "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid accountId format",
-          "line": 343,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0fc3a38bbab6d0a522f3a88d8b010a8179bf782ebdae43ca51449f688249f55c"
-        },
-        {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::updates the role as the signed-in Owner when the body names a changer that may not",
-          "line": 380,
+          "line": 370,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87f095f89c647a975b20bb9c8dd9c82da659e48ee2b86194f6377453a0e7cf6e"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects role update with insufficient hierarchy",
-          "line": 397,
+          "line": 387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fe49b58ffcab67178ee7f5e42b2f780228ae1eb04ee65e8328723c6740bcf82"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::answers 403 when a VIEWER raises its own role in the name of an Owner",
-          "line": 414,
+          "line": 404,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0531e7009c04f7b791cc2fd7da43c498f19835acf84d71a25c2c0de89c76ac6e"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 404 for non-existent member",
-          "line": 425,
+          "line": 415,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2262f5eae652f429e83b4cd082d444310cf0d34adf46abea5944f3932f109af"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid role value",
-          "line": 442,
+          "line": 432,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7817aa06e964c55f90334e79809879ff15372b2439e34fef86401ff24f988ff"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::passes the signed-in Member to the use case as the changer",
-          "line": 456,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67b9f26c910fb5c721e1a1e6298fbe2e65e05166b849fade2c43cd425cc2ebcc"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::answers the same whether the body names no changer, another Member or a malformed id",
-          "line": 475,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b45aa4b8eda649e5fb52548aff96bb5060b781263bdfd301f00ac592ed4243c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::deactivates a member successfully",
-          "line": 517,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "909b83d2b6961e93aa7d6888693268c4148397b72dc0479a948a30bb3c5220b6"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects deactivation of owner",
-          "line": 544,
+          "line": 534,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f54e5f4f9332f7e97eeb616345eb93b1a3b3428c328c1539e5c8682170614172"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 404 for non-existent member #2",
-          "line": 559,
+          "line": 549,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d0677cd7d001d4175622e9b904fe38f6301c21afc5401a48662494ec0d7d157"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::passes the signed-in Member to the use case as the changer #2",
-          "line": 575,
+          "line": 565,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90b1f87a0b9fa24ba081e1435546c5dc2a911bbd751149e69e240a6054a3ec6f"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::answers the same with no body as with one that names another Member",
-          "line": 594,
+          "line": 584,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea5356852640f914a4ccafcb2b33a68c849f844cec46142f191b243e59b853f1"
@@ -82358,21 +83030,21 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/templateRoutes.actions.test.ts::should duplicate template with new name",
-          "line": 32,
+          "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d2c1b6b70e4606f41dd731b161d79cd3b5a63509dac7f7562d5a4d4f7fb9c109"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.actions.test.ts::should reject duplicate without name",
-          "line": 47,
+          "line": 49,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3117615fb2aaaf7e16a4909411acc9522c775826437bd88f776f5a60e77475aa"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.actions.test.ts::should return 404 when source template not found",
-          "line": 57,
+          "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1ebcf9c41d90f54cd4930ad2c4015cd424bc4106376525b5d03ab30fde17626"
@@ -82400,140 +83072,140 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should get templates for project",
-          "line": 32,
+          "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fcea5251c2aaebc0b930721422aef0b087f357f954959a0c6913d8c25d7da332"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should support category filter",
-          "line": 45,
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7afdac74393fb4fa269b0c8127c02cb944570632de7b4ec234dd93dffe002502"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should support platform filter",
-          "line": 54,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b47ad083d7c043c142c9bee1205a9e7d668d26d1d5d0f2fec31513070fcb7b02"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should support tags filter",
-          "line": 63,
+          "line": 65,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12fd575ae5c5c702425c1402802ec1bcfcae5de446a02dfff204969ab0a4bedb"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should support search filter",
-          "line": 72,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4bb7fd48ada412f02a54058f009f30d308b5cf467423f10f8ac53463dce031f1"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should support pagination with limit",
-          "line": 81,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1934f10b46cdc50e83bb3743ab92579ddd60fd00cc501d775037ed040932856"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should support pagination with offset",
-          "line": 90,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c2b2a28ce29a323ef3d7a00811cd6961f865f9f30e1ba2e4169b545fc9f3b24"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should reject invalid project ID",
-          "line": 99,
+          "line": 101,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bcce3381a53e09e8e45d81c07e23f47804b4aa886f82841211fec148393663a2"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should use default pagination when not provided",
-          "line": 108,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc9ab10418d19da85a009c45b61243528b292bf470b7f974e4118e049360cf03"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should create new template",
-          "line": 129,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e06d927a16a4f9fee1dcbc1a511680a561c57bf71ab74ead0d45bf915e3fd10b"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should create template with minimal required fields",
-          "line": 150,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80cf3f3cc535abd5ab50c6ed58e5788750c44f2c021bd9546ea8adf49788c34f"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should reject template without name",
-          "line": 164,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01c9014ebf3b9990cf97a318713ab0ccd88663e7d237ecdabd72bd00a6333011"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should reject template without content",
-          "line": 177,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc4d5248c3ca98ae48092072e10f060460dce10a70a6c2cba76056443128386d"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should accept optional isPublic flag",
-          "line": 190,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01bb8570ad6ce76cabfc056be88f3969c1682c34a74af42ddbdebe3d317b8f73"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should update template",
-          "line": 217,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bb6c885af6ba46bd604ce5141e45efd9b429dafb857e7020d486d9830aab1c6"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should update only provided fields",
-          "line": 233,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "925cdb2971cf20a8c7ed6591b1e7f8fecbb7b8bd240a41b141d9fd9604610178"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should return 404 when template not found",
-          "line": 245,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b98bdc2ad2c5fc51432684bbad9d2b957e7fb4a1a7d7637e7d08d9b28f2395c"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should accept empty payload for update",
-          "line": 262,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78894454701f8dae45299fdbe1d5a5dd42634993aced40866dc4fbb1babc2f30"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should delete template",
-          "line": 284,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "93d6778888179654cea6e89cfa6e32bb1f9963b8b1d2e2fa0d5c0dc2977f8b3d"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.crud.test.ts::should return 404 when template not found #2",
-          "line": 297,
+          "line": 299,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74fd340be359803d1aa0148517f4811cb13c1d9bf1a3bec3af8bd1af2f8bf6dc"
@@ -82577,182 +83249,182 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should get template versions",
-          "line": 34,
+          "line": 36,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65416f91ecab4b8942bd0d92bddafbfb3e915b180595ea5192bef649acd8ee16"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should create new template version",
-          "line": 46,
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc93ec52cd8a8a7a4610f4056d05679055fb69fe21a0aa3cf164072ec22c7444"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should restore template version",
-          "line": 62,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08ac6edb704653b56ff78229537892c85ba02b63bf1af513507e422674b866e6"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 404 when restoring non-existent version",
-          "line": 74,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "391139dcb037ada3954a3c44887765d0e6ae714ce21c6ac1d47ff30f53d1b749"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 501 for template analytics (stub not yet wired)",
-          "line": 100,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60f4a73f52aa0b53b8970d77253c4d29766d1eafab4d5c72c18bc216b947559f"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 501 for analytics with date filters (stub not yet wired)",
-          "line": 109,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f85d4ac9de635b2566a2b0743264faff101eaf33deeb53ee8196525f3622e5b"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 501 for analytics on specific templates (stub not yet wired)",
-          "line": 118,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48b23281625a5882262cd9a01e21ce1c31f0eefdc821770b4f991cc7857c6841"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 501 when tracking template usage (stub not yet wired)",
-          "line": 127,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a92fb563513ac1046df94c15c1e242e9cbef6a1aaed04e493b3fdce3c794b583"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 501 across all usage actions (stub not yet wired)",
-          "line": 140,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd3e47c8f6e09790a81574cac361f4955030893a3a5412b3d4c2b5e691cb8b69"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should reject invalid usage action",
-          "line": 154,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78269104273ef4ff3e4cac0c4c64ec9ed3520b30e7f2040ab0556ba82be7c7bf"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should get A/B tests",
-          "line": 178,
+          "line": 180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7c53ac9f2f59d42b4b1b95a4b914bc103b8c7908ef4c1cd56279ca8fb618e4b"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should filter A/B tests by status",
-          "line": 190,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7a794183791898fcb3276eb34e04af27842ddf97430fa71e0ea785b4164936f"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should create A/B test",
-          "line": 199,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56419eb7b013f8bbbd7ac4dc2b0c5448aa6d53379ed3271a4934bfa1def9e5f9"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should start A/B test",
-          "line": 222,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b9ed813c7acec81cdf8dfb932575185ede2a944e7ec0b0f5ca757c38fd5f676"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should stop A/B test",
-          "line": 234,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bb5647a545e5bc5577f92a9e73b8ffca8c998e18482f64d7d4fbab061ecdd47"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 501 for A/B test results (stub not yet wired)",
-          "line": 246,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81a5c098d28101c932b5757c969e6b77d2c45d9b78ab5cf52ab803b66bf8f744"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 404 for non-existent A/B test",
-          "line": 255,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67cf2230eb864cd4823b88a23785f3a5ef906a57ae694ee28a4e233ed09e3575"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should get platform limits for X",
-          "line": 281,
+          "line": 283,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a060eaa9d290086a06a60f46a2431bae9e31712607c9d523c707e42be5453563"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should get platform limits for Instagram",
-          "line": 295,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5301f7996831a725d9a8cf88b1a1f1f648e9127fe025718f3b1f6e9169aacfed"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should return 404 for unsupported platform",
-          "line": 307,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2aec7c52697b5c09e3444e02b984ce8effed5ea7d6814909fb29f08e10a8b10f"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should get list of supported platforms",
-          "line": 321,
+          "line": 323,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cd29b26cdc788203c3e88b396460d87a42778f53e7d3223c2bbf82d7a2a4741"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should reject invalid platform name",
-          "line": 334,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e74e12654592c36c5abb00ef56328a77e8b852c2013ece738314ae4f6bea062"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should handle service errors gracefully",
-          "line": 355,
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bdbf952e61a6603ffcead315c6da4d2de50815219ab87f14614b7070dd80557b"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should validate UUID format for IDs",
-          "line": 369,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9bab49c1d35b68aa4fae589dd3e40d8109d2d28b9def00e65cdfc9b15ba1f70b"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should reject malformed JSON payload",
-          "line": 378,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f8de1e70b372932f93e58d20a6dcac3d65979fc3c88d399040688382864292e"
         },
         {
           "id": "apps/api/tests/unit/templateRoutes.features.test.ts::should handle missing required fields",
-          "line": 391,
+          "line": 393,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd04a675606e2d5d6775b4fa17ebc960d92b288a9932870b2fbcec3719783366"
@@ -82796,126 +83468,126 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should retrieve templates for a project",
-          "line": 79,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e4029fa99cf2dd34d68a77ad2ff58f8cb4fad2ccca74850f831f85812487cd4"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should filter templates by category",
-          "line": 111,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a610b53444b68debe60dca6b5beec2bb5e1d44838906e75f0b60b16f4d136099"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should filter templates by platform",
-          "line": 125,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "190bc8c5a23f3bfcc8c2fded2cc8d392850fde2dce410d2d2cc18933c24bd499"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should filter templates by tags",
-          "line": 137,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81639b6687ea727c806ac57e8f73f5be0c2e4237ae7786970d63e7298c242c98"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should search templates by name and content",
-          "line": 149,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "067bae40d50c3f4094cecbe98fa0b35eb24b67ce9302cd443cd878be3ecc0ca7"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should apply pagination limits",
-          "line": 162,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef1d5f9aa0593373a26e6bb3de8e09e8f09da2c2a0f719824af32be7aacac64f"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should exclude deleted templates",
-          "line": 175,
+          "line": 176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "adbbc592b9a050fb1973dfafabfdb9830cd32bde3225e4c013a5dbbc82eb004f"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should retrieve single template by ID",
-          "line": 207,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fadca4448ecf7a6bdc6ff010f473cbb03bf59873090f9e8b48361b408c86f13a"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should return null for non-existent template",
-          "line": 235,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "735b00cc5ee978e36a6d97fb7bff9b2db29b910a06373bcde8e0bee82274438e"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should filter by project ID",
-          "line": 247,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c203b459a703aa19ef46c98f1b72984d1db4c7dba187c85b17c51640c4a2f4aa"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should create new template",
-          "line": 279,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "288699bde054e836b39d11358db74b8ec07a6acaf1ff45d621bbd2a31aee78c6"
+          "bodyHash": "e60e3b5be7e845222df70727278a9c43a328e17279118e9a0aff78f6a0035ccb"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should fail for non-existent project",
-          "line": 348,
+          "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "46f0c7edc326c39b74b0d87f3cf8576cd153f460c2fe722e609e98b8676362df"
+          "bodyHash": "c1c70cc644bc411eebf662472114d5fff7fd4c1fce35a676233189fd50bd95e8"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should create initial version",
-          "line": 367,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "632c3ab958c032fedd3eafd44d7707f303e149e68767a24b5d7b565d5e5859b2"
+          "bodyHash": "fd7e45211728ff2fe0a23155320fe342faeec6dacba06aba98c2125c91111207"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should update existing template",
-          "line": 447,
+          "line": 460,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1f9b3aba65861cf5b6d546f7ef703c3c207ad59cb0d797f35cf1ccaa874199c"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should increment version number",
-          "line": 486,
+          "line": 499,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2de469d7ae2610e75e85edb7154141aa184efe5d27e6466377f91436584a7f71"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should return null for non-existent template #2",
-          "line": 514,
+          "line": 527,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87fb4c6d5419d1b8f028cf8bff29164095f2be597bbb415bbbb9934d9a300003"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should soft delete template",
-          "line": 548,
+          "line": 561,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dce2703f068a60347d650cc563c473cd81daa854e5d2069d2c7c2eab0cfb9f11"
         },
         {
           "id": "apps/api/tests/unit/templateService.crud.test.ts::should return false for non-existent template",
-          "line": 566,
+          "line": 579,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3252e62193b6097ef3e048cea5e4efc409acf1d14c43e6f85efdc4dadcb6248"
@@ -82959,56 +83631,56 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should duplicate existing template",
-          "line": 74,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1c0ee033638576e1174694334a35bead5138cc64efc7c6aa29b69dcbb2cca777"
+          "bodyHash": "5e4665d89cd05df7e5324e7d27434443ff9f2970fd40437842d034fd4743a1c1"
         },
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should use custom name for duplicate",
-          "line": 148,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a9f2f4cb4a233141a356b1f1487a003345bb6c352624181225b7dd581f8f1e5f"
+          "bodyHash": "eeeabb8b50c024d22e5a62d5998adbe81d359b18bc52e9936887f2bf6ccb7430"
         },
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should get template versions",
-          "line": 237,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2542798ab2d59c54b862dacaa929553181181d9067449fbe67ba0e5b43d257f8"
         },
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should create new template version",
-          "line": 267,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ceb10512836d7d6759e487cca880e7d0475176db1e5001b1c7766fe5d02bad2c"
+          "bodyHash": "fdfde812914036fe22bc719c34ee0468c81e7cad33df8e694b42e06d5322b152"
         },
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should deactivate previous version when creating new active version",
-          "line": 307,
+          "line": 312,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a8159afca00518563cc6e38787f11e3548f12719224e79fa125766a115503672"
+          "bodyHash": "0412e8880bdaaf8fbe547fcf35adb49e0497fbe2ba365a3927c1f3a62f24b446"
         },
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should create A/B test",
-          "line": 370,
+          "line": 379,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7af8eae64b206374d5a9346371e5ebf554fc98c59039ef35b792ea334446fa61"
         },
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should start A/B test",
-          "line": 403,
+          "line": 412,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aaec42ec27cded6314986afdba88b56eb05cc6df9cfac33e5e1e6193bb8da555"
         },
         {
           "id": "apps/api/tests/unit/templateService.versions.test.ts::should stop A/B test",
-          "line": 437,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1dafe3b0ddb5523d734a22cfa10eaa4fe47ecfbabdd5d5fdd9b9d0062d70b717"
@@ -83368,21 +84040,21 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/threadAnalyticsPorts.test.ts::returns null when the thread is not found via the port",
-          "line": 105,
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "649c6f95ed1d9873f392126f4e65a0b983ac79856efc55016409cb55a6c75b7c"
+          "bodyHash": "d8973d7b2a9c1ab612acad2de7888dd6c89075a3b8e83e855917fdced9b36503"
         },
         {
           "id": "apps/api/tests/unit/threadAnalyticsPorts.test.ts::computes thread metrics from port data with completion rate preserved",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6cf4723bf71b3e1785f5271216e0eab82766d011003ad2c57019f8888cb35dc9"
+          "bodyHash": "b130fb3709a277700c69233e7fa4542a968ddd2c013fd73757fc55a63d865a72"
         },
         {
           "id": "apps/api/tests/unit/threadAnalyticsPorts.test.ts::compareStrategies routes a projectId through getByProjectId",
-          "line": 148,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19d91aa4db926525c9be95a9087518c91514e685cb9e7125d95df7ebb0525bb5"
@@ -83402,7 +84074,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/trends/trendRadarRoutes.test.ts::returns 200 with `{ok, data: { scored, total }}` on success",
@@ -83419,36 +84091,29 @@
           "bodyHash": "dbabe3f52f5d96eb8654a435e983ccd6e1941209c2386c33b2939ef0be3cedbb"
         },
         {
-          "id": "apps/api/tests/unit/trends/trendRadarRoutes.test.ts::returns 403 when the accountId query param does not match the JWT account",
+          "id": "apps/api/tests/unit/trends/trendRadarRoutes.test.ts::reads the session's account when the query names another",
           "line": 108,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0d47f36e8b1c11b2b209bf5c6045335362264a49c8c718d3c2af73e02ebba955"
-        },
-        {
-          "id": "apps/api/tests/unit/trends/trendRadarRoutes.test.ts::accepts a matching accountId query param",
-          "line": 121,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5be91b425b08dcf772cd91bf6abb6e93cab01fff70dfeeadd91f575f7c627282"
+          "bodyHash": "a0bb34a8cd17a4dae6486650d24f30e67940622c1024a0de0ad3fda6a673c4e4"
         },
         {
           "id": "apps/api/tests/unit/trends/trendRadarRoutes.test.ts::returns 400 when limit is over the 50 ceiling",
-          "line": 134,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a4519d2c107ed58fb43ca5e267ee5165c64b60d3b066f6d6f997484e4787b0c"
         },
         {
           "id": "apps/api/tests/unit/trends/trendRadarRoutes.test.ts::returns 500 when the use case fails with a UseCaseError",
-          "line": 146,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b263ec7da8fbfbe317fe8ee8dad830e3ecdc10f8a7f387548d6c92c40908abc"
         },
         {
           "id": "apps/api/tests/unit/trends/trendRadarRoutes.test.ts::forwards a custom limit within range to the use case",
-          "line": 160,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f68b467b8fbb6e7dc02a2e441c8b9f4b7aea05a736c786b0251184873980022e"
@@ -84218,11 +84883,11 @@
       "blockCount": 1,
       "blocks": [
         {
-          "id": "apps/client/components/team/InviteMemberModal.test.tsx::sends the invitation without naming an inviter",
+          "id": "apps/client/components/team/InviteMemberModal.test.tsx::sends the invitation without naming an inviter or an Organization",
           "line": 28,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7b82228f97088f3c171258c7040bfa58132ba5fc0a552bb45c8c1900240e1fe8"
+          "bodyHash": "74d045b5bac3560edae2535e96f654b70ec0aee9c74bddf14437c681015bde0c"
         }
       ],
       "verdict": "KEEP",
@@ -84346,6 +85011,72 @@
         "module": "apps/client/components/team/TeamMemberRow.tsx",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 7,
+      "blocks": [
+        {
+          "id": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx::read %s without naming an Organization",
+          "line": 57,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "91c55e42cd6db776646d13345cdb5a5e849e9b93636350e62133e96adf14c295"
+        },
+        {
+          "id": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx::save the brand voice without naming an Organization",
+          "line": 69,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "07f76845cdf2df170cb2bbcfcf8962b3e79f9e28e7588f60f8327b5c217442be"
+        },
+        {
+          "id": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx::create an AI template without naming an Organization",
+          "line": 80,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5c2396f4e0d067b9d3c879e0427fb9843a1c16fbf3281da6a088df29de8e6bb8"
+        },
+        {
+          "id": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx::delete an AI template without naming an Organization",
+          "line": 98,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "36188c6df4173978a49203ecc61354eece3890ab19906f1d9fead502bfc8d46b"
+        },
+        {
+          "id": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx::invite a Member without naming an Organization",
+          "line": 108,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1b42d52deee1fef101b3e084b166e4de0ed800fca0f715227e5a9c08d2b33988"
+        },
+        {
+          "id": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx::resolve a conversation without naming a Member",
+          "line": 121,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f39897725f2fcc3d0a65cce9ba177fe190b2198cdcca8bd347aee2cfdd0bf306"
+        },
+        {
+          "id": "apps/client/hooks/api/__tests__/requestsNameNoIdentity.test.tsx::create a template version without naming an author",
+          "line": 131,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d8fad792b7f527907ef33676a1e012c36086aa78adcd73b83f17ce1831249968"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -88237,53 +88968,60 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::starts in loading state while checking session",
-          "line": 55,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8e5e93a661ff82ced213dadbdccbdb07449084e3d372554d5f18b5091352ab4"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::sets authenticated when session exists",
-          "line": 64,
+          "line": 69,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1add5d17957c636ae6f865199e1151bef47f55dc1f0cd63dba772ac3465f1b03"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::sets unauthenticated when no session",
-          "line": 81,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05101cf07a5f956a08a5c1164720f8eab758cfd657b5e9fedb9e98d88044e8a8"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::completeMfaLogin sets the user on success",
-          "line": 92,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b322f9c79512c0aa038ab1b6e740d60e569c3f03b37c6e8db9e994eb056adc47"
         },
         {
+          "id": "apps/client/tests/integration/authContext.test.tsx::forgets every cached answer when the API %s",
+          "line": 120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5a4613baec37f24fd747e512b4a2c6d42a7a1a3a949c784150349edeb06145e3"
+        },
+        {
           "id": "apps/client/tests/integration/authContext.test.tsx::clears user on logout",
-          "line": 115,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78387c0b5d4cb3cb2ef53ed97365842ffb226f8d072903bf87e4d38b077dda92"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::clears state even if logout API fails",
-          "line": 137,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02db2cc4081f0b05bf8f1e80dbed84a3feed7389fbe33bb9752f15db3e2f6597"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::exposes all expected functions",
-          "line": 160,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ce360ab061ea00beb7a39ca7000eedd2839fae63fb2b1e49c2eab27ed619be0"
@@ -88616,6 +89354,152 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15f693a28aa33c7afd9d358f4a8f0224e9a672ada52ad7c5e613945303076689"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/tests/integration/requestsNameNoActor.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 11,
+      "blocks": [
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::submits a post with its comment alone",
+          "line": 91,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f7e506784e84c57a4d3efc42a2fb40c19d62fd54d01f0e891c4a5cee0c585e14"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::approves with an empty body when there is no comment",
+          "line": 101,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6ccac5d66cca55fcb747488322be95c354f2938c2aa5cdd9680ab3d816f0d74"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::rejects with the reason alone",
+          "line": 111,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9fbd40703dc005963fdad23a5422453f3d6ac818fa83b46f86a4b49f4d7d639a"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::reads the queue without naming a reviewer",
+          "line": 121,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6b4bdf85aa913fa4d55c443be090e0df8d3ca69083314f0ee0345731d8aed403"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::adds a reply with its text and its parent alone",
+          "line": 130,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "096dd8a1da7a20f491cd5f5fb059d6a5815f7bc207e02d9507de440fc54c4549"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::creates a task with its own fields, the assignee included",
+          "line": 145,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "325cd69dd5f15e9c6e7d75f6e99ac12e8f29bf7eaeb111f89e142d62b2c4f159"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::updates a task with the changed fields alone",
+          "line": 153,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "38d0693aa35e236d57a2ee5284d7b78758ae289903b427438fca3a1abb27cd27"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::%s a task with no body",
+          "line": 163,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "14f33973df6028a1f449ea21d774033ed082c76a3e1a14a1aecb35cc84eb8d27"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::lists the tasks with the filters alone",
+          "line": 176,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1bea62fcf8fc57d1d0b3460be14fe4e66a61ee0343040cfce87c4bb975256279"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::asks for nothing while no Member is signed in",
+          "line": 188,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8f0f34e9962d041e422057a76a0186cf6f4f5ca566199f93b03ecbaa9af028f9"
+        },
+        {
+          "id": "apps/client/tests/integration/requestsNameNoActor.test.ts::asks again when another Member signs in",
+          "line": 197,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "542859376fa35725b72159d53720b7a996f204b227ab9800b77a6f92784565b2"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/tests/integration/reviewQueueAnswers.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 5,
+      "blocks": [
+        {
+          "id": "apps/client/tests/integration/reviewQueueAnswers.test.tsx::shows the submitter's comment of a request that waits",
+          "line": 93,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c0d05f2acece1a2521d46c215b43e0bb7a22bbc1e5a4da2853e673ae4e377f6b"
+        },
+        {
+          "id": "apps/client/tests/integration/reviewQueueAnswers.test.tsx::shows a request that was submitted with no comment",
+          "line": 100,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f073da94bf16ff3a4c8b6cd86739415952ac4fdc48524cb564997050d5a042c5"
+        },
+        {
+          "id": "apps/client/tests/integration/reviewQueueAnswers.test.tsx::says the queue is empty when no request waits",
+          "line": 113,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b986941615c4ea6dc1ae4f26e3b4734c4a5a46098d09fc14b85abf863ed4722d"
+        },
+        {
+          "id": "apps/client/tests/integration/reviewQueueAnswers.test.tsx::opens the panel of a request with its comments and their replies",
+          "line": 122,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5be7640b51820b40426e95832d51759dfe6778d142eb2680a2c411b238f893ba"
+        },
+        {
+          "id": "apps/client/tests/integration/reviewQueueAnswers.test.tsx::resolves with the id of the new request",
+          "line": 137,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8e3167a3a5949a54b9e60193a0587c567459fbae53ed4966d3688af3f188bd17"
         }
       ],
       "verdict": "KEEP",
@@ -89567,7 +90451,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 17
+      "importers": 20
     },
     {
       "path": "apps/client/tests/unit/api/health.test.ts",
@@ -98404,35 +99288,56 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/core/comments/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns ok with comment id and empty mentions for a plain comment",
-          "line": 30,
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "771625b997463c1e568a7234cb7b72c3206e6c5f1fa919f5cd4015763be2eb5f"
+          "bodyHash": "55741ea7dd07dc862342f41b125c7a1b969bc3346347e9aa56ff7af60bac25d9"
         },
         {
           "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns ok and extracts @mention from comment body",
-          "line": 41,
+          "line": 55,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "be2ab410854028931b077b4352dc34aaf6617dacf58060db3278fc41252aa175"
+          "bodyHash": "1af9da11acd75da85fc3183b08e4d62747b7973ce3ed5baeae129d3261690fb3"
         },
         {
           "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns VALIDATION_FAILED when body is empty",
-          "line": 51,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b64b594b00114a48cb8c9d3f6c7ee3c0568bff1177553f9569f6435cf6d4aa38"
-        },
-        {
-          "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns INTERNAL_ERROR when repository save throws",
           "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "34fab797d82898539d0c9bcfeb70fed4d095701bb3984591a8f4522b9f2a2ede"
+          "bodyHash": "924825b624ba964987126591182daab77153d8eaffcb926b18ae78ac117be8de"
+        },
+        {
+          "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns VALIDATION_FAILED when postId is not a valid UUID",
+          "line": 67,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "03055fbbdd375954c50db497fd9a5f5b5abcc3122516165c05e9ec4cc19e7839"
+        },
+        {
+          "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns NOT_FOUND and saves nothing when the post does not exist",
+          "line": 74,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8e937476e9a854a6425898d52511e4b1360aa81f7e45d130c898baa394c010fd"
+        },
+        {
+          "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns NOT_FOUND and saves nothing when the Organization has no such parent comment",
+          "line": 83,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4b3a165ec86388eaa5a09eb5cd36ea1e83d7d8ed9b07960499304a723cbf7afa"
+        },
+        {
+          "id": "packages/core/comments/tests/unit/CreateCommentUseCase.test.ts::returns INTERNAL_ERROR when repository save throws",
+          "line": 93,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "40441b79be4b71192fc3a5a402e9b0c7f04de491b476be787215512edbb44d10"
         }
       ],
       "verdict": "KEEP",
@@ -100214,6 +101119,55 @@
       "subject": {
         "stem": "CreateNotificationUseCase",
         "module": "packages/core/notifications/src/CreateNotificationUseCase.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/core/notifications/tests/unit/MarkNotificationReadUseCase.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/core/notifications/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "packages/core/notifications/tests/unit/MarkNotificationReadUseCase.test.ts::marks the notification when the Member is its recipient",
+          "line": 65,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d6837b908d679466675647bd919d21138fa7be0abeff39d50d215b68ac2f60ea"
+        },
+        {
+          "id": "packages/core/notifications/tests/unit/MarkNotificationReadUseCase.test.ts::returns NOT_FOUND and marks nothing when the notification is another Member's",
+          "line": 72,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e1a97728097375b5fe31fcba9c444592e857039eee6711a951254e1721d70243"
+        },
+        {
+          "id": "packages/core/notifications/tests/unit/MarkNotificationReadUseCase.test.ts::answers another Member's notification with the message of one that does not exist",
+          "line": 79,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "64ad3d61603b5646923bb1278e33a9fde2758a9e54158ec7f976d59fe9992b37"
+        },
+        {
+          "id": "packages/core/notifications/tests/unit/MarkNotificationReadUseCase.test.ts::returns INTERNAL_ERROR when the repository cannot be read",
+          "line": 96,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "781431f670ad988bd76a1d57a4c8217fa820aa574511727d2310084a52d58f43"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "MarkNotificationReadUseCase",
+        "module": "packages/core/notifications/src/MarkNotificationReadUseCase.ts",
         "imported": true
       },
       "duplicate": null,

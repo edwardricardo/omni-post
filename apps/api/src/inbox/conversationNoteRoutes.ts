@@ -71,6 +71,8 @@ class ConversationNoteRouteHandler extends BaseRouteHandler {
    * @method listNotes
    * @description GET /api/inbox/conversations/:id/notes -- Returns all notes
    *   for a conversation.
+   * @param request - The request, whose params name the conversation
+   * @param reply - The reply the notes are sent on
    */
   async listNotes(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -87,6 +89,7 @@ class ConversationNoteRouteHandler extends BaseRouteHandler {
 
     const result = await this.listConversationNotesQuery.execute({
       conversationId: paramsValidation.value.id,
+      accountId: user.accountId,
     });
 
     if (!result.ok) {
@@ -100,6 +103,8 @@ class ConversationNoteRouteHandler extends BaseRouteHandler {
    * @method addNote
    * @description POST /api/inbox/conversations/:id/notes -- Creates a new
    *   internal note on a conversation.
+   * @param request - The request, whose params name the conversation and whose body the text
+   * @param reply - The reply the note's id is sent on
    */
   async addNote(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -142,6 +147,8 @@ class ConversationNoteRouteHandler extends BaseRouteHandler {
    * @method deleteNote
    * @description DELETE /api/inbox/conversations/:conversationId/notes/:noteId
    *   Soft-deletes a conversation note. Only the author may delete.
+   * @param request - The request, whose params name the note
+   * @param reply - The reply the outcome is sent on
    */
   async deleteNote(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };

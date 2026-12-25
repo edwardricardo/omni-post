@@ -17,7 +17,9 @@ import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { TOKENS } from "../infrastructure/container/types.js";
-import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { requireClientAuth, type CustomerRequestUser } from "../auth/customerAuthMiddleware.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 import type { CreateTaskUseCase } from "@core/tasks/CreateTaskUseCase.js";
 import type { UpdateTaskUseCase } from "@core/tasks/UpdateTaskUseCase.js";
 import type { CompleteTaskUseCase } from "@core/tasks/CompleteTaskUseCase.js";
@@ -35,7 +37,6 @@ const TaskIdParamSchema = z.object({
 });
 
 const ListQuerySchema = z.object({
-  accountId: z.string().min(1),
   projectId: z.string().optional(),
   assigneeId: z.string().optional(),
   status: z.enum(["OPEN", "IN_PROGRESS", "COMPLETED", "CANCELLED"]).optional(),
@@ -45,19 +46,16 @@ const ListQuerySchema = z.object({
 });
 
 const CreateBodySchema = z.object({
-  accountId: z.string().min(1),
   projectId: z.string().optional(),
   title: z.string().min(1).max(200),
   description: z.string().optional(),
   assigneeId: z.string().optional(),
-  createdById: z.string().min(1),
   dueDate: z.coerce.date().optional(),
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
   postId: z.string().optional(),
 });
 
 const UpdateBodySchema = z.object({
-  accountId: z.string().min(1),
   title: z.string().min(1).max(200).optional(),
   description: z.string().optional(),
   assigneeId: z.string().optional(),
@@ -65,24 +63,16 @@ const UpdateBodySchema = z.object({
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
 });
 
-const CompleteBodySchema = z.object({
-  accountId: z.string().min(1),
-  completedById: z.string().min(1),
-});
-
-const CancelBodySchema = z.object({
-  accountId: z.string().min(1),
-  cancelledById: z.string().min(1),
-});
-
-const DeleteBodySchema = z.object({
-  accountId: z.string().min(1),
-});
-
 // ============================================================================
 // Handler
 // ============================================================================
 
+/**
+ * @class TaskRouteHandler
+ * @description Route handler for the task endpoints. The Member who creates, completes or cancels
+ *   a task, and the Organization whose tasks a request reads or changes, are the principal of the
+ *   access token, never a value of the request. An assignee is a target, and the request names it.
+ */
 class TaskRouteHandler extends BaseRouteHandler {
   protected routeName = "tasks";
 
@@ -98,6 +88,12 @@ class TaskRouteHandler extends BaseRouteHandler {
     super();
   }
 
+  /**
+   * @method list
+   * @description GET /tasks -- Lists the tasks of the signed-in Member's Organization
+   * @param request - The request, whose query carries the optional filters and the page
+   * @param reply - The reply the tasks are sent on
+   */
   async list(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
@@ -106,9 +102,12 @@ class TaskRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid query parameters");
     }
 
+    const principal = this.principal(ctx);
+    if (principal === null) return;
+
     const q = queryValidation.value;
     const result = await this.listQuery.execute({
-      accountId: q.accountId,
+      accountId: principal.accountId,
       ...(q.projectId !== undefined && { projectId: q.projectId }),
       ...(q.assigneeId !== undefined && { assigneeId: q.assigneeId }),
       ...(q.status !== undefined && { status: q.status }),
@@ -124,6 +123,12 @@ class TaskRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
+  /**
+   * @method create
+   * @description POST /tasks -- Creates a task in the name of the signed-in Member
+   * @param request - The request, whose body carries the task's fields
+   * @param reply - The reply the new task's id is sent on
+   */
   async create(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
@@ -132,11 +137,14 @@ class TaskRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
+    const principal = this.principal(ctx);
+    if (principal === null) return;
+
     const body = bodyValidation.value;
     const result = await this.createUseCase.execute({
-      accountId: body.accountId,
+      accountId: principal.accountId,
       title: body.title,
-      createdById: body.createdById,
+      createdById: principal.id,
       ...(body.projectId !== undefined && { projectId: body.projectId }),
       ...(body.description !== undefined && { description: body.description }),
       ...(body.assigneeId !== undefined && { assigneeId: body.assigneeId }),
@@ -153,25 +161,21 @@ class TaskRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
+  /**
+   * @method get
+   * @description GET /tasks/:id -- Returns one task of the signed-in Member's Organization
+   * @param request - The request, whose params name the task
+   * @param reply - The reply the task is sent on
+   */
   async get(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const paramsValidation = await this.validateParams(ctx, TaskIdParamSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid task ID");
-    }
-
-    const queryValidation = await this.validateQuery(
-      ctx,
-      z.object({ accountId: z.string().min(1) })
-    );
-    if (!queryValidation.ok) {
-      return this.sendError(ctx, 400, "accountId query parameter is required");
-    }
+    const target = await this.taskTarget(ctx);
+    if (target === null) return;
 
     const result = await this.getQuery.execute({
-      taskId: paramsValidation.value.id,
-      accountId: queryValidation.value.accountId,
+      taskId: target.taskId,
+      accountId: target.principal.accountId,
     });
 
     if (!result.ok) {
@@ -182,13 +186,18 @@ class TaskRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
+  /**
+   * @method update
+   * @description PATCH /tasks/:id -- Updates a task of the signed-in Member's Organization
+   * @param request - The request, whose params name the task and whose body carries the fields to
+   *   change
+   * @param reply - The reply the outcome is sent on
+   */
   async update(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const paramsValidation = await this.validateParams(ctx, TaskIdParamSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid task ID");
-    }
+    const target = await this.taskTarget(ctx);
+    if (target === null) return;
 
     const bodyValidation = await this.validateBody(ctx, UpdateBodySchema);
     if (!bodyValidation.ok) {
@@ -197,8 +206,8 @@ class TaskRouteHandler extends BaseRouteHandler {
 
     const body = bodyValidation.value;
     const result = await this.updateUseCase.execute({
-      taskId: paramsValidation.value.id,
-      accountId: body.accountId,
+      taskId: target.taskId,
+      accountId: target.principal.accountId,
       ...(body.title !== undefined && { title: body.title }),
       ...(body.description !== undefined && { description: body.description }),
       ...(body.assigneeId !== undefined && { assigneeId: body.assigneeId }),
@@ -214,23 +223,24 @@ class TaskRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, { updated: true });
   }
 
+  /**
+   * @method complete
+   * @description POST /tasks/:id/complete -- Completes a task in the name of the signed-in Member;
+   *   403 when it is neither its creator nor its assignee. The request needs no body, and one it
+   *   carries is not read
+   * @param request - The request, whose params name the task
+   * @param reply - The reply the outcome is sent on
+   */
   async complete(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const paramsValidation = await this.validateParams(ctx, TaskIdParamSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid task ID");
-    }
-
-    const bodyValidation = await this.validateBody(ctx, CompleteBodySchema);
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
+    const target = await this.taskTarget(ctx);
+    if (target === null) return;
 
     const result = await this.completeUseCase.execute({
-      taskId: paramsValidation.value.id,
-      accountId: bodyValidation.value.accountId,
-      completedById: bodyValidation.value.completedById,
+      taskId: target.taskId,
+      accountId: target.principal.accountId,
+      completedById: target.principal.id,
     });
 
     if (!result.ok) {
@@ -242,23 +252,23 @@ class TaskRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, { completed: true });
   }
 
+  /**
+   * @method cancelTask
+   * @description POST /tasks/:id/cancel -- Cancels a task in the name of the signed-in Member; 403
+   *   when it is not its creator. The request needs no body, and one it carries is not read
+   * @param request - The request, whose params name the task
+   * @param reply - The reply the outcome is sent on
+   */
   async cancelTask(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const paramsValidation = await this.validateParams(ctx, TaskIdParamSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid task ID");
-    }
-
-    const bodyValidation = await this.validateBody(ctx, CancelBodySchema);
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
+    const target = await this.taskTarget(ctx);
+    if (target === null) return;
 
     const result = await this.cancelUseCase.execute({
-      taskId: paramsValidation.value.id,
-      accountId: bodyValidation.value.accountId,
-      cancelledById: bodyValidation.value.cancelledById,
+      taskId: target.taskId,
+      accountId: target.principal.accountId,
+      cancelledById: target.principal.id,
     });
 
     if (!result.ok) {
@@ -270,34 +280,57 @@ class TaskRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, { cancelled: true });
   }
 
+  /**
+   * @method deleteTask
+   * @description DELETE /tasks/:id -- Soft-deletes a task of the signed-in Member's Organization.
+   *   The request needs no body, and one it carries is not read
+   * @param request - The request, whose params name the task
+   * @param reply - The reply the outcome is sent on
+   */
   async deleteTask(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
-    const paramsValidation = await this.validateParams(ctx, TaskIdParamSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid task ID");
-    }
-
-    const bodyValidation = await this.validateBody(ctx, DeleteBodySchema);
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
+    const target = await this.taskTarget(ctx);
+    if (target === null) return;
 
     // Verify ownership before soft-deleting
-    const findResult = await this.taskRepository.findById(paramsValidation.value.id);
+    const findResult = await this.taskRepository.findById(target.taskId);
     if (!findResult.ok) {
       return this.sendError(ctx, 404, "Task not found");
     }
-    if (findResult.value.accountId !== bodyValidation.value.accountId) {
+    if (findResult.value.accountId !== target.principal.accountId) {
       return this.sendError(ctx, 404, "Task not found");
     }
 
-    const result = await this.taskRepository.softDelete(paramsValidation.value.id);
+    const result = await this.taskRepository.softDelete(target.taskId);
     if (!result.ok) {
       return this.sendError(ctx, 400, result.error.message);
     }
 
     this.sendSuccess(ctx, { deleted: true });
+  }
+
+  /** The task the request names and the signed-in Member, or null once the failure is sent. */
+  private async taskTarget(
+    ctx: RouteContext
+  ): Promise<{ taskId: string; principal: CustomerRequestUser } | null> {
+    const params = await this.validateParams(ctx, TaskIdParamSchema);
+    if (!params.ok) {
+      this.sendError(ctx, 400, "Invalid task ID");
+      return null;
+    }
+
+    const principal = this.principal(ctx);
+    return principal === null ? null : { taskId: params.value.id, principal };
+  }
+
+  /** The signed-in Member, or null once the 401 of a request with no principal is sent. */
+  private principal({ request, reply }: RouteContext): CustomerRequestUser | null {
+    if (request.customerUser === undefined) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+      return null;
+    }
+    return request.customerUser;
   }
 }
 
@@ -305,6 +338,11 @@ class TaskRouteHandler extends BaseRouteHandler {
 // Plugin
 // ============================================================================
 
+/**
+ * @description Registers the task routes, each behind customer authentication, with the use cases
+ *   and the repository resolved from the container.
+ * @param app - The instance the routes are registered on
+ */
 export const taskRoutes: FastifyPluginAsync = async (app) => {
   const handler = new TaskRouteHandler(
     app.container.resolve<CreateTaskUseCase>(TOKENS.CreateTaskUseCase),

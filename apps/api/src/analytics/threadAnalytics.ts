@@ -64,24 +64,29 @@ export class ThreadAnalytics {
    * @description Reads the metrics of one thread through the cache (300 seconds, tag `analytics:thread`). The
    *              metrics count the published, failed and pending tweets, sum the X analytics of the thread's tweets,
    *              and derive the completion rate, the engagement per published tweet, the publish duration and a rating.
-   *              The thread is looked up by id alone, with no account or project scope.
+   *              A thread row names no account, so its project's is compared with the caller's, and
+   *              the cache key carries the account: one account's entry never answers another.
    * @param threadId - Thread id
-   * @returns The thread metrics, or null when the thread does not exist or the computation failed (the failure is logged)
+   * @param accountId - The account the thread must belong to
+   * @returns The thread metrics, or null when the account has no such thread or the computation failed (the failure is logged)
    */
-  async getThreadMetrics(threadId: string): Promise<ThreadMetrics | null> {
-    const cacheKey = `${this.cachePrefix}metrics:${threadId}`;
-    return this.cache.getOrSet(cacheKey, () => this.computeThreadMetrics(threadId), {
+  async getThreadMetrics(threadId: string, accountId: string): Promise<ThreadMetrics | null> {
+    const cacheKey = `${this.cachePrefix}metrics:${accountId}:${threadId}`;
+    return this.cache.getOrSet(cacheKey, () => this.computeThreadMetrics(threadId, accountId), {
       ttlSeconds: this.cacheTTL,
       tags: ["analytics:thread"],
     });
   }
 
-  private async computeThreadMetrics(threadId: string): Promise<ThreadMetrics | null> {
+  private async computeThreadMetrics(
+    threadId: string,
+    accountId: string
+  ): Promise<ThreadMetrics | null> {
     try {
       // Fetch thread with related data
       const thread = await this.threadRepository.getById(threadId);
 
-      if (!thread) return null;
+      if (!thread || thread.post.project.accountId !== accountId) return null;
 
       const tweetIds = thread.tweets
         .filter((tweet) => tweet.tweetId)
@@ -161,11 +166,15 @@ export class ThreadAnalytics {
    *              score weighs them 0.5, 0.3 and 0.2. Recommendations are added for low engagement, low completion,
    *              poor timing, a thread under 3 tweets and engagement above the benchmark.
    * @param threadId - Thread id
+   * @param accountId - The account the thread must belong to
    * @returns The scores and recommendations, or null when the thread has no metrics or the computation failed (the failure is logged)
    */
-  async calculatePerformanceScore(threadId: string): Promise<ThreadPerformanceScore | null> {
+  async calculatePerformanceScore(
+    threadId: string,
+    accountId: string
+  ): Promise<ThreadPerformanceScore | null> {
     try {
-      const metrics = await this.getThreadMetrics(threadId);
+      const metrics = await this.getThreadMetrics(threadId, accountId);
       if (!metrics) return null;
 
       // Engagement Score (0-100)

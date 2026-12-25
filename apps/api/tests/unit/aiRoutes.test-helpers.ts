@@ -9,6 +9,7 @@ import aiRoutes from "../../src/ai/routes.js";
 import { createRouteTestContainer } from "./helpers/testContainer.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
 import { prisma } from "@infra/prisma";
+import { ok } from "@shared/types";
 
 // Create a standalone mock object that satisfies AIService's public interface.
 // The real class requires an AiRequestService in its constructor, which is
@@ -27,6 +28,7 @@ export async function createTestApp(): Promise<FastifyInstance> {
 
   const container = createRouteTestContainer({ prisma });
   container.registerInstance(TOKENS.AIService, aiService);
+  container.registerInstance(TOKENS.GetBrandVoiceQuery, { execute: async () => ok(null) });
   app.decorate("container", container);
 
   await app.register(aiRoutes, { prefix: "/ai" });

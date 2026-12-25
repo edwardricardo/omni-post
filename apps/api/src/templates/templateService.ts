@@ -17,7 +17,11 @@ import type {
   TemplateFilters,
   PaginationOptions,
 } from "./templateTypes.js";
-import { mapToTemplate, TemplateVersionService } from "./TemplateVersionService.js";
+import {
+  mapToTemplate,
+  TemplateVersionService,
+  type NewTemplateVersion,
+} from "./TemplateVersionService.js";
 import { TemplateABTestService } from "./TemplateABTestService.js";
 
 export class TemplateService extends BaseService {
@@ -144,16 +148,18 @@ export class TemplateService extends BaseService {
   /**
    * @method createTemplate
    * @description Creates a template in an existing, non-deleted project under that project's account and writes
-   *              its first version as the active version on the main branch, attributed to the system author.
+   *              its first version as the active version on the main branch, signed with the Member who creates it.
    * @param projectId - Project that will own the template
    * @param templateData - Template fields without the id; missing variables, variants and tags default to empty,
    *                       the version to 1 and the timestamps to now
+   * @param authorId - The Member who creates the template
    * @returns A Result carrying the created template, or the error message when the project does not exist, the
    *          first version cannot be written or the operation threw
    */
   async createTemplate(
     projectId: string,
-    templateData: Omit<Template, "id">
+    templateData: Omit<Template, "id">,
+    authorId: string
   ): Promise<Result<Template, string>> {
     return this.executeWithErrorHandling(
       {
@@ -204,14 +210,11 @@ export class TemplateService extends BaseService {
             platforms: template.platforms,
             tags: template.tags,
             changeLog: "Initial version",
-            author: {
-              id: "system",
-              name: "System",
-            },
             isActive: true,
             branchName: "main",
             commitMessage: "Initial template creation",
-          }
+          },
+          authorId
         );
 
         if (!versionResult.ok) {
@@ -327,12 +330,14 @@ export class TemplateService extends BaseService {
    *              copy gets its own first version.
    * @param projectId - Project that owns the template
    * @param templateId - Template to copy
+   * @param authorId - The Member who copies it
    * @param newName - Name of the copy; defaults to the original name followed by " (Copy)"
    * @returns A Result carrying the copy, null when the project has no such template, or the error message on failure
    */
   async duplicateTemplate(
     projectId: string,
     templateId: string,
+    authorId: string,
     newName?: string
   ): Promise<Result<Template | null, string>> {
     return this.executeWithErrorHandling(
@@ -353,12 +358,16 @@ export class TemplateService extends BaseService {
 
         const originalTemplate = originalTemplateResult.value;
 
-        const duplicatedResult = await this.createTemplate(projectId, {
-          ...originalTemplate,
-          name: newName || `${originalTemplate.name} (Copy)`,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
+        const duplicatedResult = await this.createTemplate(
+          projectId,
+          {
+            ...originalTemplate,
+            name: newName || `${originalTemplate.name} (Copy)`,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+          authorId
+        );
 
         if (!duplicatedResult.ok) {
           throw AppError.internal(`Failed to create duplicate: ${duplicatedResult.error}`);
@@ -486,15 +495,17 @@ export class TemplateService extends BaseService {
    * @description Delegates to the version service to record a new version of a template.
    * @param projectId - Project that owns the template
    * @param templateId - Template id
-   * @param versionData - Version fields without the id and creation time
-   * @returns The version service's Result of the created version
+   * @param versionData - Version fields without the id, the creation time and the author
+   * @param authorId - The Member who makes the version
+   * @returns The version service's Result of the created version, null when the template is not found
    */
   async createTemplateVersion(
     projectId: string,
     templateId: string,
-    versionData: Omit<TemplateVersion, "id" | "createdAt">
-  ): Promise<Result<TemplateVersion, string>> {
-    return this.versionService.createTemplateVersion(projectId, templateId, versionData);
+    versionData: NewTemplateVersion,
+    authorId: string
+  ): Promise<Result<TemplateVersion | null, string>> {
+    return this.versionService.createTemplateVersion(projectId, templateId, versionData, authorId);
   }
 
   /**
@@ -503,14 +514,16 @@ export class TemplateService extends BaseService {
    * @param projectId - Project that owns the template
    * @param templateId - Template id
    * @param versionId - Version to restore
+   * @param authorId - The Member who restores it
    * @returns The version service's Result of the restored template, null when the version is not found
    */
   async restoreTemplateVersion(
     projectId: string,
     templateId: string,
-    versionId: string
+    versionId: string,
+    authorId: string
   ): Promise<Result<Template | null, string>> {
-    return this.versionService.restoreTemplateVersion(projectId, templateId, versionId);
+    return this.versionService.restoreTemplateVersion(projectId, templateId, versionId, authorId);
   }
 
   // ---------------------------------------------------------------------------

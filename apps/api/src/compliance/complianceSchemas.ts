@@ -47,7 +47,6 @@ export const submitDsarSchema = z.object({
   name: z.string().optional(),
   type: z.enum(["EXPORT", "DELETION", "ACCESS"]),
   jurisdiction: z.enum(["GDPR", "LGPD", "CCPA", "PIPEDA", "OTHER"]).optional(),
-  accountId: z.string().optional(),
 });
 
 export const createBreachSchema = z.object({

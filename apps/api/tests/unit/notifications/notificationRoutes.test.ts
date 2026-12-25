@@ -1,10 +1,12 @@
 /**
  * @file notificationRoutes.test.ts
  * @description Unit tests for notification management endpoints.
- *   Uses mocked Prisma stores and a real Fastify instance to test HTTP endpoint behavior.
+ *   Uses mocked Prisma stores and a real Fastify instance to test HTTP endpoint behavior. The
+ *   customer guard, the token signer, the use cases and the repository run for real.
  * @layer infrastructure
  */
 
+import { randomUUID } from "node:crypto";
 import { describe, it, beforeAll, afterAll, beforeEach, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
 
@@ -30,9 +32,11 @@ const notifPrefDefaults = {
   enabled: true,
 };
 
+const notificationStore = createStore<Record<string, unknown>>();
+
 // Add extra models needed by notification routes and their repositories
 const extraModels = {
-  notification: buildModelMock(createStore(), notificationDefaults),
+  notification: buildModelMock(notificationStore, notificationDefaults),
   notificationPreference: buildModelMock(createStore(), notifPrefDefaults),
   teamMember: buildModelMock(createStore(), {
     isActive: true,
@@ -47,11 +51,6 @@ Object.assign(mockPrisma.prisma, extraModels);
 vi.mock("@infra/prisma", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   return { ...original, prisma: mockPrisma.prisma };
-});
-
-vi.mock("../../../src/auth/customerAuthMiddleware.js", async () => {
-  const { createCustomerAuthMock } = await import("../helpers/mockAuthMiddleware.js");
-  return createCustomerAuthMock();
 });
 
 vi.mock("../../../src/lib/logger.js", () => {
@@ -78,18 +77,30 @@ const Fastify = (await import("fastify")).default;
 const { notificationRoutes } = await import("../../../src/notifications/notificationRoutes.js");
 const { createRouteTestContainer } = await import("../helpers/testContainer.js");
 const { TOKENS } = await import("../../../src/infrastructure/container/types.js");
-const { generateAdminToken } = await import("../admin/adminTestHelper.js");
+const { FIXTURE_SESSION_ID } = await import("../helpers/sessionStateDouble.js");
+const { signCustomerAccessToken } = await import("../../../src/auth/customerJwt.js");
 
 // ---------------------------------------------------------------------------
 // Test setup
 // ---------------------------------------------------------------------------
 
 const timestamp = Date.now();
-const adminEmail = `notif-admin-${timestamp}@example.com`;
 
 let app: import("fastify").FastifyInstance;
-let adminToken: string;
+let recipientToken: string;
 let testMemberId: string;
+
+/** The access token of a signed-in Member of the test Organization. */
+function tokenOf(memberId: string): string {
+  return signCustomerAccessToken({
+    sub: memberId,
+    sid: FIXTURE_SESSION_ID,
+    accountId: "test-account",
+    roleId: "role-member",
+    roleName: "MEMBER",
+    permissions: [],
+  });
+}
 
 // Mock NotificationBroadcaster (avoids Redis dependency)
 const mockBroadcaster = {
@@ -142,12 +153,7 @@ describe("notificationRoutes Integration Tests", () => {
     });
     testMemberId = member.id;
 
-    adminToken = generateAdminToken({
-      id: `admin-${timestamp}`,
-      email: adminEmail,
-      name: "Notification Admin",
-      role: "ADMIN",
-    });
+    recipientToken = tokenOf(testMemberId);
   });
 
   afterAll(async () => {
@@ -206,7 +212,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "GET",
         url: "/notifications",
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
       });
 
       const body = JSON.parse(response.body);
@@ -219,7 +225,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "GET",
         url: "/notifications?unreadOnly=true",
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
       });
 
       const body = JSON.parse(response.body);
@@ -244,7 +250,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "GET",
         url: "/notifications/unread-count",
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
       });
 
       const body = JSON.parse(response.body);
@@ -281,17 +287,30 @@ describe("notificationRoutes Integration Tests", () => {
       expect(response.statusCode).toBe(401);
     });
 
+    it("answers 404 to a Member that is not the recipient and leaves it unread", async () => {
+      const response = await app.inject({
+        method: "PATCH",
+        url: `/notifications/${readableNotificationId}/read`,
+        headers: { authorization: `Bearer ${tokenOf(randomUUID())}` },
+        payload: { recipientId: testMemberId },
+      });
+
+      expect(response.statusCode).toBe(404);
+      expect(notificationStore.get(readableNotificationId)?.isRead).toBe(false);
+    });
+
     it("marks notification as read successfully", async () => {
       const response = await app.inject({
         method: "PATCH",
         url: `/notifications/${readableNotificationId}/read`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
       });
 
       const body = JSON.parse(response.body);
       expect(response.statusCode).toBe(200);
       expect(body.ok).toBe(true);
       expect(body.data?.read).toBe(true);
+      expect(notificationStore.get(readableNotificationId)?.isRead).toBe(true);
     });
 
     it("returns 404 for non-existent notification", async () => {
@@ -299,7 +318,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "PATCH",
         url: `/notifications/${fakeId}/read`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
       });
 
       const body = JSON.parse(response.body);
@@ -323,7 +342,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "POST",
         url: "/notifications/mark-all-read",
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
       });
 
       const body = JSON.parse(response.body);
@@ -348,7 +367,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "GET",
         url: "/notifications/preferences",
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
       });
 
       const body = JSON.parse(response.body);
@@ -376,7 +395,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "PUT",
         url: "/notifications/preferences",
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
         payload: {
           preferences: [
             { type: "MENTION", enabled: false },
@@ -395,7 +414,7 @@ describe("notificationRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "PUT",
         url: "/notifications/preferences",
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${recipientToken}` },
         payload: {
           preferences: [{ type: "INVALID_TYPE", enabled: true }],
         },

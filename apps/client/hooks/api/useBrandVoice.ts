@@ -21,7 +21,6 @@ export interface BrandVoiceData {
 }
 
 interface UpsertBrandVoicePayload {
-  accountId: string;
   name: string;
   systemPrompt: string;
   tone?: string[];
@@ -31,10 +30,8 @@ interface UpsertBrandVoicePayload {
 
 const BASE = "/api/backend/ai/brand-voice";
 
-async function fetchBrandVoice(accountId: string): Promise<BrandVoiceData | null> {
-  const res = await fetch(`${BASE}?accountId=${encodeURIComponent(accountId)}`, {
-    credentials: "include",
-  });
+async function fetchBrandVoice(): Promise<BrandVoiceData | null> {
+  const res = await fetch(BASE, { credentials: "include" });
   if (!res.ok) throw new Error("Failed to fetch brand voice");
   const json = (await res.json()) as { ok: boolean; data: BrandVoiceData | null };
   return json.data;
@@ -72,7 +69,7 @@ async function deleteBrandVoice(accountId: string): Promise<void> {
 export function useBrandVoice(accountId: string) {
   return useQuery<BrandVoiceData | null>({
     queryKey: ["brand-voice", accountId],
-    queryFn: () => fetchBrandVoice(accountId),
+    queryFn: fetchBrandVoice,
     staleTime: 5 * 60 * 1000,
     enabled: Boolean(accountId),
   });

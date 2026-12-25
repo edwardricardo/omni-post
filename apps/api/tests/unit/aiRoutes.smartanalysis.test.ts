@@ -7,7 +7,9 @@
 import { describe, it, beforeAll, afterAll, beforeEach, vi, expect } from "vitest";
 
 vi.mock("../../src/auth/customerAuthMiddleware.js", () => ({
-  requireClientAuth: async () => {},
+  requireClientAuth: async (request: { customerUser?: { id: string; accountId: string } }) => {
+    request.customerUser = { id: "member-1", accountId: "account-1" };
+  },
 }));
 
 import type { FastifyInstance } from "fastify";

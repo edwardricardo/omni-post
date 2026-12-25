@@ -8,7 +8,9 @@ import "./templateRoutes.env-setup.js";
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 
 vi.mock("../../src/auth/customerAuthMiddleware.js", () => ({
-  requireClientAuth: async () => {},
+  requireClientAuth: async (request: { customerUser?: { id: string; accountId: string } }) => {
+    request.customerUser = { id: "member-1", accountId: "account-1" };
+  },
 }));
 import { FastifyInstance } from "fastify";
 import {

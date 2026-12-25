@@ -28,7 +28,6 @@ export interface AIPromptTemplateDto {
 }
 
 export interface CreateTemplateInput {
-  accountId: string;
   name: string;
   category: string;
   platforms: string[];

@@ -9,7 +9,10 @@ import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import type { TemplateService } from "./templateService.js";
 import type { templateAnalytics } from "./templateAnalytics.js";
-import type { TemplateVersion } from "./templateTypes.js";
+import type { NewTemplateVersion } from "./TemplateVersionService.js";
+import { signedInMemberId } from "./signedInMemberId.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 import {
   ProjectIdParamsSchema,
   TemplateIdParamsSchema,
@@ -42,6 +45,12 @@ export class TemplateVersionHandler extends BaseRouteHandler {
     super();
   }
 
+  /**
+   * @method getTemplateVersions
+   * @description Lists the versions of a template; none for a template the Organization lacks.
+   * @param request - The request, whose params name the project and the template
+   * @param reply - The reply the versions are sent on
+   */
   async getTemplateVersions(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateParams<z.infer<typeof TemplateIdParamsSchema>>(
@@ -57,6 +66,13 @@ export class TemplateVersionHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
+  /**
+   * @method createTemplateVersion
+   * @description Creates a version signed with the signed-in Member; 404 when the Organization
+   *   has no such template.
+   * @param request - The request, whose params name the template and whose body the content
+   * @param reply - The reply the version is sent on
+   */
   async createTemplateVersion(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateRequest<{
@@ -65,13 +81,15 @@ export class TemplateVersionHandler extends BaseRouteHandler {
     }>(ctx, { params: TemplateIdParamsSchema, body: CreateVersionBodySchema });
 
     if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
+    const authorId = signedInMemberId(ctx);
+    if (authorId === null) return;
 
     const { params, body } = validation.value;
     this.logInfo(ctx, "Creating template version", {
       projectId: params.projectId,
       templateId: params.templateId,
     });
-    const versionData: Omit<TemplateVersion, "id" | "createdAt"> = {
+    const versionData: NewTemplateVersion = {
       templateId: params.templateId,
       version: 0,
       content: body.content,
@@ -79,7 +97,6 @@ export class TemplateVersionHandler extends BaseRouteHandler {
       platforms: [],
       tags: [],
       changeLog: body.changes || "Version update",
-      author: { id: "system", name: "System" },
       isActive: true,
       branchName: "main",
       commitMessage: body.changes || "Version update",
@@ -88,12 +105,24 @@ export class TemplateVersionHandler extends BaseRouteHandler {
     const result = await this.templateService.createTemplateVersion(
       params.projectId,
       params.templateId,
-      versionData
+      versionData,
+      authorId
     );
     if (!result.ok) return this.sendError(ctx, 500, result.error);
+    if (!result.value) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.NOT_FOUND), request.log);
+      return;
+    }
     this.sendSuccess(ctx, result.value, 201);
   }
 
+  /**
+   * @method restoreTemplateVersion
+   * @description Restores a version in the name of the signed-in Member; 404 when the
+   *   Organization has no such template or version.
+   * @param request - The request, whose params name the template and the version
+   * @param reply - The reply the template is sent on
+   */
   async restoreTemplateVersion(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateParams<z.infer<typeof VersionIdParamsSchema>>(
@@ -101,19 +130,28 @@ export class TemplateVersionHandler extends BaseRouteHandler {
       VersionIdParamsSchema
     );
     if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
+    const authorId = signedInMemberId(ctx);
+    if (authorId === null) return;
 
     const { projectId, templateId, versionId } = validation.value;
     this.logInfo(ctx, "Restoring template version", { projectId, templateId, versionId });
     const result = await this.templateService.restoreTemplateVersion(
       projectId,
       templateId,
-      versionId
+      versionId,
+      authorId
     );
     if (!result.ok) return this.sendError(ctx, 500, result.error);
     if (!result.value) return this.sendError(ctx, 404, "Template or version not found");
     this.sendSuccess(ctx, result.value);
   }
 
+  /**
+   * @method getTemplateAnalytics
+   * @description Answers the usage analytics of a project's templates.
+   * @param request - The request, whose params name the project and whose query filters
+   * @param reply - The reply the analytics are sent on
+   */
   async getTemplateAnalytics(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateRequest<{
@@ -135,6 +173,12 @@ export class TemplateVersionHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, analytics);
   }
 
+  /**
+   * @method trackTemplateUsage
+   * @description Records one use of a template.
+   * @param request - The request, whose params name the template and whose body the action
+   * @param reply - The reply the outcome is sent on
+   */
   async trackTemplateUsage(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateRequest<{

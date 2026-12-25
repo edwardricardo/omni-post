@@ -15,11 +15,14 @@ import type { ApprovalRequestDTO } from "./GetApprovalHistoryQuery.js";
  */
 export interface GetPendingApprovalsInput {
   reviewerId: string;
+  /** The reviewer's Organization, whose requests alone the queue holds. */
+  accountId: string;
 }
 
 /**
  * @class GetPendingApprovalsQuery
- * @description Retrieves all pending approval requests awaiting review by a specific member.
+ * @description Retrieves the pending approval requests of an Organization awaiting review by a
+ *   specific member.
  */
 export class GetPendingApprovalsQuery implements UseCase<
   GetPendingApprovalsInput,
@@ -38,7 +41,10 @@ export class GetPendingApprovalsQuery implements UseCase<
     input: GetPendingApprovalsInput
   ): Promise<Result<ApprovalRequestDTO[], UseCaseError>> {
     try {
-      const aggregates = await this.approvalRepo.findPendingForReviewer(input.reviewerId);
+      const aggregates = await this.approvalRepo.findPendingForReviewer(
+        input.reviewerId,
+        input.accountId
+      );
 
       const dtos: ApprovalRequestDTO[] = aggregates.map((agg) => {
         const json = agg.toJSON();

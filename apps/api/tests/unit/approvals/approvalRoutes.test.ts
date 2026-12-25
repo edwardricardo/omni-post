@@ -1,12 +1,18 @@
 /**
  * @file approvalRoutes.test.ts
  * @description Unit tests for content approval workflow endpoints.
- *   Uses mocked Prisma stores and a real Fastify instance to test HTTP endpoint behavior.
+ *   Uses mocked Prisma stores and a real Fastify instance to test HTTP endpoint behavior. The
+ *   customer guard and the token signer run for real, and so do the use cases and the
+ *   repositories: only the Prisma client is a double, behind the real tenant guard. Two Members of
+ *   one Organization sign their requests, because the guard does not separate them, and one of
+ *   another Organization, because the guard does not cover the review models.
  * @layer infrastructure
  */
 
+import { randomUUID } from "node:crypto";
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
+import { joinRows, withTenantGuard } from "../helpers/tenantScopedPrisma.js";
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -18,18 +24,17 @@ const { mockPrisma } = createMockPrismaModule();
 const approvalRequestStore = createStore<Record<string, unknown>>();
 const approvalReviewStore = createStore<Record<string, unknown>>();
 
+const reviewsOf = (requestId: unknown) =>
+  approvalReviewStore.all().filter((review) => review.requestId === requestId);
+
 const approvalRequestMock = buildModelMock(
   approvalRequestStore,
   { status: "PENDING", comment: null },
   "id",
-  (record, include) => {
-    const result = { ...record };
-    if (include.reviews) {
-      const requestId = record.id as string;
-      result.reviews = approvalReviewStore.all().filter((r) => r.requestId === requestId);
-    }
-    return result;
-  }
+  (record, include) => ({
+    ...record,
+    ...(include.reviews && { reviews: reviewsOf(record.id) }),
+  })
 );
 
 // Post defaults that satisfy the domain mapper (contents, media)
@@ -47,17 +52,24 @@ const postDefaults = {
   media: [],
 };
 
+const postStore = createStore<Record<string, unknown>>();
+const postMock = buildModelMock(postStore, postDefaults);
+joinRows(approvalRequestStore, (request) => ({
+  post: postStore.get(request.postId as string),
+  reviews: reviewsOf(request.id),
+}));
+const workflowMock = buildModelMock(createStore<Record<string, unknown>>(), {
+  description: null,
+  isDefault: true,
+  isActive: true,
+});
+
 // Add extra models needed by approval routes and their repositories
 const extraModels = {
   approvalRequest: approvalRequestMock,
   approvalReview: buildModelMock(approvalReviewStore),
-  post: buildModelMock(createStore(), postDefaults),
-  teamMember: buildModelMock(createStore(), {
-    isActive: true,
-    role: "MEMBER",
-    avatarUrl: null,
-    invitedBy: null,
-  }),
+  approvalWorkflow: workflowMock,
+  post: postMock,
   projectMember: buildModelMock(createStore()),
   channel: buildModelMock(createStore()),
 };
@@ -66,11 +78,6 @@ Object.assign(mockPrisma.prisma, extraModels);
 vi.mock("@infra/prisma", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   return { ...original, prisma: mockPrisma.prisma };
-});
-
-vi.mock("../../../src/auth/customerAuthMiddleware.js", async () => {
-  const { createCustomerAuthMock } = await import("../helpers/mockAuthMiddleware.js");
-  return createCustomerAuthMock();
 });
 
 vi.mock("../../../src/lib/logger.js", () => {
@@ -94,26 +101,44 @@ vi.mock("../../../src/lib/logger.js", () => {
 const Fastify = (await import("fastify")).default;
 const { approvalRoutes } = await import("../../../src/approvals/approvalRoutes.js");
 const { createRouteTestContainer } = await import("../helpers/testContainer.js");
-const { generateAdminToken } = await import("../admin/adminTestHelper.js");
+const { FIXTURE_SESSION_ID } = await import("../helpers/sessionStateDouble.js");
+const { signCustomerAccessToken } = await import("../../../src/auth/customerJwt.js");
 
 // ---------------------------------------------------------------------------
 // Test setup
 // ---------------------------------------------------------------------------
 
-const timestamp = Date.now();
-const adminEmail = `approval-admin-${timestamp}@example.com`;
+const ACCOUNT_ID = randomUUID();
+const OTHER_ACCOUNT_ID = randomUUID();
+const PROJECT_ID = randomUUID();
+const SUBMITTER_ID = randomUUID();
+const REVIEWER_ID = randomUUID();
+
+/** The Authorization header of a signed-in Member. */
+function bearerOf(memberId: string, accountId = ACCOUNT_ID): { authorization: string } {
+  const token = signCustomerAccessToken({
+    sub: memberId,
+    sid: FIXTURE_SESSION_ID,
+    accountId,
+    roleId: "role-member",
+    roleName: "MEMBER",
+    permissions: [],
+  });
+  return { authorization: `Bearer ${token}` };
+}
+
+const asSubmitter = bearerOf(SUBMITTER_ID);
+const asReviewer = bearerOf(REVIEWER_ID);
+const asStranger = bearerOf(randomUUID(), OTHER_ACCOUNT_ID);
 
 let app: import("fastify").FastifyInstance;
-let adminToken: string;
-let testAccountId: string;
-let testProjectId: string;
 let testPostId: string;
-let submitterMemberId: string;
-let reviewerMemberId: string;
 
 async function createTestApp() {
   const localApp = Fastify({ logger: false });
-  const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
+  const container = createRouteTestContainer({
+    prisma: withTenantGuard(mockPrisma.prisma) as never,
+  });
 
   localApp.decorate("container", container);
   await localApp.register(approvalRoutes);
@@ -121,74 +146,44 @@ async function createTestApp() {
   return { app: localApp };
 }
 
+async function seedPost(): Promise<string> {
+  const post = await postMock.create({ data: { projectId: PROJECT_ID, accountId: ACCOUNT_ID } });
+  return post.id as string;
+}
+
+/** Submits a new post in the name of the submitter and answers the request's id. */
+async function submitNewPost(): Promise<string> {
+  const response = await app.inject({
+    method: "POST",
+    url: `/posts/${await seedPost()}/submit-for-review`,
+    headers: asSubmitter,
+    payload: {},
+  });
+  expect(response.statusCode).toBe(201);
+  return response.json().data.requestId;
+}
+
+/** Stores the default review workflow of an Organization, with two levels. */
+async function seedDefaultWorkflow(accountId: string): Promise<string> {
+  const level = { role: null, assigneeId: null, requireAll: false };
+  const workflow = await workflowMock.create({
+    data: {
+      accountId,
+      name: `Default of ${accountId}`,
+      levels: [
+        { ...level, id: randomUUID(), order: 1 },
+        { ...level, id: randomUUID(), order: 2 },
+      ],
+    },
+  });
+  return workflow.id as string;
+}
+
 describe("approvalRoutes Integration Tests", () => {
   beforeAll(async () => {
     const result = await createTestApp();
     app = result.app;
-
-    // Create account
-    const account = await (mockPrisma.prisma.account as { create: Function }).create({
-      data: {
-        email: `approval-account-${timestamp}@example.com`,
-        name: "Approval Test Account",
-        subscription: "PRO",
-        maxProjects: 5,
-      },
-    });
-    testAccountId = account.id;
-
-    // Create project
-    const project = await (mockPrisma.prisma.project as { create: Function }).create({
-      data: {
-        accountId: testAccountId,
-        name: "Approval Test Project",
-      },
-    });
-    testProjectId = project.id;
-
-    // Create post (with defaults that satisfy domain mapper)
-    const post = await (mockPrisma.prisma as Record<string, { create: Function }>).post.create({
-      data: {
-        projectId: testProjectId,
-        status: "DRAFT",
-        contents: [],
-        media: [],
-      },
-    });
-    testPostId = post.id;
-
-    // Create submitter team member
-    const submitter = await (
-      mockPrisma.prisma as Record<string, { create: Function }>
-    ).teamMember.create({
-      data: {
-        accountId: testAccountId,
-        email: `submitter-${timestamp}@example.com`,
-        name: "Submitter Member",
-        role: "MEMBER",
-      },
-    });
-    submitterMemberId = submitter.id;
-
-    // Create reviewer team member
-    const reviewer = await (
-      mockPrisma.prisma as Record<string, { create: Function }>
-    ).teamMember.create({
-      data: {
-        accountId: testAccountId,
-        email: `reviewer-${timestamp}@example.com`,
-        name: "Reviewer Member",
-        role: "OWNER",
-      },
-    });
-    reviewerMemberId = reviewer.id;
-
-    adminToken = generateAdminToken({
-      id: `admin-${timestamp}`,
-      email: adminEmail,
-      name: "Approval Admin",
-      role: "ADMIN",
-    });
+    testPostId = await seedPost();
   });
 
   afterAll(async () => {
@@ -202,9 +197,7 @@ describe("approvalRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/submit-for-review`,
-        payload: {
-          submitterId: submitterMemberId,
-        },
+        payload: {},
       });
       expect(response.statusCode).toBe(401);
     });
@@ -213,30 +206,59 @@ describe("approvalRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "POST",
         url: `/posts/${testPostId}/submit-for-review`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          submitterId: submitterMemberId,
-          comment: "Ready for review",
-        },
+        headers: asSubmitter,
+        payload: { comment: "Ready for review" },
       });
 
-      const body = JSON.parse(response.body);
+      const body = response.json();
       expect(response.statusCode).toBe(201);
       expect(body.ok).toBe(true);
-      expect(body.data?.requestId).toBeTruthy();
+      expect(approvalRequestStore.get(body.data.requestId)).toMatchObject({
+        postId: testPostId,
+        submitterId: SUBMITTER_ID,
+        comment: "Ready for review",
+      });
+    });
+
+    it("records the signed-in Member as the submitter when the body names another", async () => {
+      const response = await app.inject({
+        method: "POST",
+        url: `/posts/${await seedPost()}/submit-for-review`,
+        headers: asSubmitter,
+        payload: { submitterId: REVIEWER_ID },
+      });
+
+      expect(response.statusCode).toBe(201);
+      const stored = approvalRequestStore.get(response.json().data.requestId);
+      expect(stored?.submitterId).toBe(SUBMITTER_ID);
     });
 
     it("rejects invalid postId format", async () => {
       const response = await app.inject({
         method: "POST",
         url: "/posts/not-a-uuid/submit-for-review",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          submitterId: submitterMemberId,
-        },
+        headers: asSubmitter,
+        payload: {},
       });
 
       expect(response.statusCode).toBe(400);
+    });
+
+    it("applies the default workflow of the signed-in Member's Organization when the body names another", async () => {
+      const ownWorkflowId = await seedDefaultWorkflow(ACCOUNT_ID);
+      await seedDefaultWorkflow(OTHER_ACCOUNT_ID);
+
+      const response = await app.inject({
+        method: "POST",
+        url: `/posts/${await seedPost()}/submit-for-review`,
+        headers: asSubmitter,
+        payload: { accountId: OTHER_ACCOUNT_ID },
+      });
+      await workflowMock.delete({ where: { id: ownWorkflowId } });
+
+      expect(response.statusCode).toBe(201);
+      const stored = approvalRequestStore.get(response.json().data.requestId);
+      expect(stored?.workflowId).toBe(ownWorkflowId);
     });
   });
 
@@ -246,56 +268,59 @@ describe("approvalRoutes Integration Tests", () => {
     let approvalRequestId: string;
 
     beforeAll(async () => {
-      // Create a second post and submit it for review so we can approve it
-      const post = await (mockPrisma.prisma as Record<string, { create: Function }>).post.create({
-        data: {
-          projectId: testProjectId,
-          status: "DRAFT",
-          contents: [],
-          media: [],
-        },
-      });
-
-      const submitResponse = await app.inject({
-        method: "POST",
-        url: `/posts/${post.id}/submit-for-review`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          submitterId: submitterMemberId,
-        },
-      });
-
-      const submitBody = JSON.parse(submitResponse.body);
-      expect(submitBody.data?.requestId).toBeTruthy();
-      approvalRequestId = submitBody.data.requestId;
+      approvalRequestId = await submitNewPost();
     });
 
     it("returns 401 without auth token", async () => {
       const response = await app.inject({
         method: "POST",
         url: `/approvals/${approvalRequestId}/approve`,
-        payload: {
-          reviewerId: reviewerMemberId,
-        },
+        payload: {},
       });
       expect(response.statusCode).toBe(401);
+    });
+
+    it("refuses the submitter's own approval when the body names another reviewer", async () => {
+      const response = await app.inject({
+        method: "POST",
+        url: `/approvals/${approvalRequestId}/approve`,
+        headers: asSubmitter,
+        payload: { reviewerId: REVIEWER_ID },
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(reviewsOf(approvalRequestId)).toEqual([]);
+      expect(approvalRequestStore.get(approvalRequestId)?.status).toBe("PENDING");
     });
 
     it("approves post successfully", async () => {
       const response = await app.inject({
         method: "POST",
         url: `/approvals/${approvalRequestId}/approve`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reviewerId: reviewerMemberId,
-          comment: "Looks good",
-        },
+        headers: asReviewer,
+        payload: { comment: "Looks good" },
       });
 
-      const body = JSON.parse(response.body);
+      const body = response.json();
       expect(response.statusCode).toBe(200);
       expect(body.ok).toBe(true);
       expect(body.data?.approved).toBe(true);
+    });
+
+    it("records the signed-in Member as the reviewer when the body names another", async () => {
+      const requestId = await submitNewPost();
+
+      const response = await app.inject({
+        method: "POST",
+        url: `/approvals/${requestId}/approve`,
+        headers: asReviewer,
+        payload: { reviewerId: randomUUID() },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(reviewsOf(requestId)).toMatchObject([
+        { reviewerId: REVIEWER_ID, decision: "APPROVED" },
+      ]);
     });
 
     it("returns 404 for non-existent approval", async () => {
@@ -303,15 +328,12 @@ describe("approvalRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "POST",
         url: `/approvals/${fakeId}/approve`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reviewerId: reviewerMemberId,
-        },
+        headers: asReviewer,
+        payload: {},
       });
 
-      const body = JSON.parse(response.body);
       expect(response.statusCode).toBe(404);
-      expect(body.ok).toBe(false);
+      expect(response.json().ok).toBe(false);
     });
   });
 
@@ -321,56 +343,59 @@ describe("approvalRoutes Integration Tests", () => {
     let rejectableRequestId: string;
 
     beforeAll(async () => {
-      // Create a third post and submit it for review so we can reject it
-      const post = await (mockPrisma.prisma as Record<string, { create: Function }>).post.create({
-        data: {
-          projectId: testProjectId,
-          status: "DRAFT",
-          contents: [],
-          media: [],
-        },
-      });
-
-      const submitResponse = await app.inject({
-        method: "POST",
-        url: `/posts/${post.id}/submit-for-review`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          submitterId: submitterMemberId,
-        },
-      });
-
-      const submitBody = JSON.parse(submitResponse.body);
-      expect(submitBody.data?.requestId).toBeTruthy();
-      rejectableRequestId = submitBody.data.requestId;
+      rejectableRequestId = await submitNewPost();
     });
 
     it("returns 401 without auth token", async () => {
       const response = await app.inject({
         method: "POST",
         url: `/approvals/${rejectableRequestId}/reject`,
-        payload: {
-          reviewerId: reviewerMemberId,
-        },
+        payload: {},
       });
       expect(response.statusCode).toBe(401);
+    });
+
+    it("refuses the submitter's own rejection when the body names another reviewer", async () => {
+      const response = await app.inject({
+        method: "POST",
+        url: `/approvals/${rejectableRequestId}/reject`,
+        headers: asSubmitter,
+        payload: { reviewerId: REVIEWER_ID, comment: "Needs more work" },
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(reviewsOf(rejectableRequestId)).toEqual([]);
+      expect(approvalRequestStore.get(rejectableRequestId)?.status).toBe("PENDING");
     });
 
     it("rejects post successfully", async () => {
       const response = await app.inject({
         method: "POST",
         url: `/approvals/${rejectableRequestId}/reject`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reviewerId: reviewerMemberId,
-          comment: "Needs more work",
-        },
+        headers: asReviewer,
+        payload: { comment: "Needs more work" },
       });
 
-      const body = JSON.parse(response.body);
+      const body = response.json();
       expect(response.statusCode).toBe(200);
       expect(body.ok).toBe(true);
       expect(body.data?.rejected).toBe(true);
+    });
+
+    it("records the signed-in Member as the reviewer when the body names another", async () => {
+      const requestId = await submitNewPost();
+
+      const response = await app.inject({
+        method: "POST",
+        url: `/approvals/${requestId}/reject`,
+        headers: asReviewer,
+        payload: { reviewerId: randomUUID(), comment: "Needs more work" },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(reviewsOf(requestId)).toMatchObject([
+        { reviewerId: REVIEWER_ID, decision: "REJECTED" },
+      ]);
     });
 
     it("returns 404 for non-existent approval", async () => {
@@ -378,15 +403,12 @@ describe("approvalRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "POST",
         url: `/approvals/${fakeId}/reject`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reviewerId: reviewerMemberId,
-        },
+        headers: asReviewer,
+        payload: {},
       });
 
-      const body = JSON.parse(response.body);
       expect(response.statusCode).toBe(404);
-      expect(body.ok).toBe(false);
+      expect(response.json().ok).toBe(false);
     });
   });
 
@@ -405,49 +427,126 @@ describe("approvalRoutes Integration Tests", () => {
       const response = await app.inject({
         method: "GET",
         url: `/posts/${testPostId}/approvals`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: asReviewer,
       });
 
-      const body = JSON.parse(response.body);
+      const body = response.json();
       expect(response.statusCode).toBe(200);
       expect(body.ok).toBe(true);
-      expect(Array.isArray(body.data?.approvals)).toBeTruthy();
-
-      // The first submit-for-review test created an approval for testPostId
-      if (body.data.approvals.length > 0) {
-        const first = body.data.approvals[0];
-        expect(first.id).toBeTruthy();
-        expect(first.postId).toBe(testPostId);
-        expect(first.submitterId).toBeTruthy();
-        expect(first.status).toBeTruthy();
-        expect(first.createdAt).toBeTruthy();
-        expect(Array.isArray(first.reviews)).toBeTruthy();
-      }
+      expect(body.data.approvals).toMatchObject([
+        { postId: testPostId, submitterId: SUBMITTER_ID, status: "PENDING", reviews: [] },
+      ]);
     });
   });
 
   // --- GET /approvals/pending ---
 
   describe("GET /approvals/pending", () => {
-    it("returns 401 without auth token", async () => {
+    /** The ids of the requests a Member's queue holds. */
+    async function pendingOf(headers: { authorization: string }, query = ""): Promise<string[]> {
       const response = await app.inject({
         method: "GET",
-        url: `/approvals/pending?reviewerId=${reviewerMemberId}`,
+        url: `/approvals/pending${query}`,
+        headers,
       });
+      expect(response.statusCode).toBe(200);
+      return response.json().data.approvals.map((approval: { id: string }) => approval.id);
+    }
+
+    it("returns 401 without auth token", async () => {
+      const response = await app.inject({ method: "GET", url: "/approvals/pending" });
       expect(response.statusCode).toBe(401);
     });
 
     it("returns pending approvals for reviewer", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: `/approvals/pending?reviewerId=${reviewerMemberId}`,
-        headers: { authorization: `Bearer ${adminToken}` },
+      const requestId = await submitNewPost();
+
+      expect(await pendingOf(asReviewer)).toContain(requestId);
+      expect(await pendingOf(asSubmitter)).not.toContain(requestId);
+    });
+
+    it("returns the signed-in Member's own queue when the query names another reviewer", async () => {
+      const requestId = await submitNewPost();
+
+      expect(await pendingOf(asSubmitter, `?reviewerId=${REVIEWER_ID}`)).not.toContain(requestId);
+    });
+
+    it("holds no request of another Organization", async () => {
+      await submitNewPost();
+
+      expect(await pendingOf(asStranger)).toEqual([]);
+    });
+
+    it("answers each request with its post, its submitter, its comment and its dates", async () => {
+      await app.inject({
+        method: "POST",
+        url: `/posts/${await seedPost()}/submit-for-review`,
+        headers: asSubmitter,
+        payload: { comment: "Ready" },
       });
 
-      const body = JSON.parse(response.body);
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-      expect(Array.isArray(body.data?.approvals)).toBeTruthy();
+      const response = await app.inject({
+        method: "GET",
+        url: "/approvals/pending",
+        headers: asReviewer,
+      });
+
+      expect(response.json().data.approvals).toContainEqual({
+        id: expect.any(String),
+        postId: expect.any(String),
+        submitterId: SUBMITTER_ID,
+        status: "PENDING",
+        comment: "Ready",
+        reviews: [],
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
+      });
     });
+  });
+
+  describe("a Member of another Organization", () => {
+    const UNKNOWN_ID = randomUUID();
+
+    /** The status and the body of a request by the stranger, with the id it named taken out. */
+    async function answerFor(method: "GET" | "POST", urlOf: (id: string) => string, id: string) {
+      const response = await app.inject({
+        method,
+        url: urlOf(id),
+        headers: asStranger,
+        ...(method === "POST" && { payload: { comment: "From elsewhere" } }),
+      });
+      return { status: response.statusCode, body: response.body.replaceAll(id, "<id>") };
+    }
+
+    it.each([
+      ["submits", "POST", (id: string) => `/posts/${id}/submit-for-review`, 404],
+      ["reads the history of", "GET", (id: string) => `/posts/${id}/approvals`, 200],
+    ] as const)("%s a post as one that does not exist", async (_verb, method, urlOf, status) => {
+      const requestId = await submitNewPost();
+      const postId = approvalRequestStore.get(requestId)?.postId as string;
+
+      const foreign = await answerFor(method, urlOf, postId);
+
+      expect(foreign.status).toBe(status);
+      expect(foreign).toEqual(await answerFor(method, urlOf, UNKNOWN_ID));
+      expect(
+        approvalRequestStore.all().filter((request) => request.postId === postId)
+      ).toHaveLength(1);
+    });
+
+    it.each(["approve", "reject"])(
+      "gets the answer of a request that does not exist to its %s, and records no review",
+      async (action) => {
+        const requestId = await submitNewPost();
+        const urlOf = (id: string) => `/approvals/${id}/${action}`;
+
+        const foreign = await answerFor("POST", urlOf, requestId);
+
+        expect(foreign.status).toBe(404);
+        expect(foreign).toEqual(await answerFor("POST", urlOf, UNKNOWN_ID));
+        expect(reviewsOf(requestId)).toEqual([]);
+        expect(approvalRequestStore.get(requestId)?.status).toBe("PENDING");
+      }
+    );
   });
 });

@@ -22,6 +22,7 @@ vi.mock("@infra/prisma", async (importOriginal) => {
 
   const p: Record<string, unknown> = {
     template: buildModelMock(tStore),
+    customerUser: { findFirst: async () => ({ firstName: "Ana", lastName: "Paz" }) },
     templateVersion: buildModelMock(tvStore),
     project: buildModelMock(pStore),
     aBTest: buildModelMock(abStore),
@@ -338,7 +339,7 @@ describe("TemplateService - Create Template", () => {
       platforms: ["TWITTER"],
     };
 
-    const result = await service.createTemplate("project-123", templateData);
+    const result = await service.createTemplate("project-123", templateData, "user-1");
 
     expect(result.ok).toBe(true);
     expect(result.value).toBeTruthy();
@@ -359,17 +360,25 @@ describe("TemplateService - Create Template", () => {
       platforms: ["TWITTER"],
     };
 
-    const result = await service.createTemplate("nonexistent-project", templateData);
+    const result = await service.createTemplate("nonexistent-project", templateData, "user-1");
 
     expect(result.ok).toBe(false);
   });
 
   it("should create initial version", async () => {
     const projectFindFirst = mockPrismaMethod(prisma.project, "findFirst");
+    const templateFindFirst = mockPrismaMethod(prisma.template, "findFirst");
     const templateCreate = mockPrismaMethod(prisma.template, "create");
     const versionUpdateMany = mockPrismaMethod(prisma.templateVersion, "updateMany");
     const versionCreate = mockPrismaMethod(prisma.templateVersion, "create");
-    mocks.push(projectFindFirst, templateCreate, versionUpdateMany, versionCreate);
+    mocks.push(
+      projectFindFirst,
+      templateFindFirst,
+      templateCreate,
+      versionUpdateMany,
+      versionCreate
+    );
+    templateFindFirst.mockImplementationOnce(() => Promise.resolve({ id: "new-template" }));
 
     projectFindFirst.mockImplementationOnce(() =>
       Promise.resolve({ id: "project-123", accountId: "account-456" })
@@ -413,13 +422,17 @@ describe("TemplateService - Create Template", () => {
       });
     });
 
-    await service.createTemplate("project-123", {
-      name: "Test",
-      category: "social",
-      content: "Content",
-      variables: [],
-      platforms: ["TWITTER"],
-    });
+    await service.createTemplate(
+      "project-123",
+      {
+        name: "Test",
+        category: "social",
+        content: "Content",
+        variables: [],
+        platforms: ["TWITTER"],
+      },
+      "user-1"
+    );
 
     expect(versionCreated).toBe(true);
   });

@@ -14,6 +14,7 @@ export const ComplianceAuditLogsQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
   action: z.string().optional(),
   resource: z.string().optional(),
+  // eslint-disable-next-line no-restricted-syntax -- a filter of an administrator's read, not who acts
   userId: IdSchema.optional(),
   success: BooleanQuerySchema.optional(),
   startDate: z.string().datetime().optional(),

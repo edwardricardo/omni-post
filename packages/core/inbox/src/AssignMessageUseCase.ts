@@ -6,9 +6,10 @@
  * @layer application
  */
 
-import { type Result, ok, err } from "@shared/types";
+import { COMMON_ERRORS, type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import { type SocialMessageRepository } from "@core/domain/repositories/SocialMessageRepository.js";
+import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import { type EventDispatcher } from "@core/domain/events/DomainEvent.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import { SocialMessageId } from "@core/domain/value-objects/SocialMessageId.js";
@@ -32,12 +33,14 @@ export interface AssignMessageInput {
 /**
  * @class AssignMessageUseCase
  * @description Assigns a social inbox message to a team member by delegating
- *   to the aggregate's assign() method.
+ *   to the aggregate's assign() method. The assignee must be an active Member of the message's
+ *   Organization; anyone else answers as a Member that does not exist.
  */
 export class AssignMessageUseCase implements UseCase<AssignMessageInput, void, UseCaseError> {
   constructor(
     private readonly socialMessageRepository: SocialMessageRepository,
     private readonly eventDispatcher: EventDispatcher,
+    private readonly memberRepository: CustomerUserRepository,
     private readonly unitOfWork?: UnitOfWork
   ) {}
 
@@ -76,6 +79,14 @@ export class AssignMessageUseCase implements UseCase<AssignMessageInput, void, U
     const aggregate = findResult.value;
 
     // 3. Assign to team member
+    const assignee = await this.memberRepository.findById(input.assigneeId);
+    if (
+      !assignee.ok ||
+      !assignee.value.isActive ||
+      assignee.value.accountId !== aggregate.accountId.value
+    ) {
+      return err(UseCaseError.of(COMMON_ERRORS.NOT_FOUND));
+    }
     const assignResult = aggregate.assign(input.assigneeId);
     if (!assignResult.ok) {
       return err(
@@ -111,11 +122,7 @@ export class AssignMessageUseCase implements UseCase<AssignMessageInput, void, U
 
     try {
       if (this.unitOfWork) {
-        let result: Result<void, UseCaseError> = ok(undefined);
-        await this.unitOfWork.executeInTransaction(async () => {
-          result = await doWork();
-        });
-        return result;
+        return await this.unitOfWork.executeResultInTransaction(doWork);
       }
       return await doWork();
     } catch (error: unknown) {

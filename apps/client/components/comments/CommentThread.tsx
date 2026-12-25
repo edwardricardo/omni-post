@@ -1,8 +1,7 @@
 /**
  * @file CommentThread.tsx
  * @description Threaded comment list for the post review panel.
- *              Supports 1-level nesting (replies). Shows author initials avatar,
- *              name, body, and timestamp.
+ *              Supports 1-level nesting (replies). Shows each comment's body and timestamp.
  * @layer infrastructure
  */
 
@@ -26,24 +25,13 @@ interface CommentRowProps {
 
 function CommentRow({ comment, onReply, isReply = false }: CommentRowProps) {
   const t = useTranslations("comments");
-  const initials = comment.authorName
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-
+  const replies = comment.replies ?? [];
   const timeAgo = formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true });
 
   return (
     <div className={["flex gap-3", isReply && "ml-8"].join(" ")}>
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-700">
-        {initials}
-      </div>
       <div className="flex-1">
-        <div className="flex items-baseline gap-2">
-          <span className="text-xs font-semibold text-gray-900">{comment.authorName}</span>
-          <span className="text-[10px] text-gray-400">{timeAgo}</span>
-        </div>
+        <span className="text-[10px] text-gray-400">{timeAgo}</span>
         <p className="mt-0.5 text-sm text-gray-700 leading-relaxed">{comment.body}</p>
         {!isReply && onReply && (
           <button
@@ -54,9 +42,9 @@ function CommentRow({ comment, onReply, isReply = false }: CommentRowProps) {
           </button>
         )}
         {/* Replies (1 level) */}
-        {!isReply && comment.replies.length > 0 && (
+        {!isReply && replies.length > 0 && (
           <div className="mt-2 space-y-3">
-            {comment.replies.map((reply) => (
+            {replies.map((reply) => (
               <CommentRow key={reply.id} comment={reply} isReply />
             ))}
           </div>
@@ -72,7 +60,6 @@ function CommentRow({ comment, onReply, isReply = false }: CommentRowProps) {
 
 interface CommentThreadProps {
   postId: string;
-  authorId: string;
 }
 
 /**
@@ -80,9 +67,8 @@ interface CommentThreadProps {
  * @description Threaded comment list for post review. Supports one level of nesting
  *              (replies), inline comment composition, and reply-to targeting.
  * @param props.postId - ID of the post whose comments to display
- * @param props.authorId - ID of the current user authoring new comments
  */
-export function CommentThread({ postId, authorId }: CommentThreadProps) {
+export function CommentThread({ postId }: CommentThreadProps) {
   const t = useTranslations("comments");
   const { data: comments = [], isLoading } = useComments(postId);
   const addCommentMutation = useAddComment(postId);
@@ -92,7 +78,7 @@ export function CommentThread({ postId, authorId }: CommentThreadProps) {
   const handleSubmit = () => {
     if (!newBody.trim()) return;
     addCommentMutation.mutate(
-      { authorId, body: newBody.trim(), ...(replyTo ? { parentId: replyTo } : {}) },
+      { body: newBody.trim(), ...(replyTo ? { parentId: replyTo } : {}) },
       {
         onSuccess: () => {
           setNewBody("");

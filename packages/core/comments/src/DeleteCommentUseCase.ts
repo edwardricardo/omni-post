@@ -15,6 +15,8 @@ import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
  */
 export interface DeleteCommentCommand {
   commentId: string;
+  /** The deleter's Organization; a comment of another one does not exist for it. */
+  accountId: string;
   deleterId: string;
   isAdmin: boolean;
 }
@@ -33,12 +35,12 @@ export class DeleteCommentUseCase implements UseCase<DeleteCommentCommand, void,
   /**
    * @method execute
    * @description Soft-deletes an existing comment.
-   * @param command - The delete parameters (commentId, deleterId, isAdmin)
+   * @param command - The delete parameters (commentId, accountId, deleterId, isAdmin)
    * @returns Result<void> on success, UseCaseError on failure
    */
   async execute(command: DeleteCommentCommand): Promise<Result<void, UseCaseError>> {
     // Load comment by ID
-    const findResult = await this.commentRepo.findById(command.commentId);
+    const findResult = await this.commentRepo.findById(command.commentId, command.accountId);
 
     if (!findResult.ok) {
       return err(

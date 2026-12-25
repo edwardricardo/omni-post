@@ -39,20 +39,26 @@ interface PrismaPostCommentRow {
  * @class PrismaPostCommentRepository
  * @description Adapter for PostCommentRepository using Prisma.
  *   Converts between Prisma database records and PostCommentAggregate domain objects.
+ *   The table has no account column and the tenant guard does not cover it, so every read of the
+ *   port holds the Organization through the post's.
  */
 export class PrismaPostCommentRepository implements PostCommentRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
    * @method findById
-   * @description Finds a comment by its unique identifier.
+   * @description Finds a comment of an Organization by its unique identifier.
    * @param id - The comment ID string
+   * @param accountId - The Organization the comment's post must belong to
    * @returns Result containing aggregate on success, EntityNotFoundError if missing
    */
-  async findById(id: string): Promise<Result<PostCommentAggregate, EntityNotFoundError>> {
+  async findById(
+    id: string,
+    accountId: string
+  ): Promise<Result<PostCommentAggregate, EntityNotFoundError>> {
     try {
       const row = await this.prisma.postComment.findUnique({
-        where: { id },
+        where: { id, post: { accountId } },
       });
 
       if (!row) {
@@ -72,22 +78,26 @@ export class PrismaPostCommentRepository implements PostCommentRepository {
 
   /**
    * @method findByPost
-   * @description Retrieves comments for a post with cursor-based pagination.
+   * @description Retrieves comments for a post of an Organization with cursor-based pagination.
    *   When parentOnly is true, only top-level comments (no parentId) are returned.
-   *   Excludes soft-deleted comments.
+   *   Excludes soft-deleted comments. A cursor that names no comment of the Organization starts
+   *   from the first page.
    * @param postId - The post ID to find comments for
+   * @param accountId - The Organization the post must belong to
    * @param options - Pagination and filter options
    * @returns Paginated result with comments and optional next cursor
    */
   async findByPost(
     postId: string,
+    accountId: string,
     options: PostCommentFindOptions
   ): Promise<PostCommentPaginatedResult> {
     const limit = Math.min(options.limit, 100);
 
-    // Build where clause: filter by post, exclude soft-deleted
+    // Build where clause: filter by post and its Organization, exclude soft-deleted
     const where: Record<string, unknown> = {
       postId,
+      post: { accountId },
       deletedAt: null,
     };
 
@@ -98,7 +108,7 @@ export class PrismaPostCommentRepository implements PostCommentRepository {
     // Apply cursor-based pagination using createdAt + id
     if (options.cursor) {
       const cursorRow = await this.prisma.postComment.findUnique({
-        where: { id: options.cursor },
+        where: { id: options.cursor, post: { accountId } },
         select: { createdAt: true, id: true },
       });
 
@@ -131,15 +141,17 @@ export class PrismaPostCommentRepository implements PostCommentRepository {
 
   /**
    * @method findReplies
-   * @description Retrieves all direct replies to a given comment.
+   * @description Retrieves all direct replies to a given comment, written in an Organization.
    *   Excludes soft-deleted replies. Ordered by creation time ascending.
    * @param parentId - The parent comment ID
+   * @param accountId - The Organization the replies' posts must belong to
    * @returns Array of reply comment aggregates
    */
-  async findReplies(parentId: string): Promise<PostCommentAggregate[]> {
+  async findReplies(parentId: string, accountId: string): Promise<PostCommentAggregate[]> {
     const rows = await this.prisma.postComment.findMany({
       where: {
         parentId,
+        post: { accountId },
         deletedAt: null,
       },
       orderBy: { createdAt: "asc" },
@@ -182,47 +194,17 @@ export class PrismaPostCommentRepository implements PostCommentRepository {
   }
 
   /**
-   * @method softDelete
-   * @description Marks a comment as soft-deleted by setting deletedAt.
-   * @param id - The comment ID string
-   * @returns Result<void> on success, EntityNotFoundError if not found
-   */
-  async softDelete(id: string): Promise<Result<void, EntityNotFoundError>> {
-    try {
-      const existing = await this.prisma.postComment.findUnique({
-        where: { id },
-      });
-
-      if (!existing) {
-        return err(new EntityNotFoundError("PostComment", id));
-      }
-
-      await this.prisma.postComment.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-      });
-
-      return ok(undefined);
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "PostComment",
-          `softDelete failed: ${error instanceof Error ? error.message : String(error)}`
-        )
-      );
-    }
-  }
-
-  /**
    * @method countByPost
-   * @description Counts non-deleted comments for a given post.
+   * @description Counts non-deleted comments for a given post of an Organization.
    * @param postId - The post ID
+   * @param accountId - The Organization the post must belong to
    * @returns The count of active (non-deleted) comments
    */
-  async countByPost(postId: string): Promise<number> {
+  async countByPost(postId: string, accountId: string): Promise<number> {
     return this.prisma.postComment.count({
       where: {
         postId,
+        post: { accountId },
         deletedAt: null,
       },
     });

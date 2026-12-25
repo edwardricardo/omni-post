@@ -24,6 +24,12 @@ function buildInboxQueryString(filters: InboxFilters, cursor: string | null, lim
 
 const EMPTY_PAGE: InboxMessagesPage = { items: [], nextCursor: null, hasMore: false };
 
+/**
+ * @description Reads one page of the inbox.
+ * @param filters - The filters of the inbox
+ * @param cursor - Where the page starts, null for the first
+ * @returns The page, empty when the answer carries none; raises when the backend refuses
+ */
 export async function fetchInboxMessages(
   filters: InboxFilters,
   cursor: string | null
@@ -37,6 +43,12 @@ export async function fetchInboxMessages(
   return envelope.ok && envelope.data ? envelope.data : EMPTY_PAGE;
 }
 
+/**
+ * @description Reads one page of the mentions.
+ * @param cursor - Where the page starts, null for the first
+ * @param projectId - Only the mentions of this project
+ * @returns The page, empty when the answer carries none; raises when the backend refuses
+ */
 export async function fetchMentions(
   cursor: string | null,
   projectId?: string
@@ -54,6 +66,11 @@ export async function fetchMentions(
   return envelope.ok && envelope.data ? envelope.data : EMPTY_PAGE;
 }
 
+/**
+ * @description Reads one conversation.
+ * @param id - The conversation
+ * @returns The conversation; raises when there is none or the backend refuses
+ */
 export async function fetchConversation(id: string): Promise<InboxConversation> {
   const res = await fetch(`/api/backend/inbox/conversations/${id}`, {
     credentials: "include",
@@ -65,6 +82,12 @@ export async function fetchConversation(id: string): Promise<InboxConversation> 
   return envelope.data;
 }
 
+/**
+ * @description Reads one page of a conversation's messages.
+ * @param conversationId - The conversation
+ * @param cursor - Where the page starts, null for the first
+ * @returns The page, empty when the answer carries none; raises when the backend refuses
+ */
 export async function fetchConversationMessages(
   conversationId: string,
   cursor: string | null
@@ -81,6 +104,12 @@ export async function fetchConversationMessages(
   return envelope.ok && envelope.data ? envelope.data : EMPTY_PAGE;
 }
 
+/**
+ * @description Replies to a message as the signed-in Member.
+ * @param messageId - The message
+ * @param body - The reply's text
+ * @returns The reply; raises when the backend refuses it
+ */
 export async function sendReply(messageId: string, body: string): Promise<InboxMessage> {
   const res = await fetch(`/api/backend/inbox/messages/${messageId}/reply`, {
     method: "POST",
@@ -94,19 +123,22 @@ export async function sendReply(messageId: string, body: string): Promise<InboxM
   return envelope.data;
 }
 
-export async function resolveConversation(
-  conversationId: string,
-  resolvedById: string
-): Promise<void> {
+/**
+ * @description Marks a conversation resolved by the signed-in Member; raises when refused.
+ * @param conversationId - The conversation
+ */
+export async function resolveConversation(conversationId: string): Promise<void> {
   const res = await fetch(`/api/backend/inbox/conversations/${conversationId}/resolve`, {
     method: "PATCH",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ resolvedById }),
   });
   if (!res.ok) throw new Error("Failed to resolve conversation");
 }
 
+/**
+ * @description Reopens a resolved conversation; raises when refused.
+ * @param conversationId - The conversation
+ */
 export async function reopenConversation(conversationId: string): Promise<void> {
   const res = await fetch(`/api/backend/inbox/conversations/${conversationId}/reopen`, {
     method: "PATCH",
@@ -115,6 +147,11 @@ export async function reopenConversation(conversationId: string): Promise<void> 
   if (!res.ok) throw new Error("Failed to reopen conversation");
 }
 
+/**
+ * @description Assigns a message to a Member; raises when refused.
+ * @param messageId - The message
+ * @param assigneeId - The Member it is assigned to
+ */
 export async function assignMessage(messageId: string, assigneeId: string): Promise<void> {
   const res = await fetch(`/api/backend/inbox/messages/${messageId}/assign`, {
     method: "PATCH",
@@ -125,6 +162,10 @@ export async function assignMessage(messageId: string, assigneeId: string): Prom
   if (!res.ok) throw new Error("Failed to assign message");
 }
 
+/**
+ * @description Marks a message read; raises when refused.
+ * @param messageId - The message
+ */
 export async function markMessageRead(messageId: string): Promise<void> {
   const res = await fetch(`/api/backend/inbox/messages/${messageId}/read`, {
     method: "PATCH",

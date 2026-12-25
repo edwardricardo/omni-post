@@ -22,6 +22,7 @@ import { TOKENS } from "../infrastructure/container/types.js";
 // Zod schemas for validation
 const AuditLogsQuerySchema = z.object({
   query: z.object({
+    // eslint-disable-next-line no-restricted-syntax -- a filter of an administrator's read, not who acts
     userId: IdSchema.optional(),
     action: z.string().optional(),
     resource: z.string().optional(),
@@ -36,6 +37,7 @@ const AuditLogsQuerySchema = z.object({
 
 const AuditStatsQuerySchema = z.object({
   query: z.object({
+    // eslint-disable-next-line no-restricted-syntax -- a filter of an administrator's read, not who acts
     userId: IdSchema.optional(),
     action: z.string().optional(),
     resource: z.string().optional(),
@@ -51,6 +53,7 @@ const ExportAuditLogsSchema = z.object({
     format: z.enum(["json", "csv"]).default("json"),
     startDate: z.string().datetime().optional(),
     endDate: z.string().datetime().optional(),
+    // eslint-disable-next-line no-restricted-syntax -- a filter of an administrator's read, not who acts
     userId: IdSchema.optional(),
     resource: z.string().optional(),
   }),

@@ -13,15 +13,14 @@ import { Button, Input, Label } from "@packages/ui";
 import { useCreateTask } from "@/hooks/api/useTasks";
 
 interface CreateTaskModalProps {
-  accountId: string;
-  userId: string;
   open: boolean;
   onClose: () => void;
 }
 
 const PRIORITY_OPTIONS = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
 
-export function CreateTaskModal({ accountId, userId, open, onClose }: CreateTaskModalProps) {
+/** The form of a new task; it closes once the task is created. */
+export function CreateTaskModal({ open, onClose }: CreateTaskModalProps) {
   const t = useTranslations("tasks.components");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -46,12 +45,10 @@ export function CreateTaskModal({ accountId, userId, open, onClose }: CreateTask
       if (!canSubmit) return;
 
       await createMutation.mutateAsync({
-        accountId,
         title: title.trim(),
         ...(description.trim() ? { description: description.trim() } : {}),
         priority,
         ...(dueDate ? { dueDate } : {}),
-        createdById: userId,
       });
 
       setTitle("");
@@ -60,7 +57,7 @@ export function CreateTaskModal({ accountId, userId, open, onClose }: CreateTask
       setDueDate("");
       onClose();
     },
-    [accountId, userId, title, description, priority, dueDate, canSubmit, createMutation, onClose]
+    [title, description, priority, dueDate, canSubmit, createMutation, onClose]
   );
 
   if (!open) return null;

@@ -1,7 +1,8 @@
 /**
  * @file ReviewPanel.tsx
  * @description Slide-in sheet panel for reviewing a pending approval.
- *              Shows full post content, approve/reject actions, and an embedded comment thread.
+ *              Shows the submitter's comment, approve/reject actions, and an embedded comment
+ *              thread.
  * @layer infrastructure
  */
 
@@ -14,42 +15,20 @@ import { useApprovePost, useRejectPost } from "@/hooks/api/useApprovals";
 import type { ApprovalRequest } from "@/hooks/api/useApprovals";
 import { CommentThread } from "@/components/comments/CommentThread";
 
-// ---------------------------------------------------------------------------
-// Provider badge (same colours as other components)
-// ---------------------------------------------------------------------------
-
-const PROVIDER_COLOURS: Record<string, string> = {
-  x: "bg-black text-white",
-  instagram: "bg-gradient-to-br from-purple-500 to-pink-500 text-white",
-  facebook: "bg-blue-600 text-white",
-  youtube: "bg-red-600 text-white",
-  tiktok: "bg-black text-white",
-  snapchat: "bg-yellow-400 text-black",
-  telegram: "bg-sky-500 text-white",
-  pinterest: "bg-red-500 text-white",
-  linkedin: "bg-blue-700 text-white",
-};
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 interface ReviewPanelProps {
   approval: ApprovalRequest | null;
-  reviewerId: string;
   onClose: () => void;
 }
 
 /**
  * @component ReviewPanel
- * @description Slide-in sheet panel for reviewing a pending approval. Displays full
- *              post content, platform badges, approve/reject actions with a rejection
- *              reason dialog, and an embedded comment thread.
+ * @description Slide-in sheet panel for reviewing a pending approval. Displays the
+ *              submitter's comment, approve/reject actions with a rejection reason dialog,
+ *              and an embedded comment thread.
  * @param props.approval - The approval request to review, or null to hide the panel
- * @param props.reviewerId - ID of the reviewer performing the action
  * @param props.onClose - Callback to dismiss the panel
  */
-export function ReviewPanel({ approval, reviewerId, onClose }: ReviewPanelProps) {
+export function ReviewPanel({ approval, onClose }: ReviewPanelProps) {
   const t = useTranslations("approvals.components");
   const [showRejectDialog, setShowRejectDialog] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -67,7 +46,7 @@ export function ReviewPanel({ approval, reviewerId, onClose }: ReviewPanelProps)
 
   const handleApprove = () => {
     approveMutation.mutate(
-      { approvalId: approval.id, reviewerId },
+      { approvalId: approval.id },
       {
         onSuccess: () => {
           showToast(t("toastApproved"));
@@ -81,7 +60,7 @@ export function ReviewPanel({ approval, reviewerId, onClose }: ReviewPanelProps)
   const handleReject = () => {
     if (rejectReason.trim().length < 10) return;
     rejectMutation.mutate(
-      { approvalId: approval.id, reviewerId, comment: rejectReason.trim() },
+      { approvalId: approval.id, comment: rejectReason.trim() },
       {
         onSuccess: () => {
           showToast(t("toastRejected", { reason: rejectReason.trim().slice(0, 60) }));
@@ -119,14 +98,9 @@ export function ReviewPanel({ approval, reviewerId, onClose }: ReviewPanelProps)
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 shrink-0">
-          <div>
-            <h2 id="review-panel-title" className="text-base font-semibold text-gray-900">
-              {t("reviewPostTitle")}
-            </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
-              {t("submittedBy", { name: approval.submitterName })}
-            </p>
-          </div>
+          <h2 id="review-panel-title" className="text-base font-semibold text-gray-900">
+            {t("reviewPostTitle")}
+          </h2>
           <button
             onClick={onClose}
             aria-label={t("closePanelAria")}
@@ -138,30 +112,12 @@ export function ReviewPanel({ approval, reviewerId, onClose }: ReviewPanelProps)
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          {/* Platform badges */}
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {approval.platforms.map((p) => {
-              const colour = PROVIDER_COLOURS[p.toLowerCase()] ?? "bg-gray-500 text-white";
-              return (
-                <span
-                  key={p}
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${colour}`}
-                >
-                  {p}
-                </span>
-              );
-            })}
-          </div>
-
-          {/* Post content */}
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 mb-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-              {t("postContentLabel")}
+          {/* The submitter's comment */}
+          {approval.comment && (
+            <p className="rounded-lg border border-gray-200 bg-gray-50 p-4 mb-6 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+              {approval.comment}
             </p>
-            <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
-              {approval.postContent || t("noContent")}
-            </p>
-          </div>
+          )}
 
           {/* Approve / Reject */}
           <div className="flex gap-3 mb-2">
@@ -182,7 +138,7 @@ export function ReviewPanel({ approval, reviewerId, onClose }: ReviewPanelProps)
           </div>
 
           {/* Comment thread */}
-          <CommentThread postId={approval.postId} authorId={reviewerId} />
+          <CommentThread postId={approval.postId} />
         </div>
       </div>
 

@@ -101,6 +101,7 @@ export class ComplianceService {
   /**
    * @method getGdprSettings
    * @description Retrieves the singleton GDPR settings record, creating defaults if none exist.
+   * @returns The settings; the promise rejects when the defaults cannot be created
    */
   async getGdprSettings(): Promise<GdprSettings> {
     const existing = await this.gdprRepo.findSingleton();
@@ -115,6 +116,9 @@ export class ComplianceService {
   /**
    * @method updateGdprSettings
    * @description Validates and persists changes to GDPR settings with audit logging.
+   * @param data - The settings to change
+   * @param updatedBy - The administrator the audit record names
+   * @returns The stored settings, `VALIDATION_ERROR` for a value out of its range, or `DATABASE_ERROR`
    */
   async updateGdprSettings(
     data: Record<string, unknown>,
@@ -162,6 +166,7 @@ export class ComplianceService {
   /**
    * @method getSecuritySettings
    * @description Retrieves the singleton security settings record, creating defaults if none exist.
+   * @returns The settings; the promise rejects when the defaults cannot be created
    */
   async getSecuritySettings(): Promise<SecuritySettings> {
     const existing = await this.securityRepo.findSingleton();
@@ -176,6 +181,9 @@ export class ComplianceService {
   /**
    * @method updateSecuritySettings
    * @description Validates and persists changes to security settings with audit logging.
+   * @param data - The settings to change
+   * @param updatedBy - The administrator the audit record names
+   * @returns The stored settings, `VALIDATION_ERROR` for a value out of its range, or `DATABASE_ERROR`
    */
   async updateSecuritySettings(
     data: Record<string, unknown>,
@@ -228,6 +236,7 @@ export class ComplianceService {
   /**
    * @method getComplianceScore
    * @description Evaluates 11 weighted compliance checks across GDPR, security, and audit settings and returns an aggregate score.
+   * @returns The score with the result of each check
    */
   async getComplianceScore(): Promise<ComplianceScoreResult> {
     const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -322,6 +331,8 @@ export class ComplianceService {
   /**
    * @method getDsarRequests
    * @description Retrieves a paginated list of DSAR requests with optional status and type filters.
+   * @param filters - The page and the optional status and type
+   * @returns The page of requests and how many match in all
    */
   async getDsarRequests(filters: DsarFilters): Promise<{
     requests: DsarRequestRowWithAccount[];
@@ -345,6 +356,8 @@ export class ComplianceService {
   /**
    * @method getDsarById
    * @description Retrieves a single DSAR request by its unique identifier.
+   * @param id - The request's id
+   * @returns The request, or null when none has the id or the store fails
    */
   async getDsarById(id: string): Promise<DsarRequestRowWithAccount | null> {
     const result = await this.dsarRepo.findByIdWithAccount(id);
@@ -354,6 +367,9 @@ export class ComplianceService {
   /**
    * @method acknowledgeDsar
    * @description Transitions a DSAR request to IN_PROGRESS status and records the acknowledgment timestamp.
+   * @param id - The request's id
+   * @param adminId - The administrator the audit record names
+   * @returns The updated request, `NOT_FOUND`, or `DATABASE_ERROR` when the store fails
    */
   async acknowledgeDsar(
     id: string,
@@ -389,6 +405,10 @@ export class ComplianceService {
   /**
    * @method completeDsar
    * @description Marks a DSAR request as COMPLETED, optionally attaching an export URL with a 7-day expiry.
+   * @param id - The request's id
+   * @param adminId - The administrator the audit record names
+   * @param exportUrl - Where the exported data is downloaded from, for an export
+   * @returns The updated request, `NOT_FOUND`, or `DATABASE_ERROR` when the store fails
    */
   async completeDsar(
     id: string,
@@ -430,6 +450,10 @@ export class ComplianceService {
   /**
    * @method rejectDsar
    * @description Rejects a DSAR request with a stated reason and records the rejection in the audit log.
+   * @param id - The request's id
+   * @param adminId - The administrator the audit record names
+   * @param reason - Why the request is rejected, stored with it
+   * @returns The updated request, `NOT_FOUND`, or `DATABASE_ERROR` when the store fails
    */
   async rejectDsar(
     id: string,
@@ -469,12 +493,13 @@ export class ComplianceService {
   /**
    * @method submitDsarRequest
    * @description Creates a new DSAR request with jurisdiction-based deadline, rate limiting (max 3 pending per email), and audit trail.
+   * @param data - What the person asks for and how to answer them
+   * @returns The id and deadline of the request, `RATE_LIMITED`, or `DATABASE_ERROR` when the store fails
    */
   async submitDsarRequest(data: {
     requestorEmail: string;
     requestorName?: string;
     type: string;
-    accountId?: string;
     jurisdiction?: string;
     ipAddress?: string;
   }): Promise<Result<{ id: string; deadlineAt: Date; message: string }, ComplianceError>> {
@@ -496,7 +521,6 @@ export class ComplianceService {
         jurisdiction,
         deadlineAt,
         verificationToken: crypto.randomUUID(),
-        ...(data.accountId !== undefined && { accountId: data.accountId }),
         ...(data.ipAddress !== undefined && { ipAddress: data.ipAddress }),
       });
       if (!created.ok) return err("DATABASE_ERROR");
@@ -532,6 +556,8 @@ export class ComplianceService {
   /**
    * @method getBreachReports
    * @description Retrieves a paginated list of data breach reports with optional resolved-status filter.
+   * @param filters - The page and the optional resolved flag
+   * @returns The page of reports and how many match in all
    */
   async getBreachReports(filters: BreachFilters): Promise<{
     reports: DataBreachReport[];
@@ -554,6 +580,9 @@ export class ComplianceService {
   /**
    * @method createBreachReport
    * @description Records a new data breach report with severity, affected data types, and audit logging.
+   * @param data - What happened, when it was found and whom it affects
+   * @param reportedBy - The administrator the audit record names
+   * @returns The stored report, or `DATABASE_ERROR` when the store fails
    */
   async createBreachReport(
     data: {
@@ -600,6 +629,9 @@ export class ComplianceService {
   /**
    * @method sendBreachNotifications
    * @description Sends email notifications about a breach to all active accounts and records the notification event.
+   * @param breachId - The breach report's id
+   * @param adminId - The administrator the audit record names
+   * @returns How many e-mails were sent and how many failed, `NOT_FOUND`, or `DATABASE_ERROR`
    */
   async sendBreachNotifications(
     breachId: string,

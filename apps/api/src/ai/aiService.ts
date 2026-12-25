@@ -33,8 +33,8 @@ type GenerateOptions = AIGenerateOptions;
  * @class AIService
  * @description Orchestrates content generation via external AI providers.
  *   Uses AiRequestService for BYOK/pool routing and rate limiting.
- *   Falls back to an env-based orchestrator for requests without an account and for
- *   structured generation, embeddings and images, which have no BYOK routing.
+ *   Structured generation, embeddings and images have no BYOK routing: they use an orchestrator
+ *   built from the environment.
  */
 export class AIService extends BaseService {
   private adminOrchestrator: AIOrchestrator | null = null;
@@ -68,49 +68,40 @@ export class AIService extends BaseService {
 
   /**
    * @method generateContent
-   * @description Generates content via BYOK or pool provider.
+   * @description Generates content with the Organization's own provider key, or with the platform's
+   *   pool (`AI_POOL`) when it has none.
    * @param messages - Conversation messages
    * @param options - Generation options
-   * @param accountId - Account for BYOK/rate-limit resolution
+   * @param accountId - The Organization whose key, limit and usage record the call takes
    * @returns The generated content with its provider metadata; throws an external-service
    *   `AppError` when generation fails
    */
-  async generateContent(messages: Message[], options?: GenerateOptions, accountId?: string) {
+  async generateContent(
+    messages: Message[],
+    options: GenerateOptions | undefined,
+    accountId: string
+  ) {
     return this.execute(
       { operation: "generateContent", metadata: { messageCount: messages.length } },
       async () => {
-        if (accountId) {
-          const task: AITask = {
-            type: "generate",
-            data: { messages, ...(options !== undefined && { options }) },
-          };
-          const result = await this.aiRequestService.executeRequest({ accountId, task });
-          if (!result.ok) {
-            throw AppError.externalService("AI", `Content generation failed: ${result.error}`);
-          }
-          return {
-            success: true,
-            content: result.value.response,
-            metadata: {
-              provider: result.value.provider,
-              model: result.value.model,
-              tokensUsed: result.value.tokensUsed,
-              isByok: result.value.isByok,
-            },
-          };
-        }
-
-        // Fallback for requests without accountId.
-        const orchestrator = this.getAdminOrchestrator();
-        const result = await orchestrator.generateContent(messages, options);
+        const task: AITask = {
+          type: "generate",
+          data: { messages, ...(options !== undefined && { options }) },
+        };
+        const result = await this.aiRequestService.executeRequest({ accountId, task });
         if (!result.ok) {
-          const errorMsg =
-            typeof result.error === "string"
-              ? result.error
-              : result.error?.message || "Content generation failed";
-          throw AppError.externalService("AI", errorMsg);
+          throw AppError.externalService("AI", `Content generation failed: ${result.error}`);
         }
-        return { success: true, content: result.value, metadata: result.metadata };
+        return {
+          success: true,
+          content: result.value.response,
+          metadata: {
+            provider: result.value.provider,
+            model: result.value.model,
+            tokensUsed: result.value.tokensUsed,
+            isByok: result.value.isByok,
+          },
+        };
       }
     );
   }

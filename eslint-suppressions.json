@@ -270,7 +270,7 @@
   },
   "apps/api/src/ai/aiService.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/api/src/ai/consumers/repurposeDetectHandler.ts": {
@@ -295,7 +295,7 @@
   },
   "apps/api/src/ai/promptTemplateRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 8
     }
   },
   "apps/api/src/ai/providers/AIProviderError.ts": {
@@ -330,12 +330,12 @@
   },
   "apps/api/src/approvals/approvalRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 9
     }
   },
   "apps/api/src/approvals/approvalWorkflowRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 11
+      "count": 9
     }
   },
   "apps/api/src/assets/assetRoutes.ts": {
@@ -477,7 +477,7 @@
   },
   "apps/api/src/brand-voice/brandVoiceRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 4
     }
   },
   "apps/api/src/bulk-scheduling/BulkScheduleDispatchEventHandler.ts": {
@@ -573,7 +573,7 @@
   },
   "apps/api/src/inbox/inboxRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 40
+      "count": 39
     }
   },
   "apps/api/src/inbox/inboxSyncConsumer.ts": {
@@ -888,7 +888,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaPostCommentRepository.ts": {
     "errors/no-inline-error": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaPostQueryRepository.ts": {
@@ -1175,12 +1175,12 @@
   },
   "apps/api/src/tasks/taskRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 21
+      "count": 13
     }
   },
   "apps/api/src/team/teamRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 7
+      "count": 6
     }
   },
   "apps/api/src/templates/TemplateABTestHandlers.ts": {
@@ -1220,7 +1220,7 @@
   },
   "apps/api/src/trends/trendRadarRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/api/src/usage/usageRoutes.ts": {
@@ -1433,14 +1433,6 @@
   "apps/api/tests/unit/application/style-guide/UpsertStyleGuideRuleUseCase.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 3
-    }
-  },
-  "apps/api/tests/unit/approvals/approvalRoutes.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 6
-    },
-    "vitest/no-standalone-expect": {
-      "count": 2
     }
   },
   "apps/api/tests/unit/auditService.query.test.ts": {

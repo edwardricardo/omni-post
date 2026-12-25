@@ -11,6 +11,8 @@ import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 import { TOKENS } from "../infrastructure/container/types.js";
 import type { GetNotificationsQuery } from "@core/notifications/GetNotificationsQuery.js";
 import type {
@@ -140,7 +142,8 @@ class NotificationRouteHandler extends BaseRouteHandler {
 
   /**
    * @method markAsRead
-   * @description PATCH /notifications/:id/read -- Marks a single notification as read
+   * @description PATCH /notifications/:id/read -- Marks a single notification as read; 404 when it
+   *   is another Member's
    * @param request - Authenticated client request; its customer user is the notification recipient
    * @param reply - Fastify reply the response is written to
    */
@@ -155,8 +158,15 @@ class NotificationRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid notification ID");
     }
 
+    const user = request.customerUser;
+    if (!user) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+      return;
+    }
+
     const result = await this.markReadUseCase.execute({
       notificationId: validation.value.params.id,
+      recipientId: user.id,
     });
 
     if (!result.ok) {

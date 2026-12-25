@@ -21,14 +21,9 @@ import { COMMON_ERRORS, RegisteredError, findErrorDefinition, type Result } from
 // --- Zod Schemas ---
 
 const InviteBodySchema = z.object({
-  accountId: z.string().uuid(),
   email: z.string().email(),
   name: z.string().min(1).max(200),
   role: z.enum(["MANAGER", "MEMBER", "VIEWER"]).optional(),
-});
-
-const ListQuerySchema = z.object({
-  accountId: z.string().uuid(),
 });
 
 const MemberIdParamsSchema = z.object({
@@ -43,7 +38,8 @@ const UpdateRoleBodySchema = z.object({
  * @class TeamRouteHandler
  * @description Route handler for team management endpoints.
  *   All operations delegate to application-layer use cases. The Member who invites, changes a
- *   role or removes a Member is the principal of the access token, never a value of the request.
+ *   role or removes a Member, and the account the team belongs to, are the principal's of the
+ *   access token, never a value of the request.
  */
 class TeamRouteHandler extends BaseRouteHandler {
   protected routeName = "team";
@@ -59,23 +55,16 @@ class TeamRouteHandler extends BaseRouteHandler {
 
   /**
    * @method listMembers
-   * @description GET /team — Lists all team members for an account
-   * @param request - The request, whose query carries the account id
+   * @description GET /team — Lists all team members of the signed-in Member's account
+   * @param request - The request
    * @param reply - The reply the members are sent on
    */
   async listMembers(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
-    const validation = await this.validateRequest<{
-      query: z.infer<typeof ListQuerySchema>;
-    }>(ctx, { query: ListQuerySchema });
+    const principal = this.principal(ctx);
+    if (principal === null) return;
 
-    if (!validation.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const result = await this.getQuery.execute({
-      accountId: validation.value.query.accountId,
-    });
+    const result = await this.getQuery.execute({ accountId: principal.accountId });
 
     if (!result.ok) {
       return this.sendError(ctx, 500, result.error.message);
@@ -86,10 +75,9 @@ class TeamRouteHandler extends BaseRouteHandler {
 
   /**
    * @method invite
-   * @description POST /team/invite — Invites a new team member in the name of the signed-in
-   *   Member; 409 when the e-mail is already a member of the account
-   * @param request - The request, whose body carries the account, the e-mail, the name, and the
-   *   optional role
+   * @description POST /team/invite — Invites a new team member to the signed-in Member's account
+   *   and in that Member's name; 409 when the e-mail is already a member of the account
+   * @param request - The request, whose body carries the e-mail, the name, and the optional role
    * @param reply - The reply the new member's id is sent on
    */
   async invite(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -102,16 +90,16 @@ class TeamRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
-    const actorId = this.actorId(ctx);
-    if (actorId === null) return;
+    const principal = this.principal(ctx);
+    if (principal === null) return;
 
     const body = validation.value.body;
     const result = await this.inviteUseCase.execute({
-      accountId: body.accountId,
+      accountId: principal.accountId,
       email: body.email,
       name: body.name,
       ...(body.role !== undefined && { role: body.role }),
-      invitedBy: actorId,
+      invitedBy: principal.id,
     });
 
     if (!result.ok) {
@@ -144,13 +132,13 @@ class TeamRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
-    const actorId = this.actorId(ctx);
-    if (actorId === null) return;
+    const principal = this.principal(ctx);
+    if (principal === null) return;
 
     const result = await this.updateRoleUseCase.execute({
       memberId,
       newRoleName: validation.value.body.newRole,
-      changerMemberId: actorId,
+      changerMemberId: principal.id,
     });
 
     this.answerMemberChange(ctx, result, { updated: true });
@@ -168,22 +156,25 @@ class TeamRouteHandler extends BaseRouteHandler {
     const memberId = await this.memberIdParam(ctx);
     if (memberId === null) return;
 
-    const actorId = this.actorId(ctx);
-    if (actorId === null) return;
+    const principal = this.principal(ctx);
+    if (principal === null) return;
 
-    const result = await this.removeUseCase.execute({ memberId, changerMemberId: actorId });
+    const result = await this.removeUseCase.execute({ memberId, changerMemberId: principal.id });
 
     this.answerMemberChange(ctx, result, { removed: true });
   }
 
-  /** The signed-in Member's id, or null once the 401 of a request with no principal is sent. */
-  private actorId({ request, reply }: RouteContext): string | null {
+  /** The signed-in Member, or null once the 401 of a request with no principal is sent. */
+  private principal({
+    request,
+    reply,
+  }: RouteContext): NonNullable<FastifyRequest["customerUser"]> | null {
     const principal = request.customerUser;
     if (principal === undefined) {
       sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
       return null;
     }
-    return principal.id;
+    return principal;
   }
 
   /** The member id of the request's params, or null once its 400 is sent. */

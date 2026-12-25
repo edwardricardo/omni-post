@@ -18,7 +18,6 @@ import { ReplyComposer } from "./ReplyComposer";
 
 interface ConversationThreadProps {
   conversationId: string;
-  userId: string;
 }
 
 /**
@@ -28,9 +27,8 @@ interface ConversationThreadProps {
  *              the reply composer. Suggested replies clicked in a message
  *              bubble pre-fill the composer.
  * @param props.conversationId - The conversation id loaded.
- * @param props.userId - Current user id used for header actions.
  */
-export function ConversationThread({ conversationId, userId }: ConversationThreadProps) {
+export function ConversationThread({ conversationId }: ConversationThreadProps) {
   const t = useTranslations("inbox.components");
   const { data: conversation, isLoading: convLoading } = useConversation(conversationId);
   const { data: messagesData, isLoading: msgLoading } = useConversationMessages(conversationId);
@@ -89,7 +87,7 @@ export function ConversationThread({ conversationId, userId }: ConversationThrea
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <ConversationHeader conversation={conversation} userId={userId} />
+      <ConversationHeader conversation={conversation} />
 
       <div className="flex-1 overflow-y-auto py-4">
         {allMessages.length === 0 && (
