@@ -11,7 +11,7 @@ const BACKEND = "http://backend.test:3000";
 
 describe("backendTargetUrl", () => {
   it.each([
-    [["auth", "customer", "me"], "/auth/customer/me"],
+    [["customer", "auth", "me"], "/customer/auth/me"],
     [["posts", "id with space"], "/posts/id%20with%20space"],
     [["channels", "a:b@c"], "/channels/a%3Ab%40c"],
     [["search", "a?b#c"], "/search/a%3Fb%23c"],

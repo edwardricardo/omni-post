@@ -26,7 +26,10 @@ export class TestDataHelper {
   constructor(private page: Page) {}
 
   /**
-   * Create a test user with specified role
+   * @method createTestUser
+   * @description Create a test user with specified role.
+   * @param role - The role the user data carries.
+   * @returns The data the user was registered with.
    */
   async createTestUser(role: "user" | "admin" = "user") {
     const _userData = {
@@ -37,7 +40,7 @@ export class TestDataHelper {
       role,
     };
 
-    await this.page.request.post("/api/auth/customer/register", {
+    await this.page.request.post("/api/customer/auth/register", {
       data: userData,
     });
 
@@ -45,7 +48,9 @@ export class TestDataHelper {
   }
 
   /**
-   * Create a test project with sample data
+   * @method createTestProject
+   * @description Create a test project with sample data.
+   * @returns The body the project request answered.
    */
   async createTestProject() {
     const projectData = {
@@ -65,7 +70,11 @@ export class TestDataHelper {
   }
 
   /**
-   * Create a test post with content
+   * @method createTestPost
+   * @description Create a test post with content.
+   * @param projectId - The project the post belongs to.
+   * @param content - The text of the post.
+   * @returns The body the post request answered.
    */
   async createTestPost(projectId: string, content: string = "Test post content") {
     const postData = {
@@ -83,7 +92,11 @@ export class TestDataHelper {
   }
 
   /**
-   * Create test social media channel
+   * @method createTestChannel
+   * @description Create test social media channel.
+   * @param projectId - The project the channel belongs to.
+   * @param _provider - The social network of the channel.
+   * @returns The body the channel request answered.
    */
   async createTestChannel(projectId: string, _provider: string = "twitter") {
     const channelData = {
@@ -111,7 +124,11 @@ export class ApiHelper {
   constructor(private page: Page) {}
 
   /**
-   * Wait for API call to complete
+   * @method waitForApiCall
+   * @description Wait for API call to complete.
+   * @param urlPattern - The text the address contains, or the expression it matches.
+   * @param timeout - The longest wait, in milliseconds.
+   * @returns The response that matched.
    */
   async waitForApiCall(urlPattern: string | RegExp, timeout: number = 10000) {
     return this.page.waitForResponse(
@@ -124,7 +141,11 @@ export class ApiHelper {
   }
 
   /**
-   * Mock API response
+   * @method mockApiResponse
+   * @description Mock API response.
+   * @param url - The address to intercept.
+   * @param response - The body to answer, serialised as JSON.
+   * @param status - The status to answer.
    */
   async mockApiResponse(url: string | RegExp, response: any, status: number = 200) {
     await this.page.route(url, (route) => {
@@ -137,7 +158,10 @@ export class ApiHelper {
   }
 
   /**
-   * Intercept and modify API request
+   * @method interceptRequest
+   * @description Intercept and modify API request.
+   * @param url - The address to intercept.
+   * @param modifier - Builds the body to send from the intercepted request.
    */
   async interceptRequest(url: string | RegExp, modifier: (request: any) => any) {
     await this.page.route(url, async (route) => {

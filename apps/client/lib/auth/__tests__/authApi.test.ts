@@ -46,7 +46,7 @@ describe("authApi.completeMfaLogin", () => {
     });
 
     expect(mockFetch).toHaveBeenCalledWith(
-      "/api/backend/auth/customer/login/mfa",
+      "/api/backend/customer/auth/login/mfa",
       expect.objectContaining({
         method: "POST",
         credentials: "include",
@@ -112,13 +112,13 @@ describe("authApi.logout", () => {
     vi.clearAllMocks();
   });
 
-  it("sends POST to /api/backend/auth/customer/logout", async () => {
+  it("sends POST to /api/backend/customer/auth/logout", async () => {
     mockFetch.mockResolvedValue(mockJsonResponse({}));
 
     await authApi.logout();
 
     expect(mockFetch).toHaveBeenCalledWith(
-      "/api/backend/auth/customer/logout",
+      "/api/backend/customer/auth/logout",
       expect.objectContaining({
         method: "POST",
         credentials: "include",
@@ -146,13 +146,13 @@ describe("authApi.refreshToken", () => {
     vi.clearAllMocks();
   });
 
-  it("sends POST to /api/backend/auth/customer/refresh", async () => {
+  it("sends POST to /api/backend/customer/auth/refresh", async () => {
     mockFetch.mockResolvedValue(mockJsonResponse({ data: { expiresAt: "2025-12-31" } }));
 
     await authApi.refreshToken();
 
     expect(mockFetch).toHaveBeenCalledWith(
-      "/api/backend/auth/customer/refresh",
+      "/api/backend/customer/auth/refresh",
       expect.objectContaining({
         method: "POST",
         credentials: "include",
@@ -194,14 +194,14 @@ describe("authApi.getCurrentUser", () => {
     vi.clearAllMocks();
   });
 
-  it("sends GET to /api/backend/auth/customer/me", async () => {
+  it("sends GET to /api/backend/customer/auth/me", async () => {
     const user = { id: "u1", email: "a@b.com", name: "Alice", createdAt: "", updatedAt: "" };
     mockFetch.mockResolvedValue(mockJsonResponse({ ok: true, data: { user } }));
 
     await authApi.getCurrentUser();
 
     expect(mockFetch).toHaveBeenCalledWith(
-      "/api/backend/auth/customer/me",
+      "/api/backend/customer/auth/me",
       expect.objectContaining({
         method: "GET",
         credentials: "include",
@@ -291,13 +291,13 @@ describe("authApi.resendVerificationEmail", () => {
     vi.clearAllMocks();
   });
 
-  it("sends POST to /api/backend/auth/customer/verify-email/resend", async () => {
+  it("sends POST to /api/backend/customer/auth/verify-email/resend", async () => {
     mockFetch.mockResolvedValue(mockJsonResponse({}));
 
     await authApi.resendVerificationEmail();
 
     expect(mockFetch).toHaveBeenCalledWith(
-      "/api/backend/auth/customer/verify-email/resend",
+      "/api/backend/customer/auth/verify-email/resend",
       expect.objectContaining({
         method: "POST",
         credentials: "include",

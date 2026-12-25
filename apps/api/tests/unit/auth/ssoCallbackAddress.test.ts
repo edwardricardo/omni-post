@@ -53,7 +53,7 @@ describe("the callback addresses single sign-on hands an identity provider", () 
 
     const response = await app.inject({
       method: "GET",
-      url: `/auth/oidc/${ACCOUNT_ID}/login`,
+      url: `/customer/auth/oidc/${ACCOUNT_ID}/login`,
       headers: FOREIGN_HEADERS,
     });
 
@@ -68,7 +68,7 @@ describe("the callback addresses single sign-on hands an identity provider", () 
 
   it("exchanges the OIDC code against the same redirect_uri, whatever host the request names", async () => {
     const { app, library } = await makeSsoApp();
-    await app.inject({ method: "GET", url: `/auth/oidc/${ACCOUNT_ID}/login` });
+    await app.inject({ method: "GET", url: `/customer/auth/oidc/${ACCOUNT_ID}/login` });
     const state =
       new URLSearchParams(vi.mocked(library.buildAuthorizationUrl).mock.calls[0]?.[1]).get(
         "state"
@@ -76,7 +76,7 @@ describe("the callback addresses single sign-on hands an identity provider", () 
 
     const response = await app.inject({
       method: "GET",
-      url: `/auth/oidc/${ACCOUNT_ID}/callback?code=code-1&state=${state}`,
+      url: `/customer/auth/oidc/${ACCOUNT_ID}/callback?code=code-1&state=${state}`,
       headers: FOREIGN_HEADERS,
     });
 

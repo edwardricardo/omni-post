@@ -18,7 +18,7 @@
  *                - `tests/integration/mfaCustomer.live.test.ts` — the five
  *                  self-service MFA routes (setup / verify-setup / disable /
  *                  status / regenerate) against a live API; it does NOT drive the
- *                  `/auth/customer/login` → `/auth/customer/login/mfa` challenge
+ *                  `/customer/auth/login` → `/customer/auth/login/mfa` challenge
  *                  cycle.
  *                - `tests/integration/customerLoginMfaE2e.live.test.ts` —
  *                  the ONLY end-to-end proof of the full enroll → login →

@@ -30,7 +30,7 @@ const API_URL = getBaseUrl();
  * @returns The route's response.
  */
 async function postRegistration(body: string): Promise<Response> {
-  return fetch(`${API_URL}/auth/customer/register`, {
+  return fetch(`${API_URL}/customer/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body,

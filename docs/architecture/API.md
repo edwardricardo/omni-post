@@ -130,10 +130,10 @@ GET /metrics
 
 #### Setup MFA
 
-This route and `POST /auth/mfa/disable` act on the customer user of the access token.
+This route and `POST /customer/auth/mfa/disable` act on the customer user of the access token.
 
 ```http
-POST /auth/mfa/setup
+POST /customer/auth/mfa/setup
 Authorization: Bearer <jwt-token>
 ```
 
@@ -163,7 +163,7 @@ A user who already has MFA enabled gets 409.
 #### Complete Customer Login MFA Challenge
 
 ```http
-POST /auth/customer/login/mfa
+POST /customer/auth/login/mfa
 Content-Type: application/json
 
 {
@@ -177,7 +177,7 @@ Content-Type: application/json
 #### Disable MFA
 
 ```http
-POST /auth/mfa/disable
+POST /customer/auth/mfa/disable
 Authorization: Bearer <jwt-token>
 Content-Type: application/json
 

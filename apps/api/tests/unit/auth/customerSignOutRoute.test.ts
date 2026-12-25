@@ -1,6 +1,6 @@
 /**
  * @file customerSignOutRoute.test.ts
- * @description What `POST /auth/customer/logout` does with the refresh token, its one credential:
+ * @description What `POST /customer/auth/logout` does with the refresh token, its one credential:
  *   the session it names is closed whether or not an access token comes with it, since that one may
  *   have expired by the time the Member signs out; and a token this API did not sign closes nothing.
  *   The route, the use case and the signer run for real over an in-memory store of closed sessions.
@@ -36,7 +36,7 @@ function signRefresh(secret: string, expiresIn: number): string {
   return jwt.sign(claims, secret, { algorithm: "HS256", expiresIn });
 }
 
-describe("POST /auth/customer/logout", () => {
+describe("POST /customer/auth/logout", () => {
   let app: FastifyInstance;
   let closed: InMemorySessionRevocationAdapter;
 
@@ -70,7 +70,7 @@ describe("POST /auth/customer/logout", () => {
   async function signOut(payload: Record<string, unknown>, accessToken?: string) {
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/logout",
+      url: "/customer/auth/logout",
       payload,
       ...(accessToken !== undefined && { headers: { authorization: `Bearer ${accessToken}` } }),
     });

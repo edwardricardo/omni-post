@@ -1,6 +1,6 @@
 /**
  * @file customerRegisterHeldEmail.integration.test.ts
- * @description Real-database proof of what POST /auth/customer/register answers when the e-mail
+ * @description Real-database proof of what POST /customer/auth/register answers when the e-mail
  *   it claims is already held, by what holds it:
  *
  *   - nothing, because the holder was HARD-deleted: the registration succeeds;
@@ -70,7 +70,7 @@ import {
 import { CUSTOMER_REGISTER_SYSTEM_REASON } from "../../src/auth/customerAuthSystemReasons.js";
 
 const TAG = `register-held-email-${Date.now()}`;
-const REGISTER_URL = "/auth/customer/register";
+const REGISTER_URL = "/customer/auth/register";
 const PASSWORD = "register-password-value";
 const SOFT_DELETED_AT = new Date("2026-10-01T00:00:00.000Z");
 const SUPPORT_EMAIL = "support@example.test";
@@ -192,7 +192,7 @@ function afterCurrentTurn(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
 }
 
-describe("POST /auth/customer/register with an e-mail something already holds", () => {
+describe("POST /customer/auth/register with an e-mail something already holds", () => {
   let app: FastifyInstance;
   let prisma: PrismaClient;
   let ownerRoleId: string;

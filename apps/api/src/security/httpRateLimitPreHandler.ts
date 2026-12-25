@@ -69,10 +69,10 @@ export const EXPENSIVE_ENDPOINT_RULES: readonly HttpRateLimitRule[] = [
  *  govern at least one registered route.
  *  The credential-verification endpoints carry the strict AUTH preset
  *  (5 / 15 min) to blunt brute-force:
- *   - `/auth/customer/login`, `/auth/customer/refresh` — client-portal
+ *   - `/customer/auth/login`, `/customer/auth/refresh` — client-portal
  *     credential endpoints (the Next client relays browser calls here). The
- *     MFA step-2 route `/auth/customer/login/mfa` is covered by the
- *     `/auth/customer/login` rule via `startsWith` prefix matching — do not
+ *     MFA step-2 route `/customer/auth/login/mfa` is covered by the
+ *     `/customer/auth/login` rule via `startsWith` prefix matching — do not
  *     add a separate (redundant) rule for it. Without these rules they fall
  *     through to the 100/min default and client login stays brute-forceable.
  *     A route declares no cap of its own: this table is the only one, because
@@ -84,8 +84,8 @@ export const EXPENSIVE_ENDPOINT_RULES: readonly HttpRateLimitRule[] = [
  *  Each prefix stays scoped to its own endpoint (no cross-shadowing). */
 export const STANDARD_ROUTE_RULES: readonly HttpRateLimitRule[] = [
   { path: "/health", config: RateLimitConfigs.HEALTH },
-  { path: "/auth/customer/login", config: RateLimitConfigs.AUTH },
-  { path: "/auth/customer/refresh", config: RateLimitConfigs.AUTH },
+  { path: "/customer/auth/login", config: RateLimitConfigs.AUTH },
+  { path: "/customer/auth/refresh", config: RateLimitConfigs.AUTH },
 ];
 
 export interface HttpRateLimitOptions {

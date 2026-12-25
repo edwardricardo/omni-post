@@ -25,8 +25,8 @@
  *
  * Usage:
  *   fetch("/api/backend/posts")        -> GET  http://localhost:3000/posts
- *   fetch("/api/backend/auth/customer/me")      -> GET  http://localhost:3000/auth/customer/me
- *   fetch("/api/backend/auth/customer/login")   -> POST http://localhost:3000/auth/customer/login
+ *   fetch("/api/backend/customer/auth/me")      -> GET  http://localhost:3000/customer/auth/me
+ *   fetch("/api/backend/customer/auth/login")   -> POST http://localhost:3000/customer/auth/login
  *
  * Cookie names + TTLs live in `apps/client/lib/auth/sessionCookie.ts`.
  *
@@ -53,15 +53,15 @@ const API_URL = env.API_URL ?? "http://localhost:3000";
 export const dynamic = "force-dynamic";
 
 // Auth paths that require special cookie handling (CustomerUser endpoints)
-const AUTH_LOGIN_PATH = "auth/customer/login";
+const AUTH_LOGIN_PATH = "customer/auth/login";
 // MFA step 2: the challenge-completion response carries the real session /
 // refresh tokens. It MUST go through the same strip-into-httpOnly-cookie branch
 // as login — an exact-path match on AUTH_LOGIN_PATH alone would let this fall
 // to the default pass-through and leak the tokens to the browser.
-const AUTH_LOGIN_MFA_PATH = "auth/customer/login/mfa";
-const AUTH_REFRESH_PATH = "auth/customer/refresh";
-const AUTH_LOGOUT_PATH = "auth/customer/logout";
-const AUTH_REGISTER_PATH = "auth/customer/register";
+const AUTH_LOGIN_MFA_PATH = "customer/auth/login/mfa";
+const AUTH_REFRESH_PATH = "customer/auth/refresh";
+const AUTH_LOGOUT_PATH = "customer/auth/logout";
+const AUTH_REGISTER_PATH = "customer/auth/register";
 
 async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse> {
   const cookieStore = await cookies();

@@ -178,11 +178,11 @@ describe("mfaRoutes Unit Tests", () => {
     await app.close();
   });
 
-  describe("GET /auth/mfa/status", () => {
+  describe("GET /customer/auth/mfa/status", () => {
     it("should get MFA status for authenticated customer", async () => {
       const response = await app.inject({
         method: "GET",
-        url: "/auth/mfa/status",
+        url: "/customer/auth/mfa/status",
         headers: { authorization: `Bearer ${customerToken}` },
       });
 
@@ -197,20 +197,20 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject without authentication", async () => {
       const response = await app.inject({
         method: "GET",
-        url: "/auth/mfa/status",
+        url: "/customer/auth/mfa/status",
       });
 
       expect(response.statusCode).toBe(401);
     });
   });
 
-  describe("POST /auth/mfa/setup", () => {
+  describe("POST /customer/auth/mfa/setup", () => {
     it("should setup MFA for authenticated customer", async () => {
       const drawn = vi.spyOn(QRCode, "toDataURL");
 
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/setup",
+        url: "/customer/auth/mfa/setup",
         headers: { authorization: `Bearer ${customerToken}` },
       });
 
@@ -251,7 +251,7 @@ describe("mfaRoutes Unit Tests", () => {
 
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/setup",
+        url: "/customer/auth/mfa/setup",
         headers: { authorization: `Bearer ${customerToken}` },
       });
 
@@ -267,18 +267,18 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject without authentication", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/setup",
+        url: "/customer/auth/mfa/setup",
       });
 
       expect(response.statusCode).toBe(401);
     });
   });
 
-  describe("POST /auth/mfa/verify-setup", () => {
+  describe("POST /customer/auth/mfa/verify-setup", () => {
     it("should reject invalid token format", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/verify-setup",
+        url: "/customer/auth/mfa/verify-setup",
         headers: { authorization: `Bearer ${customerToken}` },
         payload: {
           token: "12345",
@@ -291,7 +291,7 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject without token", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/verify-setup",
+        url: "/customer/auth/mfa/verify-setup",
         headers: { authorization: `Bearer ${customerToken}` },
         payload: {},
       });
@@ -302,7 +302,7 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject without authentication", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/verify-setup",
+        url: "/customer/auth/mfa/verify-setup",
         payload: {
           token: "123456",
         },
@@ -312,11 +312,11 @@ describe("mfaRoutes Unit Tests", () => {
     });
   });
 
-  describe("POST /auth/mfa/verify (retired orphan)", () => {
+  describe("POST /customer/auth/mfa/verify (retired orphan)", () => {
     it("returns 404 — the orphan login-flow route was removed", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/verify",
+        url: "/customer/auth/mfa/verify",
         payload: {
           userId,
           token: "123456",
@@ -327,11 +327,11 @@ describe("mfaRoutes Unit Tests", () => {
     });
   });
 
-  describe("POST /auth/mfa/disable", () => {
+  describe("POST /customer/auth/mfa/disable", () => {
     it("should reject when MFA not enabled", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/disable",
+        url: "/customer/auth/mfa/disable",
         headers: { authorization: `Bearer ${customerToken}` },
         payload: {
           token: "123456",
@@ -347,7 +347,7 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject invalid token format", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/disable",
+        url: "/customer/auth/mfa/disable",
         headers: { authorization: `Bearer ${customerToken}` },
         payload: {
           token: "12",
@@ -360,7 +360,7 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject without authentication", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/disable",
+        url: "/customer/auth/mfa/disable",
         payload: {
           token: "123456",
         },
@@ -370,11 +370,11 @@ describe("mfaRoutes Unit Tests", () => {
     });
   });
 
-  describe("POST /auth/mfa/regenerate-backup-codes", () => {
+  describe("POST /customer/auth/mfa/regenerate-backup-codes", () => {
     it("should reject when MFA not enabled", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/regenerate-backup-codes",
+        url: "/customer/auth/mfa/regenerate-backup-codes",
         headers: { authorization: `Bearer ${customerToken}` },
         payload: {
           token: "123456",
@@ -390,7 +390,7 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject invalid token format", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/regenerate-backup-codes",
+        url: "/customer/auth/mfa/regenerate-backup-codes",
         headers: { authorization: `Bearer ${customerToken}` },
         payload: {
           token: "12",
@@ -403,7 +403,7 @@ describe("mfaRoutes Unit Tests", () => {
     it("should reject without authentication", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/auth/mfa/regenerate-backup-codes",
+        url: "/customer/auth/mfa/regenerate-backup-codes",
         payload: {
           token: "123456",
         },

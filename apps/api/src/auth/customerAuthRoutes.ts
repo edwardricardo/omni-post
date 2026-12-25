@@ -133,7 +133,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method register
-   * @description POST /auth/customer/register - Creates account + user, returns tokens. The
+   * @description POST /customer/auth/register - Creates account + user, returns tokens. The
    *   account starts on the BASIC tier.
    * @param request - The registration body: account and owner names, e-mail and password.
    * @param reply - The reply the created account and tokens, or the refusal, are sent on.
@@ -183,7 +183,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method login
-   * @description POST /auth/customer/login - Authenticates and returns tokens.
+   * @description POST /customer/auth/login - Authenticates and returns tokens.
    * @param request - The login body: e-mail, password and an optional account slug.
    * @param reply - The reply the session or the MFA challenge, or the refusal, is sent on.
    */
@@ -260,7 +260,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method completeMfaLogin
-   * @description POST /auth/customer/login/mfa — customer login step 2. Verifies
+   * @description POST /customer/auth/login/mfa — customer login step 2. Verifies
    *   the challenge token + a TOTP or backup code and mints the session. Runs
    *   under `withSystemContext` (pre-identity, like login). The error contract is
    *   deliberately NOT the standard `sendError`: a wrong code MUST carry a
@@ -382,7 +382,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method refresh
-   * @description POST /auth/customer/refresh - Issues a new token pair in the same session. A
+   * @description POST /customer/auth/refresh - Issues a new token pair in the same session. A
    *   store that does not answer is a 503.
    * @param request - The refresh body carrying the refresh token.
    * @param reply - The reply the new token pair or the refusal is sent on.
@@ -433,7 +433,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method logout
-   * @description POST /auth/customer/logout. Ends the session of the refresh token the body
+   * @description POST /customer/auth/logout. Ends the session of the refresh token the body
    *   carries, which the portal's proxy forwards from its httpOnly cookie. The refresh token is
    *   the credential of the call: no access token is asked for, since it may have expired by the
    *   time the Member signs out. A body with none has no session to close and is answered 200, so
@@ -459,7 +459,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method requestPasswordReset
-   * @description POST /auth/customer/request-password-reset
+   * @description POST /customer/auth/request-password-reset
    * @param request - The body carrying the e-mail a reset link is asked for.
    * @param reply - The reply the constant confirmation is sent on.
    */
@@ -514,7 +514,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method resetPassword
-   * @description POST /auth/customer/reset-password
+   * @description POST /customer/auth/reset-password
    * @param request - The body carrying the reset token and the new password.
    * @param reply - The reply the confirmation or the refusal is sent on.
    */
@@ -563,7 +563,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method me
-   * @description GET /auth/customer/me - Returns the authenticated customer user.
+   * @description GET /customer/auth/me - Returns the authenticated customer user.
    * @param request - The authenticated request, carrying the customer principal.
    * @param reply - The reply the customer user or the refusal is sent on.
    */
@@ -610,9 +610,9 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     resetPasswordUC
   );
 
-  // POST /auth/customer/register — public
+  // POST /customer/auth/register — public
   fastify.post(
-    "/auth/customer/register",
+    "/customer/auth/register",
     {
       schema: { tags: ["Customer Auth"], summary: "Register new customer account" },
     },
@@ -621,11 +621,11 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // POST /auth/customer/login — public. Its brute-force cap (AUTH preset,
-  // 5 / 15 min) is the `/auth/customer/login` rule of STANDARD_ROUTE_RULES, which
+  // POST /customer/auth/login — public. Its brute-force cap (AUTH preset,
+  // 5 / 15 min) is the `/customer/auth/login` rule of STANDARD_ROUTE_RULES, which
   // the global httpRateLimit preHandler enforces.
   fastify.post(
-    "/auth/customer/login",
+    "/customer/auth/login",
     {
       schema: { tags: ["Customer Auth"], summary: "Customer login" },
     },
@@ -634,11 +634,11 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // POST /auth/customer/login/mfa — public step 2 of the MFA login. Rate-limited
+  // POST /customer/auth/login/mfa — public step 2 of the MFA login. Rate-limited
   // by the canonical HTTP limiter (AUTH preset, own ip:path bucket) and gated by
   // the per-account BruteForceProtectionPort inside the use case.
   fastify.post(
-    "/auth/customer/login/mfa",
+    "/customer/auth/login/mfa",
     {
       schema: { tags: ["Customer Auth"], summary: "Complete customer MFA login" },
     },
@@ -647,9 +647,9 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // POST /auth/customer/logout — the refresh token in the body is its credential
+  // POST /customer/auth/logout — the refresh token in the body is its credential
   fastify.post(
-    "/auth/customer/logout",
+    "/customer/auth/logout",
     {
       schema: { tags: ["Customer Auth"], summary: "Customer logout" },
     },
@@ -658,9 +658,9 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // POST /auth/customer/refresh — public
+  // POST /customer/auth/refresh — public
   fastify.post(
-    "/auth/customer/refresh",
+    "/customer/auth/refresh",
     {
       schema: { tags: ["Customer Auth"], summary: "Refresh customer tokens" },
     },
@@ -669,9 +669,9 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // POST /auth/customer/request-password-reset — public
+  // POST /customer/auth/request-password-reset — public
   fastify.post(
-    "/auth/customer/request-password-reset",
+    "/customer/auth/request-password-reset",
     {
       schema: {
         tags: ["Customer Auth"],
@@ -683,9 +683,9 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // POST /auth/customer/reset-password — public
+  // POST /customer/auth/reset-password — public
   fastify.post(
-    "/auth/customer/reset-password",
+    "/customer/auth/reset-password",
     {
       schema: { tags: ["Customer Auth"], summary: "Reset customer password" },
     },
@@ -694,9 +694,9 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // GET /auth/customer/me — authenticated
+  // GET /customer/auth/me — authenticated
   fastify.get(
-    "/auth/customer/me",
+    "/customer/auth/me",
     {
       preHandler: [requireClientAuth],
       schema: { tags: ["Customer Auth"], summary: "Get current customer user" },

@@ -17,6 +17,7 @@ interface OidcConfigFormProps {
   accountId: string;
 }
 
+/** The form that stores an account's OpenID Connect provider and shows the redirect URI to register there. */
 export function OidcConfigForm({ accountId }: OidcConfigFormProps) {
   const t = useTranslations("settings.components");
   const { data: config } = useOidcConfig();
@@ -32,7 +33,7 @@ export function OidcConfigForm({ accountId }: OidcConfigFormProps) {
   const [saved, setSaved] = useState(false);
   const [copiedRedirect, setCopiedRedirect] = useState(false);
 
-  const redirectUri = `${typeof window !== "undefined" ? window.location.origin : ""}/auth/oidc/${accountId}/callback`;
+  const redirectUri = `${typeof window !== "undefined" ? window.location.origin : ""}/customer/auth/oidc/${accountId}/callback`;
 
   const canSave =
     issuerUrl.startsWith("https://") &&

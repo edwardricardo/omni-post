@@ -106,7 +106,7 @@ describe("The state of a Member's session on every request (integration)", () =>
   }
 
   async function signIn({ email }: MemberFixture): Promise<Tokens> {
-    const res = await send("POST", "/auth/customer/login", {
+    const res = await send("POST", "/customer/auth/login", {
       payload: { email, password: PASSWORD },
     });
     assert.equal(res.status, 200, "the fixture Member must be able to sign in");
@@ -115,14 +115,14 @@ describe("The state of a Member's session on every request (integration)", () =>
 
   /** The status a guarded route answers an access token with. */
   async function statusOf(accessToken: string): Promise<number> {
-    return (await send("GET", "/auth/customer/me", { accessToken })).status;
+    return (await send("GET", "/customer/auth/me", { accessToken })).status;
   }
 
   const renew = ({ refreshToken }: Tokens) =>
-    send("POST", "/auth/customer/refresh", { payload: { refreshToken } });
+    send("POST", "/customer/auth/refresh", { payload: { refreshToken } });
 
   const signOut = ({ accessToken, refreshToken }: Tokens) =>
-    send("POST", "/auth/customer/logout", { accessToken, payload: { refreshToken } });
+    send("POST", "/customer/auth/logout", { accessToken, payload: { refreshToken } });
 
   /** The claims of an issued token, without the two its signer writes again. */
   function claimsOf(accessToken: string): Claims {
@@ -169,11 +169,11 @@ describe("The state of a Member's session on every request (integration)", () =>
       "not-the-secret-of-the-api"
     );
 
-    const refused = await send("POST", "/auth/customer/logout", {
+    const refused = await send("POST", "/customer/auth/logout", {
       payload: { refreshToken: forged },
     });
     const stillLive = await statusOf(session.accessToken);
-    const signedOut = await send("POST", "/auth/customer/logout", {
+    const signedOut = await send("POST", "/customer/auth/logout", {
       payload: { refreshToken: session.refreshToken },
     });
 

@@ -247,7 +247,7 @@ Both portals' line 6 read `@source '../../packages/ui/src/**/*.{ts,tsx}'` until 
 
 1. Add `attemptTokenRefresh()` function to client proxy (adapt admin pattern):
    - Read `customer-refresh` cookie
-   - POST to `/auth/customer/refresh` with refresh token
+   - POST to `/customer/auth/refresh` with refresh token
    - On success, update `customer-session` cookie, return new token
 2. Add 401 interception in the main `proxy()` function:
    - After upstream returns 401, check for TOKEN_EXPIRED
@@ -255,7 +255,7 @@ Both portals' line 6 read `@source '../../packages/ui/src/**/*.{ts,tsx}'` until 
    - Retry original request with new token
 3. Key differences from admin:
    - Cookie names: `customer-session` / `customer-refresh` (not `admin-session` / `admin-refresh`)
-   - Refresh endpoint: `/auth/customer/refresh` (not `/admin/auth/refresh`)
+   - Refresh endpoint: `/customer/auth/refresh` (not `/admin/auth/refresh`)
    - No CSRF token in client (2-cookie system vs admin's 3-cookie)
 
 ### 4.2 CSRF Protection -- EVALUATE
