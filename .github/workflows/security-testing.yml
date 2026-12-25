@@ -139,12 +139,11 @@ jobs:
         # values come from the job's env and from `.env.test`, which the API's
         # env module loads under NODE_ENV=test, so an empty file is enough. The
         # action mounts only the workspace into ZAP's container, at /zap/wrk, so
-        # the document is copied into it.
+        # the document is written there.
         run: |
           set -euo pipefail
           : > .env
-          pnpm --filter @apps/api dump:openapi
-          cp /tmp/omnipost-openapi.json zap-openapi.json
+          pnpm --filter @apps/api dump:openapi "$PWD/zap-openapi.json"
 
       - name: Start API in background
         run: |

@@ -68,7 +68,7 @@ under `.github/workflows/`.
 | Node runtime in the images          | `production-ci.yml:763`, Node Runtime Advisory › Node runtime advisory, for api, workers, admin and client                                                           | PR, main                  | [Container images](#container-images)                                        |
 | Security headers                    | `ci.yml:172`, Test Suite (shard N) › Run API tests (shard, blob reporter), which collects `tests/unit/securityHeaders.test.ts`; on a running API, the ZAP scan below | PR, main                  | `pnpm --filter @apps/api exec vitest run tests/unit/securityHeaders.test.ts` |
 | SQL injection and XSS               | `ci.yml:550`, Integration Tests › Run integration tests (live tier): the cases of `tests/security.live.test.ts`                                                      | PR, main                  | [The security suites](#the-security-suites)                                  |
-| OWASP ZAP API scan                  | `security-testing.yml:172`, OWASP ZAP DAST › Run OWASP ZAP API scan, judged by `.zap/rules.tsv`                                                                      | nightly 03:00 UTC, manual | —                                                                            |
+| OWASP ZAP API scan                  | `security-testing.yml:171`, OWASP ZAP DAST › Run OWASP ZAP API scan, judged by `.zap/rules.tsv`                                                                      | nightly 03:00 UTC, manual | —                                                                            |
 | Auth, RBAC, MFA and security suites | `ci.yml:435`, Integration Tests › (services tier), `TIER=pr-integration`; `ci.yml:550` › (live tier), `TIER=live-integration`                                        | PR, main                  | [The security suites](#the-security-suites)                                  |
 | Secrets in committed files          | `audit.yml:162`, gitleaks (secrets) › Scan the PR's commits; `audit.yml:272`, secretlint (rule-based secrets) › Run secretlint                                       | PR                        | `pnpm secret:scan`                                                           |
 
@@ -358,7 +358,7 @@ intent for the SMELL-83 rewrite.
 
 ### Configuration
 
-The OWASP ZAP DAST job (`security-testing.yml:172`) runs ZAP's API scan,
+The OWASP ZAP DAST job (`security-testing.yml:171`) runs ZAP's API scan,
 `zaproxy/action-api-scan` at the commit of its release v0.10.0, against the API
 the job starts at `http://localhost:3000`. Before it starts the API, the job
 writes the API's OpenAPI document into its workspace with
