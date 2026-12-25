@@ -6,13 +6,13 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1213  |
+| Files                   | 1214  |
 | DELETE                  | 22    |
 | REWRITE                 | 37    |
-| KEEP                    | 1069  |
+| KEEP                    | 1070  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1205  |
+| Machine rows            | 1206  |
 | Confirmed rows          | 8     |
 | Blocks                  | 13063 |
 | Blocks with a criterion | 195   |
@@ -833,7 +833,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/infrastructure/repositories/PerplexityTrendingAdapter.test.ts`                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaAccountQueryRepository.test.ts`             | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts` | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/infrastructure/repositories/PrismaAdminSessionRepository.test.ts`             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/infrastructure/repositories/PrismaAdminSessionRepository.test.ts`             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts`                | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaAnalyticsReadRepository.test.ts`            | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaAuditLogRepository.test.ts`                 | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
@@ -955,6 +955,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/dependencySites.test.ts`                                              | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyWindowGate.test.ts`                                         | test             | 82     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/deploymentChecklist.test.ts`                                          | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/dumpOpenapiSpec.test.ts`                                              | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/editorTasks.test.ts`                                                  | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/enginesNodeGate.test.ts`                                              | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/environmentVariablesPage.test.ts`                                     | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
