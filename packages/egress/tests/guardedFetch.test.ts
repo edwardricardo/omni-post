@@ -26,12 +26,13 @@ describe("the guarded fetch", () => {
   let port: number;
   /** The `Host` header and path of each request that reached the server. */
   const received: string[] = [];
+  /** Where the server sends a request for `/redirected`; each case that asks for it sets its own. */
+  let destination = "";
 
   beforeAll(async () => {
     server = createServer((request, response) => {
       received.push(`${request.headers.host ?? ""}${request.url ?? ""}`);
-      const location = new URL(request.url ?? "", "http://server").searchParams.get("to");
-      if (location !== null) response.writeHead(302, { Location: location });
+      if (request.url === "/redirected") response.writeHead(302, { Location: destination });
       response.end("answer");
     });
     await new Promise<void>((resolve) => server.listen(0, "0.0.0.0", resolve));
@@ -45,6 +46,7 @@ describe("the guarded fetch", () => {
 
   beforeEach(() => {
     received.length = 0;
+    destination = "";
   });
 
   /** A policy that admits one loopback address, over a resolver that gives the answers in turn. */
@@ -96,25 +98,25 @@ describe("the guarded fetch", () => {
   });
 
   it("refuses a redirection to an address that is not admitted, by its number and by a name", async () => {
+    destination = `http://${INTERNAL}:${port}/secret`;
     const byNumber = createGuardedFetch(policyOver([ADMITTED]))(
-      `http://name.test:${port}/?to=http://${INTERNAL}:${port}/secret`
+      `http://name.test:${port}/redirected`
     );
     await expect(byNumber).rejects.toMatchObject(REFUSED);
 
+    destination = `http://other.test:${port}/secret`;
     const byName = createGuardedFetch(policyOver([ADMITTED], [INTERNAL]))(
-      `http://name.test:${port}/?to=http://other.test:${port}/secret`
+      `http://name.test:${port}/redirected`
     );
     await expect(byName).rejects.toMatchObject(REFUSED);
 
-    expect(received.map((line) => line.split("?")[0])).toEqual([
-      `name.test:${port}/`,
-      `name.test:${port}/`,
-    ]);
+    expect(received).toEqual([`name.test:${port}/redirected`, `name.test:${port}/redirected`]);
   });
 
   it("follows a redirection to an admitted address", async () => {
+    destination = `http://${ADMITTED}:${port}/moved`;
     const answer = await createGuardedFetch(policyOver([ADMITTED]))(
-      `http://name.test:${port}/?to=http://${ADMITTED}:${port}/moved`
+      `http://name.test:${port}/redirected`
     );
 
     expect(answer.status).toBe(200);
