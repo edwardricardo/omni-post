@@ -3196,6 +3196,7 @@
             "apps/client/tests/mocks/handlers/scheduling.ts",
             "apps/client/tests/mocks/handlers/trendRadar.ts",
             "apps/client/tests/mocks/server.ts",
+            "apps/client/tests/unit/proxySessionCookies.test.ts",
             "packages/providers/shared/src/test-utils/msw-helpers.ts"
           ]
         },

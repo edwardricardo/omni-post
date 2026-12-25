@@ -6,7 +6,7 @@
  * `/api/*` prefix the application never registers. All three 404, so every
  * consuming suite's `before` hook fails and every test skips. A database does
  * NOT fix this: the run is byte-identical with Postgres up and down. The only
- * account-creation route that exists is `POST /auth/customer/register`, whose
+ * account-creation route that exists is `POST /customer/auth/register`, whose
  * payload contract this bootstrap does not satisfy.
  *
  * Read ./README.md and SMELL-83 in
