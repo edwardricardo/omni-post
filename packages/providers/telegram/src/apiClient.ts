@@ -1,7 +1,7 @@
 /**
  * @file apiClient.ts
  * @description Telegram Bot API client with circuit breaker protection.
- *              Uses native fetch to call the Telegram Bot API at
+ *              Calls the Telegram Bot API through the guarded fetch, at
  *              https://api.telegram.org/bot{token}/{method}.
  * @layer infrastructure
  */
@@ -11,6 +11,7 @@ import {
   hashCallScope,
   METADATA_CB_OPTIONS,
 } from "@adapters/external-apis";
+import { guardedFetch } from "@packages/egress";
 import client from "prom-client";
 // ============================================================
 // Types
@@ -137,7 +138,7 @@ export class TelegramApiClient {
   private async callApi<T>(method: string, body: Record<string, unknown>): Promise<T> {
     const url = `${BASE_URL}/bot${this.botToken}/${method}`;
 
-    const response = await fetch(url, {
+    const response = await guardedFetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

@@ -2,7 +2,8 @@
  * @file http.ts
  * @description The `http` domain: the failures the HTTP boundary raises itself, before or outside
  *   any route, such as a request the framework refuses, a path no route matches, a connection whose
- *   request cannot be read, or a request that reaches a server that is closing. Each names its own
+ *   request cannot be read, a request that reaches a server that is closing, or a request of ours to
+ *   an address no server of ours may reach. Each names its own
  *   cause. Operators and logs read them; no portal acts on one.
  * @layer domain
  */
@@ -181,6 +182,13 @@ export const HTTP_ERRORS = defineErrors("http", {
     category: ERROR_CATEGORY.NOT_IMPLEMENTED,
     status: 501,
     message: "The server opens no tunnel: it is not a proxy, and it does not implement CONNECT",
+    params: {},
+    fronts: [],
+  },
+  EGRESS_DESTINATION_REFUSED: {
+    category: ERROR_CATEGORY.VALIDATION,
+    status: 422,
+    message: "The address is not one of the public internet, so no request is sent to it",
     params: {},
     fronts: [],
   },

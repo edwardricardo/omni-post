@@ -5,6 +5,7 @@
  * @layer infrastructure
  */
 import { createExternalApiCircuitBreaker, hashCallScope } from "@adapters/external-apis";
+import { guardedFetch } from "@packages/egress";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
 
@@ -76,7 +77,7 @@ export class ProviderApiClient {
     fallbackResponse?: T
   ): Promise<T> {
     const apiCall = async (): Promise<T> => {
-      const response = await fetch(url, {
+      const response = await guardedFetch(url, {
         ...options,
         headers: {
           ...this.getHeaders(),
@@ -132,7 +133,9 @@ export class ProviderApiClient {
   }
 
   /**
-   * Validate credentials by calling the provider's auth endpoint
+   * @method validateCredentials
+   * @description Validates the credentials by calling the provider's auth endpoint.
+   * @returns Whether they are valid, and the account they belong to when the provider names it
    */
   async validateCredentials(): Promise<{ valid: boolean; user?: unknown }> {
     return this.makeRequest<{ valid: boolean; user?: unknown }>(
@@ -143,7 +146,12 @@ export class ProviderApiClient {
   }
 
   /**
-   * Post content to the provider
+   * @method postContent
+   * @description Posts content to the provider.
+   * @param text - The post's text
+   * @param mediaIds - The ids of the media already uploaded
+   * @param options - Provider-specific fields merged into the request
+   * @returns The created post
    */
   async postContent(
     text: string,
@@ -172,7 +180,10 @@ export class ProviderApiClient {
   }
 
   /**
-   * Upload media file
+   * @method uploadMedia
+   * @description Downloads a media file and uploads it to the provider.
+   * @param mediaUrl - The address the media is downloaded from
+   * @returns The uploaded media; the promise rejects when the download or the upload fails
    */
   async uploadMedia(mediaUrl: string): Promise<ProviderUploadResponse> {
     // First, fetch the media from the URL
@@ -180,7 +191,7 @@ export class ProviderApiClient {
       "media-fetch",
       "download",
       async () => {
-        const response = await fetch(mediaUrl);
+        const response = await guardedFetch(mediaUrl);
         if (!response.ok) {
           throw new Error(`Failed to fetch media: ${response.status} ${response.statusText}`);
         }
@@ -218,7 +229,10 @@ export class ProviderApiClient {
   }
 
   /**
-   * Get analytics data
+   * @method getAnalytics
+   * @description Reads the metrics of a set of posts.
+   * @param postIds - The posts to read
+   * @returns One entry per post, every metric at 0 when the breaker's fallback answers
    */
   async getAnalytics(postIds: string[]): Promise<ProviderAnalyticsResponse> {
     const params = new URLSearchParams({
@@ -246,7 +260,10 @@ export class ProviderApiClient {
   }
 
   /**
-   * Delete content
+   * @method deleteContent
+   * @description Deletes a post.
+   * @param postId - The post to delete
+   * @returns Whether the provider deleted it
    */
   async deleteContent(postId: string): Promise<{ deleted: boolean }> {
     return this.makeRequest<{ deleted: boolean }>(
@@ -257,21 +274,26 @@ export class ProviderApiClient {
   }
 
   /**
-   * Get circuit breaker status for provider API operations
+   * @method getCircuitBreakerStatus
+   * @description Reads the state of the circuit breakers of the provider's operations.
+   * @returns The status of each breaker, by its key
    */
   getCircuitBreakerStatus(): Record<string, unknown> {
     return circuitBreaker.getAllStatuses();
   }
 
   /**
-   * Get API metrics registry for monitoring
+   * @method getMetricsRegistry
+   * @description Gives the registry the breakers' metrics are recorded in.
+   * @returns The registry
    */
   static getMetricsRegistry(): client.Registry {
     return registry;
   }
 
   /**
-   * Clear API cache
+   * @method clearCache
+   * @description Clears the cached answers of the provider's calls and of the media downloads.
    */
   clearCache(): void {
     circuitBreaker.clearCache("provider-api");
@@ -279,12 +301,21 @@ export class ProviderApiClient {
   }
 
   /**
-   * Force circuit breaker state (for testing/emergency)
+   * @method forceCircuitBreakerOpen
+   * @description Opens the breaker of an operation, for a test or an emergency.
+   * @param operation - The operation
+   * @returns Whether the operation had a breaker to open
    */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("provider-api", operation);
   }
 
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Closes the breaker of an operation, for a test or an emergency.
+   * @param operation - The operation
+   * @returns Whether the operation had a breaker to close
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("provider-api", operation);
   }

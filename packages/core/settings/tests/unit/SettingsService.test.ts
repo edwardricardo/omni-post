@@ -70,7 +70,8 @@ function makeService(credSvc?: PlatformCredentialPort): SettingsService {
     credSvc ?? makeCredentialService(),
     makeEncryptionKeyRepo(),
     makeTokenUsageReader(),
-    makeAuditEmitter()
+    makeAuditEmitter(),
+    vi.fn<typeof fetch>()
   );
 }
 

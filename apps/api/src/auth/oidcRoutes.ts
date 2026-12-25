@@ -29,10 +29,11 @@ import type { ConfigureOidcUseCase } from "@core/auth/ConfigureOidcUseCase.js";
 import type { EnableOidcSsoUseCase } from "@core/auth/EnableOidcSsoUseCase.js";
 import type { DisableOidcSsoUseCase } from "@core/auth/DisableOidcSsoUseCase.js";
 import type { GetOidcConfigurationQuery } from "@core/auth/GetOidcConfigurationQuery.js";
-import type {
-  OidcConfigurationData,
-  OidcConfigurationRepository,
-} from "@core/domain/repositories/OidcConfigurationRepository.js";
+import type { OidcConfigurationRepository } from "@core/domain/repositories/OidcConfigurationRepository.js";
+import {
+  discoverIdentityProvider,
+  egressRefusalOf,
+} from "../infrastructure/auth/identityProviderClient.js";
 import { env } from "../config/env.js";
 
 // ============================================================================
@@ -75,24 +76,12 @@ const pkceStore = new Map<
 const PKCE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 /**
- * How long each request to an identity provider may take, in seconds. Thirty is the library's own
- * default (https://github.com/panva/openid-client/blob/v6.9.1/docs/interfaces/DiscoveryRequestOptions.md),
- * written here because a provider that never answers holds a request of the API for that long.
+ * What the browser reads when a sign-in fails: a refused address says that it was refused, and any
+ * other failure keeps its own message.
  */
-const PROVIDER_TIMEOUT_SECONDS = 30;
-
-/**
- * The provider's endpoints and keys, read from its issuer, with the limit every request made with
- * them carries.
- */
-function discoverProvider(config: OidcConfigurationData): Promise<openidClient.Configuration> {
-  return openidClient.discovery(
-    new URL(config.issuerUrl),
-    config.clientId,
-    config.clientSecret,
-    undefined,
-    { timeout: PROVIDER_TIMEOUT_SECONDS }
-  );
+function signInFailure(error: unknown, fallback: string): string {
+  const shown = egressRefusalOf(error) ?? error;
+  return shown instanceof Error ? shown.message : fallback;
 }
 
 function cleanExpiredPkce(): void {
@@ -333,7 +322,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
 
       try {
         // Discover OIDC provider configuration
-        const oidcConfig = await discoverProvider(config);
+        const oidcConfig = await discoverIdentityProvider(config);
 
         // Generate PKCE code verifier and challenge
         const codeVerifier = openidClient.randomPKCECodeVerifier();
@@ -363,8 +352,9 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
 
         return reply.code(302).redirect(authUrl.href);
       } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : "Failed to initiate OIDC login";
-        return reply.code(500).send({ error: message });
+        return reply
+          .code(500)
+          .send({ error: signInFailure(error, "Failed to initiate OIDC login") });
       }
     }
   );
@@ -411,7 +401,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
         pkceStore.delete(state);
 
         // Discover OIDC provider configuration
-        const oidcConfig = await discoverProvider(config);
+        const oidcConfig = await discoverIdentityProvider(config);
 
         const redirectUri = `${env.API_BASE_URL}/auth/oidc/${params.data.accountId}/callback`;
 
@@ -451,8 +441,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
           requiresProvisioning: true,
         });
       } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : "OIDC authentication failed";
-        return reply.code(401).send({ error: message });
+        return reply.code(401).send({ error: signInFailure(error, "OIDC authentication failed") });
       }
     }
   );

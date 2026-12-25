@@ -22,11 +22,9 @@
  *
  * @layer infrastructure
  */
-import { describe, it, before, after } from "node:test";
+import { describe, it, before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
@@ -62,14 +60,15 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
   let base: PrismaClient;
   let app: FastifyInstance;
   let members: MemberFixtures;
-  let sink: Server;
   let encryption: EncryptionService;
   const sinkHits = new Map<string, number>();
 
   let tenantA: Seeded;
   let tenantB: Seeded;
-  let sinkAUrl = "";
-  let sinkBUrl = "";
+  // The webhooks of the two tenants, at a public name: the guarded fetch refuses this machine.
+  const SINK_ORIGIN = "https://webhooks.example.com";
+  const sinkAUrl = `${SINK_ORIGIN}/a`;
+  const sinkBUrl = `${SINK_ORIGIN}/b`;
 
   /** The header of the tenant's own Member. */
   const bearerFor = (accountId: string): string => members.bearerFor(accountId);
@@ -125,18 +124,15 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
     base = createSeedPrismaClient();
     members = makeMemberFixtures(base);
 
-    // Local HTTP sink standing in for the tenants' webhooks. Counts requests
-    // per path so we can prove B's webhook is NEVER hit during A's attacks.
-    sink = createServer((req, res) => {
-      const path = req.url ?? "/";
-      sinkHits.set(path, (sinkHits.get(path) ?? 0) + 1);
-      res.statusCode = 200;
-      res.end("ok");
-    });
-    await new Promise<void>((resolve) => sink.listen(0, "127.0.0.1", () => resolve()));
-    const port = (sink.address() as AddressInfo).port;
-    sinkAUrl = `http://127.0.0.1:${port}/a`;
-    sinkBUrl = `http://127.0.0.1:${port}/b`;
+    // Answers in the webhooks' place, under the guarded fetch, and counts the requests per path so
+    // we can prove B's webhook is NEVER hit during A's attacks.
+    const send = globalThis.fetch;
+    mock.method(globalThis, "fetch", (async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      if (url.origin !== SINK_ORIGIN) return send(input, init);
+      sinkHits.set(url.pathname, (sinkHits.get(url.pathname) ?? 0) + 1);
+      return new Response("ok");
+    }) satisfies typeof fetch);
 
     tenantA = await seedTenant("A", sinkAUrl);
     tenantB = await seedTenant("B", sinkBUrl);
@@ -168,7 +164,7 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
 
   after(async () => {
     await app?.close();
-    await new Promise<void>((resolve) => sink.close(() => resolve()));
+    mock.restoreAll();
     // Cleanup — cascade deletes configs via account/project FK, but delete
     // explicitly to be robust to ordering.
     await base.externalNotificationConfig

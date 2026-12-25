@@ -13,6 +13,7 @@ import {
   METADATA_CB_OPTIONS,
   type ExternalApiOptions,
 } from "@adapters/external-apis";
+import { guardedFetch } from "@packages/egress";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
 
@@ -127,7 +128,7 @@ export class PinterestApiClient {
    * @description Executes an HTTP request through the circuit breaker.
    * @param operation - Logical name for circuit breaker tracking
    * @param url - Full URL to call
-   * @param options - fetch() options
+   * @param options - The request's options, as `fetch` takes them
    * @param fallbackResponse - Optional static fallback when circuit is open
    */
   private async makeRequest<T>(
@@ -137,7 +138,7 @@ export class PinterestApiClient {
     fallbackResponse?: T
   ): Promise<T> {
     const apiCall = async (): Promise<T> => {
-      const response = await fetch(url, {
+      const response = await guardedFetch(url, {
         ...options,
         headers: {
           ...this.getHeaders(),

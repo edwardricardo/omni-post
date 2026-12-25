@@ -19,6 +19,7 @@
  *
  * @module auth/providerOAuthConfigs
  */
+import { guardedFetch } from "@packages/egress";
 import type { ProviderId } from "../providers/providerAdapter.interface.js";
 import { AppError } from "../lib/errors/AppError.js";
 import { env } from "../config/env.js";
@@ -190,7 +191,7 @@ export const oauthProviders: OAuthProviderMap = {
         throw AppError.badRequest("Missing PKCE code_verifier for X token exchange");
       }
 
-      const tokenResponse = await fetch(authenticatedConfig.tokenUrl, {
+      const tokenResponse = await guardedFetch(authenticatedConfig.tokenUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -212,7 +213,7 @@ export const oauthProviders: OAuthProviderMap = {
 
       const tokens = await tokenResponse.json();
 
-      const userResponse = await fetch(
+      const userResponse = await guardedFetch(
         "https://api.twitter.com/2/users/me?user.fields=profile_image_url,verified",
         {
           headers: { Authorization: `Bearer ${tokens.access_token}` },
@@ -252,7 +253,7 @@ export const oauthProviders: OAuthProviderMap = {
     },
     async validateCode(code: string, _state: string) {
       const authenticatedConfig = { ...this.config, ...requireCredentials(this) };
-      const tokenResponse = await fetch(authenticatedConfig.tokenUrl, {
+      const tokenResponse = await guardedFetch(authenticatedConfig.tokenUrl, {
         method: "POST",
         body: new URLSearchParams({
           client_id: authenticatedConfig.clientId,
@@ -271,7 +272,7 @@ export const oauthProviders: OAuthProviderMap = {
 
       const tokens = await tokenResponse.json();
 
-      const userResponse = await fetch(
+      const userResponse = await guardedFetch(
         `https://graph.instagram.com/me?fields=id,username,media_count,account_type&access_token=${tokens.access_token}`,
         { signal: AbortSignal.timeout(10_000) }
       );
@@ -306,7 +307,7 @@ export const oauthProviders: OAuthProviderMap = {
     },
     async validateCode(code: string, _state: string) {
       const authenticatedConfig = { ...this.config, ...requireCredentials(this) };
-      const tokenResponse = await fetch(
+      const tokenResponse = await guardedFetch(
         `${authenticatedConfig.tokenUrl}?client_id=${authenticatedConfig.clientId}&client_secret=${authenticatedConfig.clientSecret}&redirect_uri=${authenticatedConfig.redirectUri}&code=${code}`,
         { signal: AbortSignal.timeout(10_000) }
       );
@@ -318,7 +319,7 @@ export const oauthProviders: OAuthProviderMap = {
 
       const tokens = await tokenResponse.json();
 
-      const userResponse = await fetch(
+      const userResponse = await guardedFetch(
         `https://graph.facebook.com/me?fields=id,name,picture&access_token=${tokens.access_token}`,
         { signal: AbortSignal.timeout(10_000) }
       );
@@ -355,7 +356,7 @@ export const oauthProviders: OAuthProviderMap = {
     },
     async validateCode(code: string, _state: string) {
       const authenticatedConfig = { ...this.config, ...requireCredentials(this) };
-      const tokenResponse = await fetch(authenticatedConfig.tokenUrl, {
+      const tokenResponse = await guardedFetch(authenticatedConfig.tokenUrl, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
@@ -375,7 +376,7 @@ export const oauthProviders: OAuthProviderMap = {
 
       const tokens = await tokenResponse.json();
 
-      const channelResponse = await fetch(
+      const channelResponse = await guardedFetch(
         "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
         {
           headers: { Authorization: `Bearer ${tokens.access_token}` },
@@ -423,7 +424,7 @@ export const oauthProviders: OAuthProviderMap = {
     },
     async validateCode(code: string, _state: string) {
       const authenticatedConfig = { ...this.config, ...requireCredentials(this) };
-      const tokenResponse = await fetch(authenticatedConfig.tokenUrl, {
+      const tokenResponse = await guardedFetch(authenticatedConfig.tokenUrl, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
@@ -443,7 +444,7 @@ export const oauthProviders: OAuthProviderMap = {
 
       const tokens = await tokenResponse.json();
 
-      const userResponse = await fetch("https://api.linkedin.com/v2/userinfo", {
+      const userResponse = await guardedFetch("https://api.linkedin.com/v2/userinfo", {
         headers: { Authorization: `Bearer ${tokens.access_token}` },
         signal: AbortSignal.timeout(10_000),
       });
@@ -482,7 +483,7 @@ export const oauthProviders: OAuthProviderMap = {
     },
     async validateCode(code: string, _state: string) {
       const authenticatedConfig = { ...this.config, ...requireCredentials(this) };
-      const tokenResponse = await fetch(authenticatedConfig.tokenUrl, {
+      const tokenResponse = await guardedFetch(authenticatedConfig.tokenUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -503,7 +504,7 @@ export const oauthProviders: OAuthProviderMap = {
 
       const tokens = await tokenResponse.json();
 
-      const userResponse = await fetch("https://api.pinterest.com/v5/user_account", {
+      const userResponse = await guardedFetch("https://api.pinterest.com/v5/user_account", {
         headers: { Authorization: `Bearer ${tokens.access_token}` },
         signal: AbortSignal.timeout(10_000),
       });
@@ -542,7 +543,7 @@ export const oauthProviders: OAuthProviderMap = {
     },
     async validateCode(code: string, _state: string) {
       const authenticatedConfig = { ...this.config, ...requireCredentials(this) };
-      const tokenResponse = await fetch(authenticatedConfig.tokenUrl, {
+      const tokenResponse = await guardedFetch(authenticatedConfig.tokenUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -563,7 +564,7 @@ export const oauthProviders: OAuthProviderMap = {
 
       const tokens = await tokenResponse.json();
 
-      const userResponse = await fetch("https://adsapi.snapchat.com/v1/me", {
+      const userResponse = await guardedFetch("https://adsapi.snapchat.com/v1/me", {
         headers: { Authorization: `Bearer ${tokens.access_token}` },
         signal: AbortSignal.timeout(10_000),
       });

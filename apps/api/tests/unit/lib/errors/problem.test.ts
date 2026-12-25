@@ -747,7 +747,7 @@ describe("toProblem", () => {
   });
 
   describe("the http domain", () => {
-    it("holds the twenty-three failures the HTTP boundary raises itself, one per cause, for operators only", () => {
+    it("holds the twenty-three failures the HTTP boundary raises itself and the refusal of an outgoing request, one per cause, for operators only", () => {
       const definitions = Object.values(HTTP_ERRORS);
 
       expect(
@@ -779,6 +779,7 @@ describe("toProblem", () => {
         "REQUEST_TIMEOUT http timeout 408: The request was not received in full within the time the server waits for one",
         "SERVER_CLOSING http unavailable 503: The server is shutting down and takes no new request: send it again on a new connection",
         "CONNECT_NOT_IMPLEMENTED http not_implemented 501: The server opens no tunnel: it is not a proxy, and it does not implement CONNECT",
+        "EGRESS_DESTINATION_REFUSED http validation 422: The address is not one of the public internet, so no request is sent to it",
       ]);
       expect(definitions.map(({ params, fronts }) => [params, fronts])).toEqual(
         definitions.map(() => [{}, []])

@@ -6,6 +6,7 @@
  * @layer infrastructure
  */
 
+import { guardedFetch } from "@packages/egress";
 import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
 import { ZodError } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../../lib/route-handler/index.js";
@@ -391,13 +392,16 @@ class AdminAuthRouteHandler extends BaseRouteHandler {
         return this.sendError(ctx, 403, "Security verification required");
       }
       try {
-        const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ secret: turnstileSecret, response: turnstileToken }),
-          // Cloudflare Turnstile docs: typical response < 1s. 5s timeout for safety.
-          signal: AbortSignal.timeout(5_000),
-        });
+        const verifyRes = await guardedFetch(
+          "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ secret: turnstileSecret, response: turnstileToken }),
+            // Cloudflare Turnstile docs: typical response < 1s. 5s timeout for safety.
+            signal: AbortSignal.timeout(5_000),
+          }
+        );
         const verifyData = (await verifyRes.json()) as { success: boolean };
         if (!verifyData.success) {
           return this.sendError(ctx, 403, "Security verification failed");

@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@adapters/external-apis": "workspace:*",
+    "@packages/egress": "workspace:*",
     "@ports/core": "workspace:*",
     "@providers/shared": "workspace:*",
     "@shared/types": "workspace:*",

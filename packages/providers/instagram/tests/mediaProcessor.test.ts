@@ -14,6 +14,7 @@
 
 import { describe, it, beforeAll, beforeEach, afterAll, vi } from "vitest";
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
 
 // ── Hoist mock state initialization before vi.mock() factories run ──
 const { execFileMockFn, probeDataRef } = vi.hoisted(() => {
@@ -28,6 +29,7 @@ const { execFileMockFn, probeDataRef } = vi.hoisted(() => {
     (
       cmd: string,
       _args: string[],
+      _options: { timeout: number },
       callback: (error: Error | null, result: { stdout: string; stderr: string }) => void
     ) => {
       if (cmd === "ffprobe") {
@@ -114,25 +116,6 @@ vi.mock("node:child_process", () => ({
   execFile: execFileMockFn,
 }));
 
-vi.mock("fs", () => ({
-  promises: {
-    readFile: async () => Buffer.from("fake-video-data"),
-    unlink: async () => undefined,
-    writeFile: async () => undefined,
-  },
-  readFileSync: () => Buffer.from("fake-data"),
-  existsSync: () => true,
-  default: {
-    promises: {
-      readFile: async () => Buffer.from("fake-video-data"),
-      unlink: async () => undefined,
-      writeFile: async () => undefined,
-    },
-    readFileSync: () => Buffer.from("fake-data"),
-    existsSync: () => true,
-  },
-}));
-
 // Static import after mocks are registered (Vitest hoists vi.mock calls before imports)
 import { InstagramMediaProcessor } from "../src/mediaProcessor.js";
 
@@ -140,9 +123,9 @@ describe("InstagramMediaProcessor", { concurrent: false }, () => {
   let mediaProcessor: any;
 
   beforeAll(() => {
-    // Mock globalThis.fetch so S3 upload requests don't hit the network
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response("OK", { status: 200, statusText: "OK" })
+    // The video's download and the S3 upload are both answered here, off the network
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response("OK", { status: 200, statusText: "OK" })
     );
 
     // Set required env vars
@@ -174,7 +157,8 @@ describe("InstagramMediaProcessor", { concurrent: false }, () => {
     execFileMockFn.mockImplementation(
       (
         cmd: string,
-        _args: string[],
+        args: string[],
+        _options: { timeout: number },
         callback: (error: Error | null, result: { stdout: string; stderr: string }) => void
       ) => {
         if (cmd === "ffprobe") {
@@ -185,6 +169,7 @@ describe("InstagramMediaProcessor", { concurrent: false }, () => {
             callback(null, { stdout: JSON.stringify(data), stderr: "" });
           }
         } else {
+          writeFileSync(args.at(-1) ?? "", "encoded video");
           callback(null, { stdout: "", stderr: "" });
         }
       }
@@ -219,6 +204,7 @@ describe("InstagramMediaProcessor", { concurrent: false }, () => {
         (
           cmd: string,
           _args: string[],
+          _options: { timeout: number },
           callback: (error: Error | null, result: { stdout: string; stderr: string }) => void
         ) => {
           if (cmd === "ffprobe") {

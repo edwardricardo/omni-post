@@ -19,6 +19,7 @@
     "@observability/logger": "workspace:*",
     "@adapters/external-apis": "workspace:*",
     "@core/threading": "workspace:*",
+    "@packages/egress": "workspace:*",
     "@ports/core": "workspace:*",
     "@shared/types": "workspace:*",
     "prom-client": "catalog:"
