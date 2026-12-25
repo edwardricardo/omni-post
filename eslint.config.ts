@@ -37,12 +37,6 @@ const typeAwareBackendPaths = [
   "apps/api/src/infrastructure/**/*.ts",
 ];
 
-const REQUEST_IDENTITY =
-  "/^(accountId|organizationId|tenantId|userId|actorId|author|authorId|editorId|submitterId|reviewerId|approverId|requesterId|requestedBy|createdBy|createdById|updatedBy|updatedById|completedBy|completedById|cancelledBy|cancelledById|resolvedBy|resolvedById|submittedBy|approvedBy|rejectedBy|deletedBy|invitedBy|invitedById|assignedBy|assignedById|performedBy|senderId|callerId)$/";
-
-const REQUEST_IDENTITY_MESSAGE =
-  "Who acts and for which Organization come from the session (request.customerUser or request.adminUser), never from a field of the request.";
-
 // The servers' code: every package but the ones named here, so a new one is read from its first file.
 const serverPaths = [
   "apps/{api,workers}/{src,scripts}/**/*.ts",
@@ -65,6 +59,12 @@ const EGRESS_GLOBALS = ["fetch", "WebSocket", "EventSource"].map((name) => ({
   name,
   message: EGRESS_MESSAGE,
 }));
+
+const REQUEST_IDENTITY =
+  "/^(accountId|organizationId|tenantId|userId|actorId|author|authorId|editorId|submitterId|reviewerId|approverId|requesterId|requestedBy|createdBy|createdById|updatedBy|updatedById|completedBy|completedById|cancelledBy|cancelledById|resolvedBy|resolvedById|submittedBy|approvedBy|rejectedBy|deletedBy|invitedBy|invitedById|assignedBy|assignedById|performedBy|senderId|callerId)$/";
+
+const REQUEST_IDENTITY_MESSAGE =
+  "Who acts and for which Organization come from the session (request.customerUser or request.adminUser), never from a field of the request.";
 
 export default defineConfig([
   {
