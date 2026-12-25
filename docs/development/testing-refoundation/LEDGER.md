@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1233  |
+| Files                   | 1235  |
 | DELETE                  | 22    |
 | REWRITE                 | 37    |
-| KEEP                    | 1089  |
+| KEEP                    | 1091  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1225  |
+| Machine rows            | 1227  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13126 |
+| Blocks                  | 13133 |
 | Blocks with a criterion | 195   |
 
 ## Slice 2.6a
@@ -650,6 +650,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts`                                           | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/adminHoldsPermission.test.ts`                                            | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts`                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/auth/customerAuthPaths.test.ts`                                               | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerAuthSystemReasons.test.ts`                                       | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerOrAdminAuth.test.ts`                                             | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerRbacMiddleware.test.ts`                                          | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
@@ -1177,6 +1178,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/unit/posts/contentLocaleOptions.test.tsx`                                       | test             | 6      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/client/tests/unit/proxy.test.ts`                                                             | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/proxyDestination.test.ts`                                                  | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/unit/proxySessionCookies.test.ts`                                               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/scheduling/calendarLocaleFormatting.test.tsx`                              | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/scheduling/recurringPostCronLocale.test.tsx`                               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/shared/LanguageSwitcher.test.tsx`                                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |

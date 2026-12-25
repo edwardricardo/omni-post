@@ -69,7 +69,7 @@ const APP_BASE_URL_CONSTRAINT =
   "belongs in API_BASE_URL: set API_BASE_URL to the API's public origin, then unset " +
   "APP_BASE_URL. Where the two named different origins, the single sign-on callbacks now start " +
   "with API_BASE_URL: check that each OIDC identity provider registers " +
-  "<API_BASE_URL>/auth/oidc/<account>/callback as a redirect URI.";
+  "<API_BASE_URL>/customer/auth/oidc/<account>/callback as a redirect URI.";
 
 /**
  * Declared variables that each fail their own rule: a required one missing, a URL that is not one,

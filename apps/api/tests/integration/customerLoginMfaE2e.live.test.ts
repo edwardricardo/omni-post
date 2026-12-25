@@ -12,18 +12,18 @@
  *              between sign and verify) fails HERE instead of passing a suite of
  *              green stubs. Cycle covered:
  *                1. seed a customer with a KNOWN password + enroll MFA via
- *                   `/auth/mfa/setup` + `/auth/mfa/verify-setup` (real TOTP)
- *                2. `POST /auth/customer/login` (password) → `mfaRequired` +
+ *                   `/customer/auth/mfa/setup` + `/customer/auth/mfa/verify-setup` (real TOTP)
+ *                2. `POST /customer/auth/login` (password) → `mfaRequired` +
  *                   challenge token, NO session leaked
- *                3. `POST /auth/customer/login/mfa` (challenge + fresh TOTP) →
+ *                3. `POST /customer/auth/login/mfa` (challenge + fresh TOTP) →
  *                   real access + refresh tokens
  *                4. replay the SAME challenge → 401 (jti single-use)
  *                5. malformed + forged challenge tokens → 401
  *
  *              Rate limiting is ON (the boot command sets
  *              `ENABLE_RATE_LIMITING=true`): the AUTH preset caps
- *              `/auth/customer/login` at 5 / 15 min per `ip:<resource path>` bucket,
- *              and `/auth/customer/login/mfa` is a DISTINCT path → its own 5 / 15 min
+ *              `/customer/auth/login` at 5 / 15 min per `ip:<resource path>` bucket,
+ *              and `/customer/auth/login/mfa` is a DISTINCT path → its own 5 / 15 min
  *              bucket. This suite issues 1 request to the login bucket and 4 to
  *              the login/mfa bucket (happy-path cycle folded into one test to
  *              avoid re-issuing challenges), staying under both caps with
@@ -117,11 +117,11 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
     // Enroll MFA through the real HTTP setup routes with a minted access token —
     // exactly how the client portal enrolls a customer.
     const authHeader = memberBearerOf(customer);
-    const setup = await post("/auth/mfa/setup", {}, { Authorization: authHeader });
+    const setup = await post("/customer/auth/mfa/setup", {}, { Authorization: authHeader });
     assert.strictEqual(setup.status, 200, "MFA setup must succeed");
     const setupData = (setup.body as unknown as SetupResponseBody).data.setup;
     const verifySetup = await post(
-      "/auth/mfa/verify-setup",
+      "/customer/auth/mfa/verify-setup",
       { token: totpCode(setupData.manualEntryKey) },
       { Authorization: authHeader }
     );
@@ -148,7 +148,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
   it("completes the two-step login, then rejects a replay of the consumed challenge (jti single-use)", async () => {
     // Step 1 — password. An MFA-enabled customer gets a challenge, never a
     // session: no access token may leak before the second factor.
-    const step1 = await post("/auth/customer/login", {
+    const step1 = await post("/customer/auth/login", {
       email: fixture.email,
       password: KNOWN_PASSWORD,
     });
@@ -163,7 +163,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
 
     // Step 2 — challenge + a fresh TOTP mints the real session. The first TOTP
     // claim always wins (verify-setup does not consume a step), so no window race.
-    const step2 = await post("/auth/customer/login/mfa", {
+    const step2 = await post("/customer/auth/login/mfa", {
       challengeToken,
       code: totpCode(fixture.secret),
     });
@@ -177,7 +177,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
     // Step 2 replay — the challenge jti was consumed, so the SAME token cannot
     // mint a second session even with a still-valid (unused) backup code. The
     // code verifies, but the jti consume finds nothing → byte-identical 401.
-    const replay = await post("/auth/customer/login/mfa", {
+    const replay = await post("/customer/auth/login/mfa", {
       challengeToken,
       code: fixture.backupCodes[0],
     });
@@ -190,7 +190,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
   });
 
   it("rejects a malformed challenge token with a generic 401", async () => {
-    const res = await post("/auth/customer/login/mfa", {
+    const res = await post("/customer/auth/login/mfa", {
       challengeToken: "not-a-jwt-at-all",
       code: "123456",
     });
@@ -221,7 +221,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
         audience: "omnipost-customer-mfa",
       }
     );
-    const res = await post("/auth/customer/login/mfa", { challengeToken: forged, code: "123456" });
+    const res = await post("/customer/auth/login/mfa", { challengeToken: forged, code: "123456" });
     assert.strictEqual(res.status, 401, "a forged challenge is invalid");
     assert.strictEqual(res.body.code, "INVALID_CHALLENGE");
   });

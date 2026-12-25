@@ -94,9 +94,12 @@ function readMfaChallenge(
 }
 
 /**
- * Server Action for user login.
+ * @description Server Action for user login.
  * Uses the shared sessionCookie helpers so TTL semantics match the proxy
  * (15min session, 7d refresh, 30d refresh on remember-me).
+ * @param prevState - The state the form's previous submission returned; not read.
+ * @param formData - The `email`, `password` and `rememberMe` fields.
+ * @returns The state to show in the form; a success redirects to the dashboard instead.
  */
 export async function loginAction(
   prevState: AuthActionState | null,
@@ -114,10 +117,10 @@ export async function loginAction(
     // Relay the real client IP verbatim (inbound X-Forwarded-For, no appended
     // hop) so the backend's resolveClientIp-keyed AUTH limiter buckets the true
     // caller — not this Server Action's socket. The AUTH cap (5 / 15 min) is
-    // enforced by the `/auth/customer/login` rule in the backend
+    // enforced by the `/customer/auth/login` rule in the backend
     // STANDARD_ROUTE_RULES.
     const inbound = await headers();
-    const response = await fetch(`${API_URL}/auth/customer/login`, {
+    const response = await fetch(`${API_URL}/customer/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...forwardedForHeaders(inbound) },
       body: JSON.stringify({ email, password, rememberMe }),
@@ -169,7 +172,7 @@ export async function loginAction(
 }
 
 /**
- * Server Action for step 2 of a customer login that required MFA.
+ * @description Server Action for step 2 of a customer login that required MFA.
  * POSTs the opaque challenge token plus the user's TOTP / backup code to the
  * backend WITH the client-IP relay (N-SEC-2 — else the backend IP-binds and
  * rate-limits against the Next server), persists the returned tokens as
@@ -177,6 +180,9 @@ export async function loginAction(
  *
  * A wrong code keeps the challenge (retry); an invalid/expired challenge or a
  * store outage returns `mfaChallengeExpired` so the UI falls back to step 1.
+ * @param prevState - The state the form's previous submission returned; not read.
+ * @param formData - The `challengeToken`, `code` and `rememberMe` fields.
+ * @returns The state to show in the form; a success redirects to the dashboard instead.
  */
 export async function completeMfaLoginAction(
   prevState: AuthActionState | null,
@@ -197,7 +203,7 @@ export async function completeMfaLoginAction(
     // Relay the real inbound client IP so the backend's per-IP AUTH rate limiter
     // and IP binding key off the real user, not the Next server IP (N-SEC-2).
     const inbound = await headers();
-    const response = await fetch(`${API_URL}/auth/customer/login/mfa`, {
+    const response = await fetch(`${API_URL}/customer/auth/login/mfa`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...forwardedForHeaders(inbound) },
       body: JSON.stringify({ challengeToken, code, rememberMe }),
@@ -247,8 +253,11 @@ export async function completeMfaLoginAction(
 }
 
 /**
- * Server Action for user registration. Auto-logs in via the same backend
+ * @description Server Action for user registration. Auto-logs in via the same backend
  * login endpoint and persists tokens via the shared cookie helpers.
+ * @param prevState - The state the form's previous submission returned; not read.
+ * @param formData - The `name`, `email`, `password` and `confirmPassword` fields.
+ * @returns The state to show in the form; a success redirects to the dashboard instead.
  */
 export async function registerAction(
   prevState: AuthActionState | null,
@@ -277,7 +286,7 @@ export async function registerAction(
 
     // Relay the real client IP so the backend keys the caller, not the socket.
     const inbound = await headers();
-    const registerResponse = await fetch(`${API_URL}/auth/customer/register`, {
+    const registerResponse = await fetch(`${API_URL}/customer/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...forwardedForHeaders(inbound) },
       body: JSON.stringify({
@@ -302,7 +311,7 @@ export async function registerAction(
     }
 
     // Auto-login after registration
-    const loginResponse = await fetch(`${API_URL}/auth/customer/login`, {
+    const loginResponse = await fetch(`${API_URL}/customer/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...forwardedForHeaders(inbound) },
       body: JSON.stringify({ email, password, rememberMe: false }),

@@ -11,7 +11,7 @@ import { ApiError } from "@packages/api-errors";
 import type { Problem } from "../api/types";
 
 // All requests go through the Next.js proxy -- no direct backend access
-const PROXY_BASE = "/api/backend/auth/customer";
+const PROXY_BASE = "/api/backend/customer/auth";
 
 interface LegacyAuthErrorBody {
   error?: string;
@@ -46,7 +46,7 @@ export interface User {
   role?: string;
   /**
    * The customer account this user belongs to. Returned by
-   * `GET /auth/customer/me` and required for partitioning queries
+   * `GET /customer/auth/me` and required for partitioning queries
    * (projects, channels, posts) per Account in the multi-tenant model.
    */
   accountId?: string;

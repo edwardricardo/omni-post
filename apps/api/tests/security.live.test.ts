@@ -100,7 +100,7 @@ async function assertRenameRefused(label: string, name: string, message: string)
  * @returns The route's response.
  */
 async function postRegistration(body: string): Promise<Response> {
-  return fetch(`${BASE_URL}/auth/customer/register`, {
+  return fetch(`${BASE_URL}/customer/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body,

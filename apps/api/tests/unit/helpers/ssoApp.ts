@@ -28,7 +28,7 @@ export const ACCOUNT_ID = "3f2b8c1e-6a4d-4e7f-9b0a-5c1d2e3f4a5b";
  * @returns The address on the API's public origin.
  */
 export function callbackOn(protocol: "oidc"): string {
-  return `${makePublicAddressEnv().API_BASE_URL}/auth/${protocol}/${ACCOUNT_ID}/callback`;
+  return `${makePublicAddressEnv().API_BASE_URL}/customer/auth/${protocol}/${ACCOUNT_ID}/callback`;
 }
 
 /**

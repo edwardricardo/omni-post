@@ -2,9 +2,9 @@
  * @file route.test.ts
  * @description Proxy cookie-path tests for the universal backend route handler.
  *              Anchors the load-bearing security fix: a step-2 MFA response
- *              through `auth/customer/login/mfa` MUST persist httpOnly session /
+ *              through `customer/auth/login/mfa` MUST persist httpOnly session /
  *              refresh cookies and MUST NOT leak tokens to the browser body,
- *              while the step-1 challenge (`auth/customer/login`) still passes
+ *              while the step-1 challenge (`customer/auth/login`) still passes
  *              through with no cookies.
  * @layer infrastructure
  */
@@ -83,7 +83,7 @@ describe("backend proxy — MFA step-2 cookie path", () => {
       })
     );
 
-    await invoke(["auth", "customer", "login", "mfa"], {
+    await invoke(["customer", "auth", "login", "mfa"], {
       challengeToken: "ct",
       code: "123456",
       rememberMe: false,
@@ -109,7 +109,7 @@ describe("backend proxy — MFA step-2 cookie path", () => {
       })
     );
 
-    const res = await invoke(["auth", "customer", "login", "mfa"], {
+    const res = await invoke(["customer", "auth", "login", "mfa"], {
       challengeToken: "ct",
       code: "123456",
     });
@@ -132,7 +132,7 @@ describe("backend proxy — MFA step-2 cookie path", () => {
       })
     );
 
-    await invoke(["auth", "customer", "login", "mfa"], {
+    await invoke(["customer", "auth", "login", "mfa"], {
       challengeToken: "ct",
       code: "123456",
       rememberMe: true,
@@ -149,7 +149,7 @@ describe("backend proxy — MFA step-2 cookie path", () => {
       })
     );
 
-    const res = await invoke(["auth", "customer", "login"], {
+    const res = await invoke(["customer", "auth", "login"], {
       email: "a@b.com",
       password: "pass",
     });

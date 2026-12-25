@@ -504,7 +504,7 @@ const REMOVED_VARIABLES: ReadonlyArray<{ readonly name: string; readonly message
       "belongs in API_BASE_URL: set API_BASE_URL to the API's public origin, then unset " +
       "APP_BASE_URL. Where the two named different origins, the single sign-on callbacks now start " +
       "with API_BASE_URL: check that each OIDC identity provider registers " +
-      "<API_BASE_URL>/auth/oidc/<account>/callback as a redirect URI.",
+      "<API_BASE_URL>/customer/auth/oidc/<account>/callback as a redirect URI.",
   },
 ];
 

@@ -121,7 +121,7 @@ describe("Who acts, and for which Organization, on the other Members' routes (in
   }
 
   async function signIn({ email }: MemberFixture): Promise<string> {
-    const res = await send("POST", "/auth/customer/login", {
+    const res = await send("POST", "/customer/auth/login", {
       payload: { email, password: PASSWORD },
     });
     assert.equal(res.status, 200, "the fixture Member must be able to sign in");

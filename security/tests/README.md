@@ -18,7 +18,7 @@ never registers — `/api/auth/register`, `/api/auth/login`, `/api/posts`,
 them 404.
 
 There is no registration endpoint at any path resembling the one the suites
-call. The only account-creation route is `POST /auth/customer/register`, and
+call. The only account-creation route is `POST /customer/auth/register`, and
 the payload the suites send does not satisfy its contract (probed: `400 Invalid
 input data`).
 
@@ -65,7 +65,7 @@ to 28 — the gate would record the debt, not close it.
 Both options are open; SMELL-83 carries the decision.
 
 - **(a) Rewrite** the 7 suites against the routes that exist. Needs a real
-  bootstrap (the `/auth/customer/register` contract plus a rate-limit-aware
+  bootstrap (the `/customer/auth/register` contract plus a rate-limit-aware
   login), per-endpoint status expectations, and a home under `apps/api/tests/`
   so fitness #30 governs reachability.
 - **(b) Delete** the suite as vacuous (inform → authorize → delete) and

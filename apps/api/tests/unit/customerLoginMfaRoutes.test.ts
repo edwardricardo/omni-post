@@ -1,7 +1,7 @@
 /**
  * @file customerLoginMfaRoutes.test.ts
  * @description Route-level tests for customer login step 2 (`POST
- *   /auth/customer/login/mfa`) and the step-1 MFA branches. Drives the REAL
+ *   /customer/auth/login/mfa`) and the step-1 MFA branches. Drives the REAL
  *   Fastify handler + the REAL error contract (no mocked response body): asserts
  *   the top-level `code` string the portal discriminates on, the byte-identical
  *   anti-oracle 401, the fail-closed 503 + WARN, and that the trusted client IP
@@ -64,7 +64,7 @@ function buildApp() {
 
 const STEP2_BODY = { challengeToken: "challenge-jwt-token", code: "123456" };
 
-describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
+describe("POST /customer/auth/login/mfa — step-2 error contract", () => {
   let app: ReturnType<typeof buildApp>;
 
   beforeEach(async () => {
@@ -78,7 +78,7 @@ describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
     completeResult = err("INVALID_MFA_CODE");
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/login/mfa",
+      url: "/customer/auth/login/mfa",
       payload: STEP2_BODY,
     });
     expect(res.statusCode).toBe(401);
@@ -92,7 +92,7 @@ describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
     completeResult = err("INVALID_CHALLENGE");
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/login/mfa",
+      url: "/customer/auth/login/mfa",
       payload: STEP2_BODY,
     });
     expect(res.statusCode).toBe(401);
@@ -106,14 +106,14 @@ describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
     completeResult = err("INVALID_CHALLENGE");
     const invalid = await app.inject({
       method: "POST",
-      url: "/auth/customer/login/mfa",
+      url: "/customer/auth/login/mfa",
       payload: STEP2_BODY,
     });
 
     completeResult = err("CHALLENGE_BINDING_MISMATCH");
     const binding = await app.inject({
       method: "POST",
-      url: "/auth/customer/login/mfa",
+      url: "/customer/auth/login/mfa",
       payload: STEP2_BODY,
     });
 
@@ -130,7 +130,7 @@ describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
     completeResult = err("MFA_UNAVAILABLE");
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/login/mfa",
+      url: "/customer/auth/login/mfa",
       payload: STEP2_BODY,
     });
     expect(res.statusCode).toBe(503);
@@ -147,7 +147,7 @@ describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
     completeResult = ok({ user: {}, account: {}, accessToken: "a-token", refreshToken: "r-token" });
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/login/mfa",
+      url: "/customer/auth/login/mfa",
       payload: STEP2_BODY,
     });
     expect(res.statusCode).toBe(200);
@@ -161,7 +161,7 @@ describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
     completeResult = ok({ user: {}, account: {}, accessToken: "a", refreshToken: "r" });
     await app.inject({
       method: "POST",
-      url: "/auth/customer/login/mfa",
+      url: "/customer/auth/login/mfa",
       headers: { "x-forwarded-for": "203.0.113.99" },
       payload: STEP2_BODY,
     });
@@ -175,7 +175,7 @@ describe("POST /auth/customer/login/mfa — step-2 error contract", () => {
   });
 });
 
-describe("POST /auth/customer/login — step-1 MFA branches", () => {
+describe("POST /customer/auth/login — step-1 MFA branches", () => {
   let app: ReturnType<typeof buildApp>;
   const LOGIN_BODY = { email: "user@example.com", password: "some-password-123" };
 
@@ -194,7 +194,7 @@ describe("POST /auth/customer/login — step-1 MFA branches", () => {
     });
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/login",
+      url: "/customer/auth/login",
       payload: LOGIN_BODY,
     });
     expect(res.statusCode).toBe(200);
@@ -209,7 +209,7 @@ describe("POST /auth/customer/login — step-1 MFA branches", () => {
     loginResult = err("MFA_UNAVAILABLE");
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/login",
+      url: "/customer/auth/login",
       payload: LOGIN_BODY,
     });
     expect(res.statusCode).toBe(503);

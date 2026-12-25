@@ -3,8 +3,8 @@
  * @description REST API routes for OpenID Connect SSO.
  *
  *   Public (OIDC flow):
- *     GET  /auth/oidc/:accountId/login    -> Generate authorization URL with PKCE, redirect
- *     GET  /auth/oidc/:accountId/callback -> Exchange code for tokens, fetch UserInfo, answer the
+ *     GET  /customer/auth/oidc/:accountId/login    -> Generate authorization URL with PKCE, redirect
+ *     GET  /customer/auth/oidc/:accountId/callback -> Exchange code for tokens, fetch UserInfo, answer the
  *                                            profile as needing provisioning; no session is opened
  *
  *   Admin (authenticated):
@@ -304,7 +304,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
   const bindAccountFromParam = makeTenantParamPreHandler("accountId");
 
   app.get(
-    "/auth/oidc/:accountId/login",
+    "/customer/auth/oidc/:accountId/login",
     {
       preHandler: [bindAccountFromParam],
       schema: { tags: ["SSO"], summary: "Initiate OIDC login redirect with PKCE" },
@@ -339,7 +339,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
           expiresAt: Date.now() + PKCE_TTL_MS,
         });
 
-        const redirectUri = `${env.API_BASE_URL}/auth/oidc/${params.data.accountId}/callback`;
+        const redirectUri = `${env.API_BASE_URL}/customer/auth/oidc/${params.data.accountId}/callback`;
 
         // Build authorization URL
         const authUrl = openidClient.buildAuthorizationUrl(oidcConfig, {
@@ -360,7 +360,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
   );
 
   app.get(
-    "/auth/oidc/:accountId/callback",
+    "/customer/auth/oidc/:accountId/callback",
     {
       preHandler: [bindAccountFromParam],
       schema: { tags: ["SSO"], summary: "OIDC authorization code callback" },
@@ -403,7 +403,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
         // Discover OIDC provider configuration
         const oidcConfig = await discoverIdentityProvider(config);
 
-        const redirectUri = `${env.API_BASE_URL}/auth/oidc/${params.data.accountId}/callback`;
+        const redirectUri = `${env.API_BASE_URL}/customer/auth/oidc/${params.data.accountId}/callback`;
 
         // Build the current URL for token exchange
         const currentUrl = new URL(`${redirectUri}?${new URLSearchParams(query).toString()}`);

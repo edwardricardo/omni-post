@@ -1,6 +1,6 @@
 /**
  * @file customerRefreshRoute.test.ts
- * @description What `POST /auth/customer/refresh` answers for each outcome of the renewal. A store
+ * @description What `POST /customer/auth/refresh` answers for each outcome of the renewal. A store
  *   that does not answer is told apart from a refused token: the first is a 503 the caller may
  *   retry, the second a 401 that ends the session.
  * @layer infrastructure
@@ -14,7 +14,7 @@ import { TOKENS } from "../../../src/infrastructure/container/types.js";
 
 const RENEWED = { accessToken: "fixture-access-token", refreshToken: "fixture-refresh-token" };
 
-describe("POST /auth/customer/refresh", () => {
+describe("POST /customer/auth/refresh", () => {
   let app: FastifyInstance | undefined;
 
   afterEach(async () => {
@@ -41,7 +41,7 @@ describe("POST /auth/customer/refresh", () => {
     await app.register(customerAuthRoutes);
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/refresh",
+      url: "/customer/auth/refresh",
       payload: { refreshToken: "fixture-presented-token" },
     });
     return { status: res.statusCode, body: res.json() as unknown };

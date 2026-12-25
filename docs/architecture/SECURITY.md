@@ -234,7 +234,7 @@ throttles outbound AI provider calls (one rate-limiting canon, two instances).
   | -------------------- | ------------ | ---------- | -------------------------------------------------------------------------------------------------- |
   | `STANDARD` (default) | 100 requests | 1 minute   | every route no rule matches                                                                        |
   | `HEALTH`             | 120 requests | 1 minute   | `/health*`                                                                                         |
-  | `AUTH`               | 5 requests   | 15 minutes | `/auth/customer/login*` (MFA step 2 included), `/auth/customer/refresh*`                           |
+  | `AUTH`               | 5 requests   | 15 minutes | `/customer/auth/login*` (MFA step 2 included), `/customer/auth/refresh*`                           |
   | `CRITICAL_EXPENSIVE` | 5 requests   | 1 minute   | `/analytics/cross-platform*`, `/analytics/roi*`, `/admin/accounts/export*`, `/admin/audit/export*` |
   | `HEAVY_EXPENSIVE`    | 10 requests  | 1 minute   | `/threads/:threadId/performance*`, every other `/admin/accounts/*`                                 |
   | `REDIRECT`           | 60 requests  | 1 minute   | `/r/:shortCode`, through its own route preHandler: one per-IP bucket for every short code          |

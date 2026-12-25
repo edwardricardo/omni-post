@@ -386,7 +386,7 @@ describe("Multi-Project Flow Tests", () => {
 
       const result = await apiCall(
         "POST",
-        "/auth/customer/register",
+        "/customer/auth/register",
         liveRegistrationBody({ email, accountName: "Duplicate Email Account" })
       );
 

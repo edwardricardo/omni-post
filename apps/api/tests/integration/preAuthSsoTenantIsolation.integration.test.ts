@@ -6,7 +6,7 @@
  *   `makeTenantParamPreHandler`. Drives the live `oidcRoutes` public flows THROUGH HTTP (`app.inject`) against a REAL database with two
  *   tenants (A, B), proving the param-derived tenant seam on every route:
  *
- *   OIDC — `/auth/oidc/:accountId/{login,callback}`:
+ *   OIDC — `/customer/auth/oidc/:accountId/{login,callback}`:
  *   - callback for the URL account reads that account's own `oidcConfiguration`
  *     (reaching the "Missing state parameter" 400), while a foreign account that
  *     has no config resolves to 404 — one account cannot surface another's config;
@@ -138,7 +138,7 @@ describe("Public SSO (OIDC) — two-tenant isolation across both param-seam rout
   it("OIDC login: absent config resolves to a scoped 404, never a 500 context-miss", async () => {
     const res = await app.inject({
       method: "GET",
-      url: `/auth/oidc/${randomUUID()}/login`,
+      url: `/customer/auth/oidc/${randomUUID()}/login`,
     });
 
     assert.strictEqual(
@@ -153,7 +153,7 @@ describe("Public SSO (OIDC) — two-tenant isolation across both param-seam rout
     // find nothing — never leak A's oidcConfiguration.
     const res = await app.inject({
       method: "GET",
-      url: `/auth/oidc/${tenantB.accountId}/login`,
+      url: `/customer/auth/oidc/${tenantB.accountId}/login`,
     });
 
     assert.strictEqual(res.statusCode, 404, "B must not see A's oidcConfiguration");
@@ -164,7 +164,7 @@ describe("Public SSO (OIDC) — two-tenant isolation across both param-seam rout
   it("OIDC callback: reads A's own oidcConfiguration under a bound context (reaches Missing state 400)", async () => {
     const res = await app.inject({
       method: "GET",
-      url: `/auth/oidc/${tenantA.accountId}/callback`,
+      url: `/customer/auth/oidc/${tenantA.accountId}/callback`,
     });
 
     // The scoped read finds A's config (past the 404) under a bound context, so
@@ -182,7 +182,7 @@ describe("Public SSO (OIDC) — two-tenant isolation across both param-seam rout
   it("OIDC callback: an account without OIDC config cannot surface another account's config (404)", async () => {
     const res = await app.inject({
       method: "GET",
-      url: `/auth/oidc/${tenantB.accountId}/callback`,
+      url: `/customer/auth/oidc/${tenantB.accountId}/callback`,
     });
 
     assert.strictEqual(res.statusCode, 404, "B must not see A's oidcConfiguration");
@@ -191,7 +191,7 @@ describe("Public SSO (OIDC) — two-tenant isolation across both param-seam rout
   it("OIDC callback: absent config resolves to a scoped 404, never a 500 context-miss", async () => {
     const res = await app.inject({
       method: "GET",
-      url: `/auth/oidc/${randomUUID()}/callback`,
+      url: `/customer/auth/oidc/${randomUUID()}/callback`,
     });
 
     assert.strictEqual(

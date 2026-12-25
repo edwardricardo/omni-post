@@ -45,11 +45,11 @@ function publishDocument(endpoints: Record<string, string> = {}): void {
 /** Runs a sign-in from its start to the provider's callback. */
 async function completeSignIn() {
   const { app } = await makeSsoApp();
-  const login = await app.inject({ method: "GET", url: `/auth/oidc/${ACCOUNT_ID}/login` });
+  const login = await app.inject({ method: "GET", url: `/customer/auth/oidc/${ACCOUNT_ID}/login` });
   const state = new URL(login.headers.location ?? "").searchParams.get("state") ?? "";
   return app.inject({
     method: "GET",
-    url: `/auth/oidc/${ACCOUNT_ID}/callback?code=code-1&state=${state}`,
+    url: `/customer/auth/oidc/${ACCOUNT_ID}/callback?code=code-1&state=${state}`,
   });
 }
 
@@ -72,7 +72,10 @@ describe("a single sign-on whose provider gives an address that is not of the pu
     const issuerUrl = `https://${internal.authority}`;
     const { app } = await makeSsoApp({ oidc: makeOidcConfiguration({ issuerUrl }) });
 
-    const login = await app.inject({ method: "GET", url: `/auth/oidc/${ACCOUNT_ID}/login` });
+    const login = await app.inject({
+      method: "GET",
+      url: `/customer/auth/oidc/${ACCOUNT_ID}/login`,
+    });
 
     expect(internal.connections()).toBe(0);
     expect([login.statusCode, login.json()]).toEqual([500, { error: REFUSED.message }]);

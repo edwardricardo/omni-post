@@ -15,7 +15,7 @@ import { ApiError } from "@packages/api-errors";
 import { authApi } from "../../lib/auth/authApi";
 import { server } from "../mocks/server";
 
-const AUTH_BASE = "/api/backend/auth/customer";
+const AUTH_BASE = "/api/backend/customer/auth";
 
 /** The step-2 sign-in, a call that reads its failed response's body like every other. */
 const completeSignIn = () =>

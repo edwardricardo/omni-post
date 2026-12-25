@@ -44,9 +44,9 @@ Both applications follow the same login flow:
 
 1. User fills the login form at `/{locale}/login` (`app/[locale]/login/page.tsx`): email, password, optional "Remember me" checkbox
 2. The form submits through React 19 `useActionState` to the Server Action `loginAction()` in `app/actions/auth.ts`
-3. `loginAction()` sends `POST /auth/customer/login` with `{ email, password, rememberMe }`
+3. `loginAction()` sends `POST /customer/auth/login` with `{ email, password, rememberMe }`
 4. The backend validates the credentials and answers `{ ok: true, data }`, where `data` is either a session (`user`, `account`, `accessToken`, `refreshToken`) or an MFA challenge (`mfaRequired: true`, `challengeToken`, `expiresInSeconds`)
-5. On a challenge, the page shows `MfaChallengeForm`, which submits the code to `completeMfaLoginAction()`; that action sends `POST /auth/customer/login/mfa` with `{ challengeToken, code, rememberMe }` and receives the session
+5. On a challenge, the page shows `MfaChallengeForm`, which submits the code to `completeMfaLoginAction()`; that action sends `POST /customer/auth/login/mfa` with `{ challengeToken, code, rememberMe }` and receives the session
 6. `readAuthTokens()` (`lib/auth/sessionCookie.ts`) takes the tokens from `data`, and `setSessionCookie()` and `setRefreshCookie()` set `customer-session` and `customer-refresh`
 7. The Server Action calls `redirect("/{locale}/dashboard")`, outside its `try/catch` because `redirect()` throws `NEXT_REDIRECT`
 8. `proxy.ts` sees the `customer-session` cookie on the dashboard route and lets the request through
@@ -133,7 +133,7 @@ The admin access token lasts 15 minutes; two places renew it with the `admin-ref
 
 The renewal answers the same refresh token, not a new one. It is refused with 401 when the session is closed or has expired, and with 403 when the CSRF token is not the session's or the administrator is inactive.
 
-A Member's session is renewed by a timer in the auth context every twelve minutes, through `POST /auth/customer/refresh`. The renewal issues a new token pair in the same session, and an earlier refresh token keeps renewing until the session closes or that token expires. The client proxy renews on no answer of its own.
+A Member's session is renewed by a timer in the auth context every twelve minutes, through `POST /customer/auth/refresh`. The renewal issues a new token pair in the same session, and an earlier refresh token keeps renewing until the session closes or that token expires. The client proxy renews on no answer of its own.
 
 ## Session State on Every Request
 
@@ -186,10 +186,10 @@ const body = await response.json();
 
 The client proxy also handles the customer auth paths itself:
 
-- **`auth/customer/login`, `auth/customer/login/mfa`, `auth/customer/register` and `auth/customer/refresh`:** it moves the tokens from the response body into the two cookies (`persistTokensFromAuthResponse()`) and strips them from the body the browser receives.
-- **`auth/customer/refresh` and `auth/customer/logout`:** it adds the refresh token from `customer-refresh` to the request body when the body carries none.
-- **`auth/customer/logout`:** it clears both cookies.
-- **`auth/customer/refresh` answering 401:** it clears both cookies.
+- **`customer/auth/login`, `customer/auth/login/mfa`, `customer/auth/register` and `customer/auth/refresh`:** it moves the tokens from the response body into the two cookies (`persistTokensFromAuthResponse()`) and strips them from the body the browser receives.
+- **`customer/auth/refresh` and `customer/auth/logout`:** it adds the refresh token from `customer-refresh` to the request body when the body carries none.
+- **`customer/auth/logout`:** it clears both cookies.
+- **`customer/auth/refresh` answering 401:** it clears both cookies.
 
 ### Admin App Proxy
 
@@ -276,7 +276,7 @@ if (!user) {
 | `proxy.ts`                             | Route gate on cookie presence, composed with locale routing                                                                   |
 | `components/auth/MfaChallengeForm.tsx` | Client component: the MFA step-2 form, submitted to `completeMfaLoginAction()`                                                |
 | `lib/auth/sessionCookie.ts`            | Cookie names and lifetimes, the setters and clearers, and token extraction from auth responses                                |
-| `lib/auth/authApi.ts`                  | Browser calls to `/api/backend/auth/customer/*` (`me`, MFA login step 2, logout, refresh, password reset, email verification) |
+| `lib/auth/authApi.ts`                  | Browser calls to `/api/backend/customer/auth/*` (`me`, MFA login step 2, logout, refresh, password reset, email verification) |
 | `lib/auth/authContext.tsx`             | Client-side auth context (user state, MFA completion and logout triggers, session renewal)                                    |
 | `lib/api/client.ts`                    | Centralized API client using `/api/backend` proxy                                                                             |
 
@@ -308,16 +308,16 @@ All routes are in `apps/api/src/auth/customerAuthRoutes.ts`; the client app reac
 
 | Endpoint                                | Method | Purpose                       | Request                                                                       | Response                                                                                                                                      |
 | --------------------------------------- | ------ | ----------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/auth/customer/register`               | POST   | Register account + user       | `{ accountName, accountEmail?, firstName, lastName, email, password, plan? }` | `{ ok: true, data: { account, user, accessToken, refreshToken } }` (201)                                                                      |
-| `/auth/customer/login`                  | POST   | Authenticate (step 1)         | `{ email, password, accountSlug? }`                                           | `{ ok: true, data: { user, account, accessToken, refreshToken } }` or `{ ok: true, data: { mfaRequired, challengeToken, expiresInSeconds } }` |
-| `/auth/customer/login/mfa`              | POST   | Complete MFA login (step 2)   | `{ challengeToken, code }`                                                    | `{ ok: true, data: { user, account, accessToken, refreshToken } }`                                                                            |
-| `/auth/customer/me`                     | GET    | Get current user              | `Authorization: Bearer <token>`                                               | `{ ok: true, data: { user } }`                                                                                                                |
-| `/auth/customer/logout`                 | POST   | Revoke the session            | `{ refreshToken? }`                                                           | `{ ok: true, data: { message } }`                                                                                                             |
-| `/auth/customer/refresh`                | POST   | Refresh tokens                | `{ refreshToken }`                                                            | `{ ok: true, data: { accessToken, refreshToken } }`                                                                                           |
-| `/auth/customer/request-password-reset` | POST   | Send a password-reset message | `{ email }`                                                                   | `{ ok: true, data: { message } }`                                                                                                             |
-| `/auth/customer/reset-password`         | POST   | Set a new password            | `{ token, newPassword }`                                                      | `{ ok: true, data: { message } }`                                                                                                             |
+| `/customer/auth/register`               | POST   | Register account + user       | `{ accountName, accountEmail?, firstName, lastName, email, password, plan? }` | `{ ok: true, data: { account, user, accessToken, refreshToken } }` (201)                                                                      |
+| `/customer/auth/login`                  | POST   | Authenticate (step 1)         | `{ email, password, accountSlug? }`                                           | `{ ok: true, data: { user, account, accessToken, refreshToken } }` or `{ ok: true, data: { mfaRequired, challengeToken, expiresInSeconds } }` |
+| `/customer/auth/login/mfa`              | POST   | Complete MFA login (step 2)   | `{ challengeToken, code }`                                                    | `{ ok: true, data: { user, account, accessToken, refreshToken } }`                                                                            |
+| `/customer/auth/me`                     | GET    | Get current user              | `Authorization: Bearer <token>`                                               | `{ ok: true, data: { user } }`                                                                                                                |
+| `/customer/auth/logout`                 | POST   | Revoke the session            | `{ refreshToken? }`                                                           | `{ ok: true, data: { message } }`                                                                                                             |
+| `/customer/auth/refresh`                | POST   | Refresh tokens                | `{ refreshToken }`                                                            | `{ ok: true, data: { accessToken, refreshToken } }`                                                                                           |
+| `/customer/auth/request-password-reset` | POST   | Send a password-reset message | `{ email }`                                                                   | `{ ok: true, data: { message } }`                                                                                                             |
+| `/customer/auth/reset-password`         | POST   | Set a new password            | `{ token, newPassword }`                                                      | `{ ok: true, data: { message } }`                                                                                                             |
 
-> **Note:** the public `POST /auth/register` admin-creation endpoint was removed for CWE-269 (privilege escalation via a client-supplied `role`; PR #126). Client-app user registration uses `POST /auth/customer/register`; the first administrator is created by the command `create-first-admin` (`CreateFirstAdministratorUseCase`) and every other one by an administrator who holds the permission, through `POST /admin/users` (`CreateAdministratorUseCase`), never by a public route.
+> **Note:** the public `POST /auth/register` admin-creation endpoint was removed for CWE-269 (privilege escalation via a client-supplied `role`; PR #126). Client-app user registration uses `POST /customer/auth/register`; the first administrator is created by the command `create-first-admin` (`CreateFirstAdministratorUseCase`) and every other one by an administrator who holds the permission, through `POST /admin/users` (`CreateAdministratorUseCase`), never by a public route.
 
 ### Admin Auth Endpoints
 
@@ -347,7 +347,7 @@ All routes are in `apps/api/src/auth/customerAuthRoutes.ts`; the client app reac
 
 Auth endpoints are subject to rate limiting to prevent brute force attacks:
 
-- **Client:** `/auth/customer/login` (MFA step 2 included) and `/auth/customer/refresh` get the `AUTH` preset of the global limiter, **5 requests per 15 minutes** per client IP and route (`apps/api/src/security/httpRateLimitPreHandler.ts`)
+- **Client:** `/customer/auth/login` (MFA step 2 included) and `/customer/auth/refresh` get the `AUTH` preset of the global limiter, **5 requests per 15 minutes** per client IP and route (`apps/api/src/security/httpRateLimitPreHandler.ts`)
 - **Admin:** `/admin/auth/login` carries its own route limit, 15 requests per minute per client IP (`apps/api/src/admin/auth/adminAuthRoutes.ts`)
 - The global limiter sets `X-RateLimit-Remaining` (requests left in the bucket) and `X-RateLimit-Reset` (the reset time in epoch milliseconds) on every response it governs; it sends no `X-RateLimit-Limit` header
 - An exceeded limit returns HTTP 429 (Too Many Requests) with `Retry-After` in seconds
@@ -424,7 +424,7 @@ const data = body.ok ? body.data : undefined;
 
 The two applications log out through different paths:
 
-- **Client:** the auth context's `logout()` calls `POST /api/backend/auth/customer/logout` (`lib/auth/authApi.ts`); the backend proxy adds the refresh token from `customer-refresh`, forwards the call to `POST /auth/customer/logout`, which verifies who signed that token, asks for no access token and revokes the session, and clears both cookies whatever the backend answered.
+- **Client:** the auth context's `logout()` calls `POST /api/backend/customer/auth/logout` (`lib/auth/authApi.ts`); the backend proxy adds the refresh token from `customer-refresh`, forwards the call to `POST /customer/auth/logout`, which verifies who signed that token, asks for no access token and revokes the session, and clears both cookies whatever the backend answered.
 - **Admin:** the sidebar's form posts to the portal's route `POST /api/auth/logout` (`app/api/auth/logout/route.ts`), which sends the refresh token from `admin-refresh` to `POST /admin/auth/logout`, clears the three cookies with `clearAuthCookies()` and redirects to the sign-in. The route is outside the session gate (`proxy.ts`), which redirects every request without the 15-minute `admin-session` cookie, a Server Action's included, so a sign-out closes the session from a page left open longer than that too. It refuses a request whose `Origin` is not the portal's.
 
 Both are idempotent: even if the backend logout fails, the cookies are still deleted, so the user is logged out locally. When the backend did close the session, the guards refuse every access token already issued in it from the next request on. When it could not (a Member's sign-out answers 503 while Redis does not answer), the tokens stay valid until they expire.

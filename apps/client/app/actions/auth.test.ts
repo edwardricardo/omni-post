@@ -123,13 +123,13 @@ describe("completeMfaLoginAction", () => {
     vi.clearAllMocks();
   });
 
-  it("POSTs to /auth/customer/login/mfa with the XFF relay and challenge body", async () => {
+  it("POSTs to /customer/auth/login/mfa with the XFF relay and challenge body", async () => {
     mockFetch.mockResolvedValue(okJson({ data: { accessToken: "AT", refreshToken: "RT" } }));
 
     await completeMfaLoginAction(null, mfaForm({ rememberMe: "on" })).catch(() => {});
 
     expect(mockFetch).toHaveBeenCalledWith(
-      "http://localhost:3000/auth/customer/login/mfa",
+      "http://localhost:3000/customer/auth/login/mfa",
       expect.objectContaining({
         method: "POST",
         headers: expect.objectContaining({ "x-forwarded-for": "203.0.113.9" }),

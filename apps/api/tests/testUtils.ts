@@ -98,7 +98,7 @@ interface RegistrationAnswer {
 }
 
 /**
- * @description Builds the body of `POST /auth/customer/register` for a live tenant, so a suite
+ * @description Builds the body of `POST /customer/auth/register` for a live tenant, so a suite
  *   that asserts a refused registration sends exactly what a successful one would. It names no
  *   tier, as the public body does not, and each call carries its own random password, so no
  *   two tenants share a credential and none is written in a test file.
@@ -136,7 +136,7 @@ function readRegistrationAnswer(body: unknown): RegistrationAnswer | null {
 }
 
 /**
- * @description Registers a tenant through `POST /auth/customer/register`, the one route that
+ * @description Registers a tenant through `POST /customer/auth/register`, the one route that
  *   creates an account for a customer, and returns the account with the owner's access token
  *   registration issued. A suite that needs a tenant gets it the way a customer does, so the
  *   token carries the seeded OWNER role's grants rather than a hand-picked list.
@@ -150,7 +150,7 @@ export async function registerLiveTenant(request: LiveTenantRequest): Promise<Li
   let response: Response;
   let body: unknown;
   try {
-    response = await fetch(`${BASE_URL}/auth/customer/register`, {
+    response = await fetch(`${BASE_URL}/customer/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(liveRegistrationBody(request)),

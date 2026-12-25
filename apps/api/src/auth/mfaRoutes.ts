@@ -446,7 +446,7 @@ const mfaRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Get MFA status for current customer user
   fastify.get(
-    "/auth/mfa/status",
+    "/customer/auth/mfa/status",
     {
       preHandler: [requireClientAuth],
       schema: { tags: ["MFA"], summary: "Get MFA status for current user" },
@@ -456,7 +456,7 @@ const mfaRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Setup MFA for current customer user
   fastify.post(
-    "/auth/mfa/setup",
+    "/customer/auth/mfa/setup",
     {
       preHandler: [requireClientAuth],
       schema: { tags: ["MFA"], summary: "Setup MFA for current user" },
@@ -466,7 +466,7 @@ const mfaRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Verify MFA setup
   fastify.post(
-    "/auth/mfa/verify-setup",
+    "/customer/auth/mfa/verify-setup",
     {
       preHandler: [requireClientAuth],
       schema: { tags: ["MFA"], summary: "Verify MFA setup" },
@@ -476,14 +476,14 @@ const mfaRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Disable MFA for current customer user
   fastify.post(
-    "/auth/mfa/disable",
+    "/customer/auth/mfa/disable",
     { preHandler: [requireClientAuth], schema: { tags: ["MFA"], summary: "Disable MFA" } },
     async (request, reply) => handler.disableMfa(request, reply)
   );
 
   // Regenerate backup codes for current customer user
   fastify.post(
-    "/auth/mfa/regenerate-backup-codes",
+    "/customer/auth/mfa/regenerate-backup-codes",
     {
       preHandler: [requireClientAuth],
       schema: { tags: ["MFA"], summary: "Regenerate backup codes" },

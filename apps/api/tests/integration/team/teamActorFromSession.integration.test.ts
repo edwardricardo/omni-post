@@ -67,7 +67,7 @@ describe("the acting Member of a team change is the session's", () => {
   async function signIn(label: string): Promise<string> {
     const res = await app.inject({
       method: "POST",
-      url: "/auth/customer/login",
+      url: "/customer/auth/login",
       payload: { email: `${TAG}-${label}@example.test`, password: PASSWORD },
     });
     assert.equal(res.statusCode, 200, `${label} must sign in, got ${res.body}`);

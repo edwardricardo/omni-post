@@ -68,11 +68,11 @@ assertSeedChannelConfigured();
 
 const TAG = `custreset-${Date.now()}`;
 
-const RESET_URL = "/auth/customer/reset-password";
-const REQUEST_URL = "/auth/customer/request-password-reset";
-const REFRESH_URL = "/auth/customer/refresh";
-const REGISTER_URL = "/auth/customer/register";
-const LOGIN_URL = "/auth/customer/login";
+const RESET_URL = "/customer/auth/reset-password";
+const REQUEST_URL = "/customer/auth/request-password-reset";
+const REFRESH_URL = "/customer/auth/refresh";
+const REGISTER_URL = "/customer/auth/register";
+const LOGIN_URL = "/customer/auth/login";
 
 const hasher = new Argon2PasswordHasher();
 const tokenService = new CustomerTokenServiceAdapter();

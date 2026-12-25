@@ -61,11 +61,11 @@ function makeAnswer(names: Record<string, string> = {}): Record<string, unknown>
 /** Runs a sign-in from its start to the provider's callback, over the administrators given. */
 async function completeSignIn(administrators: InMemoryAdminUserRepository) {
   const { app } = await makeSsoApp({ administrators });
-  const login = await app.inject({ method: "GET", url: `/auth/oidc/${ACCOUNT_ID}/login` });
+  const login = await app.inject({ method: "GET", url: `/customer/auth/oidc/${ACCOUNT_ID}/login` });
   const state = new URL(login.headers.location ?? "").searchParams.get("state") ?? "";
   const response = await app.inject({
     method: "GET",
-    url: `/auth/oidc/${ACCOUNT_ID}/callback?code=code-1&state=${state}`,
+    url: `/customer/auth/oidc/${ACCOUNT_ID}/callback?code=code-1&state=${state}`,
   });
   return {
     status: response.statusCode,

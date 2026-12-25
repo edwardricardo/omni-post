@@ -202,7 +202,7 @@
     "@fastify/cookie": {
       "status": "kept",
       "grounds": "planned",
-      "utility": "Registered at every API boot (apps/api/src/index.ts:322) for the refreshToken cookie of the API's own /auth/login, /auth/refresh and /auth/logout and of the SAML and OIDC callbacks. No working portal path calls those routes today: the portals sign in through /admin/auth/login and /auth/customer/login, and single sign-on cannot sign a Member in as the code is written.",
+      "utility": "Registered at every API boot (apps/api/src/index.ts:322) for the refreshToken cookie of the API's own /auth/login, /auth/refresh and /auth/logout and of the SAML and OIDC callbacks. No working portal path calls those routes today: the portals sign in through /admin/auth/login and /customer/auth/login, and single sign-on cannot sign a Member in as the code is written.",
       "replacement": "An onRequest hook over the cookie package (about 30 lines; no signed cookie is used) was weighed; the plugin stays with the feature it serves.",
       "decidedOn": "2026-11-13",
       "note": "Plan rows A-TEAM-08 and A-TEAM-09 (single sign-on, docs/product/plan/areas.md) describe its feature and DEF-52 (chain.md) records a defect of its cookie; no open row connects a caller. Kept as planned with no date by the Maintainer's decision of 2026-11-13: its exit is decided with its feature (a row that connects a caller, or the feature retired with its code), not by the package. Declared in apps/api (dependencies)."

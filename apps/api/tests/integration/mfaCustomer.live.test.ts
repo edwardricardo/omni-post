@@ -167,7 +167,7 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
   });
 
   it("customer setup persists hashed backup codes to mfaBackupCodes, and derives the TOTP label from the real email", async () => {
-    const setupResponse = await postJson("/auth/mfa/setup", fixture.authHeader);
+    const setupResponse = await postJson("/customer/auth/mfa/setup", fixture.authHeader);
     assert.strictEqual(setupResponse.status, 200);
     const setupData = (setupResponse.body as SetupResponseBody).data.setup;
     assert.strictEqual(setupData.backupCodes.length, 8);
@@ -187,7 +187,9 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
     // mfaRoutes.ts:99 bug this fixes). Decode the manual entry key by
     // generating a valid current TOTP and completing verify-setup.
     const token = totpCode(setupData.manualEntryKey);
-    const verifyResponse = await postJson("/auth/mfa/verify-setup", fixture.authHeader, { token });
+    const verifyResponse = await postJson("/customer/auth/mfa/verify-setup", fixture.authHeader, {
+      token,
+    });
     assert.strictEqual(verifyResponse.status, 200);
 
     const enabledRow = await prisma.customerUser.findUniqueOrThrow({
@@ -230,7 +232,7 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
     // before the route could read fixture's enrolled MFA state.
     const spoofedHeader = tokenFor(fixture.customerId, fixture.otherAccountId);
 
-    const response = await getJson("/auth/mfa/status", spoofedHeader);
+    const response = await getJson("/customer/auth/mfa/status", spoofedHeader);
 
     assert.strictEqual(response.status, 401);
   });
@@ -248,13 +250,15 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
     });
     assert.strictEqual(aBefore.mfaEnabled, true, "precondition: A is already enrolled");
 
-    const setupResponse = await postJson("/auth/mfa/setup", fixture.authHeaderB);
+    const setupResponse = await postJson("/customer/auth/mfa/setup", fixture.authHeaderB);
     assert.strictEqual(setupResponse.status, 200);
     const setupData = (setupResponse.body as SetupResponseBody).data.setup;
     const token = totpCode(setupData.manualEntryKey);
-    const verifyResponse = await postJson("/auth/mfa/verify-setup", fixture.authHeaderB, { token });
+    const verifyResponse = await postJson("/customer/auth/mfa/verify-setup", fixture.authHeaderB, {
+      token,
+    });
     assert.strictEqual(verifyResponse.status, 200);
-    const disableResponse = await postJson("/auth/mfa/disable", fixture.authHeaderB, {
+    const disableResponse = await postJson("/customer/auth/mfa/disable", fixture.authHeaderB, {
       token: totpCode(setupData.manualEntryKey),
     });
     assert.strictEqual(disableResponse.status, 200);

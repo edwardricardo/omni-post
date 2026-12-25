@@ -509,7 +509,7 @@ describe("Comprehensive Production Integration Test", () => {
       // also proves the duplicate check reads the address the way the account holds it.
       const duplicateResponse = await apiCall(
         "POST",
-        "/auth/customer/register",
+        "/customer/auth/register",
         liveRegistrationBody({
           email: testData.account.email,
           accountName: testData.account.name,

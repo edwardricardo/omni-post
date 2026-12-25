@@ -50,7 +50,7 @@ function serveConfigurations(): void {
  */
 function serveSession(active: ActiveProject): void {
   server.use(
-    http.get(`${PROXY}/auth/customer/me`, () =>
+    http.get(`${PROXY}/customer/auth/me`, () =>
       HttpResponse.json({
         ok: true,
         data: {
