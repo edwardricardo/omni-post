@@ -24,7 +24,6 @@ const { PrismaAdminSessionRepository } =
 
 interface MockPrisma {
   adminSession: {
-    update: ReturnType<typeof vi.fn>;
     updateMany: ReturnType<typeof vi.fn>;
   };
 }
@@ -32,7 +31,6 @@ interface MockPrisma {
 function makePrisma(): MockPrisma {
   return {
     adminSession: {
-      update: vi.fn().mockResolvedValue({}),
       updateMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
   };
@@ -45,14 +43,6 @@ describe("PrismaAdminSessionRepository", () => {
   beforeEach(() => {
     prisma = makePrisma();
     repo = new PrismaAdminSessionRepository(prisma as never);
-  });
-
-  it("updateRefreshTokenHash rotates the hash by session id", async () => {
-    await repo.updateRefreshTokenHash("sess-1", "h2");
-    expect(prisma.adminSession.update).toHaveBeenCalledWith({
-      where: { id: "sess-1" },
-      data: { refreshTokenHash: "h2" },
-    });
   });
 
   it("revokeAllForUser deactivates active sessions, stores the reason on each, and returns the count", async () => {

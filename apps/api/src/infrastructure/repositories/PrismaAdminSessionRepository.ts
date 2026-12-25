@@ -27,24 +27,6 @@ export class PrismaAdminSessionRepository implements AdminSessionRepository {
   }
 
   /**
-   * @method updateRefreshTokenHash
-   * @description Write the stored refresh-token hash for a session, whatever hash it held.
-   *
-   * The write names the session alone and not the hash it replaces, so it serves a session
-   * being issued and never the rotation of a token a caller presented: two presentations of
-   * one token would both succeed. It is the single named exception to the class rule that a
-   * consuming write must name the credential it consumes in its own `where`.
-   * @param id - AdminSession primary key
-   * @param refreshTokenHash - New SHA-256 hex digest of the refresh token
-   */
-  async updateRefreshTokenHash(id: string, refreshTokenHash: string): Promise<void> {
-    await this.getClient().adminSession.update({
-      where: { id },
-      data: { refreshTokenHash },
-    });
-  }
-
-  /**
    * @method revokeAllForUser
    * @description Revoke every active session belonging to a user, storing the reason in the
    *   `revokeReason` column the other revocations write theirs to.

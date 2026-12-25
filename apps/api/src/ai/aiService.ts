@@ -5,7 +5,6 @@
  *   BYOK/pool routing and rate limiting.
  * @layer infrastructure
  */
-import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import type { CachePort } from "@ports/core";
 import { BaseService } from "../services/BaseService.js";
 import { AppError } from "../lib/errors/AppError.js";
@@ -41,7 +40,6 @@ export class AIService extends BaseService {
 
   constructor(
     private readonly aiRequestService: AiRequestService,
-    private readonly scheduler: BackgroundTaskScheduler,
     private readonly cache: CachePort,
     private readonly circuitBreaker?: AICircuitBreaker,
     private readonly rateLimiter?: RateLimiterPort
@@ -57,7 +55,6 @@ export class AIService extends BaseService {
   private getAdminOrchestrator(): AIOrchestrator {
     if (!this.adminOrchestrator) {
       this.adminOrchestrator = AIOrchestrator.createFromEnv(
-        this.scheduler,
         this.cache,
         this.circuitBreaker,
         this.rateLimiter
