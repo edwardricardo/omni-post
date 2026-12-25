@@ -1028,16 +1028,15 @@ describe("the ZAP API scan of the security workflow", () => {
     expect(options.slice(host, host + 2)).toEqual(["-O", API_HOST]);
   });
 
-  it("scans, as an OpenAPI document, the one file a step of the job copies into the workspace", () => {
+  it("scans, as an OpenAPI document, the one file the job dumps into the workspace", () => {
     const steps = stepsOf(SECURITY_TESTING, DAST_JOB);
     const inputs = scalarsOf(stepsUsing(steps, ZAP_ACTIONS)[0] ?? new Map(), "with");
-    const copied = steps
+    const dumped = steps
       .flatMap((step) => commandsOf(step))
-      .filter((command) => command.startsWith("cp "))
-      .map((command) => command.split(/\s+/).at(-1));
+      .filter((command) => command.includes("dump:openapi"));
 
     expect(inputs.format).toBe("openapi");
-    expect(copied).toEqual([inputs.target]);
+    expect(dumped).toEqual([`pnpm --filter @apps/api dump:openapi "$PWD/${inputs.target}"`]);
     expect(inputs.target).toMatch(/^[\w.-]+\.json$/);
   });
 
