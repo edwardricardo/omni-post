@@ -15,12 +15,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./test-utils/internalServer": {
+      "development": "./src/test-utils/internalServer.ts",
+      "default": "./dist/test-utils/internalServer.js"
+    },
     "./test-utils/msw-helpers": {
       "development": "./src/test-utils/msw-helpers.ts",
       "default": "./dist/test-utils/msw-helpers.js"
     }
   },
   "dependencies": {
+    "@packages/egress": "workspace:*",
     "@ports/core": "workspace:*",
     "@shared/types": "workspace:*",
     "pino": "catalog:"

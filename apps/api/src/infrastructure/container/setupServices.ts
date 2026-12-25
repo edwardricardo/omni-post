@@ -91,6 +91,7 @@ import { ChannelCredentialsCrypto } from "../../security/ChannelCredentialsCrypt
 import { PlatformCredentialService } from "@core/security/PlatformCredentialService.js";
 import { PlatformCredentialAdapter } from "./adapters/PlatformCredentialAdapter.js";
 import { SettingsService } from "@core/settings/SettingsService.js";
+import { guardedFetch } from "@packages/egress";
 import { NotificationBroadcaster } from "../../services/NotificationBroadcaster.js";
 import { AnalyticsStreamBroadcaster } from "../../services/AnalyticsStreamBroadcaster.js";
 import { StreamConnectionTracker } from "../../services/StreamConnectionTracker.js";
@@ -831,7 +832,8 @@ export function setupServices(container: Container): void {
         ),
         container.resolve<PlatformEncryptionKeyRepository>(TOKENS.PlatformEncryptionKeyRepository),
         container.resolve<AiTokenUsageReader>(TOKENS.AiTokenUsageReader),
-        container.resolve(TOKENS.AuditEmitterPort)
+        container.resolve(TOKENS.AuditEmitterPort),
+        guardedFetch
       ),
     true
   );

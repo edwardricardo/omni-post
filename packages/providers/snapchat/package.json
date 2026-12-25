@@ -25,6 +25,7 @@
   "dependencies": {
     "@adapters/external-apis": "workspace:*",
     "@observability/logger": "workspace:*",
+    "@packages/egress": "workspace:*",
     "@ports/core": "workspace:*",
     "@providers/shared": "workspace:*",
     "@shared/types": "workspace:*",

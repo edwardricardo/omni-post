@@ -43,6 +43,29 @@ const REQUEST_IDENTITY =
 const REQUEST_IDENTITY_MESSAGE =
   "Who acts and for which Organization come from the session (request.customerUser or request.adminUser), never from a field of the request.";
 
+// The servers' code: every package but the ones named here, so a new one is read from its first file.
+const serverPaths = [
+  "apps/{api,workers}/{src,scripts}/**/*.ts",
+  "infra/**/*.ts",
+  "packages/*/src/**/*.ts",
+  "packages/*/*/src/**/*.ts",
+];
+
+// The guard itself, and the packages that run in a browser, where the user's own machine asks.
+const notServerPaths = [
+  "packages/egress/**",
+  "packages/{query-client,ui}/**",
+  "packages/observability/{browser-logger,sentry-next}/**",
+];
+
+const EGRESS_MESSAGE =
+  "An outgoing request of a server goes through guardedFetch of @packages/egress, which reaches the public internet alone, so an address someone gave cannot name a machine of our own network.";
+
+const EGRESS_GLOBALS = ["fetch", "WebSocket", "EventSource"].map((name) => ({
+  name,
+  message: EGRESS_MESSAGE,
+}));
+
 export default defineConfig([
   {
     ignores: [
@@ -200,6 +223,9 @@ export default defineConfig([
           message:
             "The portals load the shared kernel in the browser, which has no Buffer: encode with TextEncoder, or keep Node-only code in channelCredentialsCrypto.ts, served from its own subpath.",
         },
+        // The kernel opens no connection either; named here because a later block that sets this
+        // rule for the same files would replace the one above.
+        ...EGRESS_GLOBALS,
       ],
     },
   },
@@ -477,6 +503,65 @@ export default defineConfig([
             "CallExpression[callee.type='MemberExpression'][callee.property.name=/^(toBeAttached|toBeChecked|toBeDisabled|toBeEditable|toBeEmpty|toBeEnabled|toBeFocused|toBeHidden|toBeInViewport|toBeVisible|toContainClass|toContainText|toHaveAccessibleDescription|toHaveAccessibleErrorMessage|toHaveAccessibleName|toHaveAttribute|toHaveCSS|toHaveClass|toHaveCount|toHaveId|toHaveJSProperty|toHaveRole|toHaveScreenshot|toHaveText|toHaveTitle|toHaveURL|toHaveValue|toHaveValues|toMatchAriaSnapshot)$/]",
           message:
             "A failed page or locator matcher writes an aria snapshot of the page, with every typed password in it, to the error context file: assert with expect.poll over a value instead.",
+        },
+      ],
+    },
+  },
+  // Every outgoing request of the servers goes through the guarded fetch of @packages/egress, the
+  // ones to a fixed host too, so there is no exception to argue: the platform's fetch and the
+  // modules that open a connection of their own are refused. A type import opens nothing, and a
+  // server that only listens takes createServer. It reads names: an SDK that carries a transport of
+  // its own, a child process that opens a connection, a module imported at run time and an alias of
+  // the global object are outside its sight, and the ADR of the guarded egress lists them. The
+  // blocks may leave when the runtime itself refuses a connection to a private address.
+  // guardedEgressLint.test.ts holds each way around it. The kernel's globals are in its own block.
+  {
+    files: serverPaths,
+    ignores: [...testFiles, ...notServerPaths, "packages/shared/**"],
+    rules: { "no-restricted-globals": ["error", ...EGRESS_GLOBALS] },
+  },
+  {
+    files: serverPaths,
+    ignores: [...testFiles, ...notServerPaths],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...["globalThis", "global"].map((object) => ({
+          object,
+          property: "fetch",
+          message: EGRESS_MESSAGE,
+        })),
+      ],
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            ...["node:http", "http", "node:https", "https", "node:http2", "http2"].map((name) => ({
+              name,
+              allowImportNames: ["createServer", "createSecureServer", "STATUS_CODES"],
+              allowTypeImports: true,
+              message: EGRESS_MESSAGE,
+            })),
+            ...[
+              "node:net",
+              "net",
+              "node:tls",
+              "tls",
+              "node:dgram",
+              "dgram",
+              "undici",
+              "axios",
+              "got",
+              "node-fetch",
+            ].map((name) => ({ name, allowTypeImports: true, message: EGRESS_MESSAGE })),
+          ],
+          patterns: [
+            {
+              group: ["undici/*", "**/egress/src/**"],
+              allowTypeImports: true,
+              message: EGRESS_MESSAGE,
+            },
+          ],
         },
       ],
     },

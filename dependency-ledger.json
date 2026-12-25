@@ -2,11 +2,11 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 145,
-    "production": 87,
+    "names": 146,
+    "production": 88,
     "devOnly": 58,
     "types": 6,
-    "aboveFloor": 43,
+    "aboveFloor": 44,
     "underFloor": 102,
     "atZero": 12,
     "underFloorWithSites": 90,
@@ -471,6 +471,7 @@
         },
         "test-mock": {
           "test": [
+            "packages/providers/youtube/tests/YouTubeAdapter.mediaAddress.test.ts",
             "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts",
             "packages/providers/youtube/tests/YouTubeUpdateSemantics.test.ts"
           ]
@@ -1845,6 +1846,11 @@
           "specifier": "catalog"
         },
         {
+          "manifest": "packages/egress/package.json",
+          "block": "devDependencies",
+          "specifier": "catalog"
+        },
+        {
           "manifest": "packages/eslint-plugin-errors/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -3162,7 +3168,9 @@
           "test": [
             "apps/api/tests/integration/publishing/failedWrite.smoke.integration.test.ts",
             "apps/api/tests/unit/ai/msw/aiWireServer.ts",
+            "apps/api/tests/unit/auth/oidcProviderAddresses.test.ts",
             "apps/api/tests/unit/auth/providerOAuthX.pilot.test.ts",
+            "apps/api/tests/unit/infrastructure/webhookDestinations.test.ts",
             "apps/client/app/[locale]/dashboard/channels/page.test.tsx",
             "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx",
             "apps/client/components/team/InviteMemberModal.test.tsx",
@@ -3312,28 +3320,10 @@
         }
       ],
       "bins": [],
-      "verdict": "under-floor",
-      "real": 2,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "production": [
-            "apps/api/src/auth/oidcRoutes.ts",
-            "apps/api/src/infrastructure/auth/OpenidClientHandshakeProbe.ts"
-          ],
-          "test": ["apps/api/tests/unit/helpers/ssoApp.ts"]
-        },
-        "type-only": {
-          "test": ["apps/api/tests/unit/helpers/ssoApp.ts"]
-        },
-        "test-mock": {
-          "test": [
-            "apps/api/tests/unit/auth/oidcCallbackAnswer.test.ts",
-            "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts",
-            "apps/api/tests/unit/infrastructure/auth/OpenidClientHandshakeProbe.test.ts"
-          ]
-        }
-      }
+      "verdict": "above-floor",
+      "real": null,
+      "decision": null,
+      "sites": null
     },
     {
       "name": "opossum",
@@ -4145,7 +4135,10 @@
           "production": ["packages/providers/x/src/apiClient.ts"]
         },
         "test-mock": {
-          "test": ["packages/providers/x/tests/XApiClient.writeFailFast.test.ts"]
+          "test": [
+            "packages/providers/x/tests/XAdapter.mediaAddress.test.ts",
+            "packages/providers/x/tests/XApiClient.writeFailFast.test.ts"
+          ]
         }
       }
     },
@@ -4455,6 +4448,11 @@
           "specifier": "catalog"
         },
         {
+          "manifest": "packages/egress/package.json",
+          "block": "devDependencies",
+          "specifier": "catalog"
+        },
+        {
           "manifest": "packages/eslint-plugin-errors/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4595,6 +4593,35 @@
       "real": null,
       "decision": null,
       "sites": null
+    },
+    {
+      "name": "undici",
+      "scope": "production",
+      "typedTarget": null,
+      "declarations": [
+        {
+          "manifest": "packages/egress/package.json",
+          "block": "dependencies",
+          "specifier": "literal"
+        }
+      ],
+      "bins": [],
+      "verdict": "under-floor",
+      "real": 1,
+      "decision": "kept",
+      "sites": {
+        "runtime-import": {
+          "production": ["packages/egress/src/guardedAgent.ts"],
+          "test": ["packages/egress/tests/guardedFetch.test.ts"]
+        },
+        "type-only": {
+          "production": ["packages/egress/src/guardedFetch.ts"]
+        },
+        "config-string": {
+          "test": ["apps/api/tests/unit/scripts/guardedEgressLint.test.ts"],
+          "config": ["eslint.config.ts"]
+        }
+      }
     },
     {
       "name": "vite",
@@ -4940,6 +4967,11 @@
         },
         {
           "manifest": "packages/core/utm/package.json",
+          "block": "devDependencies",
+          "specifier": "catalog"
+        },
+        {
+          "manifest": "packages/egress/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },

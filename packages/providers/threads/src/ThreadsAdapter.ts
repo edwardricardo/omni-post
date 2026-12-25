@@ -25,6 +25,7 @@ import type {
   PublishError,
 } from "@shared/types";
 import { ok, err } from "@shared/types";
+import { guardedFetch } from "@packages/egress";
 import {
   validateCredentialStructure,
   type ProviderMetadata,
@@ -111,6 +112,8 @@ export class ThreadsAdapter implements ProviderAdapter {
    * @description Verifies that the supplied credentials carry the required
    *   fields. The Threads Graph API does not expose a lightweight ping, so
    *   only the structural shape is checked here.
+   * @param credentials - Raw credential payload; it must carry accessToken and userId
+   * @returns Nothing when both are present, otherwise `AUTH_INVALID`
    */
   async validateCredentials(
     credentials: unknown
@@ -131,6 +134,8 @@ export class ThreadsAdapter implements ProviderAdapter {
    * @method render
    * @description Renders a canonical post into Threads single-content form,
    *   truncating the body to the 500-char limit.
+   * @param canonical - The post as the author wrote it
+   * @returns The rendered content, or the render error
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const body = canonical.body.slice(0, 500);
@@ -153,6 +158,9 @@ export class ThreadsAdapter implements ProviderAdapter {
    * @description Publishes a post to Threads using the two-step container flow:
    *   create container → wait for media (if any) → publish. Carousel posts
    *   create child item containers first.
+   * @param input - The channel and the post to publish
+   * @param credentials - Raw credential payload; it must carry accessToken and userId
+   * @returns The post's id, URL and publication time, or the publish error
    */
   async publish(
     input: PublishInput,
@@ -202,6 +210,9 @@ export class ThreadsAdapter implements ProviderAdapter {
    * @method fetchAnalytics
    * @description Aggregates per-post insights (views, likes, replies, reposts,
    *   quotes) for the channel since the supplied date.
+   * @param q - The channel id and the optional window bounds
+   * @param credentials - Raw credential payload; it must carry accessToken and userId
+   * @returns The totals over the channel's posts, or `AUTH` or `NETWORK`
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -223,7 +234,7 @@ export class ThreadsAdapter implements ProviderAdapter {
       const since = q.since ?? new Date(Date.now() - 30 * 86400000);
       const sinceTs = Math.floor(since.getTime() / 1000);
 
-      const postsRes = await fetch(
+      const postsRes = await guardedFetch(
         `${API_BASE}/${creds.userId}/threads?fields=id,timestamp&since=${sinceTs}&limit=50&access_token=${creds.accessToken}`
       );
       if (!postsRes.ok) return err("NETWORK");
@@ -239,7 +250,7 @@ export class ThreadsAdapter implements ProviderAdapter {
       }> = [];
 
       for (const post of postsData.data ?? []) {
-        const insightsRes = await fetch(
+        const insightsRes = await guardedFetch(
           `${API_BASE}/${post.id}/insights?metric=views,likes,replies,reposts,quotes&access_token=${creds.accessToken}`
         );
         if (!insightsRes.ok) continue;
@@ -276,6 +287,9 @@ export class ThreadsAdapter implements ProviderAdapter {
   /**
    * @method getComments
    * @description Lists replies to the channel since the supplied date.
+   * @param params - The credentials, the post when one is asked for, the date, the cursor and the
+   *   page size
+   * @returns One page of comments with the next cursor when there is one, or `AUTH` or `NETWORK`
    */
   async getComments(params: {
     channelCredentials: unknown;
@@ -291,7 +305,7 @@ export class ThreadsAdapter implements ProviderAdapter {
       const since = params.since ?? new Date(Date.now() - 7 * 86400000);
       const sinceTs = Math.floor(since.getTime() / 1000);
 
-      const res = await fetch(
+      const res = await guardedFetch(
         `${API_BASE}/${creds.userId}/replies?fields=id,text,username,timestamp&since=${sinceTs}&limit=${params.limit ?? 50}&access_token=${creds.accessToken}`
       );
       if (!res.ok) return err("NETWORK");
@@ -325,6 +339,8 @@ export class ThreadsAdapter implements ProviderAdapter {
    * @method postReply
    * @description Posts a reply to a specific provider message via the two-step
    *   container flow.
+   * @param params - The credentials, the message replied to and the reply's text
+   * @returns The reply's identity, or `AUTH`, `NETWORK` or `RATE_LIMIT`
    */
   async postReply(params: {
     channelCredentials: unknown;
@@ -335,7 +351,7 @@ export class ThreadsAdapter implements ProviderAdapter {
       const creds = params.channelCredentials as ThreadsCredentials;
       if (!creds.accessToken) return err("AUTH");
 
-      const containerRes = await fetch(`${API_BASE}/${creds.userId}/threads`, {
+      const containerRes = await guardedFetch(`${API_BASE}/${creds.userId}/threads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -348,7 +364,7 @@ export class ThreadsAdapter implements ProviderAdapter {
       if (!containerRes.ok) return err("NETWORK");
       const container = (await containerRes.json()) as { id: string };
 
-      const publishRes = await fetch(`${API_BASE}/${creds.userId}/threads_publish`, {
+      const publishRes = await guardedFetch(`${API_BASE}/${creds.userId}/threads_publish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -395,7 +411,7 @@ export class ThreadsAdapter implements ProviderAdapter {
       const itemIds: string[] = [];
       for (const url of mediaUrls) {
         const isVideo = url.endsWith(".mp4") || url.endsWith(".mov");
-        const itemRes = await fetch(`${API_BASE}/${creds.userId}/threads`, {
+        const itemRes = await guardedFetch(`${API_BASE}/${creds.userId}/threads`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -412,7 +428,7 @@ export class ThreadsAdapter implements ProviderAdapter {
       if (text) body.text = text;
     }
 
-    const res = await fetch(`${API_BASE}/${creds.userId}/threads`, {
+    const res = await guardedFetch(`${API_BASE}/${creds.userId}/threads`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -429,7 +445,7 @@ export class ThreadsAdapter implements ProviderAdapter {
     creds: ThreadsCredentials,
     containerId: string
   ): Promise<{ id: string }> {
-    const res = await fetch(`${API_BASE}/${creds.userId}/threads_publish`, {
+    const res = await guardedFetch(`${API_BASE}/${creds.userId}/threads_publish`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -451,7 +467,7 @@ export class ThreadsAdapter implements ProviderAdapter {
     maxAttempts = 10
   ): Promise<void> {
     for (let i = 0; i < maxAttempts; i++) {
-      const res = await fetch(
+      const res = await guardedFetch(
         `${API_BASE}/${containerId}?fields=status&access_token=${accessToken}`
       );
       const data = (await res.json()) as { status?: string };
@@ -471,6 +487,8 @@ export class ThreadsAdapter implements ProviderAdapter {
  * @function createThreadsAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger).
+ * @param deps - The logger, which has a default
+ * @returns The adapter
  */
 export function createThreadsAdapter(deps: ThreadsAdapterDeps = {}): ThreadsAdapter {
   return new ThreadsAdapter(deps);

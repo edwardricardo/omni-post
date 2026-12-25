@@ -38,7 +38,7 @@
  * @layer infrastructure
  */
 
-import http from "http";
+import { createServer } from "node:http";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
 import {
@@ -123,7 +123,7 @@ async function main(): Promise<void> {
 
   const metricsPort = env.METRICS_PORT ?? 3300;
 
-  const healthServer = http.createServer(
+  const healthServer = createServer(
     createHealthRequestHandler({
       manager: healthManager,
       criticalDependencies,

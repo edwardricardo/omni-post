@@ -32,6 +32,7 @@
     "@adapters/external-apis": "workspace:*",
     "@adapters/storage-s3": "workspace:*",
     "@observability/logger": "workspace:*",
+    "@packages/egress": "workspace:*",
     "@ports/core": "workspace:*",
     "@providers/shared": "workspace:*",
     "@shared/types": "workspace:*",

@@ -47,6 +47,14 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
     },
+    "undici": {
+      "status": "kept",
+      "grounds": "in-use",
+      "utility": "Builds the connections of guardedFetch (packages/egress/src/guardedAgent.ts): its Agent and buildConnector let the address be checked where the socket opens, for every outgoing request of the API, the workers and the providers.",
+      "replacement": "None: Node ships its own copy and exports neither Agent nor buildConnector, and a check made before the request can read another DNS answer than the one the socket uses.",
+      "decidedOn": "2026-12-24",
+      "note": "One module holds it and every server request runs through it. Kept by the Maintainer's rule of 2026-12-23: a package is justified by a use in production that has callers, not by a count of sites. Declared in packages/egress (dependencies)."
+    },
     "vite": {
       "status": "kept",
       "grounds": "peer",
@@ -518,14 +526,6 @@
       "replacement": "None: the service's own SDK, held in one adapter file; replacing it means replacing the integration.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/api (dependencies)."
-    },
-    "openid-client": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "Runs the OIDC single sign-on flow of oidcRoutes.ts (discovery, PKCE, code exchange with ID-token validation) and the client-credentials handshake OpenidClientHandshakeProbe.ts makes when an administrator replaces an OIDC client secret. None of its entry points is reached today: no portal links to the OIDC login, the client's SSO settings are a dashboard body behind the F-12 gate, and no page links to the Admin /security/oidc page.",
-      "replacement": "None: discovery, PKCE and ID-token validation are not written by hand.",
-      "decidedOn": "2026-11-13",
-      "note": "Plan rows A-TEAM-08, A-TEAM-09 and A-TEAM-10 (docs/product/plan/areas.md) describe its feature; no open row connects a caller. Kept as planned with no date by the Maintainer's decision of 2026-11-13: its exit is decided with its feature (a row that connects a caller, or the feature retired with its code), not by the package. Declared in apps/api (dependencies)."
     },
     "otplib": {
       "status": "kept",

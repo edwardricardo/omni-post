@@ -12,6 +12,8 @@ import {
   hashCallScope,
   ANALYTICS_CB_OPTIONS,
 } from "@adapters/external-apis";
+import { guardedFetch } from "@packages/egress";
+import { downloadMedia } from "@providers/shared";
 import { AppError } from "@shared/types";
 import { createLogger } from "@observability/logger";
 
@@ -117,7 +119,7 @@ export class FacebookApiClient {
       url.searchParams.set("access_token", this.credentials.accessToken);
     }
 
-    const response = await fetch(url.toString(), {
+    const response = await guardedFetch(url.toString(), {
       ...options,
       headers: {
         "User-Agent": "SaaS-Prototype-Facebook-Client/1.0",
@@ -233,7 +235,7 @@ export class FacebookApiClient {
     url.searchParams.set("client_secret", this.credentials.appSecret);
     url.searchParams.set("fb_exchange_token", shortLivedToken);
 
-    const response = await fetch(url.toString());
+    const response = await guardedFetch(url.toString());
     if (!response.ok)
       throw AppError.externalService(
         "facebook",
@@ -253,7 +255,7 @@ export class FacebookApiClient {
     url.searchParams.set("client_secret", this.credentials.appSecret);
     url.searchParams.set("grant_type", "client_credentials");
 
-    const response = await fetch(url.toString());
+    const response = await guardedFetch(url.toString());
     if (!response.ok)
       throw AppError.externalService(
         "facebook",
@@ -325,16 +327,16 @@ export class FacebookApiClient {
     } = {}
   ): Promise<FacebookMediaUploadResponse> {
     const apiCall = async (): Promise<FacebookMediaUploadResponse> => {
-      const mediaResponse = await fetch(mediaUrl);
-      if (!mediaResponse.ok) {
+      const download = await downloadMedia(mediaUrl);
+      if (!download.ok) {
         throw AppError.externalService(
           "facebook",
-          `Failed to fetch media: ${mediaResponse.status} ${mediaResponse.statusText}`
+          `Failed to fetch media: ${download.error.status} ${download.error.statusText}`
         );
       }
 
-      const mediaBuffer = await mediaResponse.arrayBuffer();
-      const contentType = mediaResponse.headers.get("content-type") || "image/jpeg";
+      const mediaBuffer = download.value.data;
+      const contentType = download.value.contentType || "image/jpeg";
       const endpoint = mediaType === "video" ? "videos" : "photos";
 
       const formData = new FormData();
@@ -349,10 +351,13 @@ export class FacebookApiClient {
       if (options.scheduledPublishTime)
         formData.append("scheduled_publish_time", options.scheduledPublishTime.toString());
 
-      const response = await fetch(`${this.baseUrl}/${this.credentials.pageId}/${endpoint}`, {
-        method: "POST",
-        body: formData,
-      });
+      const response = await guardedFetch(
+        `${this.baseUrl}/${this.credentials.pageId}/${endpoint}`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       this.updateRateLimitInfo(response.headers);
 
@@ -447,7 +452,7 @@ export class FacebookApiClient {
         postData.attached_media = JSON.stringify(mediaIds.map((id) => ({ media_fbid: id })));
       }
 
-      const response = await fetch(
+      const response = await guardedFetch(
         `https://graph.facebook.com/v23.0/${this.credentials.pageId}/feed`,
         {
           method: "POST",
@@ -467,7 +472,7 @@ export class FacebookApiClient {
       }
 
       const data = await response.json();
-      const postDetailsResponse = await fetch(
+      const postDetailsResponse = await guardedFetch(
         `https://graph.facebook.com/v23.0/${data.id}?fields=id,created_time,message,permalink_url&access_token=${this.credentials.accessToken}`,
         { method: "GET" }
       );
@@ -517,7 +522,7 @@ export class FacebookApiClient {
         params.append("until", Math.floor(until.getTime() / 1000).toString());
       }
 
-      const response = await fetch(
+      const response = await guardedFetch(
         `https://graph.facebook.com/v23.0/${this.credentials.pageId}/insights?${params}`,
         { method: "GET", headers: { "Content-Type": "application/json" } }
       );

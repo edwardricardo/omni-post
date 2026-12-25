@@ -8,6 +8,9 @@
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx", "**/*.stories.tsx"],
   "references": [
     {
+      "path": "../../egress/tsconfig.build.json"
+    },
+    {
       "path": "../../ports/tsconfig.build.json"
     },
     {

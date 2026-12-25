@@ -18,6 +18,7 @@ vi.hoisted(() => vi.spyOn(process, "loadEnvFile").mockImplementation(() => undef
 const { fetchUserInfo } = vi.hoisted(() => ({ fetchUserInfo: vi.fn() }));
 
 vi.mock("openid-client", () => ({
+  customFetch: Symbol("customFetch"),
   discovery: vi.fn(async () => ({ issuer: "https://idp.example.test" })),
   randomPKCECodeVerifier: vi.fn(() => "verifier-1"),
   calculatePKCECodeChallenge: vi.fn(async () => "challenge-1"),

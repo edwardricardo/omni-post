@@ -11,9 +11,9 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `auth`        | 33    |
 | `common`      | 10    |
 | `credentials` | 4     |
-| `http`        | 23    |
+| `http`        | 24    |
 | `platform`    | 2     |
-| **Total**     | 72    |
+| **Total**     | 73    |
 
 ## Domain `auth`
 
@@ -86,6 +86,7 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `CONTENT_LENGTH_REPEATED`                         | validation       | 400    | The request sends its Content-Length header more than once, a shape used to smuggle a request, which the server refuses: send it once                                  | none       | logs only |
 | `CONTENT_TYPE_MISSING`                            | validation       | 400    | A request of this method must declare the content type of its body                                                                                                     | none       | logs only |
 | `DATA_AFTER_REQUEST_UNEXPECTED`                   | validation       | 400    | Data that is not a request follows a complete request: check the body's length against its Content-Length, and send nothing after a request that closes the connection | none       | logs only |
+| `EGRESS_DESTINATION_REFUSED`                      | validation       | 422    | The address is not one of the public internet, so no request is sent to it                                                                                             | none       | logs only |
 | `EXPECTATION_UNSUPPORTED`                         | validation       | 417    | The request's Expect header asks for something other than 100-continue, which the server does not support: send the request without it                                 | none       | logs only |
 | `JSON_BODY_EMPTY`                                 | validation       | 400    | The request declares a JSON body and sends an empty one                                                                                                                | none       | logs only |
 | `JSON_BODY_NOT_PARSABLE`                          | validation       | 400    | The request body is not valid JSON                                                                                                                                     | none       | logs only |
@@ -159,7 +160,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/first-comment`                  | 11           | 11   |
 | `api/health`                         | 8            | 8    |
 | `api/inbox`                          | 52           | 51   |
-| `api/infrastructure`                 | 294          | 256  |
+| `api/infrastructure`                 | 294          | 253  |
 | `api/integrations`                   | 42           | 42   |
 | `api/lib`                            | 17           | 6    |
 | `api/links`                          | 11           | 11   |
@@ -260,7 +261,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 63   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3129 |
+| **Total**                            | 4025         | 3126 |
 
 ### Rows
 
@@ -297,4 +298,5 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-22-removal-before-t4.json`                        | 2 in `adapters/cache-redis`, 16 in `adapters/db-prisma`, 2 in `adapters/dead-letter-queue`, 4 in `api/admin`, 13 in `api/analytics`, 3 in `api/assets`, 2 in `api/audit`, 18 in `api/auth`, 2 in `api/billing`, 1 in `api/bulk-scheduling`, 1 in `api/compliance`, 2 in `api/events`, 21 in `api/infrastructure`, 2 in `api/notifications`, 4 in `api/projects`, 10 in `api/providers`, 4 in `api/reports`, 1 in `api/services`, 2 in `api/src`, 11 in `api/templates`, 3 in `client`, 39 in `core/domain`, 3 in `providers/instagram`, 1 in `providers/linkedin`, 1 in `providers/pinterest`, 3 in `providers/snapchat`, 1 in `providers/telegram`, 1 in `providers/youtube` | none                                                                                                                                                                                                                       |
 | `2026-12-23-removal-2.json`                                | 18 in `adapters/db-prisma`, 2 in `adapters/queue-bullmq`, 19 in `api/ai`, 3 in `api/assets`, 1 in `api/channels`, 4 in `api/custom-reports`, 3 in `api/infrastructure`, 1 in `client`, 7 in `core/custom-reports`, 5 in `core/domain`, 1 in `core/ml`, 1 in `providers/shared`, 6 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                      | none                                                                                                                                                                                                                       |
 | `2026-12-24-actor-from-session.json`                       | 3 in `api/ai`, 6 in `api/approvals`, 2 in `api/brand-voice`, 1 in `api/inbox`, 2 in `api/infrastructure`, 8 in `api/tasks`, 1 in `api/team`, 1 in `api/trends`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | none                                                                                                                                                                                                                       |
+| `2026-12-24-guarded-egress.json`                           | 3 in `api/infrastructure`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | none                                                                                                                                                                                                                       |
 | `2026-12-24-security-batch.json`                           | 3 in `admin`, 72 in `api/admin`, 57 in `api/auth`, 4 in `api/billing`, 4 in `api/infrastructure`, 1 in `api/security`, 3 in `client`, 15 in `core/auth`, 6 in `core/billing`, 1 in `core/customer-auth`, 3 in `core/domain`                                                                                                                                                                                                                                                                                                                                                                                                                                                   | none                                                                                                                                                                                                                       |

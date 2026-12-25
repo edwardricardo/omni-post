@@ -5,6 +5,7 @@
  * @layer infrastructure
  */
 
+import { downloadMedia } from "@providers/shared";
 import type { LinkedInApiClient } from "./apiClient.js";
 import type { LinkedInPostPayload } from "./types.js";
 
@@ -53,13 +54,13 @@ async function uploadVideo(
   ownerUrn: string,
   videoUrl: string
 ): Promise<string | undefined> {
-  const mediaResponse = await fetch(videoUrl);
-  if (!mediaResponse.ok) {
+  const download = await downloadMedia(videoUrl);
+  if (!download.ok) {
     return undefined;
   }
 
-  const arrayBuffer = await mediaResponse.arrayBuffer();
-  const contentType = mediaResponse.headers.get("content-type") || "video/mp4";
+  const arrayBuffer = download.value.data;
+  const contentType = download.value.contentType || "video/mp4";
 
   const initResult = await apiClient.initializeVideoUpload(ownerUrn, arrayBuffer.byteLength);
   const instructions = initResult.value.uploadInstructions;
@@ -84,13 +85,13 @@ async function uploadImage(
   imageUrl: string,
   alt?: string
 ): Promise<{ id: string; altText?: string } | undefined> {
-  const mediaResponse = await fetch(imageUrl);
-  if (!mediaResponse.ok) {
+  const download = await downloadMedia(imageUrl);
+  if (!download.ok) {
     return undefined;
   }
 
-  const arrayBuffer = await mediaResponse.arrayBuffer();
-  const contentType = mediaResponse.headers.get("content-type") || "image/jpeg";
+  const arrayBuffer = download.value.data;
+  const contentType = download.value.contentType || "image/jpeg";
 
   const initResult = await apiClient.initializeImageUpload(ownerUrn);
   await apiClient.uploadMediaBinary(initResult.value.uploadUrl, arrayBuffer, contentType);
@@ -104,6 +105,9 @@ async function uploadImage(
 /**
  * @function uploadDocument
  * @description Fetches a document (PDF/PPT/DOC) from URL and uploads it to LinkedIn.
+ * @param apiClient - The LinkedIn API client instance
+ * @param ownerUrn - The author URN (person or organization)
+ * @param documentUrl - The address the document is downloaded from
  * @returns The LinkedIn document URN on success, undefined on failure
  */
 export async function uploadDocument(
@@ -111,13 +115,13 @@ export async function uploadDocument(
   ownerUrn: string,
   documentUrl: string
 ): Promise<string | undefined> {
-  const mediaResponse = await fetch(documentUrl);
-  if (!mediaResponse.ok) {
+  const download = await downloadMedia(documentUrl);
+  if (!download.ok) {
     return undefined;
   }
 
-  const arrayBuffer = await mediaResponse.arrayBuffer();
-  const contentType = mediaResponse.headers.get("content-type") || "application/pdf";
+  const arrayBuffer = download.value.data;
+  const contentType = download.value.contentType || "application/pdf";
 
   const initResult = await apiClient.initializeDocumentUpload(ownerUrn);
   await apiClient.uploadMediaBinary(initResult.value.uploadUrl, arrayBuffer, contentType);
