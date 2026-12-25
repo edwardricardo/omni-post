@@ -39,6 +39,24 @@ class (CVE-2025-59152 Litestar, CVE-2023-49952 Mastodon, CVE-2026-55501
 
 ---
 
+## Outgoing requests
+
+**The threat.** A customer, an administrator or a third party's answer gives an address, and the server that requests it stands inside our network: a name can resolve to a private address, answer differently the second time it is asked, or redirect to one. A check of the text of the address sees none of the three.
+
+**What the guard does.** `guardedFetch` is the platform's `fetch` over connections that reach the public internet alone. The address is checked where the connection opens, on every hop of a redirection, and the socket goes to the address that was checked. A refused address raises `EGRESS_DESTINATION_REFUSED`. The ranges and their sources are in `packages/egress/src/publicAddress.ts`.
+
+**How to use it.**
+
+- A caller treats a refusal as any failed request. What it shows and logs says that the address was refused, never what the name resolved to.
+- A webhook or a notification passes `redirect: "error"`.
+- The core receives the function, or `HttpClientPort`, by constructor.
+- An SDK whose address someone gives, or that takes addresses from an answer, receives `guardedFetch` through its own option (`customFetch` in `openid-client`). An SDK with a fixed host keeps its transport.
+- Nothing turns the guard off, in tests neither: a test answers on the wire or stubs the global `fetch`.
+
+ESLint holds the rule (`eslint.config.ts`, `guardedEgressLint.test.ts`). What the guard does not cover, and the network layer that closes it: [ADR-0051](../technical/ADR-0051-guarded-egress.md).
+
+---
+
 ## Dependency audit record
 
 The record of every accepted security debt in the dependency baseline (ADR-0018) is [DEPENDENCY_AUDIT_RECORD.md](DEPENDENCY_AUDIT_RECORD.md), and it is authoritative. It is large: search it by package name, never read it whole.

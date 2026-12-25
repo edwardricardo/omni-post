@@ -185,6 +185,9 @@
       "path": "../../packages/api-common/tsconfig.build.json"
     },
     {
+      "path": "../../packages/egress/tsconfig.build.json"
+    },
+    {
       "path": "../../packages/ports/tsconfig.build.json"
     },
     {

@@ -19,6 +19,10 @@
  *
  * For logout, the proxy clears the session cookie via the shared helper.
  *
+ * A request goes to the backend and nowhere else: its path cannot name another
+ * server, and a redirection the backend answers is handed to the browser, never
+ * followed from here, where the session's token and the portal's network are.
+ *
  * Usage:
  *   fetch("/api/backend/posts")        -> GET  http://localhost:3000/posts
  *   fetch("/api/backend/auth/customer/me")      -> GET  http://localhost:3000/auth/customer/me
@@ -31,6 +35,7 @@
 
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { backendTargetUrl } from "@shared/types";
 
 import {
   SESSION_COOKIE_NAME,
@@ -66,7 +71,10 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
   const path = segments.join("/");
 
   // Reconstruct target URL, forwarding any query string parameters
-  const targetUrl = new URL(`/${path}`, API_URL);
+  const targetUrl = backendTargetUrl(segments, API_URL);
+  if (targetUrl === null) {
+    return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
+  }
   req.nextUrl.searchParams.forEach((value, key) => {
     targetUrl.searchParams.set(key, value);
   });
@@ -112,6 +120,7 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
       headers,
       ...(hasBody && bodyText !== null && { body: bodyText }),
       cache: "no-store",
+      redirect: "manual",
     });
   } catch {
     return NextResponse.json({ ok: false, error: "Backend unavailable" }, { status: 503 });
@@ -172,10 +181,12 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
   }
 
   // Default pass-through for non-auth routes
+  const location = upstream.headers.get("Location");
   return new NextResponse(responseText, {
     status: upstream.status,
     headers: {
       "Content-Type": upstream.headers.get("Content-Type") ?? "application/json",
+      ...(location !== null && { Location: location }),
     },
   });
 }

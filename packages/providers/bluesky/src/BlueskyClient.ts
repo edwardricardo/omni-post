@@ -8,6 +8,7 @@
  */
 
 import { AppBskyRichtextFacet, AtpAgent, CredentialSession, RichText } from "@atproto/api";
+import { guardedFetch } from "@packages/egress";
 import { imageSize } from "image-size";
 import { err, ok, type Result } from "@shared/types";
 
@@ -163,7 +164,9 @@ export class BlueskyClient {
    */
   constructor(credentials: BlueskyCredentials) {
     this.credentials = credentials;
-    this.session = new CredentialSession(BSKY_SERVICE);
+    // After the sign-in the session sends every call to the server the account's own DID document
+    // names, an address the account's owner chooses.
+    this.session = new CredentialSession(BSKY_SERVICE, guardedFetch);
     this.agent = new AtpAgent(this.session);
   }
 

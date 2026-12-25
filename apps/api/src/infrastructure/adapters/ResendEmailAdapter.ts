@@ -1,11 +1,12 @@
 /**
  * @file ResendEmailAdapter.ts
  * @description Infrastructure adapter implementing EmailPort via the Resend REST API.
- *   Uses native fetch (no SDK dependency). Falls back to a no-op when the
+ *   Uses the guarded fetch (no SDK dependency). Falls back to a no-op when the
  *   RESEND_API_KEY environment variable is not configured, logging a warning.
  * @layer infrastructure
  */
 
+import { guardedFetch } from "@packages/egress";
 import { type Result, ok, err } from "@shared/types";
 import type { EmailPort, SendEmailOptions } from "@core/domain/repositories/EmailPort.js";
 import { createLogger } from "../../lib/logger.js";
@@ -61,7 +62,7 @@ export class ResendEmailAdapter implements EmailPort {
         payload.attachments = attachments;
       }
 
-      const response = await fetch(RESEND_API_URL, {
+      const response = await guardedFetch(RESEND_API_URL, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.apiKey}`,

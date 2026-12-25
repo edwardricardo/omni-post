@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SettingsService } from "@core/settings/SettingsService.js";
+import { guardedFetch } from "@packages/egress";
 import type { PlatformCredentialService } from "@core/security/PlatformCredentialService.js";
 import type { PlatformEncryptionKeyRepository } from "@core/domain/repositories/PlatformEncryptionKeyRepository.js";
 import type { AiTokenUsageReader } from "@core/domain/repositories/AiTokenUsageReader.js";
@@ -58,7 +59,7 @@ describe("SettingsService", () => {
     mockKeyRepo = makeMockEncryptionKeyRepo();
     mockTokenReader = makeMockTokenUsageReader();
     mockAudit = makeMockAuditEmitter();
-    service = new SettingsService(mockCreds, mockKeyRepo, mockTokenReader, mockAudit);
+    service = new SettingsService(mockCreds, mockKeyRepo, mockTokenReader, mockAudit, guardedFetch);
   });
 
   // ─── getGroupSettings ──────────────────────────────────────────────
@@ -343,10 +344,13 @@ describe("SettingsService", () => {
         expect(result.value.latencyMs).toBeDefined();
       }
 
-      expect(mockFetch).toHaveBeenCalledWith("https://api.stripe.com/v1/balance", {
-        headers: { Authorization: "Bearer sk_test_123" },
-        signal: expect.any(AbortSignal),
-      });
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://api.stripe.com/v1/balance",
+        expect.objectContaining({
+          headers: { Authorization: "Bearer sk_test_123" },
+          signal: expect.any(AbortSignal),
+        })
+      );
 
       vi.unstubAllGlobals();
     });

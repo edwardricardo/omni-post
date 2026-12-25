@@ -7,6 +7,7 @@
  * @layer infrastructure
  */
 
+import { guardedFetch } from "@packages/egress";
 import { type Result, ok } from "@shared/types";
 import type { GA4Event, GA4TrackingPort } from "@core/domain/repositories/GA4TrackingPort.js";
 import { env } from "../../config/env.js";
@@ -79,7 +80,7 @@ export class GA4TrackingAdapter implements GA4TrackingPort {
     };
 
     try {
-      const response = await fetch(url, {
+      const response = await guardedFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

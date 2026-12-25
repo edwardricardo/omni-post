@@ -13,6 +13,9 @@ export * from "./types.js";
 // CSV export (pure RFC 4180 serializer; api, workers, admin frontend all use this)
 export * from "./csv.js";
 
+// The backend's address for a request a portal's proxy forwards
+export * from "./backendTarget.js";
+
 // Error handling
 export * from "./errors.js";
 export * from "./error-registry/index.js";

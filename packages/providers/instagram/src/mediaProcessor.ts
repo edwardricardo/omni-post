@@ -2,20 +2,55 @@
  * @file mediaProcessor.ts
  * @description Instagram media processor — reads a video's metadata with ffprobe, checks it
  *              against the limits of feed, Stories and Reels, and re-encodes a video for Reels
- *              with ffmpeg before uploading the result to storage.
+ *              with ffmpeg before uploading the result to storage. The two programs open their
+ *              connections themselves, out of reach of the guarded fetch, so they never receive
+ *              an address: they read a file this module downloaded.
  * @layer infrastructure
  */
 import { execFile } from "node:child_process";
-import fs from "fs";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "os";
 import path from "path";
 import { promisify } from "node:util";
 
 import { createExternalApiCircuitBreaker, hashCallScope } from "@adapters/external-apis";
-import { isOk as _isOk, isErr, unwrap, AppError, type Result as _Result } from "@shared/types";
+import { guardedFetch } from "@packages/egress";
+import {
+  isOk as _isOk,
+  isErr,
+  unwrap,
+  AppError,
+  COMMON_ERRORS,
+  RegisteredError,
+  type Result as _Result,
+} from "@shared/types";
 import client from "prom-client";
+import { createLogger } from "@observability/logger";
+
+const logger = createLogger("provider:instagram:media-processor");
 
 const execFileAsync = promisify(execFile);
+
+/**
+ * The list of protocols the two programs may open, which are all of them by default: a downloaded
+ * file may itself name an address, as a playlist does. An option of the input, so it goes ahead of
+ * it (`protocol_whitelist`, https://ffmpeg.org/ffmpeg-protocols.html, "Protocol Options").
+ */
+const FILE_PROTOCOL_ONLY = ["-protocol_whitelist", "file"] as const;
+
+/**
+ * The one container the two programs read: MP4 and QuickTime, the two Instagram takes for a video,
+ * which one demuxer opens. A playlist names files of the machine that reads it, so its demuxers
+ * stay closed (`format_whitelist`, https://ffmpeg.org/ffmpeg-formats.html, "Format Options").
+ */
+const VIDEO_CONTAINER_ONLY = ["-format_whitelist", "mov"] as const;
+
+/** Bounds a download in time, so a server that never ends its answer does not hold the call. */
+const DOWNLOAD_TIMEOUT_MS = 120_000;
+
+/** Bounds each program, so a file that hangs one leaves neither the program nor the file behind. */
+const PROBE_TIMEOUT_MS = 30_000;
+const ENCODE_TIMEOUT_MS = 180_000;
 
 interface VideoMetadata {
   duration: number;
@@ -39,51 +74,92 @@ export class InstagramMediaProcessor {
   }
 
   /**
-   * @method getVideoMetadata
-   * @description Reads the duration, dimensions, container format, bitrate and frame rate of a
-   *   video with ffprobe, through the circuit breaker.
-   * @param videoUrl - The location of the video ffprobe reads
-   * @returns The metadata of the video's first video stream
+   * Downloads a video to a private directory, which is removed whatever `use` does with it.
    */
-  async getVideoMetadata(videoUrl: string): Promise<VideoMetadata> {
-    const metadataCall = async (): Promise<VideoMetadata> => {
-      const { stdout } = await execFileAsync("ffprobe", [
+  private async withDownloadedVideo<T>(
+    videoUrl: string,
+    use: (videoPath: string, directory: string) => Promise<T>
+  ): Promise<T> {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "instagram-video-"));
+    try {
+      const response = await guardedFetch(videoUrl, {
+        signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+      });
+      if (!response.ok || response.body === null) {
+        logger.warn(
+          { operation: "downloadVideo", status: response.status },
+          "The server of a video did not give it"
+        );
+        throw RegisteredError.of(COMMON_ERRORS.TRANSIENT_FAILURE);
+      }
+      const videoPath = path.join(directory, "source");
+      await writeFile(videoPath, response.body);
+      return await use(videoPath, directory);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  }
+
+  /**
+   * Reads the metadata of a video on the disk with ffprobe.
+   */
+  private async probeVideo(videoPath: string): Promise<VideoMetadata> {
+    const { stdout } = await execFileAsync(
+      "ffprobe",
+      [
         "-v",
         "quiet",
         "-print_format",
         "json",
         "-show_streams",
         "-show_format",
-        videoUrl,
-      ]);
+        ...FILE_PROTOCOL_ONLY,
+        ...VIDEO_CONTAINER_ONLY,
+        videoPath,
+      ],
+      { timeout: PROBE_TIMEOUT_MS }
+    );
 
-      const probeData = JSON.parse(stdout);
-      const videoStream = (probeData.streams as Record<string, unknown>[]).find(
-        (s) => s.codec_type === "video"
-      );
-      if (!videoStream) {
-        throw new Error("No video stream found");
-      }
+    const probeData = JSON.parse(stdout);
+    const videoStream = (probeData.streams as Record<string, unknown>[]).find(
+      (s) => s.codec_type === "video"
+    );
+    if (!videoStream) {
+      throw new Error("No video stream found");
+    }
 
-      const duration = parseFloat(String(probeData.format.duration || "0"));
-      const bitrate = parseInt(String(probeData.format.bit_rate || "0"), 10);
-      const width = (videoStream.width as number) || 0;
-      const height = (videoStream.height as number) || 0;
-      const frameRate = this.parseFrameRate(String(videoStream.r_frame_rate || "0/1"));
-      const format = (probeData.format.format_name as string)?.split(",")[0] || "unknown";
+    const duration = parseFloat(String(probeData.format.duration || "0"));
+    const bitrate = parseInt(String(probeData.format.bit_rate || "0"), 10);
+    const width = (videoStream.width as number) || 0;
+    const height = (videoStream.height as number) || 0;
+    const frameRate = this.parseFrameRate(String(videoStream.r_frame_rate || "0/1"));
+    const format = (probeData.format.format_name as string)?.split(",")[0] || "unknown";
 
-      return {
-        duration,
-        width,
-        height,
-        format,
-        bitrate,
-        frameRate,
-      };
+    return {
+      duration,
+      width,
+      height,
+      format,
+      bitrate,
+      frameRate,
     };
+  }
+
+  /**
+   * @method getVideoMetadata
+   * @description Downloads a video and reads its duration, dimensions, container format, bitrate
+   *   and frame rate with ffprobe, through the circuit breaker.
+   * @param videoUrl - The address the video is downloaded from
+   * @returns The metadata of the video's first video stream; the promise rejects when the
+   *   download is refused or fails, or when ffprobe finds no video stream
+   */
+  async getVideoMetadata(videoUrl: string): Promise<VideoMetadata> {
+    const metadataCall = async (): Promise<VideoMetadata> =>
+      this.withDownloadedVideo(videoUrl, async (videoPath) => this.probeVideo(videoPath));
 
     return circuitBreaker.call("media-analysis", "get-metadata", metadataCall, [], {
-      timeout: 30000,
+      // The whole download, and the seconds ffprobe takes over the file.
+      timeout: DOWNLOAD_TIMEOUT_MS + PROBE_TIMEOUT_MS,
       maxRetries: 2,
       baseDelay: 1000,
       jitterEnabled: true,
@@ -109,15 +185,15 @@ export class InstagramMediaProcessor {
 
   /**
    * @method optimizeForReels
-   * @description Re-encodes a video for Reels (at most 90 seconds, 1080x1920) with ffmpeg and
-   *   uploads the result to storage, through the circuit breaker; a video that is already
-   *   1080x1920 and at most 90 seconds long is returned as it is.
-   * @param videoUrl - The location of the source video
+   * @description Downloads a video, re-encodes it for Reels (at most 90 seconds, 1080x1920) with
+   *   ffmpeg and uploads the result to storage, through the circuit breaker; a video that is
+   *   already 1080x1920 and at most 90 seconds long is returned as it is.
+   * @param videoUrl - The address the source video is downloaded from
    * @returns The URL of the re-encoded video, or the source URL when no re-encoding is needed
    */
   async optimizeForReels(videoUrl: string): Promise<string> {
-    const optimizeCall = async (): Promise<string> => {
-      const metadata = await this.getVideoMetadata(videoUrl);
+    const optimize = async (videoPath: string, directory: string): Promise<string> => {
+      const metadata = await this.probeVideo(videoPath);
 
       // Check if optimization is needed
       const needsOptimization =
@@ -129,13 +205,14 @@ export class InstagramMediaProcessor {
         return videoUrl; // Return original if already optimized
       }
 
-      const tempDir = os.tmpdir();
       const optimizedId = `reel_${Date.now()}`;
-      const outputPath = path.join(tempDir, `${optimizedId}.mp4`);
+      const outputPath = path.join(directory, `${optimizedId}.mp4`);
 
       const args: string[] = [
+        ...FILE_PROTOCOL_ONLY,
+        ...VIDEO_CONTAINER_ONLY,
         "-i",
-        videoUrl,
+        videoPath,
         "-t",
         String(Math.min(90, metadata.duration)),
         "-c:v",
@@ -156,7 +233,7 @@ export class InstagramMediaProcessor {
         outputPath,
       ];
 
-      await execFileAsync("ffmpeg", args);
+      await execFileAsync("ffmpeg", args, { timeout: ENCODE_TIMEOUT_MS });
 
       // Upload optimized video to storage
       const { createS3StorageAdapter } = await import("@adapters/storage-s3");
@@ -180,7 +257,7 @@ export class InstagramMediaProcessor {
       };
 
       const storageAdapter = createS3StorageAdapter(s3Config);
-      const fileBuffer = await fs.promises.readFile(outputPath);
+      const fileBuffer = await readFile(outputPath);
       const filename = `reels/${optimizedId}.mp4`;
 
       const signatureResult = await storageAdapter.generateUploadSignature(filename, "video/mp4");
@@ -202,7 +279,7 @@ export class InstagramMediaProcessor {
       const fileBlob = new Blob([new Uint8Array(fileBuffer)], { type: "video/mp4" });
       formData.append("file", fileBlob);
 
-      const uploadResponse = await fetch(signature.url, {
+      const uploadResponse = await guardedFetch(signature.url, {
         method: "POST",
         body: formData,
       });
@@ -214,15 +291,14 @@ export class InstagramMediaProcessor {
         );
       }
 
-      // Clean up temporary file
-      await fs.promises.unlink(outputPath).catch(() => {});
-
       const mediaUrl = `${signature.url}${signature.fields.key}`;
       return mediaUrl;
     };
+    const optimizeCall = async (): Promise<string> => this.withDownloadedVideo(videoUrl, optimize);
 
     return circuitBreaker.call("reel-optimization", "optimize-reel", optimizeCall, [], {
-      timeout: 180000, // 3 minutes for Reel optimization
+      // The whole download, and what each of the two programs may take over the file.
+      timeout: DOWNLOAD_TIMEOUT_MS + PROBE_TIMEOUT_MS + ENCODE_TIMEOUT_MS,
       maxRetries: 1,
       baseDelay: 3000,
       jitterEnabled: true,

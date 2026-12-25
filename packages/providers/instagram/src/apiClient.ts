@@ -11,6 +11,7 @@ import {
   METADATA_CB_OPTIONS,
   type ExternalApiOptions,
 } from "@adapters/external-apis";
+import { guardedFetch } from "@packages/egress";
 import { isOk as _isOk, type Result as _Result } from "@shared/types";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
@@ -113,7 +114,7 @@ export class InstagramApiClient {
     fallbackResponse?: T
   ): Promise<T> {
     const apiCall = async (): Promise<T> => {
-      const response = await fetch(url, {
+      const response = await guardedFetch(url, {
         ...options,
         headers: {
           ...this.getHeaders(),

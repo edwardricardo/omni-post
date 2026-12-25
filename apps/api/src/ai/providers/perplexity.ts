@@ -4,6 +4,7 @@
  *              for text and structured generation.
  * @layer infrastructure
  */
+import { guardedFetch } from "@packages/egress";
 import {
   AIProvider,
   AIMessage,
@@ -34,7 +35,7 @@ export class PerplexityProvider implements AIProvider {
    */
   async isAvailable(): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/chat/completions`, {
+      const response = await guardedFetch(`${this.baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.config.apiKey}`,
@@ -67,7 +68,7 @@ export class PerplexityProvider implements AIProvider {
    */
   async generateText(messages: AIMessage[], options: GenerationOptions = {}): Promise<string> {
     try {
-      const response = await fetch(`${this.baseUrl}/chat/completions`, {
+      const response = await guardedFetch(`${this.baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.config.apiKey}`,
@@ -119,7 +120,7 @@ export class PerplexityProvider implements AIProvider {
     options: GenerationOptions = {}
   ): Promise<T> {
     try {
-      const response = await fetch(`${this.baseUrl}/chat/completions`, {
+      const response = await guardedFetch(`${this.baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.config.apiKey}`,

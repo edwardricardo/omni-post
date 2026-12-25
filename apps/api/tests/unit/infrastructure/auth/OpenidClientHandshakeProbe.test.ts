@@ -17,6 +17,7 @@ const { discoveryMock, clientCredentialsGrantMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("openid-client", () => ({
+  customFetch: Symbol("customFetch"),
   discovery: discoveryMock,
   clientCredentialsGrant: clientCredentialsGrantMock,
 }));

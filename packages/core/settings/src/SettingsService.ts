@@ -43,14 +43,16 @@ const CRITICAL_GROUPS: CredentialGroup[] = ["STRIPE", "RESEND", "AI_POOL"];
 /**
  * @class SettingsService
  * @description Wraps PlatformCredentialService with group-specific validation,
- *   masking, connection testing, and AI rate limit management.
+ *   masking, connection testing, and AI rate limit management. The connection tests send through
+ *   the `fetch` it receives, because the storage test goes to an address an administrator types.
  */
 export class SettingsService {
   constructor(
     private readonly credentialService: PlatformCredentialPort,
     private readonly encryptionKeyRepo: PlatformEncryptionKeyRepository,
     private readonly tokenUsageReader: AiTokenUsageReader,
-    private readonly auditEmitter: AuditEmitterPort
+    private readonly auditEmitter: AuditEmitterPort,
+    private readonly sendRequest: typeof fetch
   ) {}
 
   /**
@@ -369,7 +371,7 @@ export class SettingsService {
     const key = creds["secretKey"];
     if (!key) return { success: false, message: "secretKey not configured" };
 
-    const res = await fetch("https://api.stripe.com/v1/balance", {
+    const res = await this.sendRequest("https://api.stripe.com/v1/balance", {
       headers: { Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(5_000),
     });
@@ -391,7 +393,7 @@ export class SettingsService {
     const sandbox = creds["sandboxMode"] === "true";
     const baseUrl = sandbox ? "https://sandbox-api.paddle.com" : "https://api.paddle.com";
 
-    const res = await fetch(`${baseUrl}/customers?per_page=1`, {
+    const res = await this.sendRequest(`${baseUrl}/customers?per_page=1`, {
       headers: { Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(5_000),
     });
@@ -410,7 +412,7 @@ export class SettingsService {
     const key = creds["apiKey"];
     if (!key) return { success: false, message: "apiKey not configured" };
 
-    const res = await fetch("https://api.resend.com/domains", {
+    const res = await this.sendRequest("https://api.resend.com/domains", {
       headers: { Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(5_000),
     });
@@ -475,7 +477,7 @@ export class SettingsService {
       }
     }
 
-    const res = await fetch(config.url, {
+    const res = await this.sendRequest(config.url, {
       method: "GET",
       headers,
       signal: AbortSignal.timeout(5_000),
@@ -502,7 +504,10 @@ export class SettingsService {
 
     try {
       const url = endpoint.endsWith("/") ? `${endpoint}${bucket}` : `${endpoint}/${bucket}`;
-      const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(5_000) });
+      const res = await this.sendRequest(url, {
+        method: "HEAD",
+        signal: AbortSignal.timeout(5_000),
+      });
       return res.ok || res.status === 403
         ? { success: true, message: "Storage endpoint reachable" }
         : {
@@ -600,7 +605,7 @@ export class SettingsService {
       url = `${url}${separator}access_token=${token}`;
     }
 
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(5_000) });
+    const res = await this.sendRequest(url, { headers, signal: AbortSignal.timeout(5_000) });
     const providerName = group.replace("SOCIAL_", "");
 
     return res.ok

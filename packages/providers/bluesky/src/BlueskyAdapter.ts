@@ -25,6 +25,7 @@ import type {
 } from "@shared/types";
 import { ok, err } from "@shared/types";
 import {
+  downloadMedia,
   validateCredentialStructure,
   mapErrorToPublishError,
   type ProviderMetadata,
@@ -117,6 +118,8 @@ export class BlueskyAdapter implements ProviderAdapter {
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and accepted
    *   by Bluesky. Used by ConnectChannel before persisting a channel.
+   * @param credentials - Raw credential payload; it must carry identifier and appPassword
+   * @returns Nothing when Bluesky accepts the sign-in, otherwise the reason it did not
    */
   async validateCredentials(
     credentials: unknown
@@ -158,6 +161,8 @@ export class BlueskyAdapter implements ProviderAdapter {
   /**
    * @method render
    * @description Validates text length and renders content for publishing.
+   * @param canonical - The post as the author wrote it
+   * @returns The rendered content, its first four media items included, or the render error
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const text = canonical.body ?? "";
@@ -188,7 +193,10 @@ export class BlueskyAdapter implements ProviderAdapter {
   /**
    * @method publish
    * @description Publishes a single text or image post to Bluesky using the
-   *   credentials supplied by the caller.
+   *   credentials supplied by the caller. A media item whose server does not give it is left out.
+   * @param input - The post to publish, with its body and media
+   * @param credentials - Raw credential payload; it must carry identifier and appPassword
+   * @returns The record's URI, the profile's URL and the publication time, or the publish error
    */
   async publish(
     input: PublishInput,
@@ -224,10 +232,9 @@ export class BlueskyAdapter implements ProviderAdapter {
         const altTexts: string[] = [];
 
         for (const media of input.post.media.slice(0, 4)) {
-          const response = await fetch(media.url);
-          if (!response.ok) continue;
-          const arrayBuffer = await response.arrayBuffer();
-          buffers.push(Buffer.from(arrayBuffer));
+          const download = await downloadMedia(media.url);
+          if (!download.ok) continue;
+          buffers.push(Buffer.from(download.value.data));
           altTexts.push(media.alt ?? "");
         }
 
@@ -346,6 +353,8 @@ export class BlueskyAdapter implements ProviderAdapter {
  * @function createBlueskyAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional client factory for tests).
+ * @param deps - The logger and the client factory; each has a default
+ * @returns The adapter
  */
 export function createBlueskyAdapter(deps: BlueskyAdapterDeps = {}): BlueskyAdapter {
   return new BlueskyAdapter(deps);

@@ -12,7 +12,7 @@ import {
   ANALYTICS_CB_OPTIONS,
   METADATA_CB_OPTIONS,
 } from "@adapters/external-apis";
-import { ProviderError } from "@providers/shared";
+import { downloadMedia, ProviderError } from "@providers/shared";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
 
@@ -166,16 +166,15 @@ export class YouTubeApiClient {
     const apiCall = async (): Promise<YouTubeUploadResponse> => {
       await this.refreshTokenIfNeeded();
 
-      const videoResponse = await fetch(request.videoUrl);
-      if (!videoResponse.ok) {
+      const video = await downloadMedia(request.videoUrl);
+      if (!video.ok) {
         throw ProviderError.externalService(
           "youtube",
-          `Failed to fetch video: ${videoResponse.status} ${videoResponse.statusText}`
+          `Failed to fetch video: ${video.error.status} ${video.error.statusText}`
         );
       }
 
-      const videoBuffer = await videoResponse.arrayBuffer();
-      const videoStream = Readable.from(Buffer.from(videoBuffer));
+      const videoStream = Readable.from(Buffer.from(video.value.data));
 
       const response = await this.youtube.videos.insert({
         part: ["snippet", "status"],
@@ -565,15 +564,14 @@ export class YouTubeApiClient {
     const apiCall = async (): Promise<boolean> => {
       await this.refreshTokenIfNeeded();
 
-      const thumbnailResponse = await fetch(thumbnailUrl);
-      if (!thumbnailResponse.ok)
+      const thumbnail = await downloadMedia(thumbnailUrl);
+      if (!thumbnail.ok)
         throw ProviderError.externalService(
           "youtube",
-          `Failed to fetch thumbnail: ${thumbnailResponse.status}`
+          `Failed to fetch thumbnail: ${thumbnail.error.status}`
         );
 
-      const thumbnailBuffer = await thumbnailResponse.arrayBuffer();
-      const thumbnailStream = Readable.from(Buffer.from(thumbnailBuffer));
+      const thumbnailStream = Readable.from(Buffer.from(thumbnail.value.data));
 
       await this.youtube.thumbnails.set({ videoId, media: { body: thumbnailStream } });
       return true;

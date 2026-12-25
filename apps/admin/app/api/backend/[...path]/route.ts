@@ -9,6 +9,7 @@
 
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { backendTargetUrl } from "@shared/types";
 import { env } from "../../../../lib/env";
 import { forwardedForHeaders } from "../../../../lib/http/forwardedFor";
 
@@ -61,8 +62,13 @@ async function attemptTokenRefresh(inbound: Headers): Promise<string | null> {
 // Proxy
 // ---------------------------------------------------------------------------
 
-function buildTargetUrl(req: NextRequest, segments: string[]): string {
-  const targetUrl = new URL(`/${segments.join("/")}`, API_URL);
+/**
+ * The backend's address for the request, or null when its path names no route of it. The path
+ * cannot name another server.
+ */
+function buildTargetUrl(req: NextRequest, segments: string[]): string | null {
+  const targetUrl = backendTargetUrl(segments, API_URL);
+  if (targetUrl === null) return null;
   req.nextUrl.searchParams.forEach((value, key) => {
     targetUrl.searchParams.set(key, value);
   });
@@ -102,6 +108,9 @@ function sendUpstream(
     headers,
     ...(body !== null && { body }),
     cache: "no-store",
+    // A redirection is the browser's to follow: from here it would carry the session's token and
+    // reach the portal's own network.
+    redirect: "manual",
   });
 }
 
@@ -113,6 +122,9 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
   ]);
   const session = cookieStore.get("admin-session");
   const url = buildTargetUrl(req, segments);
+  if (url === null) {
+    return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
+  }
 
   let upstream: Response;
   try {
@@ -173,10 +185,12 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
   }
 
   const text = await upstream.text();
+  const location = upstream.headers.get("Location");
   return new NextResponse(text, {
     status: upstream.status,
     headers: {
       "Content-Type": upstream.headers.get("Content-Type") ?? "application/json",
+      ...(location !== null && { Location: location }),
     },
   });
 }
