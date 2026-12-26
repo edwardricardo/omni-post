@@ -555,6 +555,55 @@ describe("decide", () => {
         red: { base: [`${O}::o > other`], head: [`${T}::s > kept`] },
       },
     ],
+    [
+      "UNREACHED when that green block reaches nothing and a head test is red",
+      { ...deletion(greenRun(), headWithout(FAIL, PASS)), unreached: [`${T}::target`] },
+      { verdict: "UNREACHED", reason: null, red: { base: [], head: [`${T}::s > kept`] } },
+    ],
+    [
+      "VACUOUS when that green block reaches nothing and no head test is red",
+      { ...deletion(greenRun(), headWithout(PASS, PASS)), unreached: [`${T}::target`] },
+      { verdict: "VACUOUS", reason: null, red: { base: [], head: [] } },
+    ],
+    [
+      "VACUOUS when one of two blocks that reach nothing is red",
+      {
+        ...deletion(states(FAIL), headWithout(FAIL, PASS)),
+        blocks: [`${T}::target`, `${T}::second`],
+        unreached: [`${T}::target`, `${T}::second`],
+        resolutions: {
+          [`${T}::target`]: { base: found(["s"], "target"), head: MISSING },
+          [`${T}::second`]: { base: found(["s"], "kept"), head: MISSING },
+        },
+      },
+      {
+        verdict: "VACUOUS",
+        reason: null,
+        red: { base: [`${T}::s > target`], head: [`${T}::s > kept`] },
+      },
+    ],
+    [
+      "VACUOUS when one of two green blocks reaches the code",
+      {
+        ...deletion(greenRun(), headWithout(FAIL, PASS)),
+        blocks: [`${T}::target`, `${T}::second`],
+        unreached: [`${T}::target`],
+        resolutions: {
+          [`${T}::target`]: { base: found(["s"], "target"), head: MISSING },
+          [`${T}::second`]: { base: found(["s"], "kept"), head: MISSING },
+        },
+      },
+      { verdict: "VACUOUS", reason: null, red: { base: [], head: [`${T}::s > kept`] } },
+    ],
+    [
+      "SAFE when the block is red, whatever the read says of it",
+      { ...deletion(states(FAIL), headWithout(PASS, FAIL)), unreached: [`${T}::target`] },
+      {
+        verdict: "SAFE",
+        reason: null,
+        red: { base: [`${T}::s > target`], head: [`${O}::o > other`] },
+      },
+    ],
   ] as const)("deletion: %s", (_name, overrides, expected) => {
     expect(core.decide(input(overrides))).toEqual(expected);
   });
@@ -1579,6 +1628,29 @@ describe("main", () => {
       ["pkg/tests/other.test.ts", "pkg/tests/subject.test.ts"],
       ["pkg/tests/other.test.ts", "pkg/tests/subject.test.ts"],
     ]);
+  });
+
+  it.each([
+    ["UNREACHED", "its base text reaches nothing outside its file", "expect(1).toBe(1);"],
+    ["VACUOUS", "its base text names the subject", "expect(limit).toBe(1);"],
+  ])("gives %s for a deleted block that stays green when %s", async (verdict, _when, body) => {
+    const gone = "pkg/tests/gone.test.ts";
+    const { root, base } = plantRepository(false, (planted, side) => {
+      const text = testText(gone, "base").replace("expect(1).toBe(1);", body);
+      if (side === "base") writeFile(planted, gone, text);
+    });
+    const failing = (vitestRun: VitestRun): readonly string[] =>
+      vitestRun.mutated ? ["uses the limit"] : [];
+    const deletion = { id: "gone", kind: "deletion", test: gone };
+
+    const result = await command(
+      root,
+      [makeCase({ ...deletion, blocks: [`${gone}::guards the limit`] })],
+      fakeVitest({ failing }).exec,
+      ["--base", base]
+    );
+
+    expect(caseOf(result.record, "gone")?.["verdict"]).toBe(verdict);
   });
 
   it("gives UNDECIDED block-present-at-head for a deletion whose block the head still holds", async () => {

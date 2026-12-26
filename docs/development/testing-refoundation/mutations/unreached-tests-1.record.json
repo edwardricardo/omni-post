@@ -1,0 +1,1813 @@
+{
+  "base": "b2a579a91359b54bba1b4a39608c3a185ed56b8c",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8417e59a7b0bcb4d600ddfa90b1f7a572810cc266ac318d5e2eb3fca1d718e51",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should allow empty GenerationOptions"
+        },
+        {
+          "bodyHash": {
+            "base": "02f231b93a4434cd86aa3f62df042cec4f1e22e530bdc7d18f2d1f6d2f39ba89",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with assistant role"
+        },
+        {
+          "bodyHash": {
+            "base": "e2c95f8cc2b7b8329770d30e7800e549783bf6fc2fb1da5dfa71685737fe7617",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with system role"
+        },
+        {
+          "bodyHash": {
+            "base": "5fbcc19d9a54b427f35bfff829ac8cd202bf5d0eed3b97519ff29c18f3cf2c86",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with user role"
+        },
+        {
+          "bodyHash": {
+            "base": "16767326395a30e72b82aa4a28adda919c56ab9163932ae10a10d8c4cb06ec5b",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AITaskConfig with all providers"
+        },
+        {
+          "bodyHash": {
+            "base": "f280536b7892f783d405604c24539e6f84b80fbb4963f9dfd1e9c3b8ea7cd983",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with all fields"
+        },
+        {
+          "bodyHash": {
+            "base": "c7ef67f23e0a25cea9f53e7a6256ce4ef462ea793ca06fdd6662cd404b1aa492",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with minimal fields"
+        },
+        {
+          "bodyHash": {
+            "base": "2616841b68de3f800edb07304e0b352a6fd548e528bc51d213714709a7241915",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate RateLimitConfig structure"
+        },
+        {
+          "bodyHash": {
+            "base": "41807ecbb017c4393497775b704d33beffb56f534afe30e8e47ddacc0c8506d6",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate cached response"
+        },
+        {
+          "bodyHash": {
+            "base": "4960068d43b727d3eacd9f62bd164bd7a6b45445a413bc558f31ff0517b958d4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate complete AIProviderConfig"
+        },
+        {
+          "bodyHash": {
+            "base": "6877b771b7a7684dca5cb5e6384e728aae7b90d5be520c69e05399cefb015222",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate failed AIResponse with error"
+        },
+        {
+          "bodyHash": {
+            "base": "bc16df95211fbebdbf7cb7bfc16e8999f7ba3eb0ffd490e0a12992bd206cead4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate generate task"
+        },
+        {
+          "bodyHash": {
+            "base": "e50220016599073f6457490cf2f3c9f033fccac3220ad01590e5a3026eea3d90",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate non-retryable error"
+        },
+        {
+          "bodyHash": {
+            "base": "44ee837437ee202675f0f9e50a6b8cf52f3ea4dc96a05a340b5e654a7cf4c16d",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate provider names"
+        },
+        {
+          "bodyHash": {
+            "base": "8a9fcd67b104236d08eefd72dc4e50de4f0b3acddf2c4fa7c7fe199d3ee01a62",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/ai/types.test.ts::should validate successful AIResponse"
+        }
+      ],
+      "id": "ai-types",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should retry failed provider with exponential backoff"
+        ],
+        "head": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should retry failed provider with exponential backoff"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/types.test.ts",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "00a78a0042f1be08b1594380d7e76a1408a39bfbaf3ebd0babb014475e4a7b75",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support basic reel with video"
+        },
+        {
+          "bodyHash": {
+            "base": "928d5e3f0e92b84ad07c4176004ff8e5294d3689d61e84f53c5891688312e724",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support cross-posting reel to Instagram"
+        },
+        {
+          "bodyHash": {
+            "base": "78dcbb2764048b4d9faf467230460b4653869b4031ee18c9c6a88756a9d1c45b",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support image stories"
+        },
+        {
+          "bodyHash": {
+            "base": "c491a977fa2242cbaa0a80831121085f42c306f86d92fda78d39e82576dd167d",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with multiple images (up to 10)"
+        },
+        {
+          "bodyHash": {
+            "base": "234cb88c1583dd64ea6e10c880234afbd4045d65f30576e7fbc6d09bd4a11c91",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with single image"
+        },
+        {
+          "bodyHash": {
+            "base": "6f2a6a37f6c70d64ca291eac88620ec372c3918e8acbd855a6b5c70ba1d1fd2c",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with video"
+        },
+        {
+          "bodyHash": {
+            "base": "213e649f385a73f3bd668a83c2fb3790c3d9489e83079bdfd4a012e6230a047a",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with audience restriction"
+        },
+        {
+          "bodyHash": {
+            "base": "b0d2fa0bab37fadb3ca4e6446ed6d38dd1ccdaa982e8c4a4092e9d4b1d75d5de",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with comments disabled"
+        },
+        {
+          "bodyHash": {
+            "base": "42a9d8a8cf8b9d20e7d9729db210b32adeecb1802aaecfc9e589cbdb10ff5d8d",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with cover image"
+        },
+        {
+          "bodyHash": {
+            "base": "740d81496202ccfc63e6dccde06773c05bca83ff954c21c7379e83611ec390f5",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with description"
+        },
+        {
+          "bodyHash": {
+            "base": "05ddc85403b39ec691cf46c927b731eaf1fafddf14a17c257b613e6da5e16a80",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with effects"
+        },
+        {
+          "bodyHash": {
+            "base": "c1f98564279d783384cc0a968e40d64a02d379d2ab5f22713f4fe550dbad786c",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with hashtags"
+        },
+        {
+          "bodyHash": {
+            "base": "60ce99f7e7ed292eb71e996d01c3cbb1f85fa8877a01269de3b53e74aee31fbc",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with location tag"
+        },
+        {
+          "bodyHash": {
+            "base": "3d795b192901fe26832a16aabb52d469f6e2dbb7218e6e01c5ecda4a51034e32",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with mentions"
+        },
+        {
+          "bodyHash": {
+            "base": "7c0b80eca9ff73a625cff865dbf1c732fd102889b093ab9f5779a21e485b76e4",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with music track"
+        },
+        {
+          "bodyHash": {
+            "base": "e2e93260861b3c14f2ee11f4a4feafa81b47f03737821555f5ff099da40cc9a1",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with remixing enabled"
+        },
+        {
+          "bodyHash": {
+            "base": "543e5c1983665a01aaacb6b7814f0d949924393510207e6dc89c127c4ac5ce7c",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with sharing disabled"
+        },
+        {
+          "bodyHash": {
+            "base": "f131c96e437131108e4d25d655b570f52f17f21233b824f7c7e72aab48c84860",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support scheduled reel publishing"
+        },
+        {
+          "bodyHash": {
+            "base": "92797b005b576b230899bda96bdcc82ff3c315440d680bc0d69913294659b2b9",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories hidden from timeline"
+        },
+        {
+          "bodyHash": {
+            "base": "99340de9d8ff6361deda8b528b1f58c00d446decac40ce5ad8d5aa9215d0f75b",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with audience restrictions"
+        },
+        {
+          "bodyHash": {
+            "base": "ceaa3cd4451c2108aa7dc3518272b4d88d4a8f76c53671afeaccba3530ec8ddc",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with custom audience"
+        },
+        {
+          "bodyHash": {
+            "base": "402b0d3877c8c5b654fce0e0a59d5a1de8ed5654e467a2bb06ae242ea820dd40",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with location tags"
+        },
+        {
+          "bodyHash": {
+            "base": "0c87fde8fe8b85efc7f85c0806a8ee265d74c6cbbaeed7ae00ea3ca30c60d3d7",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with resharing disabled"
+        },
+        {
+          "bodyHash": {
+            "base": "13d7ae796d819b4ec07bf560a2abf7f3e36bd7ed2aa2817dc94162f47cbf8393",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support text-only posts"
+        },
+        {
+          "bodyHash": {
+            "base": "f8362324c55a930ca08ad07b8dd1a75fa493abcb195bc39ce889896141b3573c",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support video stories"
+        },
+        {
+          "bodyHash": {
+            "base": "2e79a47add61da888610d5014b13088490db2af9a984f37636e5412f195266b7",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate reel requires media"
+        },
+        {
+          "bodyHash": {
+            "base": "021de0ca814ffb7cc62a23057a875ba48c85556f337fc96c43d32fa356b29d01",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate reel requires video (not image)"
+        },
+        {
+          "bodyHash": {
+            "base": "b7065efb1c8be7ec35af8d55916674618a220cbf00d4f71e1ae59bd7b00f2bad",
+            "head": null
+          },
+          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate story requires media"
+        }
+      ],
+      "id": "facebook-stories",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::FacebookAdapter - Stories and Reels Publishing > Content Type Detection - detectContentType() > should detect STORY content type from explicit metadata (STORY uppercase)",
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::FacebookAdapter - Stories and Reels Publishing > Content Type Detection - detectContentType() > should detect STORY content type from explicit metadata (contentType)",
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::FacebookAdapter - Stories and Reels Publishing > Integration - publish() Method Routing > should route to publishStory() for STORY content type"
+        ],
+        "head": [
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::FacebookAdapter - Stories and Reels Publishing > Content Type Detection - detectContentType() > should detect STORY content type from explicit metadata (STORY uppercase)",
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::FacebookAdapter - Stories and Reels Publishing > Content Type Detection - detectContentType() > should detect STORY content type from explicit metadata (contentType)",
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::FacebookAdapter - Stories and Reels Publishing > Integration - publish() Method Routing > should route to publishStory() for STORY content type"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/providers/facebook/tests/FacebookAdapter.comments.test.ts",
+          "packages/providers/facebook/tests/FacebookAdapter.mediaAddress.test.ts",
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts"
+        ],
+        "head": [
+          "packages/providers/facebook/tests/FacebookAdapter.comments.test.ts",
+          "packages/providers/facebook/tests/FacebookAdapter.mediaAddress.test.ts",
+          "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8ce442cb86493c7816c243501300672a91f383bb54feb3ec5e198c97c89fdb0b",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics retrieval errors gracefully"
+        }
+      ],
+      "id": "flow-analytics-missing",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle analytics retrieval errors gracefully",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > answers NOT_FOUND for a post the database does not hold",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts",
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ddfda407aa323100bd844b4ba13f4516054acda0300fa91fefcd8e58d57821bc",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should complete full analytics workflow"
+        },
+        {
+          "bodyHash": {
+            "base": "2a570b827a4698f0d4c1b2440e8a1e0166b4a5068fa34540b93ecce51712a7c3",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should verify post exists for analytics tracking"
+        }
+      ],
+      "id": "flow-analytics-reads",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should complete full analytics workflow",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should verify post exists for analytics tracking",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > reads the post to publish back from the database with its project and its text",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts",
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ead207c18336b3a01227005bdf72159b18aefbcc8cf573b0e44652fa204972ad",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics for multiple providers"
+        },
+        {
+          "bodyHash": {
+            "base": "15eb1fd70df8303c61ad92d8a8d140eaf9f8d183342109f8e02407610ebbd3ab",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle zero analytics metrics"
+        },
+        {
+          "bodyHash": {
+            "base": "05cd9c6212322804d34466bd3f4599414baf55844026f56b048c7d1383e3a0d5",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should validate analytics metrics types"
+        },
+        {
+          "bodyHash": {
+            "base": "4d2c8add963737d0956e74b6c33fca0c40085d5cd9da976bec8edef549a62cfd",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should validate engagement rate calculations"
+        }
+      ],
+      "id": "flow-analytics-setup",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should complete full analytics workflow",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle analytics for multiple providers",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle analytics retrieval errors gracefully",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle zero analytics metrics",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should validate analytics metrics types",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should validate engagement rate calculations",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should verify post exists for analytics tracking",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > idempotency: skip publish when PublishLog already has OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > queue round-trip: enqueue and verify queue health"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > answers NOT_FOUND for a post the database does not hold",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > idempotency: skip publish when PublishLog already has OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > queue round-trip: enqueue and verify queue health",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > reads the post to publish back from the database with its project and its text"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts",
+          "apps/api/tests/publish.flow.integration.test.ts"
+        ],
+        "head": ["apps/api/tests/publish.flow.integration.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "385ee77d38cc8d09574e656fc88d34379516750f87d157077dbce9600ab62171",
+            "head": null
+          },
+          "id": "apps/api/tests/media.flow.integration.test.ts::should complete full media workflow"
+        },
+        {
+          "bodyHash": {
+            "base": "776b7e76973e0de82064a865892a77226ab25fd0dd080a185b92477820c08407",
+            "head": null
+          },
+          "id": "apps/api/tests/media.flow.integration.test.ts::should retrieve post after media operations"
+        }
+      ],
+      "id": "flow-media-reads",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/media.flow.integration.test.ts::Media Flow > should complete full media workflow",
+          "apps/api/tests/media.flow.integration.test.ts::Media Flow > should retrieve post after media operations",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > reads the post to publish back from the database with its project and its text",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/media.flow.integration.test.ts",
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d2cb9d1f89d52a1d51c5ec380a586ec2af2a336db995c945b0a4e1fa42e2f259",
+            "head": null
+          },
+          "id": "apps/api/tests/media.flow.integration.test.ts::should handle invalid media metadata gracefully"
+        }
+      ],
+      "id": "flow-media-setup",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/media.flow.integration.test.ts::Media Flow > should complete full media workflow",
+          "apps/api/tests/media.flow.integration.test.ts::Media Flow > should handle invalid media metadata gracefully",
+          "apps/api/tests/media.flow.integration.test.ts::Media Flow > should retrieve post after media operations",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > idempotency: skip publish when PublishLog already has OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > queue round-trip: enqueue and verify queue health"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > answers NOT_FOUND for a post the database does not hold",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > idempotency: skip publish when PublishLog already has OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > queue round-trip: enqueue and verify queue health",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > reads the post to publish back from the database with its project and its text"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/media.flow.integration.test.ts",
+          "apps/api/tests/publish.flow.integration.test.ts"
+        ],
+        "head": ["apps/api/tests/publish.flow.integration.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "81af701fd56d4ad3f8ca90b8df5ff15ff690341985c00282486337042d2310c4",
+            "head": null
+          },
+          "id": "apps/api/tests/schedule.flow.integration.test.ts::should handle concurrent scheduling requests"
+        }
+      ],
+      "id": "flow-schedule-live",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should complete full scheduling workflow",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should handle concurrent scheduling requests",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should prepare post for scheduling",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > treats a parent it cannot resolve as a dead chain rather than a publishable post"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > reads the post to publish back from the database with its project and its text",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > treats a parent it cannot resolve as a dead chain rather than a publishable post"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "apps/api/tests/schedule.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8ce442cb86493c7816c243501300672a91f383bb54feb3ec5e198c97c89fdb0b",
+            "head": null
+          },
+          "id": "apps/api/tests/schedule.flow.integration.test.ts::should handle scheduling errors gracefully"
+        }
+      ],
+      "id": "flow-schedule-missing",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should handle scheduling errors gracefully",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > answers NOT_FOUND for a post the database does not hold",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "apps/api/tests/schedule.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ed0bfa1221a2e2d7d96d6548ad2030469b5b7843cd524dd880554eaf4fc9bda4",
+            "head": null
+          },
+          "id": "apps/api/tests/schedule.flow.integration.test.ts::should complete full scheduling workflow"
+        },
+        {
+          "bodyHash": {
+            "base": "a6e0d3dbec43091b909384ec05c07f8ad8175d2e3cd63cd9602c9808f25f6f9e",
+            "head": null
+          },
+          "id": "apps/api/tests/schedule.flow.integration.test.ts::should prepare post for scheduling"
+        }
+      ],
+      "id": "flow-schedule-reads",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should complete full scheduling workflow",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should prepare post for scheduling",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > reads the post to publish back from the database with its project and its text",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "apps/api/tests/schedule.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d0710553dacaead99b5cbbc6cee360fedfbf2feab8ce815ca2377b2655cff9be",
+            "head": null
+          },
+          "id": "apps/api/tests/schedule.flow.integration.test.ts::should validate future schedule times are accepted"
+        },
+        {
+          "bodyHash": {
+            "base": "f03bea2826fa877582161c44b08bbeea31b8b726bc00215509c4404c88d727f4",
+            "head": null
+          },
+          "id": "apps/api/tests/schedule.flow.integration.test.ts::should validate past schedule times are rejected"
+        }
+      ],
+      "id": "flow-schedule-setup",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > idempotency: skip publish when PublishLog already has OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > queue round-trip: enqueue and verify queue health",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should complete full scheduling workflow",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should handle concurrent scheduling requests",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should handle scheduling errors gracefully",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should prepare post for scheduling",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should validate future schedule times are accepted",
+          "apps/api/tests/schedule.flow.integration.test.ts::Schedule Flow > should validate past schedule times are rejected"
+        ],
+        "head": [
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > answers NOT_FOUND for a post the database does not hold",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > happy path: publish single post and verify PublishLog OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > idempotency: skip publish when PublishLog already has OK",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > provider failure: verify PublishLog has ERR status",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > queue round-trip: enqueue and verify queue health",
+          "apps/api/tests/publish.flow.integration.test.ts::Publish Flow > reads the post to publish back from the database with its project and its text"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/publish.flow.integration.test.ts",
+          "apps/api/tests/schedule.flow.integration.test.ts"
+        ],
+        "head": ["apps/api/tests/publish.flow.integration.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a1c55671a767b1fa92ab39a58135b01148f2afa5edd1025ce9d7db325dd566c7",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should accept valid carousel with 2-10 items"
+        },
+        {
+          "bodyHash": {
+            "base": "b28d51057767ac5e29b7a2153421ca1305f53f59612ba695840519d9aa70edc7",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should accept valid single video reel"
+        },
+        {
+          "bodyHash": {
+            "base": "83db32dadce5a142cb9a3f475b0aed6c04c315227173b39025c16e8258644058",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should detect CAROUSEL type for multiple media items"
+        },
+        {
+          "bodyHash": {
+            "base": "8554043e36db7f9454b866465a9893fe93458fad0c0afce3fb425672797ab11a",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should detect FEED type for single image post"
+        },
+        {
+          "bodyHash": {
+            "base": "3cdf51c60b40be7087964954a164296aabd3a3238d3642bbbb7fa7875fb20ed9",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle network errors gracefully"
+        },
+        {
+          "bodyHash": {
+            "base": "ef2781116d4d94b859420163cccd239e773b637cebfaaf5e5d6265ce508ef866",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle posts with no media gracefully"
+        },
+        {
+          "bodyHash": {
+            "base": "474c96bf516454fb26460f02a3decb8210e5d1ed2c0deee9f25b3428ed0accfe",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle validation errors before API calls"
+        },
+        {
+          "bodyHash": {
+            "base": "1176d1c7acf53a13339ba81129e6e0011dd469565f3b4895a8e0bccde61cfae4",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should include caption in feed post"
+        },
+        {
+          "bodyHash": {
+            "base": "451c6bbbb6fc0ed0ccc12c89205bd6f0ff33cddb5becd3e357d3da785781b54c",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support image stories"
+        },
+        {
+          "bodyHash": {
+            "base": "0e289f344c756163ecb0eb6a516f27fdeb65455dad53d33292464a0ba72e3972",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support mixed image and video carousel"
+        },
+        {
+          "bodyHash": {
+            "base": "c43f9e37dd35919de8f27e1a372d18609b5430169cf558fe8239df4ec288ed51",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support single image feed post"
+        },
+        {
+          "bodyHash": {
+            "base": "0ce5f7db7f3ea9f81e8483ec516edae39465443362552e4089b2aa05a2aad095",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support single video feed post"
+        },
+        {
+          "bodyHash": {
+            "base": "5da5d7fe67f618b9fa10d1e30e3edd8c2d0be309638130fd03d01726ddd439b0",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support video stories"
+        },
+        {
+          "bodyHash": {
+            "base": "c3de000907e28b011ee459a1136111c40857680e2d486d6f0e953fe395be1d4a",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should use first media item for stories with multiple media"
+        },
+        {
+          "bodyHash": {
+            "base": "18032f63ad37f28661530dbcb3d64fa418476565f99aecb44a7c2d5dfc51db37",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should use waitForContainer for async processing"
+        },
+        {
+          "bodyHash": {
+            "base": "e47626005f34b7cf4366ac7e817fc33190b138d2ee5df472228e3eb746bc07a0",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate carousel rejects more than 10 items"
+        },
+        {
+          "bodyHash": {
+            "base": "4b521eb5132529919330ea52dee4a498d79ed817f75b78fbdc1fece451d07ad5",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate carousel requires 2-10 media items"
+        },
+        {
+          "bodyHash": {
+            "base": "86cdd9c5cf85d1e94c091c2aaf16ec5e59e3f1eb56359652f0645225e4e7c478",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate feed post requires media"
+        },
+        {
+          "bodyHash": {
+            "base": "1f5c186c56baf9028979a93b7a78c4884596b0028e91eebb16d29590fd0a6777",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate reel rejects multiple videos"
+        },
+        {
+          "bodyHash": {
+            "base": "2a4187b852fbdd37b1b7ac06db283daef87a87af802d814da5870abf54df48c8",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate reel requires exactly one video"
+        },
+        {
+          "bodyHash": {
+            "base": "70d8abf503e1d862b26f78fd2b73ca40eac47eae3d5b7acb9cf2970112eb19ce",
+            "head": null
+          },
+          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate story requires media"
+        }
+      ],
+      "id": "instagram-stories",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::InstagramAdapter - Stories and Reels Publishing > Adapter Configuration > should have correct limits for Instagram",
+          "packages/providers/instagram/tests/index.test.ts::InstagramAdapter > metadata > should have appropriate limits for Instagram"
+        ],
+        "head": [
+          "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::InstagramAdapter - Stories and Reels Publishing > Adapter Configuration > should have correct limits for Instagram",
+          "packages/providers/instagram/tests/index.test.ts::InstagramAdapter > metadata > should have appropriate limits for Instagram"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/providers/instagram/tests/InstagramAdapter.comments.test.ts",
+          "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts",
+          "packages/providers/instagram/tests/index.test.ts"
+        ],
+        "head": [
+          "packages/providers/instagram/tests/InstagramAdapter.comments.test.ts",
+          "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts",
+          "packages/providers/instagram/tests/index.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "42c8682acf42fb0a16add85635cd800e49ecac39e676416af182619452c0590f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::all entries have name, category, and features"
+        },
+        {
+          "bodyHash": {
+            "base": "75b3036236deedda15e2563855cde43d5e462028cffc88f2f809324a6553078c",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::all non-coming-soon entries have valid settingsPath"
+        },
+        {
+          "bodyHash": {
+            "base": "fe8d2101d04f0e95b1262f1a7c89119f2c79a73263d68cef9d67f0bac7c1c78f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::has 4 live and 2 coming soon"
+        },
+        {
+          "bodyHash": {
+            "base": "bc0b2710ce6b00ba9b070c189f1f550a7cb63de0571bd651235c45056bddc61e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::has no duplicate IDs"
+        }
+      ],
+      "id": "integration-registry-copy",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/client/lib/integrations/__tests__/registry.test.ts::INTEGRATIONS > offers exactly zapier, make, google-drive, oidc, slack and notion, in that order and with their categories"
+        ],
+        "head": [
+          "apps/client/lib/integrations/__tests__/registry.test.ts::INTEGRATIONS > offers exactly zapier, make, google-drive, oidc, slack and notion, in that order and with their categories"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/application/integrationRegistry.test.ts",
+          "apps/client/lib/integrations/__tests__/registry.test.ts"
+        ],
+        "head": ["apps/client/lib/integrations/__tests__/registry.test.ts"]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b0f4f2fc45f1209e936e83d300b2102b130477551ca037e21d33e76681268f65",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::filters list by custom plan type (no bundle)"
+        },
+        {
+          "bodyHash": {
+            "base": "fcbfa6524cddc218a8f595c558c7c62472107a31f2e598da81b0791070ce1558",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::filters list by status and paginates with a total"
+        },
+        {
+          "bodyHash": {
+            "base": "e3303b8052c86ecd98aef660508f665a5c2aadb29f72c13502322557b56e0ee2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::returns maxProjects or null"
+        },
+        {
+          "bodyHash": {
+            "base": "fa23d83829e2fea42096c78cfae589b55c5828fd8b8ef5313b8b878180cf4f42",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::returns subscription detail by account id, or null"
+        }
+      ],
+      "id": "port-accountsubscriptionqueryrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts::PrismaAccountSubscriptionQueryRepository > getMaxProjects returns the number or null"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts::PrismaAccountSubscriptionQueryRepository > getMaxProjects returns the number or null"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "be670d30bdddf3ad7a1e32cc87e208cb6d1bb79cb0b79df30827d2aaaead83c2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::does not settle the batch while an item is still PENDING"
+        },
+        {
+          "bodyHash": {
+            "base": "5754f1740de18d31eadd27cd8190f4c0770cb47dc7c84bfbd3357de97d85e49a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::marks an item FAILED with its reason"
+        },
+        {
+          "bodyHash": {
+            "base": "8e58fbfad0a8f6f9d16d312afa21c3b9deca666e7705ea6df8531d1f49df387a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::persists the batch and all its items on createBatch"
+        },
+        {
+          "bodyHash": {
+            "base": "ea35fbb6346c183d528f52cd61c7422f2a8f69897cc35d5d647d59ddabcb8973",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::records the post id without leaving PENDING (reuse on retry)"
+        },
+        {
+          "bodyHash": {
+            "base": "f80c503d74d99f356918ceecbed7dbf6cbb2272e1efd5f0d5a862bae90b07b18",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::returns null from findItem for an unknown id"
+        },
+        {
+          "bodyHash": {
+            "base": "e6fc35673ab5fe2f6f888e3e0059ffc65f9a273d5367ae6c29a75678f70b7d0a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::settles the batch once every item is terminal"
+        }
+      ],
+      "id": "port-bulkschedulebatchrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/application/bulk-scheduling/FailBulkScheduleRowUseCase.test.ts::FailBulkScheduleRowUseCase > marks the item FAILED and settles the batch"
+        ],
+        "head": [
+          "apps/api/tests/unit/application/bulk-scheduling/FailBulkScheduleRowUseCase.test.ts::FailBulkScheduleRowUseCase > marks the item FAILED and settles the batch"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/application/bulk-scheduling/FailBulkScheduleRowUseCase.test.ts",
+          "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/application/bulk-scheduling/FailBulkScheduleRowUseCase.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "2b2c8482be7d15c006e9dbad00c8bd3165c598121ff8720b0d07781d398224f3",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::derives COMPLETED when all items are terminal but the batch is still PROCESSING"
+        },
+        {
+          "bodyHash": {
+            "base": "0dc82869f929ccaee6a046bc50cf17b78befb58c10adaa01681a32f88e2220c8",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::keeps PROCESSING while any item is still PENDING"
+        },
+        {
+          "bodyHash": {
+            "base": "2889a02979bef85d5d337f489157c2089037cd43d1197cc0f8f9a103c2cbd2df",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns items ordered by rowNumber"
+        },
+        {
+          "bodyHash": {
+            "base": "6f1075cae6686e6e93c15dfd1ce92efb9dd2e3aa4d548a34c94a4ba2333318be",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns null for an unknown batch id"
+        },
+        {
+          "bodyHash": {
+            "base": "aae21977d41b6ed50c94e0f732ce45d8b842d9285f88a38127973099c7d45561",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns null when the batch belongs to another account (tenant isolation)"
+        }
+      ],
+      "id": "port-bulkschedulequeryrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/application/bulk-scheduling/GetBulkScheduleBatchQuery.test.ts::GetBulkScheduleBatchQuery > scopes the read to the caller's account"
+        ],
+        "head": [
+          "apps/api/tests/unit/application/bulk-scheduling/GetBulkScheduleBatchQuery.test.ts::GetBulkScheduleBatchQuery > scopes the read to the caller's account"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/application/bulk-scheduling/GetBulkScheduleBatchQuery.test.ts",
+          "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/application/bulk-scheduling/GetBulkScheduleBatchQuery.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "21dbdbcbb60cf7e622f2c84b38159649e563bbab095b939fecdfdae067c36384",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::excludes conversions outside the date window"
+        },
+        {
+          "bodyHash": {
+            "base": "60e3aae9466642685956334925f04784afd94eea73ece9e65090b8ec56e654d5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::filters by source provider when supplied"
+        },
+        {
+          "bodyHash": {
+            "base": "49a9dafc69fb39704b80ecde8fc0d8f64f66e8224f7ffca02199c178dbf8180d",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::never returns another account's conversions (tenancy)"
+        },
+        {
+          "bodyHash": {
+            "base": "9e6df61ca222a0c123e5edac346ea5822ec6bb1a6d9d87cd97931916cc0f6dac",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::persists a recorded conversion and returns it within the window"
+        },
+        {
+          "bodyHash": {
+            "base": "db5d641f481bbdde88ce1fedb99b8f24c761afc5f0b364a669369d2a16fe8ac7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::records distinct events that differ only by occurredAt"
+        },
+        {
+          "bodyHash": {
+            "base": "ef3caea32b09954aa5bff1e73e6725035921cce2e13f59032276f0ccee8a3f47",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::returns conversions ordered by occurredAt ascending"
+        },
+        {
+          "bodyHash": {
+            "base": "686ab763b386c1dfb499bb4563823b208c4afef98ef7fb668ad397b4f4710ea7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::treats a re-report of the same logical event as a no-op (idempotent)"
+        }
+      ],
+      "id": "port-conversionrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaConversionRepository.test.ts::PrismaConversionRepository > findByAccount filters by account + date window, orders by occurredAt asc"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaConversionRepository.test.ts::PrismaConversionRepository > findByAccount filters by account + date window, orders by occurredAt asc"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaConversionRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaConversionRepository.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b552025649c8df981b8b065a5d81d96938035e236d219570d60fd245f0a14edd",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::delete returns NOT_FOUND for unknown ids"
+        },
+        {
+          "bodyHash": {
+            "base": "dfdeec113913ab62087901fbc15be33434704204612c67d7de96876bfce9e75c",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::updateEmbedding stores the vector + model on an existing row"
+        },
+        {
+          "bodyHash": {
+            "base": "5f0ba46e88a6149c5f49a3945093ab40581f0561c265bdd2fb15d0bdcd798e42",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::upsert creates a new entry when the (accountId, locale, term) is fresh"
+        },
+        {
+          "bodyHash": {
+            "base": "c4cdeede20820c6eaced7ba06d3fbb11fff6c0127f8c135ccca155412fe08a37",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::upsert replaces the definition when the (accountId, locale, term) already exists"
+        }
+      ],
+      "id": "port-glossaryrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::PrismaGlossaryRepository > upsert finds the stored entry by its account, its locale and its term"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "75fbc5224775d2eb12503eafa8e87f535e2972ae38bac634c7913165e95800aa",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::accepts an optional accountId and context on the input"
+        },
+        {
+          "bodyHash": {
+            "base": "c4b9ec68bbc9ce5a19573c01b98e4c9aeb5e583826add5b76f0e7a2e0a5f7423",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::accepts the canonical action literals and arbitrary action strings"
+        },
+        {
+          "bodyHash": {
+            "base": "dd10ca65419dcb6c8a7a3b06067fccd4a0520582639b9e37743742b5af6034c2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::exposes a readonly `name` on the implementation"
+        },
+        {
+          "bodyHash": {
+            "base": "4171b1f0371e4d69785ed4f6094959f140f7edcc501ed3cf2466d6ab4e193650",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::returns a block decision with guardrailName, reason, and severity"
+        },
+        {
+          "bodyHash": {
+            "base": "10f952f6c1d09074a9ef3328d8f831f7678c9530bd0076698d9db5ea2763c666",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::returns an allow decision with a single discriminator"
+        }
+      ],
+      "id": "port-guardrailport",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/guardrails/PIIRedactionGuardrail.test.ts::PIIRedactionGuardrail > blocks text containing an SSN"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/guardrails/PIIRedactionGuardrail.test.ts::PIIRedactionGuardrail > blocks text containing an SSN"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupGuardrailUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/guardrails/PIIRedactionGuardrail.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/container/setupGuardrailUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/guardrails/PIIRedactionGuardrail.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "7bf7d33b183f99aa47844c0a96513938fd6a9d41240511ed0d595c5800a32555",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::MentionFilter is account-scoped with optional listening filters"
+        },
+        {
+          "bodyHash": {
+            "base": "42a11eef7a31f82b40dc0ad2a945304a81f436bf0449079af86c93fd60057a93",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::ShareOfVoiceDTO exposes raw counts so consumers can derive any ratio"
+        },
+        {
+          "bodyHash": {
+            "base": "ba80da1968bb43a582bc5263f4c0c298a67e93ffbfc1526f0b079903e4cfbce5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::is satisfiable by a conforming implementation"
+        }
+      ],
+      "id": "port-mentionqueryrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::PrismaMentionQueryRepository.listMentions > signals hasMore + nextCursor when more than `limit` rows return"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::PrismaMentionQueryRepository.listMentions > signals hasMore + nextCursor when more than `limit` rows return"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts",
+          "apps/api/tests/unit/listening/listeningRoutes.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts",
+          "apps/api/tests/unit/listening/listeningRoutes.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "3656e043e93afae4d6adad242afa1d5421cd77dbfb5dd8bae49b6254e882ae67",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findAllActiveInfo excludes inactive roles and orders by level descending"
+        },
+        {
+          "bodyHash": {
+            "base": "69278e5a2ab00c6295bca7b2057685dfa495f4e1459fb26e1653c37eb0e521fd",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findByName returns null for an unknown role"
+        },
+        {
+          "bodyHash": {
+            "base": "bbba132485aea2ec42c85416359fb1daf4d420040675a708879d9fe0cbf6dbae",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findByName returns the role DTO"
+        },
+        {
+          "bodyHash": {
+            "base": "1e29551b520ee447c932915b44884714c4ca0d3c5a0013b07f559298ac2f92f6",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findPermissionNamesByName returns [] when the role is absent"
+        },
+        {
+          "bodyHash": {
+            "base": "765d03a9252d10e7ac044dc769abd33ee8e1cdb381623ee622c2b6452c6d3bbe",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findPermissionNamesByName returns the permission names"
+        }
+      ],
+      "id": "port-rolerepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaRoleRepository.test.ts::PrismaRoleRepository > findPermissionNamesByName returns [] when the role is absent"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaRoleRepository.test.ts::PrismaRoleRepository > findPermissionNamesByName returns [] when the role is absent"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/cacheStatsRoutes.test.ts",
+          "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaRoleRepository.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts",
+          "apps/api/tests/unit/queueRoutes.test.ts",
+          "apps/api/tests/unit/rbacMiddleware.test.ts",
+          "apps/api/tests/unit/rbacRoutes.test.ts",
+          "apps/api/tests/unit/rbacService.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/cacheStatsRoutes.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaRoleRepository.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts",
+          "apps/api/tests/unit/queueRoutes.test.ts",
+          "apps/api/tests/unit/rbacMiddleware.test.ts",
+          "apps/api/tests/unit/rbacRoutes.test.ts",
+          "apps/api/tests/unit/rbacService.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c5a461551cf46216155cb04c60989335460badcfa4fcfc6ecc82c60d7d971be5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary filters by (accountId, locale) — no cross-tenant or cross-locale leak"
+        },
+        {
+          "bodyHash": {
+            "base": "6f469666d7f4db519509884beb52c57d7aadd0ca677836a1ecfacc0b45fc8904",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary honours topK truncation"
+        },
+        {
+          "bodyHash": {
+            "base": "d7135541d365e58050bab189fc663d300cc01ad4d57457c61a0381b5273dc06e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary returns hits sorted by ascending distance"
+        },
+        {
+          "bodyHash": {
+            "base": "3211decf64bfbc498a5be9b4a25cb00ccc629a6024494e519cd8fc2394635b4f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchStyleGuide preserves rule/example/category fields"
+        }
+      ],
+      "id": "port-semanticretrievalport",
+      "kind": "deletion",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts::PrismaSemanticRetrievalAdapter > searchGlossary searches only the rows of the account and the locale, nearest first"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "de67cbb939deb992f9aa716c84d45d8f5cbe3ea0ad92eb25ea6a319c18e42d14",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::delete returns NOT_FOUND for unknown ids"
+        },
+        {
+          "bodyHash": {
+            "base": "d15166c2a904b97fe9fadacfa894590ee67647d8552972d149280b8f9b478289",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::updateEmbedding stores the vector + model on an existing row"
+        },
+        {
+          "bodyHash": {
+            "base": "62867d412e85e8358ab8b90c7b6520641c93b5605e1f1c9fe900d09ff0f84f4a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::upsert creates a new rule when no id is supplied"
+        },
+        {
+          "bodyHash": {
+            "base": "5a274d956dd57b279cb2a29df40e9442de7f8d657fbd529b0472f67b94e573a7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::upsert updates the existing rule when the caller-supplied id is known"
+        }
+      ],
+      "id": "port-styleguiderulerepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::PrismaStyleGuideRuleRepository > delete maps P2025 to NOT_FOUND"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::PrismaStyleGuideRuleRepository > delete maps P2025 to NOT_FOUND"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "02aa85b8a1772621f59567bbd6f9264498113486ba7a10ec3fc7b108b3cca5ee",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::counts cancellations since a date"
+        },
+        {
+          "bodyHash": {
+            "base": "3dde5844246e04708f3dac18bff0e5a270c2490b8e8b960fa5ff95d03136bb9f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::exposes account and bundle counts"
+        },
+        {
+          "bodyHash": {
+            "base": "553d396817bf859d0a369d305ad4f3891be39b42706817ff65b47170446d3344",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::groups subscriptions by status with count and summed price"
+        },
+        {
+          "bodyHash": {
+            "base": "219ce0953c031455ee65dc9c125663ed142d6dd983058e6e1301cddcf44c69b8",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::returns churn activity windows as distinct account ids"
+        }
+      ],
+      "id": "port-subscriptionstatsqueryrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts::PrismaSubscriptionStatsQueryRepository > counts no deleted account"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "88d8fa8c4dc892394954a52d84eddc4c14d78f553ede9994a58b5dd8f3baabca",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns a thread with post and project when found by id"
+        },
+        {
+          "bodyHash": {
+            "base": "fa072c07109a59b24accb509d9d3648d53844b4b50f9654516136756a5ed5204",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns account threads with tweets and no post join"
+        },
+        {
+          "bodyHash": {
+            "base": "9abcf9694a360bbed8b5b982195ec1872f77eb6f1c93cfc9811c579090cae17f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns multiple threads by ids in a single batch"
+        },
+        {
+          "bodyHash": {
+            "base": "1a3f1bd0773c20f06637b0f8ac6920c8cab504ce2ddce5e0b954de6b3890e0e1",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns null when the thread does not exist"
+        },
+        {
+          "bodyHash": {
+            "base": "b311817efe183563f2321daf92888c850bc851d793f1865e20b2867446ca2613",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns project threads with tweets and no post join"
+        }
+      ],
+      "id": "port-threadreadrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaThreadReadRepository.test.ts::PrismaThreadReadRepository > getByProjectId filters by post.projectId with tweets-only include"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaThreadReadRepository.test.ts::PrismaThreadReadRepository > getByProjectId filters by post.projectId with tweets-only include"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaThreadReadRepository.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaThreadReadRepository.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "2e2b783d9ed156c1bc68253109db59a6b137ef8bc23d41fd4f95ed01b0833d4b",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::allows both Share-of-Voice term kinds"
+        },
+        {
+          "bodyHash": {
+            "base": "b04dc12ac59bb076eed805dfb720e43f6abd17a3ba6a862c14bb46911ff464b5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::exposes the fields the dispatch loop reads on a tracked term"
+        },
+        {
+          "bodyHash": {
+            "base": "47aeb8367480d30168fa0d4a83565e31b97838246b77543541cfe1e6396132da",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::is satisfiable by a conforming implementation, optionally scoped by account"
+        }
+      ],
+      "id": "port-trackedtermquery",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaTrackedTermQuery.test.ts::PrismaTrackedTermQuery > queries only active terms on non-deleted projects"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaTrackedTermQuery.test.ts::PrismaTrackedTermQuery > queries only active terms on non-deleted projects"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaTrackedTermQuery.test.ts"
+        ],
+        "head": ["apps/api/tests/unit/infrastructure/repositories/PrismaTrackedTermQuery.test.ts"]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "9627a69ea9fe6fb4ef3e6707317c6af39530878649cfdf5911231c9448b21aed",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts::accepts the three canonical urgency literals"
+        },
+        {
+          "bodyHash": {
+            "base": "fd0702b39b128bba299fcb173bc9caf3e334c49e834b8070eaa5ca67938dbdd5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts::returns a `{ scored, total }` page from findByAccountId"
+        }
+      ],
+      "id": "port-trendradarqueryrepository",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaTrendRadarQueryAdapter.test.ts::PrismaTrendRadarQueryAdapter > filters out expired rows via expiresAt > now"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaTrendRadarQueryAdapter.test.ts::PrismaTrendRadarQueryAdapter > filters out expired rows via expiresAt > now"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/PrismaTrendRadarQueryAdapter.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/PrismaTrendRadarQueryAdapter.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b526014077952e6377d981bfc2384ae138e967c0847a367b7dd0fa6e6c4342e0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts::still produces the normalization OUTPUTS the pinned tables assume"
+        }
+      ],
+      "id": "unicode-canary",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > canonicalises a name that is recomposed to NFC after … to its committed bytes",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > canonicalises combining marks that only meet their fo… to its committed bytes",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > canonicalises mixed White_Space runs collapsed to one… to its committed bytes",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > digests a name that is recomposed to NFC after … to its committed value",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > digests combining marks that only meet their fo… to its committed value",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > digests mixed White_Space runs collapsed to one… to its committed value",
+          "apps/api/tests/unit/security/nameDigest.test.ts::computeNameDigest known answers > reproduces the committed digest for a canonical accented name",
+          "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts::canonicalizeName — spellings of one name collapse to one byte string > maps every White_Space codepoint to U+0020, collapses runs, and trims"
+        ],
+        "head": [
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > canonicalises a name that is recomposed to NFC after … to its committed bytes",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > canonicalises combining marks that only meet their fo… to its committed bytes",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > canonicalises mixed White_Space runs collapsed to one… to its committed bytes",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > digests a name that is recomposed to NFC after … to its committed value",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > digests combining marks that only meet their fo… to its committed value",
+          "apps/api/tests/unit/security/nameDigest.test.ts::canonicalisation version 1 golden vectors > digests mixed White_Space runs collapsed to one… to its committed value",
+          "apps/api/tests/unit/security/nameDigest.test.ts::computeNameDigest known answers > reproduces the committed digest for a canonical accented name",
+          "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts::canonicalizeName — spellings of one name collapse to one byte string > maps every White_Space codepoint to U+0020, collapses runs, and trims"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/security/nameDigest.test.ts",
+          "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/security/nameDigest.test.ts",
+          "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts"
+        ]
+      },
+      "verdict": "UNREACHED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

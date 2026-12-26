@@ -153,18 +153,6 @@ describe("canonicalizeName — unassigned codepoints are flagged, never digested
 });
 
 describe("runtime normalization canary", () => {
-  it("still produces the normalization OUTPUTS the pinned tables assume", () => {
-    // Assigned-codepoint normalization is stable forever under the Unicode
-    // Normalization Stability Policy, so these assert BEHAVIOUR this pipeline
-    // depends on — never a version string, which would redden on every ICU
-    // point release while telling us nothing about normalization at all.
-    expect("\u00C5".normalize("NFD")).toBe("A\u030A");
-    expect("A\u030A".normalize("NFC")).toBe("\u00C5");
-    expect("\u1E9B\u0323".normalize("NFD")).toBe("\u017F\u0323\u0307");
-    expect("q\u0307\u0323".normalize("NFC")).toBe("q\u0323\u0307");
-    expect("\uFF21".normalize("NFD")).toBe("\uFF21");
-  });
-
   it("runs on a Unicode version at or above the pin", () => {
     const reported = process.versions.unicode;
 

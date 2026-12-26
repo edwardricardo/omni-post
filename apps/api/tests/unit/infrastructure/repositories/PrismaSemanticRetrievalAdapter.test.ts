@@ -2,6 +2,7 @@
  * @file PrismaSemanticRetrievalAdapter.test.ts
  * @description Unit tests for the Prisma adapter of the
  *              `SemanticRetrievalPort`. Stubs `$queryRaw` so we verify:
+ *                - the search stays inside the account and the locale, nearest first;
  *                - rows are returned with their textual fields plus
  *                  cosine-distance score preserved verbatim;
  *                - both `searchGlossary` and `searchStyleGuide`
@@ -13,6 +14,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PrismaSemanticRetrievalAdapter } from "../../../../src/infrastructure/repositories/PrismaSemanticRetrievalAdapter.js";
+import { whereOf } from "../../helpers/whereOf.js";
 
 interface MockPrisma {
   $queryRaw: ReturnType<typeof vi.fn>;
@@ -80,6 +82,25 @@ describe("PrismaSemanticRetrievalAdapter", () => {
     ]);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
   });
+
+  it.each(["searchGlossary", "searchStyleGuide"] as const)(
+    "%s searches only the rows of the account and the locale, nearest first",
+    async (search) => {
+      prisma.$queryRaw.mockResolvedValue([]);
+
+      await adapter[search]({
+        accountId: "acc-1",
+        locale: "es",
+        queryEmbedding: [0.1, 0.2],
+        topK: 5,
+      });
+
+      expect(whereOf(prisma.$queryRaw)).toBe(
+        '"accountId" = "acc-1" AND locale = "es" AND embedding IS NOT NULL ' +
+          'ORDER BY embedding <=> "[0.1,0.2]"::vector LIMIT 5'
+      );
+    }
+  );
 
   it("searchGlossary returns an empty array when the query yields no rows", async () => {
     prisma.$queryRaw.mockResolvedValue([]);

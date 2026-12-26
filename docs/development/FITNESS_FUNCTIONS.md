@@ -1831,9 +1831,9 @@ pnpm check:patched-deps   # expect exit 0 and, with no patch, this one line:
 # each rule is an error. At `warn` or `off` every entry of the rule goes unused, a prune deletes
 # them, and the class grows back with nothing counting it; an inline `eslint-disable` takes one
 # block out of the count without pruning anything.
-# WHAT IT READS. Part A: eslint.config.ts, as text. Each of the twelve rules keeps its `error` line
+# WHAT IT READS. Part A: eslint.config.ts, as text. Each of the thirteen rules keeps its `error` line
 # exactly as prettier writes it: the eight `vitest/*` rules of the block over the files Vitest
-# collects (expect-expect's `"error",` on the line after its key), the three `testing/*` rules of
+# collects (expect-expect's `"error",` on the line after its key), the four `testing/*` rules of
 # the block over every test file, and `"no-console": ["error", { allow: ["warn", "error"] }]` as
 # the first rule of the block that opens with `files: testFiles,`, so `console.log` and the other
 # stdout writers stay errors in test code. It holds the count of lines that turn `no-console` off,
@@ -1842,10 +1842,10 @@ pnpm check:patched-deps   # expect exit 0 and, with no patch, this one line:
 # browser-logger console adapter and the scripts, stories and seeds block, and prints the lines it
 # counted on a mismatch, so an exemption in any of those spellings and any layout, a single-line
 # block, a multi-line one or a one-line object, is a visible edit of this pin: the runner's three
-# entry points, the files of a third block, left with WU-2.7 on 2026-10-29. No line of the file sets one of the eleven
+# entry points, the files of a third block, left with WU-2.7 on 2026-10-29. No line of the file sets one of the twelve
 # test-block rules to `off` or `warn`, by name or by number, alone or at the head of an array;
 # `no-console` is left out of that scan, because its `off` lines are the two pinned blocks. Part
-# B: no tracked .ts or .tsx file holds an `eslint-disable` directive that names one of the twelve
+# B: no tracked .ts or .tsx file holds an `eslint-disable` directive that names one of the thirteen
 # rules (0 on 2026-10-24); eslint.config.ts is out of that scan, since it names the rules by
 # design.
 # FAIL-CLOSED: a missing eslint.config.ts and a git grep that cannot read the tree each exit 1; a
@@ -1867,14 +1867,14 @@ CONFIG=eslint.config.ts
 for rule in vitest/no-conditional-expect vitest/valid-expect vitest/no-standalone-expect \
     vitest/no-identical-title vitest/no-commented-out-tests vitest/no-disabled-tests \
     vitest/no-focused-tests testing/no-empty-test testing/no-existence-only-test \
-    testing/no-tautological-assertion; do
+    testing/no-tautological-assertion testing/no-unreached-test; do
   grep -cxF "      \"$rule\": \"error\"," "$CONFIG"   # expect >= 1 for each rule
 done
 grep -A1 -xF '      "vitest/expect-expect": [' "$CONFIG" | grep -cxF '        "error",'   # expect >= 1
 grep -A2 -xF '    files: testFiles,' "$CONFIG" | \
   grep -cxF '      "no-console": ["error", { allow: ["warn", "error"] }],'   # expect >= 1
 sed -E 's://.*$::' "$CONFIG" | grep -cE '"no-console": *("off"|0\b|\[ *("off"|0\b))'   # expect 2 (the console adapter and the scripts block)
-RULES_RE='vitest/(expect-expect|no-conditional-expect|valid-expect|no-standalone-expect|no-identical-title|no-commented-out-tests|no-disabled-tests|no-focused-tests)|testing/(no-empty-test|no-existence-only-test|no-tautological-assertion)'
+RULES_RE='vitest/(expect-expect|no-conditional-expect|valid-expect|no-standalone-expect|no-identical-title|no-commented-out-tests|no-disabled-tests|no-focused-tests)|testing/(no-empty-test|no-existence-only-test|no-tautological-assertion|no-unreached-test)'
 grep -cE "\"($RULES_RE)\": *(\"(off|warn)\"|[01]\b|\[ *(\"(off|warn)\"|[01]\b))" "$CONFIG"   # expect 0
 git grep -nE "eslint-disable[^*]*($RULES_RE|no-console)" -- '*.ts' '*.tsx' ':!eslint.config.ts' | wc -l   # expect 0
 
@@ -2213,34 +2213,14 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # never text inside a string); covered (a case of a committed record under
 # docs/development/testing-refoundation/mutations/*.record.json lists the id with both bodyHash values
 # equal to the ledgers', `null` at the head for a deletion, its kind, and SAFE for a deletion or GAIN
-# for a rewrite; a BEHAVIOUR-CHANGED case, the tool's measured verdict for a test whose base form
-# fails on the new code while the head is green, is listed as a behaviour change); self-contained (a
-# deletion, never a rewrite, that no earlier class takes and that no case of a committed record names,
-# a record that names it deciding it, whose test file, read at the base, reaches nothing outside
-# itself, counted and listed with the file. The file's raw text decides, comments and strings
-# included, so a name or a form written only in a comment or a string keeps the file out, and
-# whitespace and comments between the tokens of a form are read through, so neither hides one. The
-# class takes the file only when all of these hold: the first list, every module specifier the text
-# names is one of `vitest`, `node:test`, `node:assert`, `node:assert/strict`, `assert`,
-# `assert/strict`, `events` and `node:events`, and no mapping of the base that governs the test maps
-# it, since a mapped name loads a file of the repository; every form that names a module is read to
-# its specifier, one quoted literal closed on its line, and a form the read opens but cannot follow
-# to one keeps the file out, the forms being a static `import … from` or `export … from`, opened by
-# `import {`, `import *` and `export *` always and by any other `import` or `export` once its clause
-# reaches `from` and a quote (so prose such as "import from apps/client" opens none), a bare
-# `import "…"`, a dynamic `import(…)`, and a member `mock`, `doMock`, `unmock`, `doUnmock`,
-# `importActual` or `importMock` of `vi`, `vitest` or `jest`, named or under a quoted key, called at
-# once, while a variable, a template, a concatenation or a type argument in place of the literal, a
-# clause the read cannot follow, such a member not called at once, a computed key that is no quoted
-# literal, `vi`, `vitest` or `jest` named other than through a member (a value, a destructuring, an
-# argument) and an import that renames one of them keep the file out; and the second list, read as
-# names, not call shapes: the text holds none of the words `eval`, `Function`, `Reflect`,
-# `globalThis`, `getBuiltinModule`, `XMLHttpRequest`, `EventSource`, `importScripts`, `require`,
-# `__dirname` and `__filename`, no word that begins `__vite`, no `import.meta`, no `process` or
-# `fetch` that a `.`, `[`, `(`, `?.` or a tagged template follows, no `WebSocket` or `Worker` that a
-# `new` reaches, bare, parenthesised or qualified, and no Unicode escape that spells an ASCII
-# letter, a digit, `_` or `$`, since one can spell any of these names; `require` being a name of this
-# list, a `require(…)` keeps the file out whatever it names); or refused.
+# for a rewrite, or UNREACHED for a deletion; a BEHAVIOUR-CHANGED case, the tool's measured verdict
+# for a test whose base form fails on the new code while the head is green, is listed as a behaviour
+# change); or refused. UNREACHED is the tool's verdict of a deleted block that catches nothing because
+# it cannot: it is green at the base under the mutation, a test the head keeps is red under it, and
+# nothing the block runs can depend on code outside its own file, as
+# packages/eslint-plugin-testing/src/reach.js reads its base text, the read the lint rule
+# testing/no-unreached-test (#49) refuses a new one by. A block that is green for any other reason is
+# VACUOUS, and stays refused.
 # WHERE IT RUNS, and why: in the `fitness` job of fitness.yml, which installs nothing, after #53: the
 # gate and its core import Node's own modules only. On pull_request only, like #37 and #47, because its
 # subject is the pull request's delta against its base; the step fetches the base in three bounded
@@ -2250,30 +2230,22 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # `no-record`; `stale-record` (a bodyHash of the record differs from the ledgers: re-run
 # mutation-diff); `wrong-kind`; `failing-verdict: <verdict>` (NO-GAIN, BROKEN, UNDECIDED, LOST,
 # VACUOUS, or a verdict of the other kind); and a record under mutations/ that is not the tool's
-# shape, named with its file. Moved, live, no-collector, playwright, behaviour-change and
-# self-contained blocks are listed, never refused. RETIRES WHEN, held by the gate under `--retire-check`, which `pnpm check:record-coverage` passes,
+# shape, named with its file. Moved, live, no-collector, playwright and behaviour-change blocks are
+# listed, never refused. RETIRES WHEN, held by the gate under `--retire-check`, which `pnpm check:record-coverage` passes,
 # on the head ledger.json: the live class once no row's collectors name the live tier, exit 1 with `the live class matches no ledger row: delete it (its tier left the
 # tree)`; the no-collector class once no row has `collectors: []`, exit 1 with `the no-collector class
 # matches no ledger row: delete it (its files left the quarantine)`; the playwright class once no
 # row has Playwright configurations alone for collectors, exit 1 with `the playwright class matches
-# no ledger row: delete it (no test of the ledger runs under Playwright alone)`; the self-contained class once no
-# test file of a row that holds a block, read in the working tree, reaches nothing outside itself by
-# the same rule, through the working tree's mappings, exit 1 with `the self-contained class matches
-# no ledger row: delete it (every test
-# file of the ledger reaches something outside itself)`. The self-contained condition counts every
-# row of the head ledger that holds a block and whose file is such a file, whatever its collectors,
-# live-tier and no-collector rows included although their own class takes a deletion in them first,
-# so the count is not the set of files the class would take.
+# no ledger row: delete it (no test of the ledger runs under Playwright alone)`.
 # FAIL-CLOSED, exit 3: a base that does not resolve or shares no merge base with HEAD; ledger.json
 # unreadable, not JSON or with no `files` array on either side; a tsconfig.base.json, or a portal's
 # tsconfig.json (apps/admin, apps/client), that is not JSON or is a link, in the working tree
 # (`<config> is a link`) or at the base (`<config> at the base (<sha>) is not JSON`, `… is a link`),
 # or whose real path leaves the root in the working tree, while one absent on its side, or a
 # directory in its place, maps nothing there; a test or a helper that git holds at the base as other
-# than a regular file (`<file> at the base (<sha>) is not a regular file`), and the test of a
-# deletion the self-contained class must read that git holds nothing for there (`… cannot be read`);
+# than a regular file (`<file> at the base (<sha>) is not a regular file`);
 # a test or a helper read in the working tree whose real path leaves the root (`<file> leaves the
-# root`); under `--retire-check`, a test file of the head ledger the working tree cannot give;
+# root`);
 # git failing. No mutations/ directory with a refused block is exit 1, not 3. A usage error exits 2:
 # the command takes no argument but `--retire-check` and `--summary <file>`, which appends the lines as a Markdown table,
 # the job summary's way.
@@ -2304,21 +2276,17 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # (5) a file the ledger excludes is
 # invisible; (6) a block's bodyHash covers its callback body only, so a row deleted from an `it.each`
 # table, or an expected value weakened in one, changes no id and no hash and binds nothing (plan
-# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier, no-collector, playwright or self-contained block
+# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier, no-collector or playwright block
 # is listed, never measured, so whether a deleted one took the only check of a behaviour is read by
-# the reviewer from the list, and the self-contained class reads names and forms, not what a test does: a test
-# stays in it that reaches a file or a process through one of four families the rule does not name:
-# a constructor reached through `.constructor` (an async function's), a global reached under a
-# computed or an aliased name the second list does not hold (`const p = process`, `self["fetch"]`),
-# node:test's `run()`, which runs other test files, and a matcher that reads a file by its path
-# (vitest's `toMatchFileSnapshot`, node:test's file snapshots);
+# the reviewer from the list, and an UNREACHED verdict rests on a syntactic read, whose limits
+# reach.js states;
 # (8) the tool decides a case only when every other test of its scope is green at the base, so when a
 # pull request's own change of contract fails another block of the scope at the merge base, the record
 # is measured with `--base` against a commit of the pull request in which the listed block alone keeps
 # its earlier body; a record cites its base and this gate does not check that the base exists, so that
 # commit stays in the pull request's history (the Maintainer's decision of 2026-11-29).
 pnpm check:record-coverage   # expect exit 0, 0 refused, and first one line:
-#   record-coverage-gate: <n> bound blocks against <base> (<sha>): <c> covered, <m> moved, <l> live, <q> no-collector, <p> playwright, <b> behaviour change, <s> self-contained, <r> refused
+#   record-coverage-gate: <n> bound blocks against <base> (<sha>): <c> covered, <m> moved, <l> live, <q> no-collector, <p> playwright, <b> behaviour change, <r> refused
 
 # 55. The auto-loaded instruction files match their manifest and budget, and the hooks that enforce them are wired.
 # Threat: the instruction content every session loads by itself grows with nothing counting it,

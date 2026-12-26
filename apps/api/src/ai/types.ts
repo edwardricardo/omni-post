@@ -39,7 +39,7 @@ export interface AITaskConfig {
   cacheTTL: number;
 }
 
-export interface RateLimitConfig {
+interface RateLimitConfig {
   requestsPerMinute: number;
   tokensPerMinute: number;
   requestsPerDay: number;

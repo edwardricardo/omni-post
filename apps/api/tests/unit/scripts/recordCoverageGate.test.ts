@@ -7,9 +7,8 @@
  *   import of a changed source (a portal's own `@/` alias included, no other mapping of a portal
  *   config, each mapping read on the side the block is read at) or by one hop through a test
  *   helper of the base ledger that the change modifies or deletes, covered by a committed
- *   mutation-diff record with the same hashes and a GAIN, SAFE or BEHAVIOUR-CHANGED verdict, or a
- *   deletion no record names in a test that reaches nothing outside itself (self-contained);
- *   anything else is refused by name. Every
+ *   mutation-diff record with the same hashes and a GAIN, SAFE, UNREACHED or BEHAVIOUR-CHANGED
+ *   verdict; anything else is refused by name. Every
  *   case builds its own git repository in a scratch directory, a base commit and a head commit
  *   carrying fixture ledgers, records and test files, so the suite measures the rule and never
  *   this repository.
@@ -55,22 +54,6 @@ const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)))
 const { runGate, main } = (await import(
   path.join(REPO_ROOT, "scripts/testing/record-coverage-gate.mjs")
 )) as GateModule;
-const { retiredClassesOf } = (await import(
-  path.join(REPO_ROOT, "scripts/testing/lib/record-coverage-core.mjs")
-)) as {
-  /** The classes the head ledger no longer needs; the count is typed loosely to hand it a wrong one. */
-  readonly retiredClassesOf: (
-    head: {
-      readonly tiers: {
-        readonly live: number;
-        readonly noCollector: number;
-        readonly playwright: number;
-      };
-    },
-    selfContainedTests: unknown
-  ) => string[];
-};
-
 const LEDGER = "ledger.json";
 const RECORD = "docs/development/testing-refoundation/mutations/slice.record.json";
 const TEST = "pkg/tests/a.test.ts";
@@ -131,12 +114,10 @@ const row = (
   })),
 });
 /** A row of node:test's live tier and a row no collector runs, the population the gate's
- *  `--retire-check` reads on the head ledger. Each holds one block of a file `BASE` holds as a
- *  self-contained text, so a head ledger built from either keeps the self-contained class alive. */
+ *  `--retire-check` reads on the head ledger. */
 const LIVE_ROW = row({ live: H4 }, LIVE_TEST, [LIVE_TIER]);
 const QUARANTINED_ROW = row({ quarantined: H5 }, QUARANTINED_TEST, []);
-/** A row Playwright runs, the population that keeps the playwright class; it holds no block, so the
- *  retire check reads no file of it. */
+/** A row Playwright runs, the population that keeps the playwright class. */
 const PLAYWRIGHT_ROW = row({}, "pkg/e2e/flow.spec.ts", [PLAYWRIGHT]);
 const helperRow = (file: string): HelperRow => ({
   path: file,
@@ -149,20 +130,13 @@ const ledger = (rows: readonly (Row | HelperRow)[], population: readonly Row[] =
   `${JSON.stringify({ version: 1, summary: {}, slices: {}, files: [...rows, ...population] }, null, 2)}\n`;
 /**
  * A test text as the script suites write it: beside its framework it imports `node:child_process`
- * and `node:path`, to drive a script as a process by its path, so it reaches outside itself; `lines`
- * add what a case needs.
+ * and `node:path`, to drive a script as a process by its path; `lines` add what a case needs.
  */
 const testText = (lines = ""): string =>
   `import { execFileSync } from "node:child_process";\nimport path from "node:path";\nimport { describe, expect, it } from "vitest";\n${lines}\ndescribe("s", () => {\n  it("one", () => {\n    expect(1).toBe(1);\n  });\n});\n`;
 /** An ordinary test: it imports its subject, a source no case changes, by a relative specifier. */
 const ordinaryTestText = (): string =>
   `import { describe, expect, it } from "vitest";\nimport { subject } from "../src/subject.js";\n\ndescribe("s", () => {\n  it("one", () => {\n    expect(subject).toBe(1);\n  });\n});\n`;
-/**
- * A test that reaches nothing outside itself: it imports its framework alone and tests a value it
- * declares; `lines` add what a case needs.
- */
-const selfContainedText = (lines = ""): string =>
-  `import { describe, expect, it, vi } from "vitest";\n${lines}\ndescribe("s", () => {\n  it("one", () => {\n    expect(1).toBe(1);\n  });\n});\n`;
 const caseOf = (
   id: string,
   kind: string,
@@ -184,8 +158,8 @@ const BASE: Tree = {
   [LEDGER]: ledger([row({ one: H1, two: H2 })]),
   [TEST]: ordinaryTestText(),
   [SOURCE]: "export const sub = 1;\n",
-  [LIVE_TEST]: selfContainedText(),
-  [QUARANTINED_TEST]: selfContainedText(),
+  [LIVE_TEST]: ordinaryTestText(),
+  [QUARANTINED_TEST]: ordinaryTestText(),
 };
 const DELETED: Tree = { [LEDGER]: ledger([row({ one: H1 })]) };
 const REWRITTEN: Tree = { [LEDGER]: ledger([row({ one: H1, two: H3 })]) };
@@ -221,13 +195,13 @@ const plant = (head: Tree, base: Tree = BASE): string => {
 
 const summary = (
   base: string,
-  counts: Readonly<Partial<Record<"c" | "m" | "l" | "q" | "p" | "b" | "s" | "r", number>>>
+  counts: Readonly<Partial<Record<"c" | "m" | "l" | "q" | "p" | "b" | "r", number>>>
 ): string => {
-  const { c = 0, m = 0, l = 0, q = 0, p = 0, b = 0, s = 0, r = 0 } = counts;
+  const { c = 0, m = 0, l = 0, q = 0, p = 0, b = 0, r = 0 } = counts;
   return (
-    `record-coverage-gate: ${c + m + l + q + p + b + s + r} bound blocks against ${base} (${base}): ` +
+    `record-coverage-gate: ${c + m + l + q + p + b + r} bound blocks against ${base} (${base}): ` +
     `${c} covered, ${m} moved, ${l} live, ${q} no-collector, ${p} playwright, ` +
-    `${b} behaviour change, ${s} self-contained, ${r} refused`
+    `${b} behaviour change, ${r} refused`
   );
 };
 const line = (text: string): string => `record-coverage-gate: ${text}`;
@@ -242,6 +216,17 @@ describe("record-coverage-gate: covered blocks", () => {
     const base = plant({
       ...DELETED,
       [RECORD]: record([caseOf(TWO, "deletion", "SAFE", { base: H2, head: null })]),
+    });
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [summary(base, { c: 1 })],
+    });
+  });
+
+  it("covers a deleted block with an UNREACHED record whose hashes equal the ledgers", () => {
+    const base = plant({
+      ...DELETED,
+      [RECORD]: record([caseOf(TWO, "deletion", "UNREACHED", { base: H2, head: null })]),
     });
     expect(runGate({ root, baseRef: base })).toEqual({
       exitCode: 0,
@@ -331,6 +316,7 @@ describe("record-coverage-gate: refused blocks", () => {
     ["deletion", "VACUOUS"],
     ["deletion", "UNDECIDED"],
     ["deletion", "GAIN"],
+    ["rewrite", "UNREACHED"],
   ] as const)("refuses a %s whose record says %s", (kind, verdict) => {
     const tree = kind === "rewrite" ? REWRITTEN : DELETED;
     const hashes = { base: H2, head: kind === "rewrite" ? H3 : null };
@@ -1226,505 +1212,22 @@ describe("record-coverage-gate: the mappings of the side a block is read at", ()
   });
 });
 
-/**
- * A live-tier row, a row no collector runs and a row Playwright runs that hold no block, so the
- * retire check reads no file of theirs and `TEST` alone decides whether the self-contained class
- * stays.
- */
-const BLOCKLESS_POPULATION: readonly Row[] = [
-  row({}, "pkg/tests/live-tier.test.ts", [LIVE_TIER]),
-  row({}, "pkg/tests/no-collector.test.ts", []),
-  PLAYWRIGHT_ROW,
-];
-/** What the gate says of a deleted block of `file` that the self-contained class takes. */
-const selfContainedDetail = (file: string): string =>
-  `counted, not refused: ${file}, read at the base, reaches nothing outside itself, so no mutation of a source can turn it red`;
-type Counts = Readonly<Partial<Record<"c" | "m" | "l" | "q" | "b" | "s" | "r", number>>>;
-/** A label, the head and the base a deletion of `TEST` applies, its counts, exit code and lines. */
-type KeptRow = readonly [string, Tree, Tree, Counts, number, readonly string[]];
-
 const H6 = "6".repeat(64);
 const H7 = "7".repeat(64);
 const H8 = "8".repeat(64);
 const HA = "a".repeat(64);
 const HB = "b".repeat(64);
-/** A tsconfig.base.json that maps `events`, an allowlisted name, to a file of the repository. */
-const EVENTS_MAPPED_CONFIG = `${JSON.stringify({ compilerOptions: { paths: { events: ["./pkg/src/events.ts"] } } })}\n`;
-
-/** The deletions of a self-contained test that an earlier class or a record decides. */
-const KEPT: readonly KeptRow[] = [
-  [
-    "covered when a SAFE record names it",
-    { [RECORD]: record([caseOf(TWO, "deletion", "SAFE", { base: H2, head: null })]) },
-    {},
-    { c: 1 },
-    0,
-    [],
-  ],
-  [
-    "a behaviour change when a BEHAVIOUR-CHANGED record names it",
-    {
-      [RECORD]: record([caseOf(TWO, "deletion", "BEHAVIOUR-CHANGED", { base: H2, head: null })]),
-    },
-    {},
-    { b: 1 },
-    0,
-    [`behaviour change: ${TWO} (deletion): BEHAVIOUR-CHANGED in ${RECORD}`],
-  ],
-  [
-    "refused as stale when a record with another hash names it",
-    { [RECORD]: record([caseOf(TWO, "deletion", "SAFE", { base: H9, head: null })]) },
-    {},
-    { r: 1 },
-    1,
-    [
-      `refused: ${TWO} (deletion): stale-record (${RECORD}): a bodyHash differs from the ledgers, re-run mutation-diff`,
-    ],
-  ],
-  [
-    "refused by its verdict when a LOST record names it",
-    { [RECORD]: record([caseOf(TWO, "deletion", "LOST", { base: H2, head: null })]) },
-    {},
-    { r: 1 },
-    1,
-    [`refused: ${TWO} (deletion): failing-verdict: LOST (${RECORD})`],
-  ],
-  [
-    "refused as the wrong kind when a rewrite's record names it",
-    { [RECORD]: record([caseOf(TWO, "rewrite", "GAIN", { base: H2, head: null })]) },
-    {},
-    { r: 1 },
-    1,
-    [`refused: ${TWO} (deletion): wrong-kind (${RECORD}): recorded as a rewrite`],
-  ],
-  [
-    "no-collector when no collector runs its row",
-    { [LEDGER]: ledger([row({ one: H1 }, TEST, [])]) },
-    { [LEDGER]: ledger([row({ one: H1, two: H2 }, TEST, [])]) },
-    { q: 1 },
-    0,
-    [
-      `no-collector: ${TWO} (deletion): counted, not refused: no collector runs it, so mutation-diff cannot`,
-    ],
-  ],
-  [
-    "moved when its bodyHash reappears under another id",
-    { [LEDGER]: ledger([row({ one: H1 }), row({ two: H2 }, MOVED_TO)]) },
-    {},
-    { m: 1 },
-    0,
-    [`moved: ${TWO} (deletion): its bodyHash reappears as ${MOVED_TO}::two`],
-  ],
-  [
-    "live when node:test's live tier runs its row",
-    { [LEDGER]: ledger([row({ one: H1 }, TEST, [LIVE_TIER])]) },
-    { [LEDGER]: ledger([row({ one: H1, two: H2 }, TEST, [LIVE_TIER])]) },
-    { l: 1 },
-    0,
-    [
-      `live: ${TWO} (deletion): counted, not refused: a live-tier test needs a running API, which mutation-diff does not start`,
-    ],
-  ],
-];
-
-/**
- * Plants a head ledger that binds nothing and holds `file` as a test row beside `TEST`, a live and
- * a no-collector row, lets `prepare` shape the tree, and runs the gate under --retire-check.
- */
-const retireCheckWith = (file: string, prepare: () => void = () => undefined): Run => {
-  const base = plant({
-    [LEDGER]: ledger(
-      [row({ one: H1, two: H2 }), row({ x: H9 }, file)],
-      [LIVE_ROW, QUARANTINED_ROW, PLAYWRIGHT_ROW]
-    ),
-  });
-  prepare();
-  return main(["--retire-check"], { root, env: { FITNESS_BASE_REF: base } });
-};
-/** A test outside every scratch repository whose text reaches nothing outside itself. */
+/** A test outside every scratch repository. */
 const outsideTest = (): string => {
   const dir = mkdtempSync(path.join(tmpdir(), "record-coverage-outside-"));
   scratch.push(dir);
   const file = path.join(dir, "outside.test.ts");
-  writeFileSync(file, selfContainedText());
+  writeFileSync(file, ordinaryTestText());
   return file;
 };
 
-describe("record-coverage-gate: a deleted block of a test that reaches nothing outside itself", () => {
-  it.each([
-    ["vitest", ""],
-    ["vitest and events", 'import { EventEmitter } from "events";'],
-    ["vitest and node:events", 'import { once } from "node:events";'],
-    [
-      "vitest, node:test and node:assert",
-      'import { mock } from "node:test";\nimport assert from "node:assert";',
-    ],
-    [
-      "vitest, assert and assert/strict",
-      'import assert from "assert";\nimport strict from "assert/strict";',
-    ],
-    [
-      "vitest, events and node:assert/strict, named by every form of a specifier",
-      [
-        'import "node:assert/strict";',
-        'export { strict } from "node:assert/strict";',
-        "export * from 'events';",
-        'const loaded = await import("node:assert/strict");',
-        'vi.mock("events");',
-        'vi.doMock("events", () => ({}));',
-        'vi.unmock("events");',
-        'vi.doUnmock("events");',
-        'const actual = await vi.importActual("events");',
-        'const mocked = await vi.importMock("events");',
-        'jest.mock("events");',
-      ].join("\n"),
-    ],
-    [
-      "events, through an optional call of a loader",
-      'vi.mock?.("events");\nconst actual = await vi?.importActual("events");',
-    ],
-    ["events, through a loader named by a string key", 'vi["mock"]("events");'],
-    [
-      "events, its import's clause holding a line comment",
-      'import {\n  EventEmitter, // the emitter\n} from "events";',
-    ],
-    [
-      "events, its import's clause holding a string name with an escape",
-      'import { "on\\u00e9" as once } from "events";',
-    ],
-    [
-      "events, its import's clause holding a string name with an escaped quote",
-      "import { 'Event\\'Emitter' as Emitter } from \"events\";",
-    ],
-    ["vitest, calling a member of vi that loads nothing", "const spy = vi.fn();"],
-    ["vitest, naming process with no member or call", 'expect(typeof process).toBe("object");'],
-    [
-      "vitest, naming WebSocket and Worker apart from new",
-      'const title = "closes every WebSocket connection";\nconst kind = { Worker: 1 };',
-    ],
-    [
-      "vitest and events, constructing a class whose name ends with WebSocket",
-      'import { EventEmitter } from "events";\nclass MockWebSocket extends EventEmitter {}\nconst socket = new MockWebSocket();',
-    ],
-    ["vitest, a comment that names import from no module", "// tests can't import from apps/x"],
-  ] as const)(
-    "lists in the self-contained class, exit 0, a deleted block whose test imports only %s",
-    (_label, lines) => {
-      const base = plantDeletionIn(selfContainedText(lines));
-      expect(runGate({ root, baseRef: base })).toEqual({
-        exitCode: 0,
-        lines: [
-          summary(base, { s: 1 }),
-          line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`),
-        ],
-      });
-    }
-  );
-
-  it.each([
-    ["imports a module by a relative specifier", 'import { sub } from "../src/sub.js";'],
-    ["imports a module by a bare specifier a mapping maps", 'import { sub } from "@pkg/sub";'],
-    ["imports another package", 'import { z } from "zod";'],
-    ["imports node:fs", 'import { readFileSync } from "node:fs";'],
-    ["imports node:child_process", 'import { execFileSync } from "node:child_process";'],
-    ["imports node:path", 'import path from "node:path";'],
-    ["imports a module for its effects alone", 'import "../src/setup.js";'],
-    ["re-exports a module", 'export { sub } from "../src/sub.js";'],
-    ["requires a module", 'const fs = require("fs");'],
-    ["imports a module dynamically", 'const sub = await import("../src/sub.js");'],
-    ["mocks a module with vi.mock", 'vi.mock("../src/sub.js");'],
-    ["mocks a module with vi.doMock", 'vi.doMock("../src/sub.js", () => ({}));'],
-    ["unmocks a module with vi.unmock", 'vi.unmock("../src/sub.js");'],
-    ["unmocks a module with vi.doUnmock", 'vi.doUnmock("../src/sub.js");'],
-    ["loads a module with vi.importActual", 'const sub = await vi.importActual("../src/sub.js");'],
-    ["loads a module with vi.importMock", 'const sub = await vi.importMock("../src/sub.js");'],
-    ["imports a module named by a variable", "const sub = await import(name);"],
-    ["imports a module named by a template", "const sub = await import(`vitest`);"],
-    ["requires a module named by a variable", "const sub = require(name);"],
-    [
-      "imports a module named by a concatenation after an allowlisted name",
-      'const sub = await import("events" + suffix);',
-    ],
-    [
-      "imports a module after a string name holding an escape",
-      'import { "\\u00e9" as sub } from "../src/sub.js";',
-    ],
-    [
-      "imports a module after a string name holding an escaped quote",
-      "import { 'it\\'s' as sub } from \"../src/sub.js\";",
-    ],
-    [
-      "re-exports a module under a string name holding an escape",
-      'export { "\\u00e9" } from "../src/sub.js";',
-    ],
-    [
-      "re-exports a module as a namespace named by a string holding an escape",
-      'export * as "\\u00e9" from "../src/sub.js";',
-    ],
-    ["imports a module whose specifier is never closed", 'import sub from "../src/sub.js'],
-    ["opens an import clause that reaches no specifier", "import { sub };"],
-    ["mocks a module named by a variable", "vi.mock(name);"],
-    [
-      "loads a module through a type argument",
-      'const sub = await vi.importActual<typeof sub>("vitest");',
-    ],
-    ["names import.meta", "const url = import.meta.url;"],
-    ["names process.", "const env = process.env;"],
-    ["names __dirname", "const dir = __dirname;"],
-    ["names __filename", "const file = __filename;"],
-    ["calls fetch(", 'await fetch("http://localhost:3000");'],
-    ["calls new WebSocket(", 'new WebSocket("ws://localhost:3000");'],
-    ["calls new Worker(", 'new Worker("./worker.js");'],
-    ["calls eval(", 'eval("1 + 1");'],
-    ["calls new Function(", 'new Function("return 1");'],
-    ["names process. only in a comment", "// process.env is never read here"],
-    ["imports a relative module only in a comment", '/* import { sub } from "../src/sub.js"; */'],
-    ["writes a comment between process and its dot", "const env = process /* the env */ .env;"],
-    ["reads process by optional chaining", "const env = process?.env;"],
-    [
-      "writes a comment between fetch and its call",
-      'await fetch /* the API */ ("http://localhost:3000");',
-    ],
-    ["calls fetch as a tagged template", "await fetch`http://localhost:3000`;"],
-    [
-      "writes a comment between vi.importActual and its call",
-      'const sub = await vi.importActual/* real */("../src/sub.js");',
-    ],
-    [
-      "writes a quote in a comment inside an import's clause",
-      'import { sub /* "vitest" */ } from "../src/sub.js";',
-    ],
-    [
-      "writes a comment between from and the specifier",
-      'import { sub } from /* "vitest" */ "../src/sub.js";',
-    ],
-    [
-      "writes a regular expression holding a quote before a commented call",
-      'const quote = /"/; const sub = await vi.importActual/**/("../src/sub.js");',
-    ],
-    ["imports a module under a string name", 'import { "sub" as sub } from "../src/sub.js";'],
-    ["reads process through a line comment", "const env = process // the env\n  .env;"],
-    ["calls fetch by optional call", 'await fetch?.("http://localhost:3000");'],
-    ["indexes process", 'const env = process["env"];'],
-    ["reads a member of fetch", 'await fetch.call(null, "http://localhost:3000");'],
-    ["names eval as a value", '(0, eval)("1 + 1");'],
-    ["calls Function with no new", 'const run = Function("return 1");'],
-    ["constructs a parenthesised Function", 'const run = new (Function)("return 1");'],
-    ["names Reflect", "const run = Reflect.construct(Date, []);"],
-    ["names globalThis", 'await globalThis["fe" + "tch"]("http://localhost:3000");'],
-    ["names getBuiltinModule", 'const fs = getBuiltinModule("node:fs");'],
-    ["names XMLHttpRequest", "const request = new XMLHttpRequest();"],
-    ["names EventSource", 'const events = new EventSource("http://localhost:3000");'],
-    ["names importScripts", 'importScripts("./worker.js");'],
-    ["names require as a value", "const load = require;"],
-    ["calls a member of require", 'const fs = require.call(null, "node:fs");'],
-    [
-      "names an identifier that begins __vite",
-      'const sub = await __vite_ssr_dynamic_import__("../src/sub.js");',
-    ],
-    ["spells a name with a Unicode escape", "const env = \\u0070rocess.env;"],
-    ["constructs a qualified WebSocket", 'new window.WebSocket("ws://localhost:3000");'],
-    ["constructs a parenthesised WebSocket", 'new (WebSocket)("ws://localhost:3000");'],
-    ["constructs a WebSocket across lines", 'new\n  WebSocket(\n  "ws://localhost:3000");'],
-    ["constructs a Worker after a comment", 'new /* the pool */ Worker("./worker.js");'],
-    [
-      "calls a loader of vi as a value",
-      'const sub = await vi.importActual.call(vi, "../src/sub.js");',
-    ],
-    ["calls a loader of vi named by a string key", 'vi["mock"]("../src/sub.js");'],
-    ["reads a loader of vi by a computed key", "vi[loader](name);"],
-    ["destructures a loader of vi", 'const { mock } = vi;\nmock("../src/sub.js");'],
-    ["names vi as a value", 'const loaders = vi;\nloaders.mock("../src/sub.js");'],
-    [
-      "imports vi under another name",
-      'import { vi as v } from "vitest";\nconst sub = await v.importActual("../src/sub.js");',
-    ],
-    ["calls a loader of jest named by a string key", 'jest["importActual"]("../src/sub.js");'],
-    [
-      "reads a loader of vitest's vitest export",
-      'import { vitest } from "vitest";\nconst load = vitest["importActual"];',
-    ],
-  ] as const)("refuses with no-record a deleted block whose test %s", (_label, lines) => {
-    const base = plantDeletionIn(selfContainedText(lines), {}, { [BASE_CONFIG]: MAPPED_CONFIG });
-    expect(runGate({ root, baseRef: base })).toEqual({
-      exitCode: 1,
-      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
-    });
-  });
-
-  it("refuses with no-record a rewritten block whose test reaches nothing outside itself", () => {
-    const base = plant(REWRITTEN, { ...BASE, [TEST]: selfContainedText() });
-    expect(runGate({ root, baseRef: base })).toEqual({
-      exitCode: 1,
-      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (rewrite): no-record`)],
-    });
-  });
-
-  it.each(KEPT)(
-    "keeps a deleted block of a test that reaches nothing outside itself %s",
-    (_label, head, baseTree, counts, exitCode, listed) => {
-      const base = plantDeletionIn(selfContainedText(), head, baseTree);
-      expect(runGate({ root, baseRef: base })).toEqual({
-        exitCode,
-        lines: [summary(base, counts), ...listed.map((text) => line(text))],
-      });
-    }
-  );
-
-  it("prints no text of the test it reads, so a gate's line held in a string is never printed", () => {
-    const base = plantDeletionIn(
-      selfContainedText(`const forged = "record-coverage-gate: covered: ${TWO} (deletion): SAFE";`)
-    );
-    expect(runGate({ root, baseRef: base })).toEqual({
-      exitCode: 0,
-      lines: [
-        summary(base, { s: 1 }),
-        line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`),
-      ],
-    });
-  });
-
-  it("prints a self-contained block and writes it to --summary as a row of the Markdown table", () => {
-    const base = plantDeletionIn(selfContainedText());
-    const file = path.join(root, "summary.md");
-    const result = main(["--summary", file], { root, env: { FITNESS_BASE_REF: base } });
-    expect(result).toEqual({
-      code: 0,
-      stdout: `${summary(base, { s: 1 })}\n${line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`)}\n`,
-      stderr: "",
-    });
-    expect(readFileSync(file, "utf8")).toBe(
-      [
-        "### Fitness #54: record coverage",
-        "",
-        summary(base, { s: 1 }).replace("record-coverage-gate: ", ""),
-        "",
-        "| Class | Block | Kind | Detail |",
-        "| --- | --- | --- | --- |",
-        `| self-contained | \`${TWO}\` | deletion | ${selfContainedDetail(TEST)} |`,
-        "",
-      ].join("\n")
-    );
-  });
-
-  it("exits 3 when a deleted block's test, which the self-contained class reads at the base, is missing at the base", () => {
-    const file = "pkg/tests/missing.test.ts";
-    const base = plant(
-      { [LEDGER]: ledger([row({ one: H1, two: H2 })]) },
-      { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, file)]) }
-    );
-
-    expect(runGate({ root, baseRef: base })).toEqual({
-      exitCode: 3,
-      lines: [line(`${file} at the base (${base}) cannot be read: failing closed`)],
-    });
-  });
-
-  it("exits 3, with what git said, when a deleted block's test, which the self-contained class reads at the base, climbs out of the repository root", () => {
-    const file = "../outside.test.ts";
-    const base = plant(
-      { [LEDGER]: ledger([row({ one: H1, two: H2 })]) },
-      { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, file)]) }
-    );
-
-    const result = runGate({ root, baseRef: base });
-
-    expect(result.exitCode).toBe(3);
-    expect(result.lines).toHaveLength(1);
-    expect(result.lines[0]).toMatch(
-      new RegExp(
-        `^record-coverage-gate: \\.\\./outside\\.test\\.ts at the base \\(${base}\\) cannot be read \\(fatal: .+\\): failing closed$`
-      )
-    );
-  });
-
-  it.each([[undefined], [-1], [1.5], ["2"]])(
-    "refuses %j as the count of self-contained test files, where a count left out would read as a class still in use",
-    (count) => {
-      expect(() =>
-        retiredClassesOf({ tiers: { live: 1, noCollector: 1, playwright: 1 } }, count)
-      ).toThrow(
-        new TypeError(
-          `retiredClassesOf needs the count of self-contained test files, a whole number from zero up, and got ${String(count)}`
-        )
-      );
-    }
-  );
-
-  it("passes under --retire-check while a test file of the head ledger reaches nothing outside itself", () => {
-    const base = plant({
-      [LEDGER]: ledger([row({ one: H1, two: H2 })], BLOCKLESS_POPULATION),
-      [TEST]: selfContainedText(),
-    });
-
-    const result = main(["--retire-check"], { root, env: { FITNESS_BASE_REF: base } });
-
-    expect([result.code, result.stdout]).toEqual([0, `${summary(base, {})}\n`]);
-  });
-
-  it("fails under --retire-check, exit 1, once every test file of the head ledger reaches something outside itself", () => {
-    const base = plant({
-      [LEDGER]: ledger([row({ one: H1, two: H2 })], BLOCKLESS_POPULATION),
-    });
-
-    const result = main(["--retire-check"], { root, env: { FITNESS_BASE_REF: base } });
-
-    expect([result.code, result.stdout]).toEqual([
-      1,
-      `${summary(base, {})}\n${line("the self-contained class matches no ledger row: delete it (every test file of the ledger reaches something outside itself)")}\n`,
-    ]);
-  });
-
-  it("exits 3 under --retire-check when a test file of the head ledger is missing from the tree", () => {
-    const file = "pkg/tests/gone.test.ts";
-
-    const result = retireCheckWith(file);
-
-    expect(result).toEqual({
-      code: 3,
-      stdout: "",
-      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (ENOENT: no such file or directory, lstat '${path.join(root, file)}'): failing closed`)}\n`,
-    });
-  });
-
-  it("exits 3 under --retire-check when a test file of the head ledger climbs out of the repository root", () => {
-    const outside = outsideTest();
-    const file = path.posix.join("..", path.basename(path.dirname(outside)), "outside.test.ts");
-
-    const result = retireCheckWith(file);
-
-    expect(result).toEqual({
-      code: 3,
-      stdout: "",
-      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (${file} leaves the root): failing closed`)}\n`,
-    });
-  });
-
-  it("exits 3 under --retire-check when a test file of the head ledger is a link that points out of the repository root", () => {
-    const file = "pkg/tests/link.test.ts";
-
-    const result = retireCheckWith(file, () => symlinkSync(outsideTest(), path.join(root, file)));
-
-    expect(result).toEqual({
-      code: 3,
-      stdout: "",
-      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (${file} leaves the root): failing closed`)}\n`,
-    });
-  });
-
-  it("refuses with no-record a deleted block whose test imports an allowlisted name that a mapping of the base maps", () => {
-    const base = plantDeletionIn(
-      selfContainedText('import { EventEmitter } from "events";'),
-      {},
-      { [BASE_CONFIG]: EVENTS_MAPPED_CONFIG }
-    );
-    expect(runGate({ root, baseRef: base })).toEqual({
-      exitCode: 1,
-      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
-    });
-  });
-
-  it("lists every class in its order, the self-contained class between no-collector and moved", () => {
+describe("record-coverage-gate: the order of its list", () => {
+  it("lists every class in its order", () => {
     const [moved, again, quarantined, live, behaviour, refused] = [
       "pkg/tests/moved.test.ts",
       "pkg/tests/again.test.ts",
@@ -1740,11 +1243,10 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
       },
       {
         ...BASE,
-        [TEST]: selfContainedText(),
         [behaviour]: testText('import { sub } from "../src/sub.js";'),
         [refused]: ordinaryTestText(),
         [LEDGER]: ledger([
-          row({ one: H1, two: H2 }),
+          row({ one: H1 }),
           row({ moved: H6 }, moved),
           row({ quarantined: H7 }, quarantined, []),
           row({ live: H8 }, live, [LIVE_TIER]),
@@ -1756,7 +1258,7 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     expect(runGate({ root, baseRef: base })).toEqual({
       exitCode: 1,
       lines: [
-        summary(base, { m: 1, l: 1, q: 1, b: 1, s: 1, r: 1 }),
+        summary(base, { m: 1, l: 1, q: 1, b: 1, r: 1 }),
         line(`refused: ${refused}::refused (deletion): no-record`),
         line(
           `behaviour change: ${behaviour}::behaviour (deletion): its test imports ${SOURCE}, which this pull request changes`
@@ -1767,7 +1269,6 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
         line(
           `no-collector: ${quarantined}::quarantined (deletion): counted, not refused: no collector runs it, so mutation-diff cannot`
         ),
-        line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`),
         line(`moved: ${moved}::moved (deletion): its bodyHash reappears as ${again}::again`),
       ],
     });
@@ -1823,7 +1324,7 @@ describe("record-coverage-gate: a file it reads that is a link, a directory or o
   it("exits 3 when a deleted block's test is a symbolic link at the base", () => {
     const base = plantLinked([
       {
-        tree: { ...BASE, [TEST]: null, "pkg/tests/real.test.ts": selfContainedText() },
+        tree: { ...BASE, [TEST]: null, "pkg/tests/real.test.ts": ordinaryTestText() },
         links: { [TEST]: "real.test.ts" },
       },
       { tree: DELETED, links: {} },
@@ -1841,7 +1342,7 @@ describe("record-coverage-gate: a file it reads that is a link, a directory or o
       {
         ...BASE,
         [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, directory)]),
-        [`${directory}/inner.ts`]: selfContainedText(),
+        [`${directory}/inner.ts`]: ordinaryTestText(),
       }
     );
     expect(runGate({ root, baseRef: base })).toEqual({

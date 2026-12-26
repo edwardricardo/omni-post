@@ -1,0 +1,514 @@
+[
+  {
+    "id": "port-accountsubscriptionqueryrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::returns subscription detail by account id, or null",
+      "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::returns maxProjects or null",
+      "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::filters list by status and paginates with a total",
+      "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::filters list by custom plan type (no bundle)"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.ts",
+    "search": "return sub ? sub.maxProjects : null;",
+    "replace": "return sub ? sub.maxProjects : 0;",
+    "scope": [
+      "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts"
+    ],
+    "note": "An account with no subscription has no project limit to read, and null says so."
+  },
+  {
+    "id": "port-conversionrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::persists a recorded conversion and returns it within the window",
+      "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::treats a re-report of the same logical event as a no-op (idempotent)",
+      "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::records distinct events that differ only by occurredAt",
+      "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::never returns another account's conversions (tenancy)",
+      "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::excludes conversions outside the date window",
+      "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::filters by source provider when supplied",
+      "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::returns conversions ordered by occurredAt ascending"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaConversionRepository.ts",
+    "search": "occurredAt: { gte: options.start, lte: options.end },",
+    "replace": "occurredAt: { gte: options.start },",
+    "scope": ["apps/api/tests/unit/infrastructure/repositories/PrismaConversionRepository.test.ts"],
+    "note": "Conversions are read within the period asked for."
+  },
+  {
+    "id": "port-glossaryrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::upsert creates a new entry when the (accountId, locale, term) is fresh",
+      "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::upsert replaces the definition when the (accountId, locale, term) already exists",
+      "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::delete returns NOT_FOUND for unknown ids",
+      "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::updateEmbedding stores the vector + model on an existing row"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaGlossaryRepository.ts",
+    "search": "locale: input.locale,",
+    "replace": "locale: \"en\",",
+    "scope": ["apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts"],
+    "note": "A term is stored under the locale it was written in."
+  },
+  {
+    "id": "port-mentionqueryrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::ShareOfVoiceDTO exposes raw counts so consumers can derive any ratio",
+      "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::MentionFilter is account-scoped with optional listening filters",
+      "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::is satisfiable by a conforming implementation"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaMentionQueryRepository.ts",
+    "search": "take: pagination.limit + 1,",
+    "replace": "take: pagination.limit,",
+    "scope": [
+      "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts"
+    ],
+    "note": "The extra row is what says there is another page."
+  },
+  {
+    "id": "port-rolerepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findByName returns the role DTO",
+      "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findByName returns null for an unknown role",
+      "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findPermissionNamesByName returns the permission names",
+      "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findPermissionNamesByName returns [] when the role is absent",
+      "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findAllActiveInfo excludes inactive roles and orders by level descending"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaRoleRepository.ts",
+    "search": "if (!role) return [];",
+    "replace": "if (!role) return [\"*\"];",
+    "scope": ["apps/api/tests/unit/infrastructure/repositories/PrismaRoleRepository.test.ts"],
+    "note": "A role that does not exist grants no permission."
+  },
+  {
+    "id": "port-semanticretrievalport",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary returns hits sorted by ascending distance",
+      "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary honours topK truncation",
+      "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary filters by (accountId, locale) — no cross-tenant or cross-locale leak",
+      "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchStyleGuide preserves rule/example/category fields"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaSemanticRetrievalAdapter.ts",
+    "search": "WHERE \"accountId\" = ${query.accountId}",
+    "replace": "WHERE \"accountId\" <> ${query.accountId}",
+    "scope": [
+      "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts"
+    ],
+    "note": "The nearest entries are searched inside the account."
+  },
+  {
+    "id": "port-styleguiderulerepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::upsert creates a new rule when no id is supplied",
+      "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::upsert updates the existing rule when the caller-supplied id is known",
+      "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::delete returns NOT_FOUND for unknown ids",
+      "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::updateEmbedding stores the vector + model on an existing row"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaStyleGuideRuleRepository.ts",
+    "search": "return err(\"NOT_FOUND\");",
+    "replace": "return ok(undefined);",
+    "scope": [
+      "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts"
+    ],
+    "note": "Deleting a rule that does not exist is not a success."
+  },
+  {
+    "id": "port-subscriptionstatsqueryrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::groups subscriptions by status with count and summed price",
+      "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::exposes account and bundle counts",
+      "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::returns churn activity windows as distinct account ids",
+      "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::counts cancellations since a date"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.ts",
+    "search": "return this.prisma.account.count({ where: { deletedAt: null } });",
+    "replace": "return this.prisma.account.count();",
+    "scope": [
+      "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts"
+    ],
+    "note": "Deleted accounts are not counted."
+  },
+  {
+    "id": "port-threadreadrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns a thread with post and project when found by id",
+      "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns null when the thread does not exist",
+      "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns multiple threads by ids in a single batch",
+      "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns project threads with tweets and no post join",
+      "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns account threads with tweets and no post join"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaThreadReadRepository.ts",
+    "search": "where: { post: { projectId, deletedAt: null } },",
+    "replace": "where: { post: { projectId } },",
+    "scope": ["apps/api/tests/unit/infrastructure/repositories/PrismaThreadReadRepository.test.ts"],
+    "note": "The threads of a deleted post are not listed."
+  },
+  {
+    "id": "port-trackedtermquery",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::exposes the fields the dispatch loop reads on a tracked term",
+      "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::allows both Share-of-Voice term kinds",
+      "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::is satisfiable by a conforming implementation, optionally scoped by account"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaTrackedTermQuery.ts",
+    "search": "isActive: true,",
+    "replace": "",
+    "scope": ["apps/api/tests/unit/infrastructure/repositories/PrismaTrackedTermQuery.test.ts"],
+    "note": "Only the active terms are searched."
+  },
+  {
+    "id": "port-trendradarqueryrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts::accepts the three canonical urgency literals",
+      "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts::returns a `{ scored, total }` page from findByAccountId"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaTrendRadarQueryAdapter.ts",
+    "search": "expiresAt: { gt: now }",
+    "replace": "expiresAt: { lt: now }",
+    "scope": [
+      "apps/api/tests/unit/infrastructure/repositories/PrismaTrendRadarQueryAdapter.test.ts"
+    ],
+    "note": "An expired trend is not listed."
+  },
+  {
+    "id": "port-guardrailport",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::exposes a readonly `name` on the implementation",
+      "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::returns an allow decision with a single discriminator",
+      "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::returns a block decision with guardrailName, reason, and severity",
+      "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::accepts the canonical action literals and arbitrary action strings",
+      "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::accepts an optional accountId and context on the input"
+    ],
+    "subject": "apps/api/src/infrastructure/guardrails/PIIRedactionGuardrail.ts",
+    "search": "return this.block(\"SSN\");",
+    "replace": "return { allow: true };",
+    "scope": ["apps/api/tests/unit/infrastructure/guardrails/PIIRedactionGuardrail.test.ts"],
+    "note": "A text that carries a social security number is blocked."
+  },
+  {
+    "id": "port-bulkschedulebatchrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::persists the batch and all its items on createBatch",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::returns null from findItem for an unknown id",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::records the post id without leaving PENDING (reuse on retry)",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::does not settle the batch while an item is still PENDING",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::settles the batch once every item is terminal",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::marks an item FAILED with its reason"
+    ],
+    "subject": "packages/core/bulk-scheduling/src/FailBulkScheduleRowUseCase.ts",
+    "search": "      await this.batchRepo.completeBatchIfSettled(input.batchId);\n",
+    "replace": "",
+    "scope": ["apps/api/tests/unit/application/bulk-scheduling/FailBulkScheduleRowUseCase.test.ts"],
+    "note": "The last row to fail settles its batch. Only the integration tier runs the port's own implementation, so the mutation is of the use case that calls it."
+  },
+  {
+    "id": "port-bulkschedulequeryrepository",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns null for an unknown batch id",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns null when the batch belongs to another account (tenant isolation)",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns items ordered by rowNumber",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::derives COMPLETED when all items are terminal but the batch is still PROCESSING",
+      "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::keeps PROCESSING while any item is still PENDING"
+    ],
+    "subject": "packages/core/bulk-scheduling/src/GetBulkScheduleBatchQuery.ts",
+    "search": "this.queryRepo.getBatch(input.accountId, input.batchId)",
+    "replace": "this.queryRepo.getBatch(input.batchId, input.batchId)",
+    "scope": ["apps/api/tests/unit/application/bulk-scheduling/GetBulkScheduleBatchQuery.test.ts"],
+    "note": "The query reads the batch of the caller's account. Only the integration tier runs the port's own implementation, so the mutation is of the query that calls it."
+  },
+  {
+    "id": "ai-types",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/types.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with system role",
+      "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with user role",
+      "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with assistant role",
+      "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with all fields",
+      "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with minimal fields",
+      "apps/api/tests/unit/ai/types.test.ts::should allow empty GenerationOptions",
+      "apps/api/tests/unit/ai/types.test.ts::should validate complete AIProviderConfig",
+      "apps/api/tests/unit/ai/types.test.ts::should validate RateLimitConfig structure",
+      "apps/api/tests/unit/ai/types.test.ts::should validate AITaskConfig with all providers",
+      "apps/api/tests/unit/ai/types.test.ts::should validate provider names",
+      "apps/api/tests/unit/ai/types.test.ts::should validate generate task",
+      "apps/api/tests/unit/ai/types.test.ts::should validate successful AIResponse",
+      "apps/api/tests/unit/ai/types.test.ts::should validate failed AIResponse with error",
+      "apps/api/tests/unit/ai/types.test.ts::should validate cached response",
+      "apps/api/tests/unit/ai/types.test.ts::should validate non-retryable error"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "const maxRetries = config?.retryAttempts || 3;",
+    "replace": "const maxRetries = 1;",
+    "scope": [
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts",
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts"
+    ],
+    "note": "The file under test holds types alone, which no run reads; the orchestrator is what reads the task configuration the blocks write and read back."
+  },
+  {
+    "id": "integration-registry-copy",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/application/integrationRegistry.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/application/integrationRegistry.test.ts::has no duplicate IDs",
+      "apps/api/tests/unit/application/integrationRegistry.test.ts::all non-coming-soon entries have valid settingsPath",
+      "apps/api/tests/unit/application/integrationRegistry.test.ts::all entries have name, category, and features",
+      "apps/api/tests/unit/application/integrationRegistry.test.ts::has 4 live and 2 coming soon"
+    ],
+    "subject": "apps/client/lib/integrations/registry.ts",
+    "search": "id: \"make\",",
+    "replace": "id: \"zapier\",",
+    "scope": ["apps/client/lib/integrations/__tests__/registry.test.ts"],
+    "note": "No two integrations share an id. The blocks asserted on a copy of the registry their own file held."
+  },
+  {
+    "id": "unicode-canary",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts::still produces the normalization OUTPUTS the pinned tables assume"
+    ],
+    "subject": "apps/api/src/security/nameDigest/canonicalizeName.ts",
+    "search": "folded.normalize(\"NFC\")",
+    "replace": "folded.normalize(\"NFD\")",
+    "note": "The block normalized literals with the engine and never called the canonicalizer, whose own suites compare its bytes."
+  },
+  {
+    "id": "facebook-stories",
+    "kind": "deletion",
+    "test": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts",
+    "blocks": [
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate story requires media",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support image stories",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support video stories",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with audience restrictions",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with custom audience",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with location tags",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with resharing disabled",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories hidden from timeline",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate reel requires media",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate reel requires video (not image)",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support basic reel with video",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with description",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with cover image",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with audience restriction",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with comments disabled",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with sharing disabled",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with remixing enabled",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with location tag",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with hashtags",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with mentions",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with music track",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with effects",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support scheduled reel publishing",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support cross-posting reel to Instagram",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support text-only posts",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with single image",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with multiple images (up to 10)",
+      "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with video"
+    ],
+    "subject": "packages/providers/facebook/src/FacebookAdapter.ts",
+    "search": "if (contentType === \"story\" || contentType === \"STORY\") {\n      return \"STORY\";",
+    "replace": "if (contentType === \"story\" || contentType === \"STORY\") {\n      return \"POST\";",
+    "note": "A post marked as a story is told apart from an ordinary one. The blocks are named for the publishing of stories, reels and posts and called no method of the adapter."
+  },
+  {
+    "id": "instagram-stories",
+    "kind": "deletion",
+    "test": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts",
+    "blocks": [
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should detect FEED type for single image post",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should detect CAROUSEL type for multiple media items",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle posts with no media gracefully",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate story requires media",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support image stories",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support video stories",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should use first media item for stories with multiple media",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate reel requires exactly one video",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate reel rejects multiple videos",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should accept valid single video reel",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate carousel requires 2-10 media items",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should accept valid carousel with 2-10 items",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate carousel rejects more than 10 items",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support mixed image and video carousel",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate feed post requires media",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support single image feed post",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support single video feed post",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should include caption in feed post",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle network errors gracefully",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle validation errors before API calls",
+      "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should use waitForContainer for async processing"
+    ],
+    "subject": "packages/providers/instagram/src/InstagramAdapter.ts",
+    "search": "maxMediaPerPost: 20,",
+    "replace": "maxMediaPerPost: 1,",
+    "note": "A carousel holds up to twenty items. The blocks are named for the publishing of stories, reels and carousels and called no method of the adapter."
+  },
+  {
+    "id": "flow-analytics-reads",
+    "kind": "deletion",
+    "test": "apps/api/tests/analytics.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/analytics.flow.integration.test.ts::should verify post exists for analytics tracking",
+      "apps/api/tests/analytics.flow.integration.test.ts::should complete full analytics workflow"
+    ],
+    "subject": "packages/adapters/db-prisma/src/PostRepository.ts",
+    "search": "id: post.id,\n          projectId: post.projectId,",
+    "replace": "id: post.projectId,\n          projectId: post.id,",
+    "scope": [
+      "apps/api/tests/publish.flow.integration.test.ts",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+    ],
+    "note": "A post is read back under its own id. Every flow suite repeated this one read."
+  },
+  {
+    "id": "flow-analytics-missing",
+    "kind": "deletion",
+    "test": "apps/api/tests/analytics.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics retrieval errors gracefully"
+    ],
+    "subject": "packages/adapters/db-prisma/src/PostRepository.ts",
+    "search": "if (!post) {\n          return err(\"NOT_FOUND\");",
+    "replace": "if (!post) {\n          return ok(null as never);",
+    "scope": [
+      "apps/api/tests/publish.flow.integration.test.ts",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+    ],
+    "note": "A post that does not exist is an error, never an empty answer."
+  },
+  {
+    "id": "flow-analytics-setup",
+    "kind": "deletion",
+    "test": "apps/api/tests/analytics.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/analytics.flow.integration.test.ts::should validate analytics metrics types",
+      "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics for multiple providers",
+      "apps/api/tests/analytics.flow.integration.test.ts::should handle zero analytics metrics",
+      "apps/api/tests/analytics.flow.integration.test.ts::should validate engagement rate calculations"
+    ],
+    "subject": "packages/adapters/db-prisma/src/index.ts",
+    "search": "return (await checkDatabaseConnection(options.prisma))",
+    "replace": "return !(await checkDatabaseConnection(options.prisma))",
+    "scope": ["apps/api/tests/publish.flow.integration.test.ts"],
+    "note": "All these blocks ran was the shared setup, which refuses a database that does not answer; then they compared literals."
+  },
+  {
+    "id": "flow-media-reads",
+    "kind": "deletion",
+    "test": "apps/api/tests/media.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/media.flow.integration.test.ts::should retrieve post after media operations",
+      "apps/api/tests/media.flow.integration.test.ts::should complete full media workflow"
+    ],
+    "subject": "packages/adapters/db-prisma/src/PostRepository.ts",
+    "search": "id: post.id,\n          projectId: post.projectId,",
+    "replace": "id: post.projectId,\n          projectId: post.id,",
+    "scope": [
+      "apps/api/tests/publish.flow.integration.test.ts",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+    ],
+    "note": "A post is read back under its own id. Every flow suite repeated this one read."
+  },
+  {
+    "id": "flow-media-setup",
+    "kind": "deletion",
+    "test": "apps/api/tests/media.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/media.flow.integration.test.ts::should handle invalid media metadata gracefully"
+    ],
+    "subject": "packages/adapters/db-prisma/src/index.ts",
+    "search": "return (await checkDatabaseConnection(options.prisma))",
+    "replace": "return !(await checkDatabaseConnection(options.prisma))",
+    "scope": ["apps/api/tests/publish.flow.integration.test.ts"],
+    "note": "All these blocks ran was the shared setup, which refuses a database that does not answer; then they compared literals."
+  },
+  {
+    "id": "flow-schedule-reads",
+    "kind": "deletion",
+    "test": "apps/api/tests/schedule.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/schedule.flow.integration.test.ts::should prepare post for scheduling",
+      "apps/api/tests/schedule.flow.integration.test.ts::should complete full scheduling workflow"
+    ],
+    "subject": "packages/adapters/db-prisma/src/PostRepository.ts",
+    "search": "id: post.id,\n          projectId: post.projectId,",
+    "replace": "id: post.projectId,\n          projectId: post.id,",
+    "scope": [
+      "apps/api/tests/publish.flow.integration.test.ts",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+    ],
+    "note": "A post is read back under its own id. Every flow suite repeated this one read."
+  },
+  {
+    "id": "flow-schedule-missing",
+    "kind": "deletion",
+    "test": "apps/api/tests/schedule.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/schedule.flow.integration.test.ts::should handle scheduling errors gracefully"
+    ],
+    "subject": "packages/adapters/db-prisma/src/PostRepository.ts",
+    "search": "if (!post) {\n          return err(\"NOT_FOUND\");",
+    "replace": "if (!post) {\n          return ok(null as never);",
+    "scope": [
+      "apps/api/tests/publish.flow.integration.test.ts",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+    ],
+    "note": "A post that does not exist is an error, never an empty answer."
+  },
+  {
+    "id": "flow-schedule-live",
+    "kind": "deletion",
+    "test": "apps/api/tests/schedule.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/schedule.flow.integration.test.ts::should handle concurrent scheduling requests"
+    ],
+    "subject": "packages/adapters/db-prisma/src/PostRepository.ts",
+    "search": "if (!parent) {",
+    "replace": "if (parent) {",
+    "scope": [
+      "apps/api/tests/publish.flow.integration.test.ts",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"
+    ],
+    "note": "A post of a live project is read, and one of a deleted project is not."
+  },
+  {
+    "id": "flow-schedule-setup",
+    "kind": "deletion",
+    "test": "apps/api/tests/schedule.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/schedule.flow.integration.test.ts::should validate past schedule times are rejected",
+      "apps/api/tests/schedule.flow.integration.test.ts::should validate future schedule times are accepted"
+    ],
+    "subject": "packages/adapters/db-prisma/src/index.ts",
+    "search": "return (await checkDatabaseConnection(options.prisma))",
+    "replace": "return !(await checkDatabaseConnection(options.prisma))",
+    "scope": ["apps/api/tests/publish.flow.integration.test.ts"],
+    "note": "All these blocks ran was the shared setup, which refuses a database that does not answer; then they compared literals."
+  }
+]

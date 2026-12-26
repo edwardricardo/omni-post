@@ -3295,7 +3295,6 @@
             "apps/api/tests/unit/ai/providers/AICircuitBreaker.test.ts",
             "apps/api/tests/unit/ai/providers/AIProviderError.test.ts",
             "apps/api/tests/unit/ai/providers/RedisTokenBucketRateLimiter.test.ts",
-            "apps/api/tests/unit/ai/types.test.ts",
             "apps/api/tests/unit/aiOrchestrator.cache.test.ts",
             "apps/api/tests/unit/aiOrchestrator.content.test.ts",
             "apps/api/tests/unit/aiOrchestrator.helpers.ts",

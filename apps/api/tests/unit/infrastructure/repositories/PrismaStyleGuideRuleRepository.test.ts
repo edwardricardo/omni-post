@@ -10,6 +10,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { withTenantContext } from "../../../../src/security/tenantContext.js";
+import { whereOf } from "../../helpers/whereOf.js";
 
 class FakePrismaClientKnownRequestError extends Error {
   code: string;
@@ -175,6 +176,26 @@ describe("PrismaStyleGuideRuleRepository", () => {
       repo.updateEmbedding("s-1", [0.1, 0.2], "model-y")
     );
     expect(result.ok).toBe(true);
+  });
+
+  it("listByAccountLocale reads only the rows of the account and the locale", async () => {
+    prisma.$queryRaw.mockResolvedValue([]);
+
+    await repo.listByAccountLocale("acc-1", "es");
+
+    expect(whereOf(prisma.$queryRaw)).toBe(
+      '"accountId" = "acc-1" AND locale = "es" ORDER BY "createdAt" ASC'
+    );
+  });
+
+  it("updateEmbedding writes only a row of the account the context is bound to", async () => {
+    prisma.$executeRaw.mockResolvedValue(1);
+
+    await withTenantContext({ accountId: "acc-test" }, () =>
+      repo.updateEmbedding("s-1", [0.1, 0.2], "model-x")
+    );
+
+    expect(whereOf(prisma.$executeRaw)).toBe('id = "s-1" AND "accountId" = "acc-test"');
   });
 
   it("updateEmbedding throws when no TenantContext is bound (S2.1d guard)", async () => {
