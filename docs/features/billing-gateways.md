@@ -334,6 +334,7 @@ the new price on, and sends the notices.
 | Free plan: storage                   | 500 MB  |                                                             |
 | Free plan: AI tokens per month       | 2,000   |                                                             |
 | AI tokens per channel per month      | 10,000  | R48                                                         |
+| Storage per paid channel             | 10 GB   | Refuses the next upload; deletes nothing (ADR-0030)         |
 
 **Seed data.** The initial values of every pricing rule (per-channel tiers in USD and EUR,
 workspace volume multipliers, term multipliers), these caps, the notice period, the non-payment

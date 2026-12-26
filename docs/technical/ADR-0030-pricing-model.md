@@ -296,6 +296,7 @@ Starter $25.
 | AI tokens                       | 10,000 per paid channel per month                                                                      |
 | Trial                           | 14 days, all features; caps: 3 workspaces, 10 channels, 3 members, 20,000 AI tokens, 1 GB storage      |
 | Free plan (off by default)      | 1 workspace, 3 channels, 1 member, 2,000 AI tokens a month, 500 MB storage, 30 scheduled posts a month |
+| Storage of a paid Organization  | 10 GB per paid channel (the Product Owner, 2026-12-26)                                                 |
 | List-price change notice        | 30 days                                                                                                |
 | Non-payment (ADR-0026)          | N = 3 failed attempts; 72 hours read-only; 30-day lock                                                 |
 | Signed URL validity (ADR-0028)  | 15 minutes for previews; 24 hours for network downloads                                                |
