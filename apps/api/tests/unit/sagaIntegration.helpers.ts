@@ -17,6 +17,7 @@ import { ok } from "@shared/types";
 import type { QueuePort, QueueJob, QueueHealth } from "@ports/core";
 import type { Result } from "@shared/types";
 import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
+import { untilValue } from "@packages/vitest-shared/determinism";
 import { SagaIntegration } from "../../src/saga/SagaIntegration.js";
 import { sagaRowWrites, type SagaRowWrites } from "./sagaManager.test-helpers.js";
 
@@ -469,3 +470,54 @@ export function makeStartRequest(
 
 /** Minimal reply stub that returns whatever is sent. */
 export const passthroughReply = { send: (data: any) => data };
+
+/**
+ * @description The queue double the integration enqueues on, reached through a documented cast: the harness
+ * builds it inside `buildIntegration` and hands back no reference, and the integration keeps its
+ * configuration private.
+ * @param integration - The integration `buildIntegration` returned.
+ * @returns Its queue double, with the jobs enqueued so far.
+ */
+export function queueOf(integration: SagaIntegration): MockQueue {
+  return (integration as unknown as { config: { queue: MockQueue } }).config.queue;
+}
+
+/** The statuses a saga never leaves. */
+const TERMINAL_STATUSES: readonly unknown[] = ["COMPLETED", "FAILED", "COMPENSATED"];
+
+/**
+ * @description Waits until the pass the start deferred has parked the saga, a retry scheduled or an ending
+ * reached, and returns the record the hot cache then holds. Over these doubles the pass stops at
+ * the pivot's reread check, because the post repository knows no post the create step made, and
+ * schedules a retry that no scheduler fires, so the record no longer changes once parked.
+ * @param redis - The cache double the integration writes its sagas to.
+ * @param sagaId - The saga to wait for.
+ * @returns The saga's cached record, as the JSON text the cache holds.
+ */
+export async function awaitParked(redis: MockRedis, sagaId: string): Promise<string> {
+  return await untilValue(
+    async () => {
+      const cached = await redis.get(`saga:${sagaId}`);
+      if (cached === null) return null;
+      const record = JSON.parse(cached) as { status?: unknown; nextRetryAt?: unknown };
+      const parked = record.nextRetryAt !== undefined || TERMINAL_STATUSES.includes(record.status);
+      return parked ? cached : null;
+    },
+    {
+      description: `the first pass over saga ${sagaId} to park it`,
+      timeoutMs: 3_000,
+      intervalMs: 5,
+    }
+  );
+}
+
+/**
+ * @description Waits until every saga the test started is parked. Shutting down under a running pass leaves it
+ * advancing against a stopped manager after the test ended, so no pass may outlive its test.
+ * @param redis - The cache double the integration writes its sagas to.
+ */
+export async function awaitEverySagaParked(redis: MockRedis): Promise<void> {
+  for (const key of await redis.keys("saga:*")) {
+    await awaitParked(redis, key.slice("saga:".length));
+  }
+}

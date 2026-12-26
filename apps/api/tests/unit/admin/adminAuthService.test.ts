@@ -390,6 +390,7 @@ vi.mock("../../../src/lib/logger.js", () => {
 // ---------------------------------------------------------------------------
 
 import { AdminAuthService } from "../../../src/admin/auth/AdminAuthService.js";
+import { validatePasswordStrength } from "../../../src/admin/auth/adminAuthSchemas.js";
 import type { PrismaClient } from "@infra/prisma";
 
 // ---------------------------------------------------------------------------
@@ -748,15 +749,21 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
     it("should accept strong passwords", async () => {
       const strongPasswords = ["SecureP@ss123!", "MyS3cur3P@ssw0rd!", "C0mpl3x!P@ssword"];
 
-      for (const password of strongPasswords) {
-        // Validation happens during registration/password change
-        // For now, just verify the service has password validation capability
-        expect(password.length >= 12).toBeTruthy();
-        expect(/[A-Z]/.test(password)).toBeTruthy();
-        expect(/[a-z]/.test(password)).toBeTruthy();
-        expect(/[0-9]/.test(password)).toBeTruthy();
-        expect(/[!@#$%^&*]/.test(password)).toBeTruthy();
-      }
+      const refused = strongPasswords.filter(
+        (password) => !validatePasswordStrength(password).valid
+      );
+
+      expect(refused).toEqual([]);
+    });
+
+    it.each([
+      ["eleven characters", "SecureP@s1!", "Password must be at least 12 characters long"],
+      ["no lower case", "SECUREP@SS123!", "Password must contain lowercase letters"],
+      ["no upper case", "securep@ss123!", "Password must contain uppercase letters"],
+      ["no digit", "SecureP@ssword!", "Password must contain numbers"],
+      ["no special character", "SecurePass1234", "Password must contain special characters"],
+    ])("refuses a password for the one rule it breaks given %s", (_rule, password, error) => {
+      expect(validatePasswordStrength(password)).toMatchObject({ valid: false, errors: [error] });
     });
   });
 });

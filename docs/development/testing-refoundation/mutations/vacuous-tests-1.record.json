@@ -1,0 +1,389 @@
+{
+  "base": "c507967cba391a7214edac5f2237050a88f599b8",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c524a32341721c98309d16d4ab66ec8458656530ac92d3e2ca27fbb772c541cd",
+            "head": "953160c0ecfee7826e832554284b46ce9e30fb2a07bbc74554b5a94a19436efe"
+          },
+          "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle invalid state validation"
+        },
+        {
+          "bodyHash": {
+            "base": "353a86310d5354b556c1f69bea25a09912393541fe8eb8d85924903b8334563d",
+            "head": "73d4a8b42cd95570ef93fbafd5bd6f76f63dbe2431a2c3d2e03ab3d55fdb70c9"
+          },
+          "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle provider mismatch in state"
+        }
+      ],
+      "id": "oauth-callback-checks-state",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::ProviderOAuth - Error Handling > should handle invalid state validation",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::ProviderOAuth - Error Handling > should handle provider mismatch in state"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts",
+          "apps/api/tests/unit/auth/providerOAuthCredentials.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts",
+          "apps/api/tests/unit/auth/providerOAuthCredentials.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "23317af56a94f6398411a7d0d2a93efbe0de080a598ee9e54d3cf9fc63a86d46",
+            "head": "c11643c31590ae7097393752849cb64562d55e3fcf32b172c8d2a624dfbb4c90"
+          },
+          "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should validate required callback parameters"
+        }
+      ],
+      "id": "oauth-callback-needs-state",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::ProviderOAuth - Error Handling > should validate required callback parameters"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts",
+          "apps/api/tests/unit/auth/providerOAuthCredentials.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts",
+          "apps/api/tests/unit/auth/providerOAuthCredentials.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d660d4b135403e8b2bac1df1654ebfd2f84162889a4a9681008c3e7e0cce93e1",
+            "head": "d16c736b3ed7ee0d8b3c85d0d2f3d4cf6b434454d95305e9a1699dc1f02a25c4"
+          },
+          "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle provider error in callback query"
+        }
+      ],
+      "id": "oauth-refusal-connects-nothing",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::ProviderOAuth - Error Handling > should handle provider error in callback query"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts",
+          "apps/api/tests/unit/auth/providerOAuthCredentials.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts",
+          "apps/api/tests/unit/auth/providerOAuthCredentials.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "385f7d048d9030fb76a79eed535f5acf91b4e6df7f370cdff862dfbc22589be0",
+            "head": "ab10e0fff9390ec08bbe553bf401123d1519729641e52e019be085719a593a64"
+          },
+          "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate secure random state"
+        }
+      ],
+      "id": "oauth-state-entropy",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts::ProviderOAuth - State Management > should generate secure random state"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/auth/oauthFlow.test.ts",
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/oauthFlow.test.ts",
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "266d9e1a56168ed72b411354c9525310ea29936c58c974430febc787feaa84b7",
+            "head": "72219d9160ab0972dd172d6384e155d3081d016aa49b86b17d9d76802b4e5675"
+          },
+          "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should cleanup expired states"
+        }
+      ],
+      "id": "oauth-state-lifetime",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts::ProviderOAuth - State Management > should cleanup expired states"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/auth/oauthFlow.test.ts",
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/oauthFlow.test.ts",
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "62cc093c7d935e81fdebcacbb2472bc912aa389455b9aa58267e28682364ed0a",
+            "head": "4bbd276b5a345acf941d13bcf9d38e621bb1d59ba8cb224d813ba11e5bf53b35"
+          },
+          "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should store state with provider and account information"
+        }
+      ],
+      "id": "oauth-state-project",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts::ProviderOAuth - State Management > should store state with provider and account information"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/auth/oauthFlow.test.ts",
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/oauthFlow.test.ts",
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "0b225bc5744f6c60687fc0b5aec84e3d531b7a2c9458d7f75724379030dea075",
+            "head": "a3f35f38d345d7cb2d1c920ff189f9c2e05e435085dacf8f369dd98cb33a93b4"
+          },
+          "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should accept strong passwords"
+        }
+      ],
+      "id": "password-policy-accepts",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/admin/adminAuthService.test.ts::AdminAuthService (Unit - Mocked Prisma) > Password Validation > refuses a password for the one rule it breaks given no lower case",
+          "apps/api/tests/unit/admin/adminAuthService.test.ts::AdminAuthService (Unit - Mocked Prisma) > Password Validation > refuses a password for the one rule it breaks given no special character",
+          "apps/api/tests/unit/admin/adminAuthService.test.ts::AdminAuthService (Unit - Mocked Prisma) > Password Validation > refuses a password for the one rule it breaks given no upper case",
+          "apps/api/tests/unit/admin/adminAuthService.test.ts::AdminAuthService (Unit - Mocked Prisma) > Password Validation > should accept strong passwords"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/admin/adminAuthService.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/NodeCryptoSingleUsePasswordGenerator.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/ZodAdministratorSignInAddressRule.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/admin/adminAuthService.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/NodeCryptoSingleUsePasswordGenerator.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/ZodAdministratorSignInAddressRule.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "952324f2bbb7bd229ec5220a8b9f6642153f661c4008b9b3b4a37e633267e1ed",
+            "head": "3eec6c9ff16aa08ed46bd1030f82b00030cad7076c56f4fcdedad781ef6cff09"
+          },
+          "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should generate deterministic dedupeKey without randomUUID"
+        }
+      ],
+      "id": "publish-key-names-no-saga",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::V4: Deterministic dedupeKey > should generate deterministic dedupeKey without randomUUID",
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::V4: Deterministic dedupeKey > should produce the same dedupeKey for same postId + channelId"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+          "apps/api/tests/unit/sagaExistingPost.test.ts",
+          "apps/api/tests/unit/sagaIntegration.init.test.ts",
+          "apps/api/tests/unit/sagaIntegration.lifecycle.test.ts",
+          "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
+          "apps/api/tests/unit/sagaIntegration.queue.test.ts",
+          "apps/api/tests/unit/sagaIntegration.routes.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+          "apps/api/tests/unit/sagaExistingPost.test.ts",
+          "apps/api/tests/unit/sagaIntegration.init.test.ts",
+          "apps/api/tests/unit/sagaIntegration.lifecycle.test.ts",
+          "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
+          "apps/api/tests/unit/sagaIntegration.queue.test.ts",
+          "apps/api/tests/unit/sagaIntegration.routes.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "f302b7ca36c7cc454c8d98c42e28ec244793661c631bdd5cac61ef7958cbfd49",
+            "head": "5abe537136e96e2793cff3ec434a57e9ed95d511980d3896f6e3e52c34f06d3e"
+          },
+          "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should produce different dedupeKeys for different channelIds"
+        }
+      ],
+      "id": "publish-key-per-channel",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::V4: Deterministic dedupeKey > should produce different dedupeKeys for different channelIds",
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::V4: Deterministic dedupeKey > should produce the same dedupeKey for same postId + channelId"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+          "apps/api/tests/unit/sagaExistingPost.test.ts",
+          "apps/api/tests/unit/sagaIntegration.init.test.ts",
+          "apps/api/tests/unit/sagaIntegration.lifecycle.test.ts",
+          "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
+          "apps/api/tests/unit/sagaIntegration.queue.test.ts",
+          "apps/api/tests/unit/sagaIntegration.routes.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+          "apps/api/tests/unit/sagaExistingPost.test.ts",
+          "apps/api/tests/unit/sagaIntegration.init.test.ts",
+          "apps/api/tests/unit/sagaIntegration.lifecycle.test.ts",
+          "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
+          "apps/api/tests/unit/sagaIntegration.queue.test.ts",
+          "apps/api/tests/unit/sagaIntegration.routes.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d786735c817cb12f4d487242d3d37ba4b914a1794999ac1d6f6851a15a96d223",
+            "head": "6d0910cb5af60c7da857c2cfb2829016ee6aea079efb15137fc3a886ce565fa5"
+          },
+          "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should produce the same dedupeKey for same postId + channelId"
+        }
+      ],
+      "id": "publish-key-stable",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::V4: Deterministic dedupeKey > should generate deterministic dedupeKey without randomUUID",
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::V4: Deterministic dedupeKey > should produce the same dedupeKey for same postId + channelId"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+          "apps/api/tests/unit/sagaExistingPost.test.ts",
+          "apps/api/tests/unit/sagaIntegration.init.test.ts",
+          "apps/api/tests/unit/sagaIntegration.lifecycle.test.ts",
+          "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
+          "apps/api/tests/unit/sagaIntegration.queue.test.ts",
+          "apps/api/tests/unit/sagaIntegration.routes.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+          "apps/api/tests/unit/sagaExistingPost.test.ts",
+          "apps/api/tests/unit/sagaIntegration.init.test.ts",
+          "apps/api/tests/unit/sagaIntegration.lifecycle.test.ts",
+          "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
+          "apps/api/tests/unit/sagaIntegration.queue.test.ts",
+          "apps/api/tests/unit/sagaIntegration.routes.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b867719fce01fe13f6629cd098ee7e57c7b10d32e16e3836848b5cd0d0d333d3",
+            "head": "d21baca333fded1396f0438c81b7d7eeb38e9a288e8a7e9a1a4ebf64974e14c7"
+          },
+          "id": "packages/adapters/storage-s3/tests/index.test.ts::ALLOWED_TYPES list has exactly 7 entries"
+        }
+      ],
+      "id": "upload-types-exact",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "packages/adapters/storage-s3/tests/index.test.ts::createS3StorageAdapter — response parsing via AWS SDK mock > ALLOWED_TYPES list has exactly 7 entries"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/adapters/storage-s3/tests/index.test.ts",
+          "packages/adapters/storage-s3/tests/s3-operations.test.ts"
+        ],
+        "head": [
+          "packages/adapters/storage-s3/tests/index.test.ts",
+          "packages/adapters/storage-s3/tests/s3-operations.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

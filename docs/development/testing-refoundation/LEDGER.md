@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1217  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12898 |
+| Blocks                  | 12904 |
 | Blocks with a criterion | 193   |
 
 ## Slice 2.6a
@@ -513,7 +513,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts`                               | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts`                               | test             | 26     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts`                        | test             | 41     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/admin/adminAuthService.test.ts`                                               | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/admin/adminAuthService.test.ts`                                               | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/adminTestHelper.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/admin/adminUserRoutes.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/auth/PasswordService.changePassword.test.ts`                            | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
@@ -906,7 +906,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/postRoutes.listFlags.test.ts`                                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/postRoutes.test.ts`                                                           | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/providerName.guard.test.ts`                                                   | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/providerOAuth.tokenexchange.test.ts`                                          | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/providerOAuth.tokenexchange.test.ts`                                          | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/queueRoutes.test.ts`                                                          | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacMiddleware.test.ts`                                                       | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacRoutes.test.ts`                                                           | test             | 27     | 0          | KEEP       | machine                         | behavioural          |
@@ -1106,7 +1106,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/lib/api/__tests__/types.test.ts`                                                      | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/auth/__tests__/authApi.test.ts`                                                   | test             | 15     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/client/lib/http/__tests__/forwardedFor.test.ts`                                              | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/lib/integrations/__tests__/registry.test.ts`                                          | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/lib/integrations/__tests__/registry.test.ts`                                          | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/templates/__tests__/templateEngine.test.ts`                                       | test             | 29     | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/client/lib/utils/__tests__/providerMapper.test.ts`                                           | test             | 49     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/components/MentionsFeed.test.tsx`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
