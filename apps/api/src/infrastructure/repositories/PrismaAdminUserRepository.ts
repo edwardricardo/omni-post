@@ -287,13 +287,4 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
     });
     return users.map(toDto);
   }
-
-  /**
-   * @method delete
-   * @description Permanently delete an admin user.
-   * @param id - AdminUser primary key
-   */
-  async delete(id: string): Promise<void> {
-    await this.getClient().adminUser.delete({ where: { id } });
-  }
 }

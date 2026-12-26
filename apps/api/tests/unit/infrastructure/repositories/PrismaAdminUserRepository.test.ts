@@ -72,7 +72,6 @@ interface MockPrisma {
     findMany: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
   };
 }
 
@@ -83,7 +82,6 @@ function makePrisma(): MockPrisma {
       findMany: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
-      delete: vi.fn(),
     },
   };
 }

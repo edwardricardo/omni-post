@@ -296,13 +296,4 @@ export class InMemoryAdminUserRepository implements AdminUserRepositoryPort {
       })
       .map(toPublic);
   }
-
-  /**
-   * @method delete
-   * @description Remove a stored user; an unknown id removes nothing.
-   * @param id - The user to remove
-   */
-  async delete(id: string): Promise<void> {
-    this.users.delete(id);
-  }
 }

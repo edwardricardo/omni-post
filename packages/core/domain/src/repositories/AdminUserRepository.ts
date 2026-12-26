@@ -171,11 +171,4 @@ export interface AdminUserRepositoryPort {
    * @returns Matching AdminUserDto records ordered by createdAt descending
    */
   findByRoleId(roleId: string): Promise<AdminUserDto[]>;
-
-  /**
-   * Permanently delete an admin user.
-   *
-   * @param id - AdminUser primary key
-   */
-  delete(id: string): Promise<void>;
 }
