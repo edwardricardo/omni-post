@@ -27,7 +27,7 @@
       "total": 1209
     },
     "blocks": {
-      "total": 12757,
+      "total": 12758,
       "decorative": 193,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12559
+        "BEHAVIOURAL": 12560
       }
     },
     "deleted": {
@@ -67047,7 +67047,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 64,
+      "blockCount": 65,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::accepts a case file whose cases carry every field",
@@ -67337,162 +67337,169 @@
           "bodyHash": "cb1e81685a83abe154483946aa68156a2db65f9db5c4d4a49049fd9b06c50552"
         },
         {
-          "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED block-present-at-head for a deletion whose block the head still holds",
+          "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives %s for a deleted block that stays green when %s",
           "line": 1633,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1fe686092306f3a577e4d0a53c659f71933b319880fe4b547fb595dd44249704"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED block-present-at-head for a deletion whose block the head still holds",
+          "line": 1656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb9d0812b5249ea4aabc353b12733c2f4547f854a9e9cb9d9e9444694cacb127"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED search-absent and exit 1 without running anything",
-          "line": 1650,
+          "line": 1673,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1baa8fce9a989400ebc124a953797716cd614ceb7555181d8379784b04cf1662"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED not-applied and exit 1 when a mutated run leaves no marker",
-          "line": 1667,
+          "line": 1690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7a4c286f9676e92551e1bed59cd6f3c3255eaef5aaadf87ab2329b105164c9c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED not-served and exit 1 when a base file never reaches the plugin",
-          "line": 1677,
+          "line": 1700,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "723c2c9c0846bd78d9c8b7142e6d8a2c92cd6801d9e925da8fbd8f2748c4c829"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::returns UNDECIDED both-unreadable with each side's unloaded file and its message's first line when the test module throws at import without the variable the fixture names",
-          "line": 1690,
+          "line": 1713,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ed0a2e687ec2547c7c588989a777b3642d4e7f3ec9667844154705160223450"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::shares the clean runs between cases and keeps only the cases --only names",
-          "line": 1714,
+          "line": 1737,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eff51ea87343f595bed1fed650b6516019094e5be802584c3c0cf035e511c13d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::serves the head content from --head and records the head's sha",
-          "line": 1734,
+          "line": 1757,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0fe0d974fb4e864083cad50ef7362b0b3254cd9a1ee25afe7a652295272d098"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::writes the same bytes for the same input",
-          "line": 1752,
+          "line": 1775,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e12e13a4a79d3b28e3db9069d5476c5337e415ef4f6941b2e97469eed9909b9"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 2 on %s and writes no record",
-          "line": 1763,
+          "line": 1786,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a054a1e4625c7978c55cb7448074a7516f402e8ef5b68cfc6a8ead581da0e11"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 3 when the case file cannot be read",
-          "line": 1786,
+          "line": 1809,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7dd058f19e9fa33a020965130d1a8a8a507e38f3ca6321a39b8f221f7c76ea48"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 3 when git cannot resolve the base",
-          "line": 1803,
+          "line": 1826,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7029360b69b6651bab5b2d7c1c811029bf8216a188c43d92611ad8ab0b89e24d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 3 when the runner does not start",
-          "line": 1812,
+          "line": 1835,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecb61d27d51099d3848157ceea6e4fc271ad2d2f2908db212dd8bf324fa60c16"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives the deletion and the rewrite BEHAVIOUR-CHANGED when the base is red on both cases' blocks alone",
-          "line": 1841,
+          "line": 1864,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd7abd1fcc951812fc6a51ae09054bd096c40eaf06fca58805c3111830d055ae"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::reads the other case's blocks from the whole case file when --only names one case",
-          "line": 1860,
+          "line": 1883,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d35abfbb9310b8b7bd53697fcbf356dad45704930411482e43790bfa69c0f299"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps the case whose own block is green at the base UNDECIDED, while the case whose block is red changed",
-          "line": 1882,
+          "line": 1905,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67d8e61b640ad121934be6e5a98cba84069f436e4f08b6ef4be98a0d15befc38"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps both cases UNDECIDED when the base is also red on a test no case of the file lists",
-          "line": 1901,
+          "line": 1924,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90d6c7ec6537079c3e0984127207b00e9951194aeb2a3841fb0ca82ef7eff8f8"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::runs the twin under its own config, rooted at its package, in a run of its own per side and state, and merges its red into the case",
-          "line": 1989,
+          "line": 2012,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "409f9ce1000a753a546ce6264b20b921ad6dcf38d8adc74845b09f8405b14050"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::refuses a scope entry %s with exit 2, naming the case, and runs nothing",
-          "line": 2035,
+          "line": 2058,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c1ddfbe7e46324b5ed92609f1456c2bad36105e5f25787f4671508f3afb14a4"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::shares the twin's clean runs between two cases whose own runs differ, and spawns every other run",
-          "line": 2064,
+          "line": 2087,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c18d90e2f261c3e3ec4b0d31964bdc29b21e421c10cc0b9bf7768872a54510ba"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps a case with no scope entry of another project to one run per side and state, from its own package",
-          "line": 2097,
+          "line": 2120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d737b284a5eacf08a7537120efe7522298be33f799eae4be90ed88f0cd92e310"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::refuses a scope entry a runner of another kind collects with exit 2, naming the case and the runner, and runs nothing",
-          "line": 2165,
+          "line": 2188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d58dbae7749b0b35aadc8fe13b5f2d6f80b71ee01fe1045d7b73ba1d1b91745c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::spawns nothing for a side whose scope is empty and reads the deletion LOST",
-          "line": 2184,
+          "line": 2207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f26b617c88339927bc64aee2ef9ba39a1dd08d95100b488ce1074a61ad77867c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::reads a mutated side whose one run serves nothing and leaves no marker as UNDECIDED not-applied, the base tool's order",
-          "line": 2217,
+          "line": 2240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13cade870ca64e09e908b0242bb2346c0e8d291435fcaebec52b8cf79688f527"

@@ -1630,6 +1630,29 @@ describe("main", () => {
     ]);
   });
 
+  it.each([
+    ["UNREACHED", "its base text reaches nothing outside its file", "expect(1).toBe(1);"],
+    ["VACUOUS", "its base text names the subject", "expect(limit).toBe(1);"],
+  ])("gives %s for a deleted block that stays green when %s", async (verdict, _when, body) => {
+    const gone = "pkg/tests/gone.test.ts";
+    const { root, base } = plantRepository(false, (planted, side) => {
+      const text = testText(gone, "base").replace("expect(1).toBe(1);", body);
+      if (side === "base") writeFile(planted, gone, text);
+    });
+    const failing = (vitestRun: VitestRun): readonly string[] =>
+      vitestRun.mutated ? ["uses the limit"] : [];
+    const deletion = { id: "gone", kind: "deletion", test: gone };
+
+    const result = await command(
+      root,
+      [makeCase({ ...deletion, blocks: [`${gone}::guards the limit`] })],
+      fakeVitest({ failing }).exec,
+      ["--base", base]
+    );
+
+    expect(caseOf(result.record, "gone")?.["verdict"]).toBe(verdict);
+  });
+
   it("gives UNDECIDED block-present-at-head for a deletion whose block the head still holds", async () => {
     const { root, base } = plantRepository();
     const vitest = fakeVitest();
