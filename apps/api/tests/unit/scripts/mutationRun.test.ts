@@ -767,7 +767,7 @@ describe("the command", () => {
   });
 
   it.each([
-    ["apps/api", ["tests/unit/scripts/**", "tests/unit/sagaExecution.terminal-guard.test.ts"]],
+    ["apps/api", ["tests/unit/scripts/**", "tests/unit/saga/sagaContextInvariants.static.test.ts"]],
     [PACKAGE, []],
   ])("leaves out of the run of %s the tests listed for it", (packageDir, excluded) => {
     const { runs } = command(["--package", packageDir], {});

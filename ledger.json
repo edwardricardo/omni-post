@@ -27,7 +27,7 @@
       "total": 1225
     },
     "blocks": {
-      "total": 12898,
+      "total": 12904,
       "decorative": 193,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12700
+        "BEHAVIOURAL": 12706
       }
     },
     "deleted": {
@@ -14776,112 +14776,119 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 16,
       "blocks": [
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::findAdminContactByEmail returns name+email for an existing admin",
-          "line": 471,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0039297f6e57e99cdb3fb7eccf33a6811522b55f7c27606c0a442a1132954360"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::findAdminContactByEmail returns null when no admin matches",
-          "line": 476,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6056389683ff2c0c352b511e0632d2e68c3573ff351893ff20b3c91dcd9a28b7"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should verify a valid access token",
-          "line": 483,
+          "line": 484,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2d3fa7623003ca14a4b545a2b0cd7b5af42b441dbe84c4fc1d1ea06eb2fe4131"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject an expired access token",
-          "line": 514,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9df527cd39d35114e3b3c1744de9b8fc64cb5a1c48323fcb71b2903aa27af6f"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject an invalid access token",
-          "line": 542,
+          "line": 543,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8adba0d59cb4d984eb030d8217d725deb4ee2f3197f31f8961ff5444966eb2d"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject a refresh token used as access token",
-          "line": 551,
+          "line": 552,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e749db6d1511795667228050cfa8b2ee0e2cfb52ca738c8d2394564f0a5e8aac"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should successfully login with valid credentials",
-          "line": 586,
+          "line": 587,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff17ad31a8fa3babdca35a03efa414e61b95a2fdd3041c9dd588c08e1d530016"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject login with invalid password",
-          "line": 606,
+          "line": 607,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec890b34be83b4c4248e214fa1ad863da57d5d86a9b93fe79607dbc2106e8bda"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject login with non-existent email",
-          "line": 624,
+          "line": 625,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab0c2e985a595ba938e8b774effb703d82c0f9a39fa0664839078165f1e210fa"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should refresh tokens with valid refresh token",
-          "line": 669,
+          "line": 670,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65f79b7d9d279a4579e524382a5c4b7e1e11110e0afb532c808d801435a6ce91"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject refresh with invalid token",
-          "line": 687,
+          "line": 688,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72e57325bdb86c8c50fabd1c1a1af580da746504e22151a126d79150695add54"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::refuses to renew for a deactivated administrator, and closes nothing",
-          "line": 696,
+          "line": 697,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9f30cac199e3b840c496f2945ed16a36c44d879f13e55701d822e84a59797e1"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::names the stored session in the access token of the sign-in and of the renewal",
-          "line": 708,
+          "line": 709,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "860bd6150706b1b68c1db9fb10bc6e4c5dbdc700cf760cb7181be91a4fe45753"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::refuses to renew the session of a sign-in once its refresh token signed out",
-          "line": 731,
+          "line": 732,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7d696f358aacba57288c0acfd14c4768b22b3138ac66aded208afa7aebc1e03"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should accept strong passwords",
-          "line": 748,
+          "line": 749,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0b225bc5744f6c60687fc0b5aec84e3d531b7a2c9458d7f75724379030dea075"
+          "bodyHash": "a3f35f38d345d7cb2d1c920ff189f9c2e05e435085dacf8f369dd98cb33a93b4"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::refuses a password for the one rule it breaks given %s",
+          "line": 759,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f2add333c3887b71b5e032e80470d6dcf3488f7abd029452a8461d788bf48d9d"
         }
       ],
       "verdict": "KEEP",
@@ -52909,84 +52916,84 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for X/Twitter",
-          "line": 26,
+          "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e84ce5df824240e2b8736cf3f04c5262e324db33cc072af925dc73d316fad3f"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for Instagram",
-          "line": 35,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d750569a2fb9e0358219d78219145395ee59c3d2f5db56fb27ca4f1ef2981f86"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for Facebook",
-          "line": 43,
+          "line": 51,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19be38357f7578d598d852fb2db5c44a58e233cc7652b78580b188183636038b"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for YouTube",
-          "line": 51,
+          "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a2ef64b00c7fddabfea08bccecd439b8809358a15a5dbfb8f473aa9adca5908"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::holds no OAuth entry for TikTok, which the catalog keeps as a Platform not yet offered",
-          "line": 58,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84148c01d2edaea43a117093d6560ceee695d36449756d08092d838a2a1d0e99"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::refuses an authorization code for %s, which has no OAuth flow, with a configuration error that names it",
-          "line": 63,
+          "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "983d5ad41bccb7d5ebc81e03377fd8ffd9b3ac239bf44c4b8ab7d2d59485d751"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should include required OAuth parameters in URL",
-          "line": 77,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1a903cb311f190d0396fb2578626304fed07aa56b0ab375c00fe23c1388bc81"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should include PKCE parameters for X/Twitter",
-          "line": 96,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "212ecba5c0baad51b4e3766b014e84a2b21bace141b5cfd2777c9f154d00bc6c"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate secure random state",
-          "line": 121,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "385f7d048d9030fb76a79eed535f5acf91b4e6df7f370cdff862dfbc22589be0"
+          "bodyHash": "ab10e0fff9390ec08bbe553bf401123d1519729641e52e019be085719a593a64"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should store state with provider and account information",
-          "line": 129,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "62cc093c7d935e81fdebcacbb2472bc912aa389455b9aa58267e28682364ed0a"
-        },
-        {
-          "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should cleanup expired states",
           "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "266d9e1a56168ed72b411354c9525310ea29936c58c974430febc787feaa84b7"
+          "bodyHash": "4bbd276b5a345acf941d13bcf9d38e621bb1d59ba8cb224d813ba11e5bf53b35"
+        },
+        {
+          "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should cleanup expired states",
+          "line": 156,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "72219d9160ab0972dd172d6384e155d3081d016aa49b86b17d9d76802b4e5675"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should not have OAuth providers for unsupported platforms",
-          "line": 181,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d98f265333242b2bf4a0bb6ddfa4682e831d424c6e280b2df4d7d1857bf5f096"
@@ -53010,77 +53017,91 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 10,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should exchange authorization code for access token",
-          "line": 48,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "914ba5fdc172d115b7e67ab896bbdc4bce680699098b710c80e2a1992623303f"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle token exchange failure",
-          "line": 86,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1171b36d628ff806c0c3c3dca9fc51e07a7b252bb78cca8da07dd4db4d91cf0d"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle user info fetch failure",
-          "line": 100,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c23a729439ac004fb2ce2deb0a81337037233cdab2e514839161d9d41b2c9d14"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should exchange authorization code for Instagram access token",
-          "line": 138,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1cf29469e1fd3ae6d949ae6b2444ae7d71f312c44245694eab8da7ed1e7fee7"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should exchange authorization code for YouTube access token",
-          "line": 183,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1af6e5def6f81fd9880f0a38c31a5753d8af665acfda86341dc4de74a00e3577"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle missing YouTube channel",
-          "line": 224,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5b3a8e3623af866495ad2deb799ed815dbaf4bf7ce8e806657b1d4ef4293db8"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle provider error in callback query",
-          "line": 257,
+          "line": 315,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d660d4b135403e8b2bac1df1654ebfd2f84162889a4a9681008c3e7e0cce93e1"
+          "bodyHash": "d16c736b3ed7ee0d8b3c85d0d2f3d4cf6b434454d95305e9a1699dc1f02a25c4"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should validate required callback parameters",
-          "line": 264,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "23317af56a94f6398411a7d0d2a93efbe0de080a598ee9e54d3cf9fc63a86d46"
+          "bodyHash": "c11643c31590ae7097393752849cb64562d55e3fcf32b172c8d2a624dfbb4c90"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle invalid state validation",
-          "line": 274,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c524a32341721c98309d16d4ab66ec8458656530ac92d3e2ca27fbb772c541cd"
+          "bodyHash": "953160c0ecfee7826e832554284b46ce9e30fb2a07bbc74554b5a94a19436efe"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle provider mismatch in state",
-          "line": 285,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "353a86310d5354b556c1f69bea25a09912393541fe8eb8d85924903b8334563d"
+          "bodyHash": "73d4a8b42cd95570ef93fbafd5bd6f76f63dbe2431a2c3d2e03ab3d55fdb70c9"
+        },
+        {
+          "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::asks for no token and stores no channel given a project the flow's account does not own",
+          "line": 357,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9e7c5b07124dc87ef4d85693f988e879cbde8e9a5ff919bb64dbc249b2a0ecbd"
+        },
+        {
+          "id": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::stores one channel and reports no error given a flow of the account's own project",
+          "line": 369,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "68f186f1584946e58348175160ff8527ffd291c5030886912ce6ff532f7daeda"
         }
       ],
       "verdict": "KEEP",
@@ -56703,52 +56724,52 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should complete a normal saga and reach COMPLETED status",
-          "line": 85,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f77f7e7a493ef4b00920bd2a84da91b50ae1f84c4b7a51f8951b44309cd4f68"
         },
         {
           "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should not re-execute a COMPLETED saga when continueSaga is called",
-          "line": 97,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "740c65e9156335641038b22e4556b5220eeff00906936ee504fdd196ef63f38f"
         },
         {
           "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should not re-execute a FAILED saga via continueSaga",
-          "line": 119,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ed3d931946db151a7d2c6f79a3dd2e13375259925d50bad5b99c6200f98420d"
         },
         {
           "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should allow PENDING saga to start execution normally",
-          "line": 144,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd076e651023897d4d8526befd35f0cb7122a2cbfb3079650c3104efcae314cb"
         },
         {
           "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should generate deterministic dedupeKey without randomUUID",
-          "line": 163,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "952324f2bbb7bd229ec5220a8b9f6642153f661c4008b9b3b4a37e633267e1ed"
+          "bodyHash": "3eec6c9ff16aa08ed46bd1030f82b00030cad7076c56f4fcdedad781ef6cff09"
         },
         {
           "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should produce the same dedupeKey for same postId + channelId",
-          "line": 185,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d786735c817cb12f4d487242d3d37ba4b914a1794999ac1d6f6851a15a96d223"
+          "bodyHash": "6d0910cb5af60c7da857c2cfb2829016ee6aea079efb15137fc3a886ce565fa5"
         },
         {
           "id": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should produce different dedupeKeys for different channelIds",
-          "line": 195,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f302b7ca36c7cc454c8d98c42e28ec244793661c631bdd5cac61ef7958cbfd49"
+          "bodyHash": "5abe537136e96e2793cff3ec434a57e9ed95d511980d3896f6e3e52c34f06d3e"
         }
       ],
       "verdict": "KEEP",
@@ -56839,7 +56860,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 6
+      "importers": 7
     },
     {
       "path": "apps/api/tests/unit/sagaIntegration.init.test.ts",
@@ -57014,49 +57035,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/sagaIntegration.queue.test.ts::should start a saga and transition through steps asynchronously",
-          "line": 102,
+          "line": 58,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35c6629d0edae7ef48690342dff5f357d3992135ad3af918c9a7c3eec90e8c47"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.queue.test.ts::should emit saga started event containing the sagaId",
-          "line": 124,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f3630e47e186a7a451668dae6ed84eaf3e7d96fe30d321f6b6571722149185d"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.queue.test.ts::should include sagaId in the correlationId of the context",
-          "line": 146,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d6e270e0e10c1673bab25cfcb91cc09d36d8827e4ec3b8903d4bf364014a6a7"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.queue.test.ts::should execute the validate-post-data step with channel data",
-          "line": 161,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec9355e08e6fbf5a25e5c24b8d2e531fc11ca687e04ccb24876c12b59c760a28"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.queue.test.ts::should schedule publishing jobs with sagaId in the job payload",
-          "line": 183,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ecc973a7cdfbc0524c5e11e3868245858cbd912e0f713f6510ca8587bef81ef"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.queue.test.ts::should pass postData through the saga context metadata",
-          "line": 246,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68c08321e2a7ac7f457811e1e7ac45936df715a17bcd72899c5802e605f3ac75"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.queue.test.ts::should set mode metadata for draft requests",
-          "line": 272,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42c0689ca3e7e06ba06cbeae6da78255d65a83cb6c1bc4b08bcf1cc04ce4ca0a"
@@ -84782,18 +84803,39 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/client/lib/integrations/__tests__/registry.test.ts::offers exactly zapier, make, google-drive, oidc, slack and notion, in that order and with their categories",
-          "line": 28,
+          "line": 29,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1bc52776bc12c618b1fcd64e0aebe091114d2f81de58a8a9b1517e6f3d4101a4"
         },
         {
+          "id": "apps/client/lib/integrations/__tests__/registry.test.ts::gives every card a name and at least one feature",
+          "line": 42,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3326ab1cd56cf8ffc85f9fd84f496abf2df82cfbdcbd9e9fcb5795ffb855b786"
+        },
+        {
+          "id": "apps/client/lib/integrations/__tests__/registry.test.ts::marks slack and notion alone as coming soon",
+          "line": 51,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "95984c6b2e3c94ccfcb778356c9aea01905b1da32a303a8b5dadc0c1be2d405e"
+        },
+        {
+          "id": "apps/client/lib/integrations/__tests__/registry.test.ts::leads no live card out of the dashboard",
+          "line": 57,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e305be3d6868cd481c530ba9dd93d7887fbb1bd19be97ab713329f5e2e0dd67d"
+        },
+        {
           "id": "apps/client/lib/integrations/__tests__/registry.test.ts::leads every card that is not coming soon to a settings path whose page exists in the portal",
-          "line": 41,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d143e2efae5f0716b9e13478db264b978e0444b93fea1c81eb26de81509f39b5"
@@ -94878,11 +94920,11 @@
           "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b867719fce01fe13f6629cd098ee7e57c7b10d32e16e3836848b5cd0d0d333d3"
+          "bodyHash": "d21baca333fded1396f0438c81b7d7eeb38e9a288e8a7e9a1a4ebf64974e14c7"
         },
         {
           "id": "packages/adapters/storage-s3/tests/index.test.ts::MAX_FILE_SIZE is 100MB (100 * 1024 * 1024)",
-          "line": 216,
+          "line": 231,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "495f0062dea4101c83c06d9f79fe34119e8040a8765a4dfd245d30b29ab2d933"

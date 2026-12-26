@@ -4,7 +4,12 @@
  * @layer infrastructure
  */
 import { describe, it, beforeEach, afterEach, vi, expect } from "vitest";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { OAuthFlowRecord, OAuthFlowStorePort } from "@ports/core";
+import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
+import type { ProjectRepositoryPort } from "@core/domain/repositories/ProjectRepository.js";
 import { oauthProviders } from "../../src/auth/providerOAuth.js";
+import { ProviderOAuthHandler } from "../../src/auth/providerOAuthFlow.js";
 
 // A provider without credentials refuses the exchange before any request, so
 // the providers exercised here get a pair on top of the real test env.
@@ -14,6 +19,7 @@ vi.mock("../../src/config/env.js", async (importOriginal) => {
     ...actual,
     env: {
       ...actual.env,
+      CLIENT_URL: "https://client.example.test",
       X_CLIENT_ID: "x-client-id",
       X_CLIENT_SECRET: "x-client-secret",
       INSTAGRAM_CLIENT_ID: "ig-client-id",
@@ -25,11 +31,59 @@ vi.mock("../../src/config/env.js", async (importOriginal) => {
 });
 
 let globalFetch: typeof global.fetch;
-let oauthStates: Map<string, Record<string, unknown>>;
 
 function setupMocks() {
   globalFetch = global.fetch;
-  oauthStates = new Map();
+}
+
+/** A flow record as the initiation stores it, for an X connection unless a case changes it. */
+function makeFlowRecord(overrides?: Partial<OAuthFlowRecord>): OAuthFlowRecord {
+  return {
+    providerId: "x",
+    accountId: "6f1c2a1e-1d7b-4c3e-9a51-2b8f0f7d4a10",
+    projectId: "0b6c9a0e-5e2f-4f7a-8d3c-7c1e9b2a6f42",
+    codeVerifier: "verifier-1",
+    createdAt: "2026-05-19T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+/**
+ * Answers a callback of X with the given query, over a store that holds the given record under
+ * every `state` and a Platform that grants every request, and reports the error the browser is
+ * sent back with and what the callback did.
+ */
+async function answerCallback(
+  query: Record<string, string>,
+  stored: OAuthFlowRecord | null,
+  ownsProject = true
+) {
+  const consume = vi.fn(async () => stored);
+  const save = vi.fn(async () => ({ ok: true, value: undefined }));
+  const tokenRequest = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ access_token: "tw-access", expires_in: 7200 }))
+    .mockResolvedValueOnce(Response.json({ data: { id: "u-1", name: "Test User" } }));
+  global.fetch = tokenRequest;
+  const store: OAuthFlowStorePort = { put: async () => undefined, consume };
+  const handler = new ProviderOAuthHandler(
+    store,
+    { save, findByProjectProviderAccount: async () => null } as unknown as ChannelRepository,
+    { findById: async () => ({ ok: ownsProject, value: {} }) } as unknown as ProjectRepositoryPort
+  );
+  let location = "";
+  const reply = {
+    redirect: (to: string) => {
+      location = to;
+    },
+  };
+
+  await handler.handleCallback(
+    { method: "GET", params: { provider: "x" }, query, headers: {} } as unknown as FastifyRequest,
+    reply as unknown as FastifyReply
+  );
+
+  return { error: new URL(location).searchParams.get("error"), consume, save, tokenRequest };
 }
 
 // ============================================================================
@@ -254,45 +308,71 @@ describe("ProviderOAuth - Error Handling", () => {
     setupMocks();
   });
 
-  it("should handle provider error in callback query", () => {
-    const errorParam = "access_denied";
-    const errorMessage = `OAuth error: ${errorParam}`;
-
-    expect(errorMessage).toBe("OAuth error: access_denied");
+  afterEach(() => {
+    global.fetch = globalFetch;
   });
 
-  it("should validate required callback parameters", () => {
-    const query = { state: "test-state" };
+  it("should handle provider error in callback query", async () => {
+    const answer = await answerCallback(
+      { code: "auth-code-1", state: "state-1", error: "access_denied" },
+      makeFlowRecord()
+    );
 
-    const hasCode = "code" in query;
-    const hasState = "state" in query;
-
-    expect(hasCode).toBe(false);
-    expect(hasState).toBe(true);
+    expect(answer.error).toBe("OAuth error: access_denied");
+    expect(answer.tokenRequest).not.toHaveBeenCalled();
+    expect(answer.save).not.toHaveBeenCalled();
   });
 
-  it("should handle invalid state validation", () => {
-    oauthStates.set("valid-state", {
-      providerId: "x",
-      accountId: "acc-123",
-      projectId: "proj-123",
-    });
+  it("should validate required callback parameters", async () => {
+    const withoutCode = await answerCallback({ state: "state-1" }, makeFlowRecord());
+    const withoutState = await answerCallback({ code: "auth-code-1" }, makeFlowRecord());
 
-    const stateData = oauthStates.get("invalid-state");
-    expect(stateData).toBe(undefined);
+    for (const answer of [withoutCode, withoutState]) {
+      expect(answer.error).toBe("Invalid OAuth callback parameters");
+      expect(answer.consume).not.toHaveBeenCalled();
+      expect(answer.tokenRequest).not.toHaveBeenCalled();
+    }
   });
 
-  it("should handle provider mismatch in state", () => {
-    oauthStates.set("state-123", {
-      providerId: "instagram",
-      accountId: "acc-123",
-      projectId: "proj-123",
-    });
+  it("should handle invalid state validation", async () => {
+    const answer = await answerCallback({ code: "auth-code-1", state: "unknown" }, null);
 
-    const stateData = oauthStates.get("state-123");
-    const requestedProvider = "x";
+    expect(answer.consume).toHaveBeenCalledWith("unknown");
+    expect(answer.error).toBe("OAuth state validation failed");
+    expect(answer.tokenRequest).not.toHaveBeenCalled();
+    expect(answer.save).not.toHaveBeenCalled();
+  });
 
-    expect(stateData).toBeTruthy();
-    expect(stateData.providerId).not.toBe(requestedProvider);
+  it("should handle provider mismatch in state", async () => {
+    const answer = await answerCallback(
+      { code: "auth-code-1", state: "state-1" },
+      makeFlowRecord({ providerId: "instagram" })
+    );
+
+    expect(answer.error).toBe("OAuth state validation failed");
+    expect(answer.tokenRequest).not.toHaveBeenCalled();
+    expect(answer.save).not.toHaveBeenCalled();
+  });
+
+  it("asks for no token and stores no channel given a project the flow's account does not own", async () => {
+    const answer = await answerCallback(
+      { code: "auth-code-1", state: "state-1" },
+      makeFlowRecord(),
+      false
+    );
+
+    expect(answer.error).toBe("OAuth callback failed");
+    expect(answer.tokenRequest).not.toHaveBeenCalled();
+    expect(answer.save).not.toHaveBeenCalled();
+  });
+
+  it("stores one channel and reports no error given a flow of the account's own project", async () => {
+    const answer = await answerCallback(
+      { code: "auth-code-1", state: "state-1" },
+      makeFlowRecord()
+    );
+
+    expect(answer.error).toBeNull();
+    expect(answer.save).toHaveBeenCalledTimes(1);
   });
 });

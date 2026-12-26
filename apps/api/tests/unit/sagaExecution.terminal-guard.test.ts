@@ -1,12 +1,13 @@
 /**
  * @file sagaExecution.terminal-guard.test.ts
  * @description Two compliance invariants for the saga manager:
- *   - dedupeKey must be deterministic (no `randomUUID`).
+ *   - the key a publication is enqueued under follows from its post and channel alone.
  *   - `executeSaga` must reject sagas already in a terminal state.
  * @layer infrastructure
  */
 import { describe, it, beforeEach, afterEach, expect } from "vitest";
 import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
+import type { QueueJob } from "@ports/core";
 import {
   TEST_ACCOUNT_ID,
   awaitSagaEnded,
@@ -17,6 +18,15 @@ import {
   FailingStep,
   sagaRowWrites,
 } from "./sagaManager.test-helpers.js";
+import {
+  TEST_CHANNEL_IDS,
+  TEST_EXISTING_DRAFT_POST_ID,
+  awaitEverySagaParked,
+  buildIntegration,
+  makeStartRequest,
+  passthroughReply,
+  queueOf,
+} from "./sagaIntegration.helpers.js";
 import { SagaManagerImpl } from "../../src/saga/SagaManager.js";
 
 const scheduler = new NoopBackgroundTaskScheduler();
@@ -159,44 +169,50 @@ describe("V5: Terminal State Guard", () => {
   });
 });
 
+/** Publishes the existing draft to the channels through a new saga; the jobs it enqueued. */
+async function publishDraftTo(channelIds: string[]): Promise<QueueJob[]> {
+  const { integration, routes, mockRedis } = await buildIntegration();
+  const start = routes.get("POST:/sagas/post-publishing/start");
+  if (!start) throw new Error("the integration registered no start route");
+  const request = makeStartRequest({ channelIds });
+  request.body = {
+    mode: "publish-now",
+    projectId: request.body.projectId,
+    postId: TEST_EXISTING_DRAFT_POST_ID,
+    channelIds,
+  };
+
+  await start(request, passthroughReply);
+  await awaitEverySagaParked(mockRedis);
+  await integration.shutdown();
+  return queueOf(integration).enqueuedJobs;
+}
+
 describe("V4: Deterministic dedupeKey", () => {
   it("should generate deterministic dedupeKey without randomUUID", async () => {
-    // Read the SagaIntegration source to verify no randomUUID in dedupeKey
-    const fs = await import("node:fs/promises");
-    const path = await import("node:path");
+    const channelIds = TEST_CHANNEL_IDS.slice(0, 1);
 
-    const sagaIntegrationPath = path.join(process.cwd(), "src/saga/SagaIntegration.ts");
+    const jobs = [...(await publishDraftTo(channelIds)), ...(await publishDraftTo(channelIds))];
 
-    const source = await fs.readFile(sagaIntegrationPath, "utf-8");
-
-    // Find the dedupeKey assignment line
-    const dedupeKeyLines = source
-      .split("\n")
-      .filter((line) => line.includes("dedupeKey") && line.includes("publish-"));
-
-    expect(dedupeKeyLines.length > 0).toBeTruthy();
-
-    for (const line of dedupeKeyLines) {
-      expect(line.includes("randomUUID")).toBeFalsy();
-      expect(line.includes("Math.random")).toBeFalsy();
-    }
+    // Two sagas, each with an id of its own, and one key.
+    expect(new Set(jobs.map((job) => job.payload.sagaId)).size).toBe(2);
+    expect(new Set(jobs.map((job) => job.dedupeKey)).size).toBe(1);
   });
 
-  it("should produce the same dedupeKey for same postId + channelId", () => {
-    const postId = "post-123";
-    const channelId = "ch-456";
-    const key1 = `publish-${postId}-${channelId}`;
-    const key2 = `publish-${postId}-${channelId}`;
+  it("should produce the same dedupeKey for same postId + channelId", async () => {
+    const channelIds = TEST_CHANNEL_IDS.slice(0, 1);
 
-    expect(key1).toBe(key2);
-    expect(key1).toBe("publish-post-123-ch-456");
+    const [first] = await publishDraftTo(channelIds);
+    const [second] = await publishDraftTo(channelIds);
+
+    expect(first?.dedupeKey).toBe(`publish-${TEST_EXISTING_DRAFT_POST_ID}-${channelIds[0]}`);
+    expect(second?.dedupeKey).toBe(first?.dedupeKey);
   });
 
-  it("should produce different dedupeKeys for different channelIds", () => {
-    const postId = "post-123";
-    const key1 = `publish-${postId}-ch-1`;
-    const key2 = `publish-${postId}-ch-2`;
+  it("should produce different dedupeKeys for different channelIds", async () => {
+    const jobs = await publishDraftTo(TEST_CHANNEL_IDS.slice(0, 2));
 
-    expect(key1).not.toBe(key2);
+    expect(jobs).toHaveLength(2);
+    expect(new Set(jobs.map((job) => job.dedupeKey)).size).toBe(2);
   });
 });

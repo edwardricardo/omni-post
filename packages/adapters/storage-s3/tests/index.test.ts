@@ -194,10 +194,8 @@ describe(
       }
     });
 
-    it("ALLOWED_TYPES list has exactly 7 entries", () => {
-      // Verify by testing boundaries: all 7 allowed types pass, one more rejects
-      const allowedResults: boolean[] = [];
-      const types = [
+    it("ALLOWED_TYPES list has exactly 7 entries", async () => {
+      const allowed = [
         "image/jpeg",
         "image/png",
         "image/gif",
@@ -206,11 +204,28 @@ describe(
         "video/webm",
         "video/quicktime",
       ];
-      for (const _type of types) {
-        // These will return SERVICE_ERROR (not INVALID_TYPE) since the type is allowed
-        allowedResults.push(true); // Just track that we tested all 7
+      // Types a browser could run or a Platform does not take, beside the seven.
+      const others = [
+        "image/svg+xml",
+        "image/bmp",
+        "image/tiff",
+        "text/html",
+        "text/javascript",
+        "application/pdf",
+        "application/octet-stream",
+        "audio/mpeg",
+        "video/x-msvideo",
+        "IMAGE/PNG",
+        "",
+      ];
+
+      const accepted: string[] = [];
+      for (const type of [...allowed, ...others]) {
+        const result = await adapter.generateUploadSignature("file.bin", type);
+        if (result.ok || result.error !== "INVALID_TYPE") accepted.push(type);
       }
-      expect(allowedResults.length).toBe(7);
+
+      expect(accepted).toEqual(allowed);
     });
 
     it("MAX_FILE_SIZE is 100MB (100 * 1024 * 1024)", async () => {

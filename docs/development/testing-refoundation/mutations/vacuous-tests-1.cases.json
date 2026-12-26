@@ -1,0 +1,135 @@
+[
+  {
+    "id": "oauth-state-entropy",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerOAuth.initiation.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate secure random state"
+    ],
+    "subject": "apps/api/src/auth/oauth/oauthFlow.ts",
+    "search": "randomBytes(32).toString(\"hex\")",
+    "replace": "randomBytes(4).toString(\"hex\")",
+    "note": "The state of a connection is 256 random bits. The base block compared two values it drew itself."
+  },
+  {
+    "id": "oauth-state-project",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerOAuth.initiation.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerOAuth.initiation.test.ts::should store state with provider and account information"
+    ],
+    "subject": "apps/api/src/auth/oauth/oauthFlow.ts",
+    "search": "projectId: args.projectId,",
+    "replace": "projectId: args.accountId,",
+    "note": "The record stored under the state names the project the channel will belong to. The base block read back a Map of its own."
+  },
+  {
+    "id": "oauth-state-lifetime",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerOAuth.initiation.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerOAuth.initiation.test.ts::should cleanup expired states"
+    ],
+    "subject": "apps/api/src/auth/oauth/oauthFlow.ts",
+    "search": "OAUTH_FLOW_TTL_SECONDS = 600",
+    "replace": "OAUTH_FLOW_TTL_SECONDS = 6000",
+    "note": "A state answers for ten minutes. The base block expired entries of a Map of its own with a loop of its own."
+  },
+  {
+    "id": "oauth-refusal-connects-nothing",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle provider error in callback query"
+    ],
+    "subject": "apps/api/src/auth/providerOAuthFlow.ts",
+    "search": "      if (error) {",
+    "replace": "      if (error) {\n        await this.handleOAuthCallback(ctx, provider, code, state).catch(() => undefined);",
+    "note": "A callback that carries the provider's error exchanges no code and stores no channel. The base block compared a string with itself."
+  },
+  {
+    "id": "oauth-callback-needs-state",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should validate required callback parameters"
+    ],
+    "subject": "apps/api/src/auth/providerOAuthFlow.ts",
+    "search": "state: z.string().min(1),",
+    "replace": "state: z.string().optional(),",
+    "note": "A callback without a state consumes no flow. The base block asked an object literal for its own keys."
+  },
+  {
+    "id": "oauth-callback-checks-state",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle invalid state validation",
+      "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts::should handle provider mismatch in state"
+    ],
+    "subject": "apps/api/src/auth/providerOAuthFlow.ts",
+    "search": "await consumeOAuthFlow(this.store, providerId, state);",
+    "replace": "(await this.store.consume(state))!;",
+    "note": "The callback refuses a state no flow holds, and one another provider's flow holds, before it asks for a token. The base blocks read a Map of their own."
+  },
+  {
+    "id": "publish-key-names-no-saga",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should generate deterministic dedupeKey without randomUUID"
+    ],
+    "subject": "apps/api/src/saga/SagaIntegration.ts",
+    "search": "`publish-${postId}-${channelId}`",
+    "replace": "`publish-${postId}-${channelId}-${sagaId}`",
+    "note": "The key holds nothing of the saga that enqueues, so a second saga over the same post and channel meets the first one's job. The base block read the source text, through the working directory."
+  },
+  {
+    "id": "publish-key-stable",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should produce the same dedupeKey for same postId + channelId"
+    ],
+    "subject": "apps/api/src/saga/SagaIntegration.ts",
+    "search": "`publish-${postId}-${channelId}`",
+    "replace": "`publish-${postId}-${channelId}-${Date.now()}`",
+    "note": "Two publications of one post to one channel are enqueued under one key, which is what keeps the second out. The base block built both keys itself."
+  },
+  {
+    "id": "publish-key-per-channel",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts::should produce different dedupeKeys for different channelIds"
+    ],
+    "subject": "apps/api/src/saga/SagaIntegration.ts",
+    "search": "`publish-${postId}-${channelId}`",
+    "replace": "`publish-${postId}`",
+    "note": "Each channel of a post is enqueued under a key of its own. The base block built both keys itself."
+  },
+  {
+    "id": "password-policy-accepts",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/admin/adminAuthService.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/admin/adminAuthService.test.ts::should accept strong passwords"
+    ],
+    "subject": "apps/api/src/admin/auth/adminAuthSchemas.ts",
+    "search": "password.length < 12",
+    "replace": "password.length < 15",
+    "note": "The administrators' policy accepts the passwords the block names. The base block tested the literals against patterns of its own."
+  },
+  {
+    "id": "upload-types-exact",
+    "kind": "rewrite",
+    "test": "packages/adapters/storage-s3/tests/index.test.ts",
+    "blocks": [
+      "packages/adapters/storage-s3/tests/index.test.ts::ALLOWED_TYPES list has exactly 7 entries"
+    ],
+    "subject": "packages/adapters/storage-s3/src/index.ts",
+    "search": "\"image/webp\",",
+    "replace": "\"image/webp\",\n  \"text/html\",",
+    "note": "The adapter signs uploads of the seven types and of no other the block names. The base block counted a list of its own."
+  }
+]

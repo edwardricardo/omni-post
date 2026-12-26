@@ -15,70 +15,26 @@
  */
 
 import { describe, it, beforeEach, afterEach, expect } from "vitest";
-import { untilValue } from "@packages/vitest-shared/determinism";
-import { SagaIntegration } from "../../src/saga/SagaIntegration.js";
+import type { SagaIntegration } from "../../src/saga/SagaIntegration.js";
 import {
+  awaitEverySagaParked,
+  awaitParked,
   buildIntegration,
   makeStartRequest,
   passthroughReply,
+  queueOf,
   TEST_ACCOUNT_ID,
   TEST_CHANNEL_IDS,
   TEST_EXISTING_DRAFT_POST_ID,
   type MockEventService,
-  type MockQueue,
   type MockRedis,
 } from "./sagaIntegration.helpers.js";
-
-/**
- * The queue double the integration enqueues on, reached through a documented cast: the harness
- * builds it inside `buildIntegration` and hands back no reference, and the integration keeps its
- * configuration private.
- */
-function queueOf(integration: SagaIntegration): MockQueue {
-  return (integration as unknown as { config: { queue: MockQueue } }).config.queue;
-}
 
 // Suppress verbose background-execution logs so they don't corrupt the TAP
 // stream when this file runs as a subprocess in the full test suite.
 console.log = () => {};
 console.error = () => {};
 console.warn = () => {};
-
-/** The statuses a saga never leaves. */
-const TERMINAL_STATUSES: readonly unknown[] = ["COMPLETED", "FAILED", "COMPENSATED"];
-
-/**
- * Waits until the pass the start deferred has parked the saga, a retry scheduled or an ending
- * reached, and returns the record the hot cache then holds. Over these doubles the pass stops at
- * the pivot's reread check, because the post repository knows no post the create step made, and
- * schedules a retry that no scheduler fires, so the record no longer changes once parked.
- */
-async function awaitParked(redis: MockRedis, sagaId: string): Promise<string> {
-  return await untilValue(
-    async () => {
-      const cached = await redis.get(`saga:${sagaId}`);
-      if (cached === null) return null;
-      const record = JSON.parse(cached) as { status?: unknown; nextRetryAt?: unknown };
-      const parked = record.nextRetryAt !== undefined || TERMINAL_STATUSES.includes(record.status);
-      return parked ? cached : null;
-    },
-    {
-      description: `the first pass over saga ${sagaId} to park it`,
-      timeoutMs: 3_000,
-      intervalMs: 5,
-    }
-  );
-}
-
-/**
- * Waits until every saga the test started is parked. Shutting down under a running pass leaves it
- * advancing against a stopped manager after the test ended, so no pass may outlive its test.
- */
-async function awaitEverySagaParked(redis: MockRedis): Promise<void> {
-  for (const key of await redis.keys("saga:*")) {
-    await awaitParked(redis, key.slice("saga:".length));
-  }
-}
 
 // ============================================================================
 // Queue Integration Tests

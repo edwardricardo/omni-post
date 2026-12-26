@@ -109,8 +109,8 @@ export const EXCLUDED_TESTS = Object.freeze([
   },
   {
     packageDir: "apps/api",
-    pattern: "tests/unit/sagaExecution.terminal-guard.test.ts",
-    reason: "it asserts on the source text, which it finds through the working directory",
+    pattern: "tests/unit/saga/sagaContextInvariants.static.test.ts",
+    reason: "it asserts on the source text of the saga, which a run instruments",
   },
 ]);
 

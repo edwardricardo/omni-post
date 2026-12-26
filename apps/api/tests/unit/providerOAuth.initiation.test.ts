@@ -3,15 +3,27 @@
  * @description Tests for ProviderOAuth - OAuth Initiation
  * @layer infrastructure
  */
-import { describe, it, beforeEach, expect } from "vitest";
-import { randomBytes } from "node:crypto";
+import { describe, it, beforeEach, afterEach, vi, expect } from "vitest";
+import { InMemoryCacheAdapter } from "@adapters/cache-redis";
 import { AppError, ErrorCode } from "@shared/types";
+import { OAuthFlowStore } from "../../src/auth/oauth/OAuthFlowStore.js";
+import { buildAuthorizationUrl, consumeOAuthFlow } from "../../src/auth/oauth/oauthFlow.js";
 import { oauthProviders } from "../../src/auth/providerOAuth.js";
 
-let oauthStates: Map<string, Record<string, unknown>>;
-
-function setupMocks() {
-  oauthStates = new Map();
+/** Starts an X connection over the given store and returns the `state` its consent URL carries. */
+async function startFlow(store: OAuthFlowStore): Promise<string> {
+  const url = await buildAuthorizationUrl({
+    authUrl: "https://provider.example.test/authorize",
+    clientId: "client-123",
+    redirectUri: "https://app.example.test/auth/callback/x",
+    scopes: ["tweet.read"],
+    providerId: "x",
+    accountId: "acc-123",
+    projectId: "proj-123",
+    store,
+    sendChallenge: true,
+  });
+  return new URL(url).searchParams.get("state") ?? "";
 }
 
 // ============================================================================
@@ -19,10 +31,6 @@ function setupMocks() {
 // ============================================================================
 
 describe("ProviderOAuth - OAuth Initiation", () => {
-  beforeEach(() => {
-    setupMocks();
-  });
-
   it("should generate authorization URL for X/Twitter", () => {
     const provider = oauthProviders.x;
 
@@ -114,62 +122,47 @@ describe("ProviderOAuth - OAuth Initiation", () => {
 // ============================================================================
 
 describe("ProviderOAuth - State Management", () => {
+  let store: OAuthFlowStore;
+
   beforeEach(() => {
-    setupMocks();
+    vi.useFakeTimers();
+    store = new OAuthFlowStore(new InMemoryCacheAdapter());
   });
 
-  it("should generate secure random state", () => {
-    const state1 = randomBytes(32).toString("hex");
-    const state2 = randomBytes(32).toString("hex");
-
-    expect(state1).not.toBe(state2);
-    expect(state1.length >= 64).toBeTruthy();
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it("should store state with provider and account information", () => {
-    const stateData = {
+  it("should generate secure random state", async () => {
+    const first = await startFlow(store);
+    const second = await startFlow(store);
+
+    // 256 bits, written in hexadecimal.
+    expect(first).toMatch(/^[0-9a-f]{64}$/);
+    expect(second).toMatch(/^[0-9a-f]{64}$/);
+    expect(second).not.toBe(first);
+  });
+
+  it("should store state with provider and account information", async () => {
+    const state = await startFlow(store);
+
+    expect(await store.consume(state)).toMatchObject({
       providerId: "x",
       accountId: "acc-123",
       projectId: "proj-123",
-      createdAt: new Date(),
-    };
-
-    oauthStates.set("test-state", stateData);
-
-    const retrieved = oauthStates.get("test-state");
-    expect(retrieved).toBeTruthy();
-    expect(retrieved.providerId).toBe("x");
-    expect(retrieved.accountId).toBe("acc-123");
-    expect(retrieved.projectId).toBe("proj-123");
-  });
-
-  it("should cleanup expired states", () => {
-    const now = new Date();
-    const expired = new Date(now.getTime() - 15 * 60 * 1000);
-
-    oauthStates.set("expired-state", {
-      providerId: "x",
-      accountId: "acc-123",
-      projectId: "proj-123",
-      createdAt: expired,
     });
+  });
 
-    oauthStates.set("valid-state", {
-      providerId: "x",
-      accountId: "acc-123",
-      projectId: "proj-123",
-      createdAt: now,
-    });
+  it("should cleanup expired states", async () => {
+    const inTime = await startFlow(store);
+    const late = await startFlow(store);
 
-    for (const [state, data] of oauthStates.entries()) {
-      const createdAt = data.createdAt as Date;
-      if (now.getTime() - createdAt.getTime() > 10 * 60 * 1000) {
-        oauthStates.delete(state);
-      }
-    }
+    vi.advanceTimersByTime(599_000);
+    const answered = await consumeOAuthFlow(store, "x", inTime);
+    vi.advanceTimersByTime(2_000);
 
-    expect(oauthStates.has("expired-state")).toBe(false);
-    expect(oauthStates.has("valid-state")).toBe(true);
+    expect(answered.accountId).toBe("acc-123");
+    await expect(consumeOAuthFlow(store, "x", late)).rejects.toMatchObject({ statusCode: 401 });
   });
 });
 

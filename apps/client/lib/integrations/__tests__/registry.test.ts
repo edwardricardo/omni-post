@@ -3,8 +3,9 @@
  * @description Pins the integration registry of the client portal: the cards the integrations
  *              page offers, in their order and each with its category, and that every card a
  *              customer can open leads to a page of the portal. A card added back, removed or
- *              moved to another category fails the first case; a live card whose settings path
- *              has no `page.tsx` under `app/[locale]` fails the second.
+ *              moved to another category fails the first case; one with no name, no feature or
+ *              a coming-soon mark of its own fails the second; a live card whose settings path
+ *              has no `page.tsx` under `app/[locale]` fails the third.
  * @layer infrastructure
  */
 
@@ -36,6 +37,30 @@ describe("INTEGRATIONS", () => {
       ["slack", "coming_soon"],
       ["notion", "coming_soon"],
     ]);
+  });
+
+  it("gives every card a name and at least one feature", () => {
+    const incomplete = INTEGRATIONS.filter(
+      ({ name, features }) =>
+        name.trim() === "" || features.length === 0 || features.some((text) => text.trim() === "")
+    );
+
+    expect(incomplete).toStrictEqual([]);
+  });
+
+  it("marks slack and notion alone as coming soon", () => {
+    const comingSoon = INTEGRATIONS.filter(({ isComingSoon }) => isComingSoon === true);
+
+    expect(comingSoon.map(({ id }) => id)).toStrictEqual(["slack", "notion"]);
+  });
+
+  it("leads no live card out of the dashboard", () => {
+    const outside = INTEGRATIONS.filter(
+      ({ isComingSoon, settingsPath }) =>
+        isComingSoon !== true && !settingsPath.startsWith("/dashboard/")
+    );
+
+    expect(outside).toStrictEqual([]);
   });
 
   it("leads every card that is not coming soon to a settings path whose page exists in the portal", () => {
