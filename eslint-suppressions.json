@@ -3449,7 +3449,7 @@
   },
   "packages/providers/youtube/src/liveStreaming.ts": {
     "errors/no-inline-error": {
-      "count": 14
+      "count": 13
     }
   },
   "packages/providers/youtube/src/playlistManager.ts": {
