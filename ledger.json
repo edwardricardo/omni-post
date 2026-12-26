@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1209,
+      "total": 1208,
       "byShape": {
-        "test": 963,
+        "test": 962,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -15,29 +15,29 @@
       },
       "byVerdict": {
         "DELETE": 22,
-        "REWRITE": 36,
+        "REWRITE": 35,
         "KEEP": 1078,
         "ADJUDICATE": 73,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1201,
+      "machine": 1200,
       "confirmed": 8,
-      "total": 1209
+      "total": 1208
     },
     "blocks": {
-      "total": 12758,
-      "decorative": 193,
+      "total": 12721,
+      "decorative": 192,
       "byClass": {
         "EMPTY": 5,
         "TAUTOLOGY-ONLY": 0,
-        "EXISTENCE-ONLY": 24,
+        "EXISTENCE-ONLY": 23,
         "CONDITIONAL-ONLY": 59,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12560
+        "BEHAVIOURAL": 12524
       }
     },
     "deleted": {
@@ -12060,7 +12060,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/api/tests/unit/AnalyticsAggregator.test.ts::returns zero metrics for empty array",
@@ -12084,29 +12084,15 @@
           "bodyHash": "9ff4f0742a6852b033f34b4f2dccc4556cdf59b7c541f83e4a0fe02305379df1"
         },
         {
-          "id": "apps/api/tests/unit/AnalyticsAggregator.test.ts::returns 0 for zero views",
-          "line": 88,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "42c4b117eb6f5cb4e32c6c0230b50b7d963c74994914659b0bd092c54db3d7b8"
-        },
-        {
-          "id": "apps/api/tests/unit/AnalyticsAggregator.test.ts::calculates engagement rate correctly",
-          "line": 101,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d50a64e36bdfd5af1f96469cf4ca2f172fff105e7b0c915c5f33e6a79135f915"
-        },
-        {
           "id": "apps/api/tests/unit/AnalyticsAggregator.test.ts::groups analytics by day correctly",
-          "line": 116,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34bebdf2951bb9449051b12c9ca366290670ad2fe96826feab0eafcd8d96bbb7"
         },
         {
           "id": "apps/api/tests/unit/AnalyticsAggregator.test.ts::calculates growth between periods correctly",
-          "line": 140,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7d7fac082112758a1e66c08c8ae7fcb472d2a71b8ff09f1c8c9139e288492f5"
@@ -18685,7 +18671,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 19,
+      "blockCount": 14,
       "blocks": [
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should calculate correct metrics for single analytics entry",
@@ -18716,106 +18702,71 @@
           "bodyHash": "29cb58fb9bcf9a63567b952ccf2a9a0a82417c125280fefd9ded59bec141305e"
         },
         {
-          "id": "apps/api/tests/unit/analyticsUtils.test.ts::should calculate engagement rate correctly",
-          "line": 155,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "01776853aad0e416c1a37ea1a3ae559256ee6da86802fccf8673da6b4dd0b706"
-        },
-        {
-          "id": "apps/api/tests/unit/analyticsUtils.test.ts::should return zero rate when views is zero",
-          "line": 168,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "03a1b922fd23c8727ac4cf527c41d01bee53bc141cf6dc4f11fae254a35c13a3"
-        },
-        {
-          "id": "apps/api/tests/unit/analyticsUtils.test.ts::should handle null engagement metrics",
-          "line": 181,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "84c82137a838fd56d56dede76f589548b0b5eaf02354f540d1a11783bcbfc3f9"
-        },
-        {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should group analytics by day",
-          "line": 200,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1720b350e8ab6eb91685317dd2c8976df04058fd2d43c68e58d68e50e95c572c"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should group analytics by hour",
-          "line": 217,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "64279448dc13994da7f6559f5cd4cb6f676357558551903e290ad133aad1077b"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should group analytics by month",
-          "line": 233,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4244fd88892c8c20a10f03efbdda5d9b8008708b4a0085a78017a25963520685"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should return sorted time series data",
-          "line": 248,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7061276eddc394300536d9594adf84dbc15638e08ed31cc9d17a159fd101d27a"
         },
         {
-          "id": "apps/api/tests/unit/analyticsUtils.test.ts::should find poor performing posts",
-          "line": 267,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6c125a61fc0474d6ef1b226b9e4179e2534726b64d4433c39a61dece3946231f"
-        },
-        {
-          "id": "apps/api/tests/unit/analyticsUtils.test.ts::should filter out low view posts from poor performing",
-          "line": 281,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fd74534cb8c490b48396c5db4892e525d9a9303b0a0a11a1d71cbfff7ee4fefe"
-        },
-        {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should calculate positive growth rate",
-          "line": 299,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0e1d74a2bcfd36b99707e34fda389e5f7895e52243e09d7e3b1a3a4be4d1293"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should handle zero previous values",
-          "line": 332,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22b98bde628eaa6f201a5baec2cabade65906e7a967b821cc047d0ee5947d3aa"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should calculate moving average with sufficient data",
-          "line": 370,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "299c2586fa9cd6b642f1b020f4894ef722960d13f2960c4f756f0df83b962f1f"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should return original data when window size exceeds data length",
-          "line": 410,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "224561498ef37710095be7bb5203dd893c5a52223e1f4a26f0be6536898641a2"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should compare two groups correctly",
-          "line": 446,
+          "line": 369,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc0561fe3b150257d216c8b668b0fc3a58f0841bba30d484f5b770e2971d7a51"
         },
         {
           "id": "apps/api/tests/unit/analyticsUtils.test.ts::should handle zero values in comparison",
-          "line": 459,
+          "line": 382,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "506a744678f5ce3886bb925fe4ed69e78cc0b95d68e863bcfb0414023ca1b755"
@@ -21544,93 +21495,6 @@
       ],
       "verdict": "KEEP",
       "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/application/generatePlatformVariants.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 10,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::generates variant for each requested platform",
-          "line": 52,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d82fe19b6ebd824e74667637377055b1b2a86ed365cc0971d233f7fd2abf2cdb"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::makes parallel AI calls (one per platform)",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "89f395fe0c9c9891b2dba1f2bfe6425168f3f4c08a065accc230493435f18364"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::respects character limits per platform",
-          "line": 77,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1ab05bf7f008e5af789c185b2cf3f194d32156eb569f17049bafc15845223b75"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::uses performance context when usePerformanceData=true",
-          "line": 94,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7c30b8e7c7b9386723ca40bb7ceda2a5e71d2fd4a972c439a2301bdec9362491"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::skips performance context when usePerformanceData=false",
-          "line": 105,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8e2e375dc08e3a344b6de2cb0143e892ad13af073979c623e4faeadbfc14956e"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::extracts hashtags from generated content",
-          "line": 116,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ecf1915c306596feebf731f2721645de82c5dbe6ec13662878e899e7d5ef0210"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::includes platform-specific instructions in prompt",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0162d6104f8e7a3dbbea5aa896a66e363acd85c0d8ddae5b8e6f86c548693cbc"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::returns generationMs timing",
-          "line": 145,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "46556628659d7fdeb8fd394fc065599c8afe59a8f943ac886a29631ffae4a86a"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::all 10 platforms have profiles defined",
-          "line": 158,
-          "blockClass": "EXISTENCE-ONLY",
-          "criteria": ["a"],
-          "bodyHash": "fd36eb17ddf064d81cc4ecd9df1c1bb447f16408a20d7ef60a39a21f10b7965f"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generatePlatformVariants.test.ts::all profiles have required fields",
-          "line": 176,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ec0ebedf607c53dd893256638719e28f32e217dd347c490e9aa1adae905e9d8c"
-        }
-      ],
-      "verdict": "REWRITE",
-      "basis": "some-decorative",
       "status": "machine",
       "sliceId": null,
       "subject": null,
@@ -34537,7 +34401,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 39,
+      "blockCount": 34,
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns UTC timezone and en locale when not provided",
@@ -34680,134 +34544,99 @@
           "bodyHash": "016fee9f1858001428ca9894972e1e98b1d6fb7df118836127cf98a15f372357"
         },
         {
-          "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns true when total is under limit",
-          "line": 183,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b535f92f2261943e727f18c73405be040f3d3f57dc5a98f2c0d3016cb00a9e65"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns true when total exactly equals limit",
-          "line": 188,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7b2020c8057bdde9523a0288b41a01af0542f4b1503cdad8617df37aaa896ca"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns false when total exceeds limit",
-          "line": 193,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6d392d39b5454169726df6f5b81daaf8fbfd527576d1ce0eff694da7c5a617c7"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns true for ENTERPRISE with very large values",
-          "line": 198,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3a47b7e5489d9c3ff7093f3ff826709810ab894163fcd0d278af4fe0c2879994"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/entities.account.test.ts::respects custom maxStorageBytes override from persistence",
-          "line": 204,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0c2913c398dba6a88b2ecf2ceee8bbc6c7609e36cbd0a20140bf0af2fa3c17bd"
-        },
-        {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns true when under BASIC limit of 5",
-          "line": 214,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94a7491d3e3fa24a403fb9854df953e20c8138fc5902851a6e6b1b8838a30e0b"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns false when at BASIC limit of 5",
-          "line": 219,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6794846d56e8490390e984a9201c2cc696c47112b1029665181cbedbedbdeda9"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns true when under PRO limit of 20",
-          "line": 224,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "354fd6894310c665986458900f599351a71120d387d65752ff67255beaba7739"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns false when at PRO limit of 20",
-          "line": 229,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06ba733b8636b286420b58ccea01ee614dcbfdbbb94eb23738731c332e09f6e0"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::returns true for ENTERPRISE regardless of count #2",
-          "line": 234,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d781cd759071fd10e5daa8397f9ba955f4c88de7ec5bba362303886144f8a692"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::includes timezone, locale, maxTeamMembers, maxStorageBytes, maxRecurringPosts",
-          "line": 241,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b42694626b3c4de2214aabf96ccfe211ddf069af7ded4e5fffd4f8a0a058a76d"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::includes slug when set",
-          "line": 252,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10dddcd0e5e65f54e35ea119f9ce06bb7a3ff431777a03e22588156a705eb4c8"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::omits slug when not set",
-          "line": 259,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98836c5a207c6397dd569acacae0225de559c4e1dce0f272ddf659c948ef888c"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::omits phone when not set",
-          "line": 265,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32cfbb5c61ac1a4192e1ab25f7645ac57065603f46c8126d28139598501d8884"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::starts a trial and records the next billing date when auto-renewal is on",
-          "line": 277,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c681a5659b06d8cf0af53c0527a61e0087d8e3a38d6dffda1dcb55c9371de82"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::does not record a next billing date when auto-renewal is off",
-          "line": 293,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00cd98cf291729e276e2b39348017b3449dcd76ae419c060b124d1a093274948"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::ends the trial, disables auto-renewal, and clears the next billing date",
-          "line": 308,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f20af750492c57fff8e6fb3094d807bea050854089b1b379a889796fde7832f"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::converts to paid with auto-renewal and records both billing dates",
-          "line": 323,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6002028216ba3d0a04f0e741afe23ad882a190c34f23e3bc4fad6e5d49dc2f26"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.account.test.ts::clears the trial flag and advances the billing dates",
-          "line": 339,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5082617a8c4584f3bf0ffd3238a8dc3f1633c4e582b869cab53fef4d6b47f585"
@@ -37145,6 +36974,37 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3cf358d22069fb9d3d66d3eeff95cea49bc8a17ce21dc69d257f76c146aeff2d"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/domain/platformContentProfile.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/domain/platformContentProfile.test.ts::holds one profile for each of the eleven Platforms and no other",
+          "line": 12,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a52d7312d6771053f15c46a40ffbc52d432c0b60f49f26d6f7c16e7d37ec4979"
+        },
+        {
+          "id": "apps/api/tests/unit/domain/platformContentProfile.test.ts::gives every profile a positive length, a style and a structure",
+          "line": 28,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ec0ebedf607c53dd893256638719e28f32e217dd347c490e9aa1adae905e9d8c"
         }
       ],
       "verdict": "KEEP",
@@ -44756,133 +44616,133 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findById returns a public DTO with NO credential columns",
-          "line": 100,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08c24ea881970dca43e1ddadc8a0289a4221ec2c065915214907ea0e7115ca03"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findByEmail returns a public DTO with NO credential columns",
-          "line": 113,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63350768c4adedb66df8e0600fb928d70d5277275bf1a90a85720736cbf6e832"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findByRoleId strips credentials",
-          "line": 125,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c849ae42ddc71135554751faca399b019a919e7afa20b5befa3180129867d183"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findCredentialsByEmail lowercases the email and returns credentials",
-          "line": 132,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5d138bc336f920ecb89baad354204d13733332c14df8a1c174289d1c03d07ea"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::create returns a public DTO with NO credential columns",
-          "line": 142,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aedece4d4352d2bd52307ccf1e61444a418da923dddac1e3bcba0c8bdb3b95d0"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::update returns a public DTO and clears mfaSecret via null",
-          "line": 154,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "539c51795c8dd29844fe0a1958dcd93ba86e449d56ac75c3e9a79508e0372b07"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns false when no administrator row exists, from a query that filters on nothing",
-          "line": 219,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f5cb754875d18bea2258e1f8bac40a493507c47007e9e687a6b195faa1cb70bd"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns true when an administrator row exists",
-          "line": 231,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1eb92c719c8c2bb979407f64f437e02368b3ee20947a97922f73a44151b698b"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the answer of the transaction's client when called inside an open unit of work",
-          "line": 240,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ab516f6b5c4d5e419fa51336d0aa99608814f5e955d004078806db7907f92aa"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the answer of the base client when no unit of work is open",
-          "line": 253,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f2478d4b1ada10225601041c050598f4969c28392ef572e702b2ee411cc9561"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns a RepositoryFailureError whose cause is the client's own error when the client fails",
-          "line": 263,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "250d1ff14e1141e86e0a449322467a9bac9877d92272f9773d2edc5b7968fbd2"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the administrator created with mustChangePassword written when the input gives it",
-          "line": 291,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0fe18b7372bb63edbb8626a717446201065b59477fc3746c39a4ba52f4fb9efc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the administrator created with no mustChangePassword key sent when the input omits it",
-          "line": 310,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70e132a0392721518cf53bb988eaa87e3e580d9e1ddf68c5aa53413c5ef5bdbc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the administrator created by the transaction's client when called inside an open unit of work",
-          "line": 326,
+          "line": 324,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "737beee9df1f276f5bb6ef580fc1ea51213b9935920c28fdda523943b1af66e6"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns true after one update guarded by the id, the hash and the reset token as read, the mark, no sign-in date and an active administrator, writing the hash and the change date and clearing the pending reset",
-          "line": 363,
+          "line": 361,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d759a2109e2a6056e5b572e8689a429699b87c5412b82ebd094f17e2fc79597"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::guards on an empty reset token when none was read",
-          "line": 390,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0e429781e0ea71870552fd9e57a32e747d63a76d0c141a2d2453f3ad9fa5f44"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns false when the guard matches no row",
-          "line": 405,
+          "line": 403,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14bf6487cff2821e5f3214f4b819677f4a10f863d92cbfe06b716d2ca4b8214d"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the answer of the transaction's client when called inside an open unit of work #2",
-          "line": 414,
+          "line": 412,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79a747054907b9ea18700b5e73fd954475e38e72910595248cfd16c0a440de0c"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns a RepositoryFailureError whose cause is the client's own error when the client fails #2",
-          "line": 425,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e310a29c1505381411e2b44f74bc3ac2b323ea6ce497cfc5cfec996642ee75c"
@@ -83785,7 +83645,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 51,
+      "blockCount": 43,
       "blocks": [
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns a legacy config for X",
@@ -83851,295 +83711,239 @@
           "bodyHash": "50ff0482f7500c7f680743b28520d2a91c4900e7587a44744ae43aaa7a0b43d1"
         },
         {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::has default rateLimit values",
-          "line": 69,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "75abdc4890d14a9be3f1ab6d53156d2129220317ee234b0f21c5e89ae99cb473"
-        },
-        {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns optimalTimes for X on weekdays",
-          "line": 75,
+          "line": 69,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c924e9e6759c5f2e8b56a3334521ee4205b3d942da2bf116989418d7c5566ab7"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::maps supported media types with MIME format",
-          "line": 81,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b7cb05dfeafecd27c41a20b56a26a0e575bca9e5431516f7921dc2a9a54ec05"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns an array of providers",
-          "line": 93,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80472ab4ed26a870a2e0830d67ffb026eeb22be6e8d9bd22243fddb98307159f"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns 280 for X",
-          "line": 105,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eaed730d8c11e48c4d5dd95bba5eb6f5a8cbbc6f7e55207e2def7b4398044557"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns 2200 for Instagram",
-          "line": 109,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffbe55d30c795edb4b3dc028d38dcbf9148ede76b2d8039e7a4036d4691526d7"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns 3000 for LinkedIn",
-          "line": 113,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4bb2d740c42d7b95fb2a649c72918e00f572c2d93f37c0e5dfc6d9fcac9b1a09"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns 280 default for unknown provider",
-          "line": 117,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "37c1c98cbf9d8b6bffdfd5824eb50c3e585468f9376ca0533b77baba8d234552"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns correct limits for X",
-          "line": 127,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb49d85ea8043f39bcfe48c299b893a41dd40c4ad54f2682820126944996ed88"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns default limits for unknown provider",
-          "line": 132,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4424eb58a63428c40d9fa0d3a02268059b0e54b01fe71f32ea1f77eea9623648"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns correct maxFileSize for known provider",
-          "line": 139,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92de50c33101697c5eb60d7bc7e2972815769445bc1abd3213d5db5452ce521f"
         },
         {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns X rate limits",
-          "line": 150,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "837241c49e855a1bb9c0596256a44da9063ba033b1d1e5d62c87c404ebe738c3"
-        },
-        {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns Instagram rate limits",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c3688844aa0b7d9cd9b6124f2696761a9c56716e62e21e13b1cc539d3b9e3b49"
-        },
-        {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns LinkedIn rate limits",
-          "line": 162,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "30524712ecbb98509a8beb512e07ad6ed5fa73ab8b91cddae803791828ffc604"
-        },
-        {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns Facebook rate limits",
-          "line": 168,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a7fa89fc9367e38c1a75deef3eaf24106b07e8fcc0556d801db6b565ef5379da"
-        },
-        {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns YouTube rate limits",
-          "line": 174,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "960698b907aa283b8f90c68813574cee79b2fb2c48d3376da699252d66e25d2f"
-        },
-        {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns the default rate limits for TikTok, a Platform with no rate-limit entry",
-          "line": 180,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "01a82e872fc60452cd8014a2f5372c35a00c7d2697abcfb7ce6802adb2765c1b"
-        },
-        {
-          "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns default rate limits for unknown provider",
-          "line": 185,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "12fa70c35ee33dd2af78c252ac997d3dee953de1eba26c8f4c7d5a5ff0da5689"
-        },
-        {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns true when X supports threads",
-          "line": 197,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9382cb4813c652fd6cfa9ea69b661bfa92dfac62e79842e87316127bbb1d10e"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns false when provider does not support polls",
-          "line": 201,
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8057841b84ac79cdd5b8dd6b2bd9dfefa8512072c767cb8692b311ce6114123a"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns false for unknown provider",
-          "line": 205,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea8b57cac27a4038ddb47e769e2dae664f86b1f37fe52ea08a040627a05bd60f"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns true for X content > 280 chars",
-          "line": 215,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10b1086b3bce2065e723f8d795bb15195c9bd389a5389e276ecd3df042763ac5"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns false for X content <= 280 chars",
-          "line": 220,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a50ab3b8a5d2b6540e9847608a3673ea3f8d4c034a3536de06b7f5a90fa5db79"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns false for Instagram even with long content (no threading)",
-          "line": 225,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62756b71f17464332b47c691157ecee02c6283b9a8b7b7e4c721c1e6c5a4fd09"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns false for short content even on threading provider",
-          "line": 230,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b901d01199580c094ae174c1706d31dcc17a50377b8f7e95bbfe815bb1cbef7"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns single segment when content fits",
-          "line": 240,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a210c882a269854f20e9b55474344afda641fb3f7f41a6bf0fa27f98fbb40bf"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::returns single segment for non-threading provider with long content",
-          "line": 245,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2033a05a51e4779e84fbf341f78f16b3bb3230a5dd3d3b82424f3e3d1096d785"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::splits long content into multiple segments for X",
-          "line": 251,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b82951944317e2845ad77b7ab8e8133bc5c7695f52bdafbc52b8be2b2063dde7"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::preserves all content across segments",
-          "line": 260,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3b2b3504432baa63bb9f889e790edaa5342ab560270c97c4d861a42ebe62fcd"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::breaks at sentence boundaries when possible",
-          "line": 272,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b34f69fffd03150712c0491e3446881b3bfec08024ec09833c878c9b06279f8"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::Instagram has optimal times defined",
-          "line": 286,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2b70475ab29947356c7b76538b2fa8eac6191f481d9985f9f9245b860e2b69b"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::LinkedIn has empty arrays for weekend",
-          "line": 292,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9cbe10f0132000e6e6310445073b7a234b7ce5d15ecd4354ce1cee7e298a3cfd"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::LinkedIn has 5 time slots on weekdays",
-          "line": 298,
+          "line": 245,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f5ff91ead32c926894904ba4d544ab316ea74791683a499a6e4cec753bb3010"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::LinkedIn has 4 time slots on Friday",
-          "line": 304,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a25fbc35f9b70c7463a021ccdd82a7da9714859e1c9f8110214c5768b6dcbc87"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::X has 4 time slots on weekdays",
-          "line": 309,
+          "line": 256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89d90e074b41dcc97be4e15542ff4680b7dd8971287a6d54e4af0ecf83b868c0"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::X has 3 time slots on Friday",
-          "line": 314,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3dcd69c5b0e487ba3635b45942da51b6b5d84f8ebd2b78bed6bfc859ede9d550"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::X has 2 time slots on Saturday",
-          "line": 319,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99d105d0b6c431ef60da06efacc66c09d86b3c8d6342774983849135a6cebcbe"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::X has 3 time slots on Sunday",
-          "line": 324,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58af3cd614fd02778fee9c246e9471648d603d5d7c3a5c080690cd1ea3021701"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::Facebook has optimal times for all days",
-          "line": 329,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d71ec4ad56c57f37334e9485c4f7bd58b9bdfa742cbda54bbad7267a213621c0"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::YouTube has optimal times for all days",
-          "line": 335,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "399ac14d0ddc8b12dbab42e46a80ccd663b368b28394fa6764e37cf2409c7ca3"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::maps features.scheduling from capabilities.schedule",
-          "line": 346,
+          "line": 293,
           "blockClass": "EXISTENCE-ONLY",
           "criteria": ["a"],
           "bodyHash": "3ab03bfaecd52a23d610f282e72cb8a3e0b4736a9ac7612aa4287394299d1d4b"
         },
         {
           "id": "apps/client/lib/providers/__tests__/registry.test.ts::maps color correctly for each provider",
-          "line": 351,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7e8c57881483544403befb7e49ad1a441112c1061df6e6cab95f5eb91d5ff002"
@@ -90967,7 +90771,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 21,
+      "blockCount": 20,
       "blocks": [
         {
           "id": "apps/workers/tests/workerMetrics.test.ts::should register metrics on the provided registry",
@@ -91108,13 +90912,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "24d2c7dcfc28aef46e2182ab9b4e5a869244260109dd8828916b636683a6c13c"
-        },
-        {
-          "id": "apps/workers/tests/workerMetrics.test.ts::should increment circuit breaker trips counter",
-          "line": 216,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fcf2c20e6ac142bf9e872ad06a63a73cb48d10bd6ea755fa48f5d3e18609002c"
         }
       ],
       "verdict": "KEEP",
@@ -94695,55 +94492,6 @@
       "subject": {
         "stem": "AiRequestService",
         "module": "packages/core/ai/src/AiRequestService.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/core/ai/tests/unit/GenerateRepurposeVariantsUseCase.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/core/ai/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "packages/core/ai/tests/unit/GenerateRepurposeVariantsUseCase.test.ts::returns ok with variantsCreated count when proposal and post content exist",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "058c487981d69705d3b0432a7d9d10581090a79bbd91416cb58450388383e792"
-        },
-        {
-          "id": "packages/core/ai/tests/unit/GenerateRepurposeVariantsUseCase.test.ts::returns NOT_FOUND error when proposal does not exist",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2bb90fd2b4d32ea05b0c4ced948468c6c67a72da2e5322a24b9b2be6c13026cf"
-        },
-        {
-          "id": "packages/core/ai/tests/unit/GenerateRepurposeVariantsUseCase.test.ts::returns NOT_FOUND error when source post content cannot be loaded",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8f0c220cd1d8515a25032f0d8759aaf14ce84e8bd985e565835e495a1ef6b667"
-        },
-        {
-          "id": "packages/core/ai/tests/unit/GenerateRepurposeVariantsUseCase.test.ts::returns ok with variantsCreated 0 when no other platforms are connected",
-          "line": 138,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7a1c0726b5c667403434e96f3f5c6cafc41887a3df10101b5b3370d6b26b320a"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "GenerateRepurposeVariantsUseCase",
-        "module": "packages/core/ai/src/GenerateRepurposeVariantsUseCase.ts",
         "imported": true
       },
       "duplicate": null,
@@ -103468,7 +103216,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/bluesky/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 39,
+      "blockCount": 38,
       "blocks": [
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::has correct provider id",
@@ -103548,197 +103296,190 @@
           "bodyHash": "214b0f1bd8206845744d47b7462f9bee3b5e87128f85474c19ff933b6e6a34df"
         },
         {
-          "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::has correct rateLimitHints",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "92076297dfaf3e425b8123d4f8d67ba61d35720a0494ed8387ea4dfe404c301b"
-        },
-        {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::has maxPostsPerThread equal to 1",
-          "line": 129,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe4555770422da0f8be22c7dbd69b12416bf500ad22e63298619ae896a4df8d0"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::has correct aspect ratios",
-          "line": 133,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8775ad44087d0cc7cc9ab724601b6a94bb6d83dd8a30fe703428a94bc808e4ef"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::has correct metadata name",
-          "line": 137,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "967e86e2a8b8520a956d02956a0a4d39c2b5609aa503be6bcc786f9a81ac3749"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::has correct metadata color",
-          "line": 141,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1991d3ef5c703a971972bd333bec6b35c96216c69bc93a21398b148661648b3"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns ok with type=single for text within 300 chars",
-          "line": 149,
+          "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4d968327dd580a1cca5fb003cd72104d4c8038f3e5e67febb05e4d3b7228564"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns TEXT_TOO_LONG error for text > 300 chars",
-          "line": 156,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06e6bf2df9d7ed837786de21cd0c90293d10e55d9f86ea1f256af7ae3074c052"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns ok for exactly 300 chars",
-          "line": 162,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "adba6e07fc98e99bac25f8024daf2fd0aee6cc86fe9d745f7fa6577a16eab7c7"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns ok for empty body",
-          "line": 168,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fcdd6a2aa734a51183f6fa09321dcea3e944aadd5b44eb6e4afd4c812397cb75"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::uses empty string when body is undefined",
-          "line": 174,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80a2102ffeaeb50404a26e4d4f4758f4fe0f4da46ea940b42e8000873adcd937"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns VALIDATION_ERROR when > 4 images",
-          "line": 180,
+          "line": 176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82f059dbf39ccc3cb79dd600750a638c89303484bf32d137d8cb0696b7126a2f"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns ok for exactly 4 images",
-          "line": 195,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02a061755681977179207bd7ad5ccac9fca8ce960dcadad2311fe6c0dbd0f16d"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::includes media in rendered content with url, type, and alt",
-          "line": 208,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5425e8234e8929687186482074e1942ade1421165a19c03c954110b2b327dcff"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::omits media from content when media array is empty",
-          "line": 227,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c7abb1cf0abbd607cda6db2a8a08fe82111c3af4c3764a63666069e1550bc85"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::omits media from content when media is undefined",
-          "line": 234,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "33f631ed988c6d3bd99b516f521fa3e3c2d50dab2acfff6e9be9f94ad4bc3ca7"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns AUTH_INVALID when credentials are missing identifier",
-          "line": 243,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0cddd5c13fa972c052df0340ff2c8290cb7a1682a7483f55d9efdbbf4847ee2a"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns AUTH_INVALID when credentials are missing appPassword",
-          "line": 250,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec0a5c400ce3c8b0560ae08a19367abe9b69baadfc7aa0bf42b7d0d3a44a358d"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns AUTH_INVALID when credentials object is null",
-          "line": 257,
+          "line": 253,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c2de42ced98e849d4d5177534cbdc8945feb6e8294d517a68edd707a3890fcea"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns AUTH_INVALID when login fails",
-          "line": 264,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a1d0b39603334524ce0dfdfe9b32308c59cb88a7e137c4cc7d4feb086bacd5c"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::accepts credentials whose login succeeds, logging in once",
-          "line": 272,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d027ef0deb9cca8ad00ae82db27abf5c3191d0dc2f78cc667f3245b3148903f8"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns AUTH error when credentials are missing",
-          "line": 284,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a49be011cbb18f5b2264dbb86dcfdeb23f4bbbeee15831fde4f9de9c3c9b10e5"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns AUTH error when credentials lack identifier",
-          "line": 291,
+          "line": 287,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2bdc44b5d1a7820191c13b11afe7604ad7780b7ed1f4a42dcab896ce32fb653a"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns VALIDATION error for text > 300 chars",
-          "line": 298,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c30bb675f4ef326fa09b23d67e7b417fec57208fd57cd94736e280cd0a63f5d8"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns AUTH error when login fails",
-          "line": 305,
+          "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cfa5c55f54432d9e2f63360b97ec28a21a5a32e1b72aca604372b42deaa69310"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns ok with providerPostId from publishText for text-only post",
-          "line": 313,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7504d93940024a8092a233d63490a35b087a5ec727686199d4f5c2322c74cebf"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns VALIDATION when publishText returns VALIDATION error",
-          "line": 322,
+          "line": 318,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b739abed258e9f80bd1cec24c138a594562c20d16877d4bd2709a62d24b52a42"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::returns NETWORK when publishText returns PUBLISH error",
-          "line": 332,
+          "line": 328,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d348837e7db46518c679b72e587d46dd529335e2dc127686d6bbe37f361a4671"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyAdapter.test.ts::includes profile URL in receipt",
-          "line": 342,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "773c9ffeb56daa7aaa11a1afadb1f2262a28378fd2988ea63e7567f5bff6283f"
@@ -104719,130 +104460,130 @@
           "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e7d00c35e21007fe6f9614a5934f4178d016eec3bbe95e21ee4cf558fbfdcf97"
+          "bodyHash": "e460842e66d477f37729f9cf7a9776f5241017a77719dc3aa66c568e53580957"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should have correct capabilities",
-          "line": 63,
+          "line": 62,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d26d05e76dea53cdafa24340eca9f12a025ad0c0ae6993bd43f6ee45992257ad"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::reports mentions as false while the adapter has no method that reads one",
-          "line": 75,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89582d3f4c19efef639fb19d91e67447bd1581f0d5a2934bdc5b969143ae20ce"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render single post for short content",
-          "line": 87,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e660007ed39ad4efca767d3aea6151d31ad58a5e5217a0fd2407b708ee27c88f"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render carousel for long content",
-          "line": 98,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9b50b088e48861317c219397c3edc42402763352091e50ffe7a40038901170a"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render carousel for multiple media items",
-          "line": 113,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4976e0800256159298216a46ae6b443eb5c458f770abbe93e28d6f5bb23511f6"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should append optimized hashtag block to content",
-          "line": 142,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d939fe186befd90739c3df78bef88e5c58d749288b97e70456f808d70c335ea"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should reject invalid credentials (empty object)",
-          "line": 173,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73e3084458d1c9dd5248642a79d9751ef4c42be556ecc587cad238b42e3ab39c"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should reject missing required fields",
-          "line": 182,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f74680bb0087885c03a79892701e9ecf7ba34260bfb1c9ecb113e14912e22089"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle expired tokens",
-          "line": 194,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "afcd4ce8f085055ea45848d359c10e705f5547b23cce89a3f6eaff4d63eed8fe"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should validate complete credentials with mocked API client",
-          "line": 217,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32593b8d6e3b7365c168a2ed33ebe7b4ec79388ba0ecf471f8b42f615dea212b"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle API client errors during validation",
-          "line": 244,
+          "line": 243,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "794eba572fd9ad2f2383035a000be3c3e4df9a2dee23b2990ab3062f9f0196ef"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should remove X-specific formatting",
-          "line": 274,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a2b8adb731d68bbda4c6307d3d59fbd10be0389898f4356621f929dec311a11"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle media aspect ratios",
-          "line": 291,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "51459a2e5b1fa50be488d5279c7a1fbc742cdb362eceb44e59cc2d670c8bc327"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle media upload scenarios for Instagram",
-          "line": 324,
+          "line": 323,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5cfc970803b39bd37de55ca65fb880fb615f8463bbf97d6f24bd3d7928306cb"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle Reels-specific rendering",
-          "line": 351,
+          "line": 350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4689c43a5460594d8ccd20e5e54564344a78821a84675edcd76c98cb8fc6d3ad"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle carousel posts with mixed media",
-          "line": 380,
+          "line": 379,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbd0bd40cd3495e9c156c797d889eb8b8fa1e93e625e7a9e0928ab6a736b0bd8"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render successfully even without media (render does not enforce media requirement)",
-          "line": 426,
+          "line": 425,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df0eb1160d2d1d963c1edb2eaa986d38032704ab9930c69d9d67e07b7d5927a2"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render successfully with any URL format (render does not validate URLs)",
-          "line": 444,
+          "line": 443,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08429cc2d36ba05b07f4ddf627e7caaaaad9372baa8908ee8a57a657505c4667"
@@ -106545,7 +106286,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/snapchat/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 56,
+      "blockCount": 55,
       "blocks": [
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns correct provider id",
@@ -106618,323 +106359,316 @@
           "bodyHash": "1f22bd8bd36bc83787647743d727a62860ae06b69f97219b2e379cb259a6afac"
         },
         {
-          "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::has correct rateLimitHints",
-          "line": 232,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "167aaa65fef9ea8c91190dab8c8034bf6856cf585cdfad2f6c9e5e722d4a4a0d"
-        },
-        {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::declares threading not supported",
-          "line": 237,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "439848081ba33b9bff2aeb51ccf345264111d008b43f9f45ce81d6f6a905fee5"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::exports a factory function",
-          "line": 242,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c723f9881c1953eb7801a1f92b19749a47159490ff2c1fd745dc49d30a41b7b0"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns VALIDATION_ERROR when no media is provided",
-          "line": 259,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9a2558049c666ff9bb6662181e3a1639fae4ec474c4f5f64ddae165ad44f418"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns VALIDATION_ERROR when media is undefined",
-          "line": 270,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ab44aa977085c823b1b7e61304a322e1f8f7981434d4ec1c9e63e7df567f3d2"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns correct RenderedContent for image media",
-          "line": 281,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fc6478591409688b26e8fdd93e5f6f00406e3e7778be67d2c331f532de474d0"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns correct RenderedContent for video media",
-          "line": 313,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6231342372d23a47b607114373dd5d40a927c426c8d26bbceb010d4de321c0d"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::truncates caption to 250 characters",
-          "line": 336,
+          "line": 331,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d966584c74ef6b9303a9b0e552586caf2324132b5a2818469e811adde980b02f"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns UNSUPPORTED_MEDIA for gif media type",
-          "line": 359,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06fbeb86c4397375d3148bc275b69e1de6678beaea1215ec52e8d0b6dfc63074"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::uses empty string for caption when body is undefined",
-          "line": 379,
+          "line": 374,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13049596554372173657f47312c429b874bf5ab923a576080278ae10455fc54f"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::includes alt text when media has it",
-          "line": 394,
+          "line": 389,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c0623255b1617ac7b72ae603d32ca9d80ae58da736823068b2274c7491d0d22"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::omits alt from media when not provided",
-          "line": 415,
+          "line": 410,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a73af3344292de38d64975a340eee0be58d275b63d5c5375c4acdeaa0ac174f"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::sets meta.platform to snapchat",
-          "line": 435,
+          "line": 430,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8ea867cf51dcb93b1fea309e9bca9afb0855a25c439470ce12d35192909e21d"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::sets meta.storyFormat to true",
-          "line": 445,
+          "line": 440,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b160bd0061b35af6ecccaa7db4c8f5f49bff5ced8b0bf5f7271535ac2bdedbce"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::sets content.text equal to content.body",
-          "line": 455,
+          "line": 450,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d52cd252515c15d4b95898b062260d27e6a94f8559e2d3373d87e833568fb2e"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::truncates caption to exactly 250 chars boundary",
-          "line": 467,
+          "line": 462,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4145f99f146ee4dec9c2592d004c17f3b1936c103bec20aa9ec3fa5242b91c56"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::does not truncate caption at exactly 249 chars",
-          "line": 482,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2eda85a4d08f54088794beae71fe7a93fbc5c13dd2a70a00cbdb516d9f2ca8b"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::takes only first media item",
-          "line": 497,
+          "line": 492,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5681e4b27451ab29c337a24b280c2b59dec2da0c58e571cb140c887457314e9"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::publishThread returns VALIDATION error",
-          "line": 521,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9913d9febefe882b637aa24ccbeff8bbbcd8c030d1bd67635fd7f7d555455da2"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::publishes a story successfully with media",
-          "line": 554,
+          "line": 549,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31f50371b5fc4b79482742eeda6d3fa7062e0abcc5ac7ef56db0090cbd167480"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::passes correct media type for video uploads",
-          "line": 578,
+          "line": 573,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "808091ecde37c0f4abfb500934b109bee5d7e95034283832501404acd8d78cad"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns VALIDATION error when post has no media",
-          "line": 598,
+          "line": 593,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "620e7d9801b05fffcf2bd9cbd02f7608589df983e3c15deb14f9f1919077c97c"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns AUTH error when credentials are missing",
-          "line": 613,
+          "line": 608,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80a744648212a4ced5bb5aa3b0f0de0e315ec07209c3a7799cf6f19d454ef363"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns NETWORK error when circuit breaker is OPEN",
-          "line": 623,
+          "line": 618,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "386424011bfab504dff9c9c01b035e4c800cafbf23318efee11d5024a56fe685"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::maps 429 status to RATE_LIMIT error",
-          "line": 655,
+          "line": 650,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b4cb4c1f5d644cc3480c55825523fe41dbd8c668c7bd5726f7701d026390958"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::maps 401 status to AUTH error",
-          "line": 677,
+          "line": 672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cabfa58bad60f6370c8acf5c442ac0107c3ad679775ec13408fdb0fee72c54f8"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::maps 500 status to NETWORK error",
-          "line": 699,
+          "line": 694,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c948cbbf7974986175488d9edc4d5ad590ee628222011828b85c5be97d5c2018"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns ok with valid credentials",
-          "line": 731,
+          "line": 726,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd25867f9dffefc7f4d1d568194e981670adec2162b0b1cc813a180c3437b679"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns AUTH_INVALID when required fields are missing",
-          "line": 739,
+          "line": 734,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c1dbd08a5500a613def54d4874a25331118a6745afb0b39d4b77fd3bf648f07"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns AUTH_EXPIRED when API returns 401",
-          "line": 752,
+          "line": 747,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3d26fe31b2265f0fe806412cf8f5864d3b6e7e56536d39850c59a5044949df1"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns AUTH_INVALID when API throws generic error",
-          "line": 764,
+          "line": 759,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1de18877ddaa9f817a568cfbbbba7cf61270ac6d4685f1c9a30e693b545c60a0"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns analytics with correct metrics mapping",
-          "line": 786,
+          "line": 781,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49d0e19b04c66787bff8a4d173da98ee77f38b42cd14c25af3992eb2a530499b"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::passes date range parameters when provided",
-          "line": 818,
+          "line": 813,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44c4bce37cea2d85f4508865e3eb4a996306a285bf6727c8928da2608ff38d37"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns AUTH error when credentials are missing #2",
-          "line": 836,
+          "line": 831,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96aa29a1230b8d23449379e7615a76e33ea0b67dfaa9f92a9376c07a20888c63"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns NETWORK error when API call fails",
-          "line": 846,
+          "line": 841,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "329e19f493235bb5ff9d84765085ed678658d11f8e600fcde7d7b305ed695d7e"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::uses post.text as caption when post.body is empty",
-          "line": 868,
+          "line": 863,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35c649bb8f654c80dec8deeaf19dcc2793c3d58210df14455d330600ad83ff1d"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::passes undefined caption when both body and text are empty",
-          "line": 883,
+          "line": 878,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0341320a98504e5d04f71f192e3249f79c9b471df513d5c1011c63e1e4b75c46"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns VALIDATION when media is undefined in post",
-          "line": 897,
+          "line": 892,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ee86c4e73681ec3e6c09643c14b212975d8831c215e49bfa5a6a21a6b087107"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::constructs correct story URL from creative ID",
-          "line": 913,
+          "line": 908,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "269c5cf48dfeaf785125aaa030ec0f69f2b0e511f9705486fd71942e7d147f5e"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::parses publishedAt from creative.created_at",
-          "line": 926,
+          "line": 921,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16f1b6e1549519ed81946846cce61a2122adc0bba0c1f5c2058c8f72897bcc2a"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::passes image/jpeg for image media type",
-          "line": 952,
+          "line": 947,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be6608f0d45a840cceb99c28adc7c6f5057eb4884631085db7a6d8a4272827c8"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::returns mapped error when non-circuit-breaker error occurs",
-          "line": 963,
+          "line": 958,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "027a030429b03d0a882996a55838157a1419554a77e60fbaf252cd28939180e7"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::omits since from result when not provided",
-          "line": 989,
+          "line": 984,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e1825e184d97fb75232a61e7b6dca0704f0521cbaef3d4800820df25203a6780"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::omits until from result when not provided",
-          "line": 999,
+          "line": 994,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22145124cba04e7954c8aa3cd8b76ee39335b2e2832b7562019883619afaa0f3"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::maps circuit breaker OPEN error to NETWORK in analytics",
-          "line": 1009,
+          "line": 1004,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5aff4797a8a71c98e2d47b84878aec1f647c8bc334b447017a54ac36af50a350"
         },
         {
           "id": "packages/providers/snapchat/tests/SnapchatAdapter.test.ts::maps hardcoded likes to 0 and comments to 0",
-          "line": 1020,
+          "line": 1015,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84006d50176f0d3b3e46283cf7c570959f60427a7ae26643032daa0b45b9a837"
@@ -107342,7 +107076,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/telegram/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 61,
+      "blockCount": 60,
       "blocks": [
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns correct provider id",
@@ -107394,379 +107128,372 @@
           "bodyHash": "6a15d6a3768e475edc76f4c3ed7bdd8239b2005beb4e19bc55c25290a0454d1f"
         },
         {
-          "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::has correct rateLimitHints",
-          "line": 218,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8766477ab7259ceee01afe452693abdc0de33ebebfbb94f449ef0ae8d93a5c21"
-        },
-        {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::has empty aspect ratios",
-          "line": 223,
+          "line": 218,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e40b31dc4c87d8e7f15fa4bc026dcbf53bb410bb988d00e0d5292a190803a064"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns correct RenderedContent for text-only content",
-          "line": 238,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a314683e9a223f8538a859d57eaf0e34b47c712c3b86dcfe99bdebd45571082"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns correct RenderedContent for content with single image",
-          "line": 251,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92416b11e74f500bf638f6bc8ae5c326d92246717c23fea3df6ef23bc9cce104"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns correct RenderedContent for content with multiple media",
-          "line": 278,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "191cfb441cfd264e79d6cc80a48c7bf8dba94feb77828560e4a8e4850e2f1ac9"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns CONTENT_TOO_LONG for text exceeding 4096 chars",
-          "line": 296,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "353f09701d23df5ac86943f7f04bcce0e1922169133a1e64eec77ca8a8affa20"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns CONTENT_TOO_LONG for media caption exceeding 1024 chars",
-          "line": 305,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ce1478eb27fea96805db3ae63b492847c0760e615316da8336e395c7b4e2ccb"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns VALIDATION_ERROR when media count exceeds 10",
-          "line": 318,
+          "line": 313,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db56e195403acc6dd1d624c3ab178fb20953cd946faf368ccad265deb7dae4bd"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::handles empty body gracefully",
-          "line": 333,
+          "line": 328,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b5d25cdcca6cb200ee6acb6d14546ea9d0c17d4a8e0ac10cd3efe5036f3731b"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::publishThread returns THREAD_INTERRUPTED error",
-          "line": 353,
+          "line": 348,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3354940833842750cb1786dab985f2234642d599b402286a41e905e12ef2221e"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::publishes a text message successfully via sendMessage",
-          "line": 384,
+          "line": 379,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6454567ff7b4d0515bf0bb4a61456b108e6d5825c3348a79b2b401e94c1b1f33"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::builds correct URL for public channel with @ prefix",
-          "line": 397,
+          "line": 392,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56ad4e8fcc2d829239e4f59db427e28f6d0eee3c9ebe619ad1bf4bf629851522"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::builds correct URL for numeric chat ID (supergroup)",
-          "line": 406,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ded6ae8bce43a81aff1eb5c68daae9098c908d30d2c2e4e62946f421682a61ac"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::publishes single image via sendPhoto",
-          "line": 425,
+          "line": 420,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe0f7143076972eb646edbe4d80cb4fbd3e311224718f1a6fbd0431ead3ea703"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::publishes single video via sendVideo",
-          "line": 445,
+          "line": 440,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88cd5cc9db29f6822941cec20ef96ebc9a80afc3b4e6505a86523de6f87f6549"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::publishes multiple media via sendMediaGroup",
-          "line": 459,
+          "line": 454,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7887c5987b94738f3582c1673875d5bb17b628b619b721f32ef6126ba12bcc1b"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::converts gif media type to image when sending media group",
-          "line": 482,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5acb6d763f3e8fd2e6c28eeb261e06481f52a7cf159be9234550dbb3e4e68c54"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns AUTH error when credentials are missing required fields",
-          "line": 511,
+          "line": 506,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "648cf1a71ee77311290a6247aff46ac5d347807af099c17a934de1a980f9c2ff"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns AUTH error when credentials are null",
-          "line": 520,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad9e9a0e6d893afaa11410f20da98c162aae6d56a26624adcd8712c82e5c0b98"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns NETWORK error when circuit breaker is OPEN",
-          "line": 529,
+          "line": 524,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5de79cc375ab5e00e3ba0d595381b89576537f2da1afa3edaae95f2a400f37e7"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::maps 429 status to RATE_LIMIT error",
-          "line": 540,
+          "line": 535,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4fe4565f7d95d63d1ab0edd6ca0c685bde133bbcb8b204878675fd20e117461e"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::maps 401 status to AUTH error",
-          "line": 551,
+          "line": 546,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e58c743b9a84511bfa712980d68ad3ab5a3e7f179d7898307a1ee5a775697f52"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns ok with valid bot token and admin status",
-          "line": 572,
+          "line": 567,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5fe6882912bf2650d52a4c7d56451c08740539a5580ed5e73f1ea1b137daa073"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns AUTH_INVALID when required fields are missing",
-          "line": 586,
+          "line": 581,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f14c85073ca02350599a6036dcb9048af3c5877fa3804caa85d2c42c8d4fbc0"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns AUTH_INVALID when credentials object is null",
-          "line": 594,
+          "line": 589,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c4c75551f08d728644a8225fe409886eabd81b1df7993bbd31f69e327e8d2c6"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns AUTH_INVALID when bot is not admin of the chat",
-          "line": 602,
+          "line": 597,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f482d1d8ce6723107500520bf404e3109b1a7e07171c49abeadeec754622bccc"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns AUTH_EXPIRED when API returns 401",
-          "line": 616,
+          "line": 611,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59f631b270dd4ee0daae814e26c93817858b07cea99849e3686218b1dc962a57"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::accepts a bot that created the chat as one of its administrators",
-          "line": 626,
+          "line": 621,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b56ed192d054d889052a0eaa20a0e5bec5a4f7a9f41ac9d2215c34d99716a3a9"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::renders a poll from tags with poll: prefix",
-          "line": 650,
+          "line": 645,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58df437d33cb9e6f5397f0f67a9e37d22b2cd5a6d4d5bbed38307d7852a9daad"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns VALIDATION_ERROR for poll with fewer than 2 options",
-          "line": 665,
+          "line": 660,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4e2f23fde68dac37f698e471f1544787f3d7a058c7f0c7cf2b45c58640871a9"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns VALIDATION_ERROR for poll with more than 10 options",
-          "line": 677,
+          "line": 672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e1dc1183551fba66c795fca24a7ae569e2577d0f99fe6e0eb49e98bcb04b3d6"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::accepts poll with exactly 10 options",
-          "line": 690,
+          "line": 685,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6442a68fcc0b3f6005d063c25238ac0e6e9839eb601061a14efcf0a59d90fc4c"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns VALIDATION_ERROR for poll with empty question",
-          "line": 701,
+          "line": 696,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fb8acef18276e36b9e8fe7fa9628b3d4ea08035e771ba5cf0afa796f8acc0bb"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns CONTENT_TOO_LONG for poll question > 300 chars",
-          "line": 712,
+          "line": 707,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79b105703c38518ea880007a143792b754ddc85f04024686b92b006d62e8329b"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::accepts poll question of exactly 300 chars",
-          "line": 723,
+          "line": 718,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a82c8c55e9baf4048f41550485fefa76379e936ed46c63183d0424b9ac2bc7a4"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::filters empty options from poll",
-          "line": 733,
+          "line": 728,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ea9b9a1450777c0a8283974869921debb1be4f6ff29b5b775c6fe20db98f475"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::publishes a poll via sendPoll when meta.isPoll is true",
-          "line": 755,
+          "line": 750,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "682d11534a3c1c35dd5d3c4a25311c0c0ab026de3dcf2d8e30ae4f346bc00c63"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns member count analytics",
-          "line": 780,
+          "line": 775,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1bacbe0066a4b411bfad0239417f2fbc32680e2f325ee68ae5971fcb684d646"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::includes since and until when provided",
-          "line": 793,
+          "line": 788,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50a1faa2c5b877a789bb88119c3c54fb58f59345f581ef6b4b384f3d59fc74d9"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::omits since and until when not provided",
-          "line": 805,
+          "line": 800,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b09445ba912c7001e54f96eb451a4032623924a1b0467724b10c3dab1cb5fde4"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns AUTH error when credentials fail validation",
-          "line": 815,
+          "line": 810,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f77a30bb0725713dec2c92b5aeb505c96015a343099f28624fe78c155ebe7d79"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns NETWORK error when API call fails",
-          "line": 822,
+          "line": 817,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23716c2b64bf31ea464e993f3d9a3145172d862411a50f195aa35f400cf210df"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::truncates caption to 1024 chars for single media",
-          "line": 844,
+          "line": 839,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8e3622f8d0029b3b4972ee3cee87be203cb396216e899caba0c36ea1ea3f025"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::truncates caption to 1024 chars for media group",
-          "line": 859,
+          "line": 854,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cb592e2b8b50c17039a0d3bf9213fd26b2fac67c52360f86a4df417ca0ed37f"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::passes undefined caption when body is empty for single media",
-          "line": 877,
+          "line": 872,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3c3d939516ff91ff534481af0b30f9f42e389773d7c58d770e891ff27768b942"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::returns NETWORK when sendMediaGroup returns empty array",
-          "line": 891,
+          "line": 886,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bc0f4b1ff67092c6a60913a0780fdafb0696f8b4a436539d4135c4f5e64fb5b"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::converts message date from unix timestamp to Date",
-          "line": 909,
+          "line": 904,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d6d2a652a5ca30e293ac4891d2b92c3178712a21917298d384a75ef15930d9f"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::accepts text of exactly 4096 chars",
-          "line": 928,
+          "line": 923,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f55e1dab297f9c6401d3490c22262c3868bea74b473864ee1f78e68b9dd7904f"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::accepts media caption of exactly 1024 chars",
-          "line": 935,
+          "line": 930,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3c828a42f755a91de9b1a040838ec3a27a473c1a94784bd9f9ca7d3b3cd6cab8"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::omits alt from media when not provided",
-          "line": 947,
+          "line": 942,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12e307a309998b181fc73cfaa531a96ac15554bbcd7fa69c166686bc35d12eb8"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::sets parseMode to HTML in meta",
-          "line": 962,
+          "line": 957,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a91d6ba602a9107014667ad792c0d0ba93b7c7b01f5caa029f43798583727f22"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::does not include captionLength in meta for text-only messages",
-          "line": 971,
+          "line": 966,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0012d514485e656fd8b25c17dd059b5ec01fbc24b83d43039e5a806f4b000d4f"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::handles exactly 10 media items (boundary)",
-          "line": 983,
+          "line": 978,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2aea3ad6247e88cc755aabad5a838bc8fe8ec43f9bfba7b1feff4462ef6cfbe1"
         },
         {
           "id": "packages/providers/telegram/tests/TelegramAdapter.test.ts::handles undefined body",
-          "line": 995,
+          "line": 990,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "caf6fe74ea7c8f3fed65f30def2e504fcdf163b1b8b715a0fe281dbe530e6310"
@@ -108540,109 +108267,109 @@
           "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d2b7af9b89cde7e7e29aa2731cdad765ef6bbb1b8d0cc91478a31ece89698ffd"
+          "bodyHash": "ca06bb4f5541bd9ef9dcde13b07f7b733ab879aec84b86ae61e952a8012304cd"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should have correct capabilities",
-          "line": 64,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab6b05caa99df84180ed9b2bc680b6898d873095795df5fc4dc73ba75db5e528"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should have empty constraints",
-          "line": 77,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "779bc062b1bf09a47abc45406516b99b062054363132d0743e1c6d0fe27bb613"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should expose a factory that returns an XAdapter instance",
-          "line": 82,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01b78f17c7356f364d130d99040a1102116709d6d764cb94b6179f1cc56dc4fb"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should render short content as a single tweet",
-          "line": 99,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "51ebadbe2b48e3ab09f5dafe7967a95cad23d23d3e54f3a99ed48249eea8eb88"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should render long content as a thread",
-          "line": 115,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "278f4eb8328137f57b2e2e402f1fbe8f78bb22c23072d72c23a4359ff8b93b07"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should pass media through in single tweet render",
-          "line": 135,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f88c949f4b834ba5d83d1dd5a72db32760d9b8592b668ccd020f03f897a30a0"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should not include media array when post has no media",
-          "line": 163,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03c8816ef9798e9be23ddd3e08da3847844b338c708d8aaa6ee6a12a70645b94"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should handle body exactly at 280 chars as single tweet",
-          "line": 173,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "835a7aef843a83bba2f8b284cd32a2668322dc95a0254656baad0b42bfcf7901"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::carries the planner's estimated reach in the meta of a rendered thread",
-          "line": 183,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "173ccb22851f2cd9139363ef88aeb486f34706e15d874cc7cc5f36e0f19636b8"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should return AUTH_INVALID when required fields are missing",
-          "line": 207,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd9cdc785989c568e72ca0507f76d8df81545967bfc3e3f32e45e9b33922699f"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should return AUTH_INVALID when credentials are null",
-          "line": 217,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3311f698f680ed334fda579217da47a6f2dc034fd5e88ba357b75ccb68a3eb14"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should succeed with valid credentials and working API client",
-          "line": 224,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c8daf251a08bf0cd7ca640944e65415ff6b38a5199aa1bd63af6fc07abc74db8"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should return AUTH_INVALID when API client throws generic error",
-          "line": 232,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5780fc4e4734ad5f8579575bea1286d4e3c17a0d2e204226e64cc4931fd8a086"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should return AUTH_EXPIRED when API returns 401",
-          "line": 246,
+          "line": 242,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83f2715f8ba8e763a915dfd82682c5c737b1c436070e6724a52e23ec25e04110"
         },
         {
           "id": "packages/providers/x/tests/XAdapter.test.ts::should return AUTH_INVALID when some required fields are empty strings",
-          "line": 260,
+          "line": 256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "409b8f7a5df88c7fbbfe69e901a5a927946c3f0270f61c726adf6c3915f946a0"
@@ -108732,7 +108459,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/youtube/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 76,
+      "blockCount": 75,
       "blocks": [
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has correct provider id",
@@ -108826,442 +108553,435 @@
           "bodyHash": "5d6950ded98fef797fbbb5fa12640dbb754878db9a262f430d2b572887bf5b77"
         },
         {
-          "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has correct rateLimitHints",
-          "line": 200,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "92076297dfaf3e425b8123d4f8d67ba61d35720a0494ed8387ea4dfe404c301b"
-        },
-        {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has correct aspect ratios",
-          "line": 204,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72dc574f415312fcc762f82232ff796ac22505d6217eeef59a0f4962f0e74bda"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::declares threadingSupported as false in limits",
-          "line": 208,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cbba4cf75d99c68f3913640242095c254516f96443f4216fe8382db15b954fbb"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::requires correct OAuth scopes",
-          "line": 212,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3c1e67344c36136e2400680a269b27efa5572be5adcf1ba1550d82d28dcf0770"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has correct metadata color",
-          "line": 216,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e64e82c6df9482bac10df9658be7f2990210e399c738aac3dfba9c6d3df8436"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has correct metadata website",
-          "line": 220,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1d8c6066656cbbd8bbfb02b72cfa53fb3af8930111e49aec782b9ead832bef5"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has correct metadata icon",
-          "line": 224,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eed1009f4a882a2f364b4df776926e8017b349ef1cecbeb5ad25494839da7a38"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has correct metadata name",
-          "line": 228,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bae5eb31ddd1796ff047890fad55579a6f39486d213a1a3ca52a8623d5cb8d7f"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::has empty constraints object",
-          "line": 232,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c90063f8804c1a3b715c43eb20ee7c865363ae0543caed7c1c1f4799d02df0e"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns ok with type=single for valid post with video and short body",
-          "line": 241,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d3709283f0f6a87906f840da0c239790bea920fe98112d809e8557bb69a4abc"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::uses 'Untitled Video' when first line is empty",
-          "line": 255,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25510cab6a8e62210f2bdc459ee942e24121208c01749cdb1cdc45171341576c"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns CONTENT_TOO_LONG for description > 5000 chars",
-          "line": 262,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7891f1f387fbc16728168501038fce41370425521894b69b428ccd3784d6cdfe"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns ok for exactly 5000 chars",
-          "line": 268,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11c405458115e70102e91f3cfe76a7921c1291ff46d4672e7e8edfb18759cb5e"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns VALIDATION_ERROR when no media",
-          "line": 273,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d32ed3e05d1664a06181ad807fb5dfe1bf024ed0f2c0198ca8741546db5567e"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns VALIDATION_ERROR when more than 1 media item",
-          "line": 279,
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "583d6f2794723a71ab86c2246401620c7beeb5c54a42749b09c88b5d1af9d705"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns UNSUPPORTED_MEDIA for image media",
-          "line": 292,
+          "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b4cbd45192fc19af8489373fda8536530cf946e7aa59c274119e37b811c835d"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::includes videoUrl from media",
-          "line": 302,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4bc261e373ca29527092d20fd7ebc661f5b841274500c88739848fe8b6cfb104"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH_INVALID when credentials are missing clientId",
-          "line": 315,
+          "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb6c6a477c609961982ed4a4f8eccf472ede947a6cac77d33026c4d31306ab5b"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH_INVALID when credentials are missing channelId",
-          "line": 326,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a195bf6245feb902c48744a913b207df66d792df2dc24de7d870d741e57760b1"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH_INVALID when credentials are null",
-          "line": 337,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c2de42ced98e849d4d5177534cbdc8945feb6e8294d517a68edd707a3890fcea"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH_INVALID when credentials are an empty object",
-          "line": 344,
+          "line": 340,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f96a84d826be340e995c88d9277f3c8cf210157cf31c964880186f94d8e43321"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH_INVALID when API call throws a generic error",
-          "line": 351,
+          "line": 347,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e183e80b3de00485f4fe6e27500200871e92bcad4bccf7bf12f31e329a9eae98"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH_EXPIRED when API call throws a 401 error",
-          "line": 363,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d940fb2f8061ef005e63ed68d4d7976a42fef45f31c3a0d682613ccc4fce507"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::accepts credentials the API client confirms, asking the client once",
-          "line": 377,
+          "line": 373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6522a6a08abbe99cb7048eb38806f92a5b1ce447de71a549ea45bd68777589b"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH error when credentials are missing",
-          "line": 390,
+          "line": 386,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e7d7a87c4687c672e6ba88c32717e2ecb1921225a1ef618889c142badb73431"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH error when credentials lack clientId",
-          "line": 397,
+          "line": 393,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1315a89a9aa84b7d030a17907a4e3bbeff774dfcb5e8288993b50db925585468"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::uploads a regular video via apiClient.uploadVideo",
-          "line": 411,
+          "line": 407,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2d1bcdc110ab888ecdbca6c3cc2572a933993356782287e7195e80d8277ec3be"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::constructs the watch URL with the returned video id",
-          "line": 423,
+          "line": 419,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04a6cfda17d8154bd9bc22fa3c5a528876e51d8790e84133a3bac4fabd1efc61"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::extracts title from first line of body",
-          "line": 430,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e38f1a21d54de3c864779e661d559f62cb901252ae898926180fda5955d49640"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::uses 'Untitled Video' when first line is empty #2",
-          "line": 439,
+          "line": 435,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1413ddaa0b2122ca083c346434019ded1ad6edfe86926f5a10aa3c425db99a52"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns NETWORK on circuit-breaker open during apiClient creation",
-          "line": 448,
+          "line": 444,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a60d4aeab03b3c4a2fb6b261a3bddccdeb24a5c55ba46bb4784cb6ffbb63240d"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::maps a 500 upload failure to NETWORK",
-          "line": 458,
+          "line": 454,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d10397e8fda745d64d572af479eb15cc019508cd10c4f270f18ee892c5cf05bd"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::maps a 401 upload failure to AUTH",
-          "line": 472,
+          "line": 468,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "023d5c7a6b86e2b74dc7a4658d62485c9ed5ec2667adbbc8991c96ee33327885"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects SHORT from meta.contentType='short'",
-          "line": 497,
+          "line": 493,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac275a45f61714371d5c0500c20e4325f16c7c1a06bd8e4c9f36bf108ea7c5b8"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects SHORT from meta.type='SHORT'",
-          "line": 507,
+          "line": 503,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1375097709e6991b41a3c4438ca48fa68483f1945e87ca5b179eae91ceae335d"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects SHORT from aspect ratio 9:16 with video",
-          "line": 517,
+          "line": 513,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34d1d6a2ddc2ed08d56d6f32bf26833827783d2400d9019a7ace550d3ff9f7a2"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects SHORT from isShort flag",
-          "line": 527,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bfe047d2ca95e003c189fbd00bd767d87f12ecae9ddc8e510e9a0fbe1ad5703"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects SHORT from durationSeconds<=60 + aspectRatio 9:16",
-          "line": 537,
+          "line": 533,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "636cdce40a48aeaec623b2515803cc8188dc00056a0d213c42896cc602cf4f94"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects COMMUNITY_POST from meta.contentType='community'",
-          "line": 547,
+          "line": 543,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38ad7ab4242b88f6e600575cae157b7affe2a1a6ddd21efcc116554da664d78f"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects COMMUNITY_POST when no media is present",
-          "line": 553,
+          "line": 549,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e1a0c0ab872e363896eb7b94b131fb535f745a5554ef97a81fbdb249d9d2b8ba"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects LIVE_STREAM from meta.contentType='live'",
-          "line": 559,
+          "line": 555,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2cb0bdb4b5e03fe0cadd362a4d7b6e24e7d55362049c19c0c70840d9f2eb690d"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects LIVE_STREAM from isLive flag",
-          "line": 569,
+          "line": 565,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d84d55b331d976640fec1882974569d509202c5da986c32a81644648c0a661b0"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects LIVE_STREAM from streamKey metadata",
-          "line": 579,
+          "line": 575,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d0e291b110cff57f18adfe689b5ed04f8683d7884f2bb4cd69dfb47df1e4d7b"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects LIVE_STREAM from scheduledStartTime metadata",
-          "line": 589,
+          "line": 585,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68d3cd68ff120d3d0b8eb1225bdb67f7392e5c24c84d6c04d1505a548ddb819c"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects VIDEO as default for horizontal video without other hints",
-          "line": 599,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5397cf5510c35903e3ed902b61f832f2aba90652f065b685a7c16dcfc87698d9"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::detects VIDEO for video without any specific metadata",
-          "line": 609,
+          "line": 605,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44e9490ec9e52b87285a3c9af477749e3782f6d22f8c44dcfb6d9d8a8e90b380"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns VALIDATION (out of scope without YPP)",
-          "line": 621,
+          "line": 617,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13d6b7e8f6d40c2c2a7f19d538c467733bc9917ef8bbe6383a898b51b8152e7f"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH error when credentials missing",
-          "line": 634,
+          "line": 630,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48d43218543bd6d6415e82fd308d66c2751032d52df3e6dd7ee464e347213871"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns ok with channel analytics under metrics",
-          "line": 641,
+          "line": 637,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0eb6a46eac8af1558f0d6dcf975527c0e4c76a353d19b3c1ad68db25c6d09024"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::forwards since/until to the api client",
-          "line": 669,
+          "line": 665,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f98aa9870328ce94d301d3ffdc2602a6a71d65bfa54b981e151ed942d63d0672"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns NETWORK on circuit-breaker open",
-          "line": 682,
+          "line": 678,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e95497c9ca8f1ffee44eb86b16163914b21fa18ac8be7c17a18ae64bcf5dcc83"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns NETWORK on generic error",
-          "line": 694,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c864e6ae8e108b3dc522e673bf045f3348219c5340eb3b73d5b92fcda165af54"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns empty list when no postExternalId is provided",
-          "line": 709,
+          "line": 705,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa90600e8adfc99172a0716586f419a7fa4e2e30b5f354855194b89f6932d837"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH when credentials are invalid",
-          "line": 716,
+          "line": 712,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff0197096f401f571cd5192cca567668cbdd2a063c1e37b32dac66350ff98260"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::maps comment threads into ProviderComment shape",
-          "line": 726,
+          "line": 722,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01599e1c6cabe8297631bdc43a2a1905cb98abdf2e3f5c01a8397d8694a63880"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::forwards cursor and limit to the api client",
-          "line": 751,
+          "line": 747,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab395e59f229a79b2d3e2f02db7dbcb1ee8859ca208de8df24b268b6781d703c"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns NETWORK on api client failure",
-          "line": 767,
+          "line": 763,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c8be694ad8e0f8d1494be346ed87a9ad0d67d23ae68f1ddacd4fbfde582a7ee"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH when api client throws a 401 error",
-          "line": 782,
+          "line": 778,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d720341af08722c7910f622ac31f31d32f1acaf9bdaaa0ced3b564a9d2cbc93"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH when credentials missing",
-          "line": 800,
+          "line": 796,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f60f11c23842ad2a6c00cbc8ebf38fb7b4105a381ff711de74bdf15e238c8ad"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::posts a reply and forwards parent comment id",
-          "line": 811,
+          "line": 807,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "940cb861fe35f77577319e84632e199281e45b01235e1a1959d249a956bd6d19"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns RATE_LIMIT on 429 error",
-          "line": 831,
+          "line": 827,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d03cbfb033b23043897ac7ff88504505b6a9e22e000086ff6e8c7f641299c747"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns AUTH on 401/403",
-          "line": 848,
+          "line": 844,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42bccc83821254451f21e13d6203b544bf07cf98a47ef3e38ad3215e2902f4a6"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeAdapter.test.ts::returns NETWORK on generic error #2",
-          "line": 865,
+          "line": 861,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "622f8c7dd113c7dbc70549696c91b6b3c69e5cbbd711715248c133059eef72ae"
@@ -109327,21 +109047,21 @@
       "blocks": [
         {
           "id": "packages/providers/youtube/tests/YouTubeUpdateSemantics.test.ts::keeps the current title when the caller sends an empty string",
-          "line": 98,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7053f041b890a183c7911fa118f48c7cf293835b3eaa6ea880a7f66d91fd870e"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeUpdateSemantics.test.ts::forwards an empty tags array, because [] is truthy and always was",
-          "line": 104,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cc4cfdc248ddcfc0fcf3af421b4b811fca7bc4f798968a85add42b2c23bcb57"
         },
         {
           "id": "packages/providers/youtube/tests/YouTubeUpdateSemantics.test.ts::sends a non-empty value the caller did provide",
-          "line": 116,
+          "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45ba150108e560a404875e74c4314b85397ff67c4a00d8a2793d56037eefa1a8"

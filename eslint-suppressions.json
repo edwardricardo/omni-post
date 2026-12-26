@@ -1334,11 +1334,6 @@
       "count": 5
     }
   },
-  "apps/api/tests/unit/application/generatePlatformVariants.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/application/generateUTMLinks.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 3
