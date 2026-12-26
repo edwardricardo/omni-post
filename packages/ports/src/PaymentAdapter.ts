@@ -5,17 +5,8 @@
  * @layer domain
  */
 
-export type BillingPlan = "BASIC" | "PRO" | "ENTERPRISE";
-export type BillingCycle = "monthly" | "yearly";
-
 export interface CreateCustomerResult {
   externalCustomerId: string;
-}
-
-export interface CreateSubscriptionResult {
-  externalSubscriptionId: string;
-  status: "active" | "trialing" | "past_due" | "canceled";
-  currentPeriodEnd: Date;
 }
 
 export interface BillingPortalResult {
@@ -58,27 +49,6 @@ export interface PaymentAdapter {
     name: string;
     metadata: { accountId: string };
   }): Promise<CreateCustomerResult>;
-
-  /**
-   * Create a subscription for an existing gateway customer. Returns the
-   * gateway subscription id, its initial status, and the current period end.
-   */
-  createSubscription(params: {
-    externalCustomerId: string;
-    plan: BillingPlan;
-    cycle: BillingCycle;
-    trialDays?: number;
-  }): Promise<CreateSubscriptionResult>;
-
-  /**
-   * Switch plan/cycle on an existing subscription. Gateway handles proration
-   * per its own policy; result reflects the post-change state.
-   */
-  updateSubscription(params: {
-    externalSubscriptionId: string;
-    newPlan: BillingPlan;
-    newCycle: BillingCycle;
-  }): Promise<CreateSubscriptionResult>;
 
   /**
    * Cancel a subscription. When `immediately` is true the cancellation takes

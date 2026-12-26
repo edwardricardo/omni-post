@@ -169,26 +169,6 @@ export class ROICalculator {
     }
   }
 
-  /**
-   * @method calculateCostAttribution
-   * @description Attributes the cost of the period to its activities: content creation, personnel, platform
-   *              subscriptions, tools and advertising.
-   * @param options - Account, optional project, period and cost model
-   * @returns The cost of each activity and its share of the total, in percent
-   */
-  async calculateCostAttribution(
-    options: ROICalculationOptions
-  ): Promise<Record<string, { cost: number; percentage: number }>> {
-    const { startDate, endDate } = this.calculateDateRange(
-      options.timeRange,
-      options.startDate,
-      options.endDate
-    );
-    const costModel = options.customCostModel ?? this.defaultCostModel;
-    const postsData = await this.getPostsData(options, startDate, endDate);
-    return this.costCalculator.calculateCostAttribution(postsData, costModel, startDate, endDate);
-  }
-
   // ---------------------------------------------------------------------------
   // Public helpers (used by tests and ROICalculatorAdapter)
   // ---------------------------------------------------------------------------

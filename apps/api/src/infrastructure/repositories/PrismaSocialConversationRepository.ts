@@ -34,7 +34,6 @@ interface PrismaSocialConversationRow {
   channelId: string;
   provider: string;
   subject: string | null;
-  participantCount: number;
   messageCount: number;
   lastMessageAt: Date;
   isResolved: boolean;
@@ -156,7 +155,6 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
         projectId: entity.projectId.value,
         channelId: entity.channelId.value,
         provider: entity.provider as $Enums.Provider,
-        participantCount: entity.participantCount,
         messageCount: entity.messageCount,
         lastMessageAt: entity.lastMessageAt,
         isResolved: entity.isResolved,
@@ -238,7 +236,6 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
       channelId: ChannelId.fromStringUnsafe(row.channelId),
       provider: row.provider as ProviderType,
       subject: row.subject,
-      participantCount: row.participantCount,
       messageCount: row.messageCount,
       lastMessageAt: row.lastMessageAt,
       isResolved: row.isResolved,
@@ -266,7 +263,6 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
       channelId: row.channelId,
       provider: row.provider,
       subject: row.subject,
-      participantCount: row.participantCount,
       messageCount: row.messageCount,
       lastMessageAt: row.lastMessageAt,
       isResolved: row.isResolved,

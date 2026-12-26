@@ -3,10 +3,9 @@
  * @description Port-contract + trajectory-eval for the LangGraph agent
  *              adapter. Drives the real engine with an in-memory checkpointer
  *              and a deterministic fake AIServicePort, asserting: the
- *              run→interrupt→resume lifecycle, the recorded trajectory (node
- *              sequence, step count, cost ceiling — fails on regression), and
- *              the typed error mapping (unknown graph, recursion guard,
- *              invalid resume token).
+ *              run→interrupt lifecycle, the recorded trajectory (node sequence,
+ *              step count, cost ceiling — fails on regression), and the typed
+ *              error mapping (unknown graph, recursion guard).
  * @layer infrastructure
  */
 import { describe, it, beforeEach, expect } from "vitest";
@@ -72,36 +71,9 @@ describe("LangGraphAgentOrchestrationAdapter", () => {
     expect(res.value.trajectory.totalTokenCost).toBeLessThan(500);
   });
 
-  it("resumes the interrupt with approval and completes", async () => {
-    const run = await adapter.run("repurpose", seed, { maxSteps: 25, threadId: "g2" });
-    expect(run.ok).toBe(true);
-    if (!run.ok || run.value.kind !== "interrupted") return;
-
-    const resumed = await adapter.resume(
-      "g2",
-      { approved: true },
-      { maxSteps: 25, threadId: "g2" }
-    );
-    expect(resumed.ok).toBe(true);
-    if (!resumed.ok) return;
-    expect(resumed.value.kind).toBe("completed");
-    if (resumed.value.kind !== "completed") return;
-    expect((resumed.value.state as { approved?: boolean }).approved).toBe(true);
-  });
-
   it("maps a recursion-limit breach to MAX_STEPS_EXCEEDED", async () => {
     const res = await adapter.run("repurpose", seed, { maxSteps: 2, threadId: "g3" });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toBe("MAX_STEPS_EXCEEDED");
-  });
-
-  it("returns RESUME_TOKEN_INVALID for an unknown thread", async () => {
-    const res = await adapter.resume(
-      "never-ran",
-      { approved: true },
-      { maxSteps: 25, threadId: "never-ran" }
-    );
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toBe("RESUME_TOKEN_INVALID");
   });
 });

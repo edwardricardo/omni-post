@@ -10,7 +10,7 @@
  *              - `setTenantGuc(tx, accountId)` — binds the GUC on a transaction
  *                the caller already holds. Workers use it on their raw-client
  *                transactions.
- *              - `runWithBoundGuc(scope, fn)` / `isGucBound()` — the marker whose
+ *              - `runWithBoundGuc(fn)` / `isGucBound()` — the marker whose
  *                meaning is "the ambient transaction OWNS GUC adjudication; do not
  *                wrap". Per-operation binding otherwise opens a transaction of its
  *                own, and transactions are connection-scoped: an operation fired
@@ -64,16 +64,10 @@ export interface InteractiveTransactionHost<TTransaction> {
 }
 
 /**
- * What the marker carries. The scope is recorded so a reader can tell a
- * deliberately unbound transaction from a tenant-bound one; `isGucBound()`
- * answers only the question the binding needs, which is whether ANY ambient
- * transaction owns adjudication.
+ * The marker. Its presence is all it says: an ambient transaction owns
+ * adjudication, whichever scope it bound and also when it bound none.
  */
-interface BoundGucScope {
-  readonly scope: string | undefined;
-}
-
-const boundGucStorage = new AsyncLocalStorage<BoundGucScope>();
+const boundGucStorage = new AsyncLocalStorage<true>();
 
 /**
  * Sentinel scope the `tenant_isolation` policies honour as a full bypass
@@ -127,18 +121,16 @@ export function resolveGucScope(provider: TenantContextProvider): string | undef
  * @function runWithBoundGuc
  * @description Holds the marker for the duration of `fn`. Its meaning is "the
  *              ambient transaction OWNS GUC adjudication; do not wrap" — nothing
- *              more. It is held even when `scope` is `undefined`, because the
+ *              more. It is held even when the owner bound no scope, because the
  *              hazard the marker closes is CONNECTION ownership, not binding: a
  *              transaction that deliberately binds nothing still owns its
  *              connection, and an operation wrapped inside it would leave that
  *              connection and commit independently of the enclosing rollback.
- * @param scope - Tenant scope bound by the owning transaction, or `undefined`
- *                when it deliberately binds none.
  * @param fn - Callback executed with the marker held.
  * @returns Whatever `fn` returns.
  */
-export function runWithBoundGuc<T>(scope: string | undefined, fn: () => T): T {
-  return boundGucStorage.run({ scope }, fn);
+export function runWithBoundGuc<T>(fn: () => T): T {
+  return boundGucStorage.run(true, fn);
 }
 
 /**
@@ -151,18 +143,6 @@ export function runWithBoundGuc<T>(scope: string | undefined, fn: () => T): T {
  */
 export function isGucBound(): boolean {
   return boundGucStorage.getStore() !== undefined;
-}
-
-/**
- * @function getBoundGucScope
- * @description The scope the ambient owning transaction bound, if any. Returns
- *              `undefined` both outside any owning transaction and inside one that
- *              deliberately bound nothing; use {@link isGucBound} to tell those
- *              apart.
- * @returns The bound scope, or `undefined`.
- */
-export function getBoundGucScope(): string | undefined {
-  return boundGucStorage.getStore()?.scope;
 }
 
 /**
@@ -193,7 +173,7 @@ export async function withGucBoundTransaction<TTransaction extends GucTransactio
   fn: (tx: TTransaction) => Promise<T>,
   options?: GucTransactionOptions
 ): Promise<T> {
-  return runWithBoundGuc(scope, async () =>
+  return runWithBoundGuc(async () =>
     client.$transaction(async (tx) => {
       if (scope !== undefined) {
         await setTenantGuc(tx, scope);

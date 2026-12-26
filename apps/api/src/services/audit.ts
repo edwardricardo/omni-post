@@ -16,7 +16,7 @@ import { logger } from "../lib/logger.js";
 
 /**
  * Default severity by category, matching the conventions used by
- * `AuditableService.logUserAction/logAccountAction/logResourceAction`.
+ * `AuditableService.logAccountAction`.
  */
 const DEFAULT_SEVERITY: Record<string, string> = {
   USER: "INFO",

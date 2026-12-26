@@ -79,10 +79,13 @@ export class PrismaUnitOfWork implements UnitOfWork {
   ) {}
 
   /**
-   * Runs a function inside a Prisma interactive transaction.
-   * Every repository operation inside the callback that uses
-   * `PrismaUnitOfWork.getTransactionClient()` takes part in the same
-   * database transaction.
+   * @method executeInTransaction
+   * @description Runs a function inside a Prisma interactive transaction, with the tenant scope
+   *   bound first. Every repository operation inside the callback that uses
+   *   `PrismaUnitOfWork.getTransactionClient()` takes part in the same database transaction.
+   * @param fn - The work to run; a rejection rolls the transaction back.
+   * @param options - Transaction bounds, over the defaults of the constructor.
+   * @returns Whatever `fn` resolves to, once the transaction commits.
    */
   async executeInTransaction<T>(fn: () => Promise<T>, options?: TransactionOptions): Promise<T> {
     const opts = { ...this.defaultOptions, ...options };
@@ -112,7 +115,7 @@ export class PrismaUnitOfWork implements UnitOfWork {
         // own — a wrap would move the operation onto a second pooled connection,
         // where it would commit even when this transaction rolls back. Held in
         // the unbound branch too: the connection is owned either way.
-        return runWithBoundGuc(scope, () => txStorage.run(tx, fn));
+        return runWithBoundGuc(() => txStorage.run(tx, fn));
       },
       {
         ...(opts.maxWait !== undefined && { maxWait: opts.maxWait }),
@@ -157,10 +160,10 @@ export class PrismaUnitOfWork implements UnitOfWork {
   }
 
   /**
-   * Returns the active Prisma transaction client when we are inside a UoW.
-   * Returns `undefined` when no transaction is active in the current async context.
-   *
-   * This is the main integration point for repositories.
+   * @method getTransactionClient
+   * @description The integration point of the repositories with the unit of work: the client of the
+   *   transaction that is active in the current async context.
+   * @returns The transaction client, or `undefined` when no transaction is active.
    *
    * @example
    * const txClient = PrismaUnitOfWork.getTransactionClient();

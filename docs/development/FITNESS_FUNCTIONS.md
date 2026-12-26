@@ -246,10 +246,9 @@ grep -rnE "^\s+private \w*[Cc]ache.*= new Map" apps/api/src --include="*.ts" | \
 # is not a fallback and is skipped. Residual limits: an alias
 # (`const e = env`), bracket access (`env["X_SECRET"]`) or a destructuring
 # default is invisible to this line grep.
-# Excludes `_template` (scaffolding example).
 grep -rnE '(^|[^![:alnum:]_])env\.[A-Z_]*(SECRET|KEY|PASSWORD|TOKEN|CREDENTIAL)[A-Z_]*\s*(\|\||\?\?)' \
   apps/api/src apps/workers/src packages/providers --include="*.ts" | \
-  grep -v "node_modules\|\.test\.\|/tests/\|/dist/\|config/env\.ts\|providers/_template/" | wc -l
+  grep -v "node_modules\|\.test\.\|/tests/\|/dist/\|config/env\.ts" | wc -l
 
 # 16. No direct `process.env.*` in apps/api/src outside config/env.ts.
 # Reason: forces every consumer to go through the Zod-validated `env` constant
@@ -281,9 +280,9 @@ grep -rnE "process\.env\." \
 # CWE-798 anti-pattern by smuggling secrets through the module rather than via
 # constructor / parameter injection. Operational config (REDIS_URL, etc.) that
 # legitimately lives in the apiClient layer is allowed there but NOT in the
-# adapter file. Excludes `_template`.
+# adapter file.
 grep -rnE "process\.env\." packages/providers/*/src/*Adapter.ts 2>/dev/null | \
-  grep -v "providers/_template/\|/dist/" | wc -l
+  grep -v "/dist/" | wc -l
 
 # 18. No direct `argon2.hash` / `argon2.verify` outside the canonical helper
 # (`apps/api/src/auth/passwordHashing.ts`). Reason: every password / API-key /
@@ -1396,12 +1395,12 @@ echo "$COUNT"   # expect 0
 # cites. Asking jq for the keys of `.scripts` removes both paths.
 # ONE EXCLUSION VOCABULARY, for the same reason. The floor walk and the
 # violation walk must open the SAME files: if the floor counted a directory the
-# scan skipped, TOTAL could clear 90 over manifests VIOLATIONS never read, which
+# scan skipped, TOTAL could clear 89 over manifests VIOLATIONS never read, which
 # is the failure mode the floor exists to prevent. `manifests()` backs both.
 # FAIL-CLOSED on both sides. If the exception stops declaring ANY lifecycle
 # script, the check exits 1 rather than quietly exempting whatever is re-created
 # at that path — the rule #30's quarantine holds too, where an entry whose file
-# is gone fails. And if fewer than 90 manifests are found the workspace layout
+# is gone fails. And if fewer than 89 manifests are found the workspace layout
 # moved and the gate would report a clean zero over packages it never opened, so
 # that exits 1 too.
 # RESIDUAL LIMIT, stated rather than implied: this proves no manifest DECLARES
@@ -1427,8 +1426,8 @@ if ! declares_lifecycle "$EXCEPTION"; then
   exit 1
 fi
 TOTAL=$(manifests | wc -l)
-if [ "$TOTAL" -lt 90 ]; then
-  echo "fitness #42 scope error: only $TOTAL manifests found against a floor of 90 — the workspace layout moved and this gate would report a clean zero over packages it never opened."
+if [ "$TOTAL" -lt 89 ]; then
+  echo "fitness #42 scope error: only $TOTAL manifests found against a floor of 89 — the workspace layout moved and this gate would report a clean zero over packages it never opened."
   exit 1
 fi
 VIOLATIONS=$(manifests | while IFS= read -r f; do

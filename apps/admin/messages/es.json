@@ -852,8 +852,6 @@
     },
     "queues": {
       "publish": "Publicación",
-      "dead-letter-queue": "Cola de Errores",
-      "failed-operations-dlq": "Operaciones Fallidas",
       "analytics-aggregation": "Agregación de Analíticas",
       "inbox-sync": "Sincronización de Bandeja",
       "detect-repurpose": "Detectar Reutilización",

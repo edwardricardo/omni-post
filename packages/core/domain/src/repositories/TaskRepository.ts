@@ -38,9 +38,4 @@ export interface TaskRepository {
    * Persist a task (create or update via upsert).
    */
   save(task: Task): Promise<Result<void, Error>>;
-
-  /**
-   * Soft-delete a task by setting its deletedAt timestamp.
-   */
-  softDelete(id: string): Promise<Result<void, Error>>;
 }

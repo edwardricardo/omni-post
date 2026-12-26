@@ -135,14 +135,13 @@ describe("Domain Value Objects", () => {
     it("should create a draft status", () => {
       const status = PublishStatus.draft();
       expect(status.value).toBe(PUBLISH_STATUS.DRAFT);
-      expect(status.isDraft()).toBeTruthy();
     });
 
     it("should create from string", () => {
       const result = PublishStatus.fromString("scheduled");
       expect(result.ok).toBeTruthy();
       if (result.ok) {
-        expect(result.value.isScheduled()).toBeTruthy();
+        expect(result.value.value).toBe(PUBLISH_STATUS.SCHEDULED);
       }
     });
 
@@ -160,7 +159,9 @@ describe("Domain Value Objects", () => {
     it("should reject invalid state transitions", () => {
       const published = statusOf(PUBLISH_STATUS.PUBLISHED);
       expect(published.canTransitionTo(PUBLISH_STATUS.DRAFT)).toBeFalsy();
-      expect(published.isTerminal()).toBeTruthy();
+      expect(
+        Object.values(PUBLISH_STATUS).filter((target) => published.canTransitionTo(target))
+      ).toEqual([]);
     });
 
     it("should transition to valid status", () => {
@@ -168,7 +169,7 @@ describe("Domain Value Objects", () => {
       const result = draft.transitionTo(PUBLISH_STATUS.SCHEDULED);
       expect(result.ok).toBeTruthy();
       if (result.ok) {
-        expect(result.value.isScheduled()).toBeTruthy();
+        expect(result.value.value).toBe(PUBLISH_STATUS.SCHEDULED);
       }
     });
 

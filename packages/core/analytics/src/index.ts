@@ -8,15 +8,10 @@
 export type {
   TimeRange,
   ProviderType,
-  MetricType,
   // GetAnalytics types
   GetAnalyticsInput,
   GetAnalyticsOutput,
   AnalyticsSummary,
-  // ComparePerformance types
-  ComparePerformanceInput,
-  ComparePerformanceOutput,
-  PerformanceSnapshot,
   // CalculateROI types
   CalculateROIInput,
   CalculateROIOutput,
@@ -29,12 +24,5 @@ export {
   GetCrossPlatformAnalyticsUseCase,
   type CrossPlatformAnalyticsPort,
 } from "./GetCrossPlatformAnalyticsUseCase.js";
-
-export {
-  ComparePerformanceUseCase,
-  type PerformanceComparatorPort,
-} from "./ComparePerformanceUseCase.js";
-
-// Note: PredictEngagementUseCase removed — was not registered in DI and not called from any route.
 
 export { CalculateROIUseCase, type ROICalculatorPort } from "./CalculateROIUseCase.js";

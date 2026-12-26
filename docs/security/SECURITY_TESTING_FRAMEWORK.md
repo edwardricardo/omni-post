@@ -409,7 +409,8 @@ The first run of the scan, run 47052284657 on 2026-12-03, wrote a document of 41
 paths; ZAP imported 556 URLs and scanned 3,738, and the job ended red on two
 alerts of risk Low or higher: HTTP Only Site [10106] on `GET /`, set aside above,
 and a server error [100000] on `GET /health/detailed`, which answered 503. Every
-other alert of its report was Informational.
+other alert of its report was Informational. The route `GET /` left the API in
+#1187.
 
 The cause of the 503 is inferred from the code and the run's log, not observed.
 The log shows `GET /health/ready` and `GET /health/detailed` arriving one

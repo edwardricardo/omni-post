@@ -8,10 +8,7 @@
 import { Environment, Paddle } from "@paddle/paddle-node-sdk";
 import type {
   PaymentAdapter,
-  BillingPlan,
-  BillingCycle,
   CreateCustomerResult,
-  CreateSubscriptionResult,
   BillingPortalResult,
   WebhookEvent,
   BillingDomainEvent,
@@ -22,13 +19,11 @@ export interface PaddleConfig {
   apiKey: string;
   webhookSecret: string;
   sandbox: boolean;
-  prices: Record<BillingPlan, Record<BillingCycle, string>>;
 }
 
 export class PaddlePaymentAdapter implements PaymentAdapter {
   readonly provider = "paddle" as const;
   private readonly paddle: Paddle;
-  private readonly priceMap: Record<BillingPlan, Record<BillingCycle, string>>;
   private readonly webhookSecret: string;
 
   constructor(config: PaddleConfig) {
@@ -43,7 +38,6 @@ export class PaddlePaymentAdapter implements PaymentAdapter {
     this.paddle = new Paddle(config.apiKey, {
       environment: config.sandbox ? Environment.sandbox : Environment.production,
     });
-    this.priceMap = config.prices;
     this.webhookSecret = config.webhookSecret;
   }
 
@@ -64,58 +58,6 @@ export class PaddlePaymentAdapter implements PaymentAdapter {
       customData: { accountId: params.metadata.accountId },
     });
     return { externalCustomerId: customer.id };
-  }
-
-  /**
-   * @method createSubscription
-   * @description Returns a placeholder subscription record; Paddle subscriptions are typically
-   *              finalised through a Checkout overlay callback rather than backend-initiated.
-   * @param params - Customer id, plan, billing cycle, optional trial days
-   * @returns Pending subscription summary
-   */
-  async createSubscription(params: {
-    externalCustomerId: string;
-    plan: BillingPlan;
-    cycle: BillingCycle;
-    trialDays?: number;
-  }): Promise<CreateSubscriptionResult> {
-    // Paddle subscriptions are typically created via Checkout overlay
-    // For backend-initiated, we use the subscriptions API
-    const _priceId = this.priceMap[params.plan][params.cycle];
-
-    // Paddle SDK v3 doesn't have subscriptions.create() directly
-    // Subscriptions are created via checkout sessions in production
-    // Return a placeholder that would be filled by checkout callback
-    return {
-      externalSubscriptionId: `paddle_sub_pending_${params.externalCustomerId}`,
-      status: params.trialDays ? "trialing" : "active",
-      currentPeriodEnd: new Date(Date.now() + (params.trialDays ?? 30) * 24 * 60 * 60 * 1000),
-    };
-  }
-
-  /**
-   * @method updateSubscription
-   * @description Updates the Paddle subscription with the new price and prorates immediately.
-   * @param params - Subscription id and new plan/cycle
-   * @returns Updated subscription summary
-   */
-  async updateSubscription(params: {
-    externalSubscriptionId: string;
-    newPlan: BillingPlan;
-    newCycle: BillingCycle;
-  }): Promise<CreateSubscriptionResult> {
-    const priceId = this.priceMap[params.newPlan][params.newCycle];
-    const updated = await this.paddle.subscriptions.update(params.externalSubscriptionId, {
-      items: [{ priceId, quantity: 1 }],
-      prorationBillingMode: "prorated_immediately",
-    });
-    const raw = updated as unknown as Record<string, unknown>;
-    const period = raw.currentBillingPeriod as { endsAt?: string } | undefined;
-    return {
-      externalSubscriptionId: updated.id,
-      status: this.mapStatus((raw.status as string) ?? "active"),
-      currentPeriodEnd: new Date(period?.endsAt ?? Date.now()),
-    };
   }
 
   /**

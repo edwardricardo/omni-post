@@ -87,7 +87,10 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Publish a single event
+   * @method publish
+   * @description Publishes one event on its type's channel and appends it to that type's stream. A failure is
+   *   counted and rethrown.
+   * @param event - The event to publish
    */
   async publish(event: EventStoreEvent): Promise<void> {
     const startTime = Date.now();
@@ -98,9 +101,6 @@ export class RedisEventPublisher implements IEventPublisher {
 
       // Publish to specific event type channel
       await this.redis.publish(channel, serializedEvent);
-
-      // Publish to global events channel
-      await this.redis.publish("events:all", serializedEvent);
 
       // Store in stream for replay capability
       await this.redis.xadd(
@@ -137,7 +137,9 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Publish multiple events in a batch
+   * @method publishBatch
+   * @description Publishes several events through one Redis pipeline. A failure is counted and rethrown.
+   * @param events - The events to publish
    */
   async publishBatch(events: EventStoreEvent[]): Promise<void> {
     if (events.length === 0) {
@@ -155,7 +157,6 @@ export class RedisEventPublisher implements IEventPublisher {
 
         // Add to pipeline
         pipeline.publish(channel, serializedEvent);
-        pipeline.publish("events:all", serializedEvent);
 
         // Add to stream
         pipeline.xadd(
@@ -210,7 +211,10 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Subscribe to specific event type
+   * @method subscribe
+   * @description Registers a handler and subscribes to the channel of its event type.
+   * @param eventType - The event type to listen to
+   * @param handler - The handler run for each event of that type
    */
   subscribe(eventType: string, handler: EventHandler): void {
     if (!this.handlers.has(eventType)) {
@@ -234,49 +238,9 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Unsubscribe from specific event type
-   */
-  unsubscribe(eventType: string, handler: EventHandler): void {
-    const handlers = this.handlers.get(eventType);
-    if (!handlers) {
-      return;
-    }
-
-    handlers.delete(handler);
-
-    // Unsubscribe from Redis if no more handlers
-    if (handlers.size === 0) {
-      this.handlers.delete(eventType);
-      this.subscriberRedis.unsubscribe(`events:${eventType}`, (err) => {
-        if (err) {
-          logger.error({ err, eventType }, "Failed to unsubscribe from event type");
-        } else {
-          logger.debug({ eventType }, "Unsubscribed from event type");
-        }
-      });
-    }
-
-    logger.debug({ eventType }, "Unregistered handler for event type");
-  }
-
-  /**
-   * Subscribe to all events (useful for logging, monitoring)
-   */
-  subscribeToAll(handler: EventHandler): void {
-    this.subscribe("*", handler);
-
-    // Subscribe to the global channel if not already subscribed
-    this.subscriberRedis.subscribe("events:all", (err) => {
-      if (err) {
-        logger.error({ err }, "Failed to subscribe to all events");
-      } else {
-        logger.debug("Subscribed to all events");
-      }
-    });
-  }
-
-  /**
-   * Get event metrics
+   * @method getMetrics
+   * @description Reads the counters of this publisher.
+   * @returns A copy of the metrics
    */
   getMetrics(): EventMetrics {
     return {
@@ -286,22 +250,10 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Reset metrics
-   */
-  resetMetrics(): void {
-    this.metrics = {
-      published: 0,
-      delivered: 0,
-      failed: 0,
-      retried: 0,
-      handlerExecutions: new Map(),
-      averageLatency: 0,
-      lastActivity: new Date(),
-    };
-  }
-
-  /**
-   * Get dead letter queue items
+   * @method getDeadLetterItems
+   * @description Reads the events whose handling failed for good.
+   * @param limit - The most items to return
+   * @returns The items, or an empty list when the read fails
    */
   async getDeadLetterItems(limit: number = 100): Promise<
     Array<{
@@ -330,7 +282,9 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Clear dead letter queue
+   * @method clearDeadLetterQueue
+   * @description Empties the dead letter queue.
+   * @returns 1 when a queue was deleted, 0 when it was empty or the deletion failed
    */
   async clearDeadLetterQueue(): Promise<number> {
     try {
@@ -342,7 +296,9 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Health check
+   * @method healthCheck
+   * @description Checks the Redis connections and reports the publisher's state.
+   * @returns The health verdict with its details
    */
   async healthCheck(): Promise<{
     status: "healthy" | "unhealthy";
@@ -386,7 +342,8 @@ export class RedisEventPublisher implements IEventPublisher {
   }
 
   /**
-   * Graceful shutdown
+   * @method shutdown
+   * @description Stops the recurring work and closes the subscriptions. A failure is logged and not raised.
    */
   async shutdown(): Promise<void> {
     logger.info("Shutting down event publisher");
@@ -415,17 +372,6 @@ export class RedisEventPublisher implements IEventPublisher {
       try {
         const event = deserializeEvent(message);
         const eventType = channel.replace("events:", "");
-
-        // Handle global events channel
-        if (channel === "events:all") {
-          const globalHandlers = this.handlers.get("*");
-          if (globalHandlers) {
-            for (const handler of globalHandlers) {
-              await this.executeHandler(handler, event);
-            }
-          }
-          return;
-        }
 
         // Handle specific event type
         const handlers = this.handlers.get(eventType);

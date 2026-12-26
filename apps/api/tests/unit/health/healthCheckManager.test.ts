@@ -211,13 +211,15 @@ describe("HealthCheckManager re-arming on the scheduler the applications run", (
 
   it("keeps one task under the refresh's id, firing at the new interval and never at the old one", async () => {
     const scheduler = new DefaultBackgroundTaskScheduler();
+    const register = vi.spyOn(scheduler, "register");
+    const registeredTasks = () => [...new Set(register.mock.calls.map(([taskId]) => taskId))];
     const manager = new HealthCheckManager(undefined, scheduler);
     const { checker, state } = makeChecker("unhealthy");
     manager.register("database", checker, { type: "database", critical: true });
 
     manager.start();
     await vi.advanceTimersByTimeAsync(0);
-    const tasksAt5s = scheduler.getActiveTasks();
+    const tasksAt5s = registeredTasks();
     // Six 5 s refreshes in 30 s: a 30 s timer left armed would add a seventh.
     await vi.advanceTimersByTimeAsync(30_000);
     const checksAt5s = checker.check.mock.calls.length;
@@ -225,7 +227,7 @@ describe("HealthCheckManager re-arming on the scheduler the applications run", (
     state.status = "healthy";
     await vi.advanceTimersByTimeAsync(5_000);
     const checksAtRecovery = checker.check.mock.calls.length;
-    const tasksAt30s = scheduler.getActiveTasks();
+    const tasksAt30s = registeredTasks();
     // At 30 s, one refresh per 30 s: a 5 s timer left armed would add five more.
     await vi.advanceTimersByTimeAsync(29_999);
     const checksBeforeTheNext = checker.check.mock.calls.length;

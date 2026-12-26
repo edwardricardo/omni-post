@@ -37,7 +37,6 @@ function makeAuditLogRetention(): AuditLogRetentionPort {
 function makeDsarRepo(): DsarRequestRepository {
   return {
     listWithAccount: vi.fn(),
-    findByIdWithAccount: vi.fn(),
     findById: vi.fn(),
     countPendingByEmail: vi.fn(),
     create: vi.fn(),

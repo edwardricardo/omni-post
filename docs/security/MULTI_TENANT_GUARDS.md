@@ -233,7 +233,7 @@ Thread             Tweet            FirstComment
 ApprovalRequest    ApprovalReview   ApprovalWorkflowLevel
 ConversationNote   SocialOutboundReply
 LinkClick
-TemplateVersion    TemplateComponent  TemplateComponentUsage
+TemplateVersion
 ABTest
 Notification       NotificationPreference
 DataBreachReport

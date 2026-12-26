@@ -41,7 +41,7 @@ Before the first inventory, run in order:
 
 1. **Cleanup of obsolete documentation.** Generate `docs/_DOCS_INVENTORY.md`, classifying every `.md` under `docs/`. Delete the ones marked `ARCHIVE` + `DELETE`. This keeps the audit from having to cross-check against documents whose authority has already expired.
 2. **Capture of historical context.** Read the master documents that are going to be deleted (in this case REMEDIATION_ROADMAP.md + POST_REMEDIATION_BACKLOG.md) in full and extract **non-obvious facts** that cannot be derived by reading the code:
-   - Intentional scaffolding (e.g. `packages/providers/_template/`)
+   - Intentional scaffolding
    - Deletions reversible by design
    - Domain naming gotchas (e.g. `Project` ≈ "subaccount")
    - Dependencies the Maintainer explicitly declined
@@ -241,7 +241,6 @@ Before running the audit, the following facts were loaded into persistent memory
 
 | Category                 | Examples                                                                                                                                                                          |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Intentional scaffolding  | `packages/providers/_template/` — env reads + raw pino are intentional, to teach the pattern. Fitness checks #15/#19 explicitly exclude this path.                                |
 | Reversible deletions     | `apps/admin/providers/ProjectProvider.tsx` (T3-M 2026-04-29). A future `ClientProjectsView` with a SUPER_ADMIN gate would be a distinct entity — do not revive this one.          |
 | Domain naming            | `Project` entity = "subaccount" in the Product Owner's mental model. Renaming `Project → Subaccount` is debt.                                                                     |
 | Declined dependencies    | `reg-suit` (2026-05-04 and 2026-05-07), `clinic.js` permanently (2026-05-07). Do NOT propose reinstalling them.                                                                   |

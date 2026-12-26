@@ -33,13 +33,6 @@ export interface PlatformCredentialPort {
   /** Read a system-wide credential's plaintext value, or ok(null) when absent. */
   getCredential(group: CredentialGroup, key: string): Promise<Result<string | null, UseCaseError>>;
 
-  /** Remove a system-wide credential. Records an audit event attributing the deletion to `deletedBy`. */
-  deleteCredential(
-    group: CredentialGroup,
-    key: string,
-    deletedBy: string
-  ): Promise<Result<void, UseCaseError>>;
-
   /** Return every key/value pair in a system-wide credential group. */
   getGroup(group: CredentialGroup): Promise<Result<Record<string, string>, UseCaseError>>;
 

@@ -5,26 +5,35 @@
  *              uniqueness.
  * @layer infrastructure
  */
-import { describe, it, expect } from "vitest";
+import { createHash, randomBytes } from "crypto";
+import { describe, it, expect, vi } from "vitest";
 import assert from "node:assert/strict";
-import {
-  createPkcePair,
-  deriveCodeChallenge,
-  PKCE_METHOD_S256,
-} from "../../../src/auth/oauth/pkce.js";
+
+vi.mock("crypto", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("crypto")>();
+  return { ...actual, randomBytes: vi.fn(actual.randomBytes) };
+});
+
+import { createPkcePair, PKCE_METHOD_S256 } from "../../../src/auth/oauth/pkce.js";
 
 describe("PKCE helper", () => {
   it("derives the RFC 7636 Appendix-B S256 reference challenge", () => {
     // RFC 7636 §Appendix B canonical vector.
     const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
-    const challenge = deriveCodeChallenge(verifier);
-    assert.strictEqual(challenge, "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
+    const vectorOctets = Buffer.from(verifier, "base64url");
+    vi.mocked(randomBytes).mockImplementationOnce(() => vectorOctets);
+
+    const pair = createPkcePair();
+
+    assert.strictEqual(pair.codeVerifier, verifier);
+    assert.strictEqual(pair.codeChallenge, "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
   });
 
   it("produces an S256 pair whose challenge matches the verifier", () => {
     const pair = createPkcePair();
     assert.strictEqual(pair.codeChallengeMethod, PKCE_METHOD_S256);
-    assert.strictEqual(pair.codeChallenge, deriveCodeChallenge(pair.codeVerifier));
+    const expected = createHash("sha256").update(pair.codeVerifier).digest("base64url");
+    assert.strictEqual(pair.codeChallenge, expected);
   });
 
   it("emits a verifier within the RFC length and character bounds", () => {

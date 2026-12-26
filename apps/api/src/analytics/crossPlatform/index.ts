@@ -148,44 +148,6 @@ export class CrossPlatformAnalyticsEngine {
   }
 
   /**
-   * @method findTopPerformingProvider
-   * @description Finds the provider with the highest engagement rate, computed as likes, comments and shares
-   *              over views, in percent. A provider with no views has a rate of 0. Exposed as a public method for testability.
-   * @param providerPerformance - Analytics records grouped by provider name
-   * @returns Name of the provider with the highest engagement rate; "twitter" when no provider has a rate above 0
-   */
-  public findTopPerformingProvider(
-    providerPerformance: Record<
-      string,
-      Array<{
-        views?: number | null;
-        likes?: number | null;
-        comments?: number | null;
-        shares?: number | null;
-      }>
-    >
-  ): string {
-    let topProvider = "";
-    let bestEngagementRate = 0;
-
-    for (const [provider, analytics] of Object.entries(providerPerformance)) {
-      const totalImpressions = analytics.reduce((sum, a) => sum + (a.views ?? 0), 0);
-      const totalEngagements = analytics.reduce(
-        (sum, a) => sum + (a.likes ?? 0) + (a.comments ?? 0) + (a.shares ?? 0),
-        0
-      );
-      const engagementRate = totalImpressions > 0 ? (totalEngagements / totalImpressions) * 100 : 0;
-
-      if (engagementRate > bestEngagementRate) {
-        bestEngagementRate = engagementRate;
-        topProvider = provider;
-      }
-    }
-
-    return topProvider || "twitter";
-  }
-
-  /**
    * @method calculateDateRange
    * @description Resolves the period to query. The end is the given end date or now; the start is 7, 30, 90 or 365
    *              days before the end for "7d", "30d", "90d" and "1y". For "custom" it is the given start date, or 30 days

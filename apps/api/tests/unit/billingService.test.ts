@@ -1,7 +1,7 @@
 /**
  * @file billingService.test.ts
  * @description Mutation-killing tests for BillingService pure business logic.
- * Covers calculateNextBillingDate and calculateBillingAmount.
+ * Covers calculateNextBillingDate.
  * @layer infrastructure
  */
 
@@ -66,32 +66,6 @@ describe("BillingService", () => {
       const fromDate = new Date("2024-02-29T00:00:00Z");
       const result = service.calculateNextBillingDate("yearly", fromDate);
       assert.equal(result.getFullYear(), 2025);
-    });
-  });
-
-  // =========================================================================
-  // calculateBillingAmount
-  // =========================================================================
-
-  describe("calculateBillingAmount", () => {
-    it("returns monthly price for monthly cycle", () => {
-      assert.equal(service.calculateBillingAmount(9.99, 99.99, "monthly"), 9.99);
-    });
-
-    it("returns yearly price for yearly cycle", () => {
-      assert.equal(service.calculateBillingAmount(9.99, 99.99, "yearly"), 99.99);
-    });
-
-    it("returns correct amount for PRO plan monthly", () => {
-      assert.equal(service.calculateBillingAmount(29.99, 299.99, "monthly"), 29.99);
-    });
-
-    it("returns correct amount for ENTERPRISE plan yearly", () => {
-      assert.equal(service.calculateBillingAmount(99.99, 999.99, "yearly"), 999.99);
-    });
-
-    it("returns 0 for free plan", () => {
-      assert.equal(service.calculateBillingAmount(0, 0, "monthly"), 0);
     });
   });
 });

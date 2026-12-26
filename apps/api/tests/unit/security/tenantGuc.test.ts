@@ -10,7 +10,6 @@
 import { describe, it, expect } from "vitest";
 import {
   SYSTEM_TENANT_SCOPE,
-  getBoundGucScope,
   isGucBound,
   runWithBoundGuc,
   withGucBoundTransaction,
@@ -50,7 +49,6 @@ function makeFakeClient() {
 describe("GUC transaction marker", () => {
   it("reports no ambient owner outside any adopted transaction", () => {
     expect(isGucBound()).toBe(false);
-    expect(getBoundGucScope()).toBeUndefined();
   });
 
   it("holds the marker for a tenant scope", async () => {
@@ -58,10 +56,10 @@ describe("GUC transaction marker", () => {
 
     const observed = await withGucBoundTransaction(client, "account-1", async () => ({
       bound: isGucBound(),
-      scope: getBoundGucScope(),
+      statements: [...boundValues],
     }));
 
-    expect(observed).toEqual({ bound: true, scope: "account-1" });
+    expect(observed).toEqual({ bound: true, statements: [["account-1"]] });
     expect(boundValues).toEqual([["account-1"]]);
   });
 
@@ -70,10 +68,10 @@ describe("GUC transaction marker", () => {
 
     const observed = await withGucBoundTransaction(client, SYSTEM_TENANT_SCOPE, async () => ({
       bound: isGucBound(),
-      scope: getBoundGucScope(),
+      statements: [...boundValues],
     }));
 
-    expect(observed).toEqual({ bound: true, scope: SYSTEM_TENANT_SCOPE });
+    expect(observed).toEqual({ bound: true, statements: [[SYSTEM_TENANT_SCOPE]] });
     expect(boundValues).toEqual([[SYSTEM_TENANT_SCOPE]]);
   });
 
@@ -82,11 +80,11 @@ describe("GUC transaction marker", () => {
 
     const observed = await withGucBoundTransaction(client, undefined, async () => ({
       bound: isGucBound(),
-      scope: getBoundGucScope(),
+      statements: [...boundValues],
     }));
 
     // The connection is owned either way, so the marker is held; only the bind is skipped.
-    expect(observed).toEqual({ bound: true, scope: undefined });
+    expect(observed).toEqual({ bound: true, statements: [] });
     expect(boundValues).toEqual([]);
   });
 
@@ -140,12 +138,11 @@ describe("GUC transaction marker", () => {
   });
 
   it("marks a seam that adopts the marker without opening a transaction of its own", () => {
-    const observed = runWithBoundGuc("account-1", () => ({
+    const observed = runWithBoundGuc(() => ({
       bound: isGucBound(),
-      scope: getBoundGucScope(),
     }));
 
-    expect(observed).toEqual({ bound: true, scope: "account-1" });
+    expect(observed).toEqual({ bound: true });
     expect(isGucBound()).toBe(false);
   });
 });

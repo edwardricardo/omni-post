@@ -98,10 +98,4 @@ export interface BackgroundTaskScheduler {
    * that reports how many tasks finished vs were left hanging.
    */
   shutdownAll(timeoutMs?: number): Promise<ShutdownResult>;
-
-  /**
-   * Snapshot of currently-registered task identifiers — useful for diagnostics
-   * and health endpoints.
-   */
-  getActiveTasks(): readonly string[];
 }

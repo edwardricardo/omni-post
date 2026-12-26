@@ -14,7 +14,7 @@ import {
   type PostSortField,
 } from "@core/domain/index.js";
 import type { PublishStatusValue } from "@core/domain/value-objects/PublishStatus.js";
-import { type PostDTO } from "./GetPostUseCase.js";
+import { type PostDTO } from "./PostDTO.js";
 
 /**
  * Input DTO for listing posts
@@ -79,6 +79,14 @@ export interface ListPostsOutput {
 export class ListPostsUseCase implements UseCase<ListPostsInput, ListPostsOutput, UseCaseError> {
   constructor(private readonly postQueryRepository: PostQueryRepository) {}
 
+  /**
+   * @method execute
+   * @description Reads one page of a project's posts within the caller's account scope. The page
+   * size defaults to 20 and is capped at 100.
+   * @param input - Project, caller account, pagination, sorting and filters
+   * @returns The page, empty for a project of another account, or VALIDATION_FAILED for an
+   * invalid project or account id
+   */
   async execute(input: ListPostsInput): Promise<Result<ListPostsOutput, UseCaseError>> {
     // Validate project ID
     const projectIdResult = ProjectId.fromString(input.projectId);

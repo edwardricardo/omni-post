@@ -66,7 +66,7 @@ describe("SocialMessageAggregate", () => {
       assert.equal(r.value.body, "Hello!");
       assert.equal(r.value.provider, "X");
       assert.equal(r.value.isArchived, false);
-      assert.equal(r.value.isAssigned, false);
+      assert.equal(r.value.assigneeId, null);
       assert.equal(r.value.conversationId, null);
     });
 
@@ -245,7 +245,6 @@ describe("SocialMessageAggregate", () => {
       const assignResult = r.value.assign("member-1");
       assert.ok(assignResult.ok);
       assert.equal(r.value.assigneeId, "member-1");
-      assert.equal(r.value.isAssigned, true);
     });
 
     it("emits SocialMessageAssigned event", () => {
@@ -287,7 +286,6 @@ describe("SocialMessageAggregate", () => {
       const unassignResult = r.value.unassign();
       assert.ok(unassignResult.ok);
       assert.equal(r.value.assigneeId, null);
-      assert.equal(r.value.isAssigned, false);
     });
   });
 

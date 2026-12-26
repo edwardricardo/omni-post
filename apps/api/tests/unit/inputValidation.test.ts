@@ -342,33 +342,6 @@ describe("Input Validation - Null Byte & Control Characters", () => {
 });
 
 // ============================================================================
-// Test Group 7: String Sanitization
-// ============================================================================
-
-describe("Input Validation - String Sanitization", () => {
-  it("should remove control characters", () => {
-    const dirtyString = "test\x00\x01\x02data";
-    const cleaned = SecurityValidator.sanitizeString(dirtyString);
-
-    expect(cleaned).toBe("testdata");
-  });
-
-  it("should remove null bytes", () => {
-    const withNullBytes = "test\0null\0bytes";
-    const cleaned = SecurityValidator.sanitizeString(withNullBytes);
-
-    expect(cleaned).toBe("testnullbytes");
-  });
-
-  it("should trim whitespace", () => {
-    const withSpaces = "  test string  ";
-    const cleaned = SecurityValidator.sanitizeString(withSpaces);
-
-    expect(cleaned).toBe("test string");
-  });
-});
-
-// ============================================================================
 // Test Group 8: Secure Zod Schemas - Email
 // ============================================================================
 
@@ -472,10 +445,6 @@ describe("Secure Zod Schemas - Post Body", () => {
 });
 
 // ============================================================================
-// Test Group 12: Secure Zod Schemas - UUID
-// ============================================================================
-
-// ============================================================================
 // Test Group 13: createSecureSchema - Recursive Validation
 // ============================================================================
 
@@ -575,10 +544,6 @@ describe("Input Validation - Multiple Threat Detection", () => {
     expect(result.threats.includes("PATH_TRAVERSAL")).toBeTruthy();
   });
 });
-
-// ============================================================================
-// Test Group 15: Secure Zod Schemas - Media URL
-// ============================================================================
 
 // ============================================================================
 // Test Group 16: Secure Zod Schemas - User Name

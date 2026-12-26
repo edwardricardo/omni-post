@@ -19,6 +19,12 @@ export class PrismaAccountSubscriptionAdapter implements AccountSubscriptionPort
     return PrismaUnitOfWork.getTransactionClient() ?? this.prisma;
   }
 
+  /**
+   * @method createForNewAccount
+   * @description Creates the subscription row of an account, inside the active unit of work
+   * transaction when there is one.
+   * @param params - Account, plan limits, price, trial end and billing cycle
+   */
   async createForNewAccount(params: CreateAccountSubscriptionParams): Promise<void> {
     await this.getClient().accountSubscription.create({
       data: {
@@ -29,13 +35,6 @@ export class PrismaAccountSubscriptionAdapter implements AccountSubscriptionPort
         trialEndsAt: params.trialEndsAt,
         billingCycle: params.billingCycle as never,
       },
-    });
-  }
-
-  async cancelByAccountId(accountId: string): Promise<void> {
-    await this.getClient().accountSubscription.updateMany({
-      where: { accountId },
-      data: { status: "CANCELED" },
     });
   }
 }

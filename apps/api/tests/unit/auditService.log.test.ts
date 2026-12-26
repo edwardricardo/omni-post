@@ -152,7 +152,7 @@ describe("AuditService - log() - Create Audit Logs", () => {
     it("should handle all optional fields when provided", async () => {
       const result = await auditService.log({
         userId: TEST_USER_1.id,
-        action: AuditActions.USER_UPDATED,
+        action: "USER_ROLE_UPDATED",
         resource: AuditResources.USER,
         resourceId: TEST_USER_1.id,
         details: { field: "email", oldValue: "old@example.com", newValue: "new@example.com" },
@@ -163,7 +163,7 @@ describe("AuditService - log() - Create Audit Logs", () => {
 
       expect(result.ok).toBeTruthy();
       expect(result.value.userId).toBe(TEST_USER_1.id);
-      expect(result.value.action).toBe(AuditActions.USER_UPDATED);
+      expect(result.value.action).toBe("USER_ROLE_UPDATED");
       expect(result.value.resource).toBe(AuditResources.USER);
       expect(result.value.resourceId).toBe(TEST_USER_1.id);
       expect(result.value.details).toStrictEqual({
@@ -179,7 +179,7 @@ describe("AuditService - log() - Create Audit Logs", () => {
     it("should handle error field when success=false", async () => {
       const result = await auditService.log({
         userId: TEST_USER_1.id,
-        action: AuditActions.LOGIN_FAILED,
+        action: "LOGIN_FAILURE",
         success: false,
         error: "Invalid password",
       });
@@ -213,9 +213,9 @@ describe("AuditService - log() - Create Audit Logs", () => {
     it("should include user details when userId is provided", async () => {
       const result = await auditService.log({
         userId: TEST_USER_1.id,
-        action: AuditActions.POST_CREATED,
-        resource: "Post",
-        resourceId: "post-123",
+        action: AuditActions.PROJECT_DELETED,
+        resource: AuditResources.PROJECT,
+        resourceId: "project-123",
       });
 
       expect(result.ok).toBeTruthy();
@@ -228,8 +228,8 @@ describe("AuditService - log() - Create Audit Logs", () => {
 
     it("should handle logs without user association", async () => {
       const result = await auditService.log({
-        action: AuditActions.SYSTEM_CONFIG_CHANGED,
-        resource: "System",
+        action: AuditActions.PROJECT_DELETED,
+        resource: AuditResources.PROJECT,
       });
 
       expect(result.ok).toBeTruthy();
@@ -361,11 +361,12 @@ describe("AuditService - log() - Create Audit Logs", () => {
 
   describe("AuditActions Constants", () => {
     it("should have all expected action constants", () => {
-      expect(AuditActions.LOGIN).toBe("LOGIN");
-      expect(AuditActions.LOGOUT).toBe("LOGOUT");
-      expect(AuditActions.USER_CREATED).toBe("USER_CREATED");
-      expect(AuditActions.PERMISSION_DENIED).toBe("PERMISSION_DENIED");
-      expect(AuditActions.POST_PUBLISHED).toBe("POST_PUBLISHED");
+      expect(AuditActions).toEqual({
+        SESSION_REVOKED: "SESSION_REVOKED",
+        ACCOUNT_DELETED: "ACCOUNT_DELETED",
+        PROJECT_DELETED: "PROJECT_DELETED",
+        CREDENTIAL_DECRYPTED: "CREDENTIAL_DECRYPTED",
+      });
     });
   });
 

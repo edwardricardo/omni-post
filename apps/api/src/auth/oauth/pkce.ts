@@ -36,15 +36,3 @@ export function createPkcePair(): PkcePair {
   const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
   return { codeVerifier, codeChallenge, codeChallengeMethod: PKCE_METHOD_S256 };
 }
-
-/**
- * @function deriveCodeChallenge
- * @description Derives the S256 challenge for a given verifier
- *   (`BASE64URL(SHA256(ASCII(verifier)))`). Exposed for verification and
- *   RFC 7636 Appendix-B test vectors.
- * @param codeVerifier - The PKCE verifier.
- * @returns The base64url S256 challenge.
- */
-export function deriveCodeChallenge(codeVerifier: string): string {
-  return createHash("sha256").update(codeVerifier).digest("base64url");
-}

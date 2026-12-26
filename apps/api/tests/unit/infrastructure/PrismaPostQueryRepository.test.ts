@@ -87,12 +87,12 @@ describe("PrismaPostQueryRepository", () => {
     repo = new PrismaPostQueryRepository(prisma as never);
   });
 
-  // ── getById ──────────────────────────────────────────────────────────────────
+  // ── getByIdWithThread ──────────────────────────────────────────────────────────────────
 
-  describe("getById", () => {
+  describe("getByIdWithThread", () => {
     it("returns ok(PostReadModel) for existing post", async () => {
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeTruthy();
       expect(result.value.id).toBe(POST_ID);
@@ -109,7 +109,7 @@ describe("PrismaPostQueryRepository", () => {
       }));
       const id = PostId.fromStringUnsafe(POST_ID);
 
-      await expect(repo.getById(id, accountId)).rejects.toThrow(
+      await expect(repo.getByIdWithThread(id, accountId)).rejects.toThrow(
         `PostContent of post ${POST_ID} holds locale "fr", which is not a content locale (en, es)`
       );
     });
@@ -117,7 +117,7 @@ describe("PrismaPostQueryRepository", () => {
     it("returns err(EntityNotFoundError) for missing post", async () => {
       prisma.post.findFirst.mockImplementation(async () => null);
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeFalsy();
       expect(result.error.message).toMatch(/Post/);
@@ -127,7 +127,7 @@ describe("PrismaPostQueryRepository", () => {
       // Soft-deleted posts should be excluded — findFirst with deletedAt: null returns null
       prisma.post.findFirst.mockImplementation(async () => null);
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeFalsy();
 
@@ -140,7 +140,7 @@ describe("PrismaPostQueryRepository", () => {
 
     it("scopes the query to the caller account via project.accountId (CWE-639)", async () => {
       const id = PostId.fromStringUnsafe(POST_ID);
-      await repo.getById(id, accountId);
+      await repo.getByIdWithThread(id, accountId);
 
       const callArgs = prisma.post.findFirst.mock.calls[0]?.[0] as {
         where: { project?: { accountId?: string } };
@@ -150,7 +150,7 @@ describe("PrismaPostQueryRepository", () => {
 
     it("maps content fields correctly (title, body, locale, tags)", async () => {
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeTruthy();
       expect(result.value.title).toBe("Hello World");
@@ -161,7 +161,7 @@ describe("PrismaPostQueryRepository", () => {
 
     it("returns mediaCount from _count.media", async () => {
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeTruthy();
       expect(result.value.mediaCount).toBe(3);
@@ -174,7 +174,7 @@ describe("PrismaPostQueryRepository", () => {
         _count: { media: 0 },
       }));
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeTruthy();
       expect(result.value.body).toBe("");
@@ -187,7 +187,7 @@ describe("PrismaPostQueryRepository", () => {
 
     it("omits scheduledAt when null (exactOptionalPropertyTypes compliance)", async () => {
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeTruthy();
       expect(Object.prototype.hasOwnProperty.call(result.value, "scheduledAt")).toBe(false);
@@ -196,7 +196,7 @@ describe("PrismaPostQueryRepository", () => {
     it("maps summary field when present", async () => {
       prisma.post.findFirst.mockImplementation(async () => rowWithSummary());
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeTruthy();
       expect(result.value.summary).toBe("A short summary");
@@ -205,7 +205,7 @@ describe("PrismaPostQueryRepository", () => {
     it("omits summary when null (exactOptionalPropertyTypes compliance)", async () => {
       // baseRow has summary: null — property must be absent, not undefined
       const id = PostId.fromStringUnsafe(POST_ID);
-      const result = await repo.getById(id, accountId);
+      const result = await repo.getByIdWithThread(id, accountId);
 
       expect(result.ok).toBeTruthy();
       expect(Object.prototype.hasOwnProperty.call(result.value, "summary")).toBe(false);

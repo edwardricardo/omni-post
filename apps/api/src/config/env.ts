@@ -199,9 +199,6 @@ const serverSchema = {
   // among them. One address, one name, so no callback can start on a host the others do not.
   API_BASE_URL: publicOrigin,
 
-  // ── Media ───────────────────────────────────────────────────────────
-  ALLOWED_MEDIA_HOSTS: z.string().optional(),
-
   // ── Logging ─────────────────────────────────────────────────────────
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   LOG_CACHE_OPS: boolFromString.optional(),

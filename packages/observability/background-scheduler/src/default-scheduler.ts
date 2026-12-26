@@ -40,6 +40,15 @@ export class DefaultBackgroundTaskScheduler implements BackgroundTaskScheduler {
     }
   }
 
+  /**
+   * @method register
+   * @description Runs a callback on an interval, in place of any task with the same id. Throws once
+   *   the shutdown has begun, or when the interval is not a positive finite number.
+   * @param taskId - The stable identifier of the task
+   * @param callback - The work of one tick
+   * @param intervalMs - The time between ticks, in milliseconds
+   * @param options - Whether the task runs at once, keeps the process alive, and who hears its errors
+   */
   register(
     taskId: string,
     callback: () => void | Promise<void>,
@@ -77,6 +86,11 @@ export class DefaultBackgroundTaskScheduler implements BackgroundTaskScheduler {
     this.tasks.set(taskId, { id: taskId, handle, inFlight });
   }
 
+  /**
+   * @method unregister
+   * @description Stops a task; an id with no task is ignored.
+   * @param taskId - The identifier the task was registered under
+   */
   unregister(taskId: string): void {
     const task = this.tasks.get(taskId);
     if (task === undefined) return;
@@ -84,6 +98,12 @@ export class DefaultBackgroundTaskScheduler implements BackgroundTaskScheduler {
     this.tasks.delete(taskId);
   }
 
+  /**
+   * @method shutdownAll
+   * @description Stops every task and waits for the callbacks still running, up to a time limit.
+   * @param timeoutMs - The longest wait, in milliseconds; zero or less waits with no limit
+   * @returns How many tasks stopped, how many callbacks ended or did not, and whether time ran out
+   */
   async shutdownAll(timeoutMs: number = DEFAULT_SHUTDOWN_TIMEOUT_MS): Promise<ShutdownResult> {
     if (this.isShuttingDown) {
       return { taskCount: 0, drained: 0, pending: 0, timedOut: false };
@@ -145,10 +165,6 @@ export class DefaultBackgroundTaskScheduler implements BackgroundTaskScheduler {
     }
 
     return result;
-  }
-
-  getActiveTasks(): readonly string[] {
-    return Array.from(this.tasks.keys());
   }
 
   private async runCallbackSafely(

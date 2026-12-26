@@ -14,8 +14,6 @@ import type { QueueStats } from "@/hooks/api/useQueueManagement";
 /** The BullMQ queues the panel shows, named as packages/adapters/queue-bullmq/src/constants.ts names them */
 const QUEUE_NAMES = [
   "publish",
-  "dead-letter-queue",
-  "failed-operations-dlq",
   "analytics-aggregation",
   "inbox-sync",
   "detect-repurpose",

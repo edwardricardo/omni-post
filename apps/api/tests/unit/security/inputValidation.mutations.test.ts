@@ -626,52 +626,6 @@ describe("SecurityValidator.validateString — null byte and control chars", () 
 });
 
 // ============================================================================
-// sanitizeString
-// ============================================================================
-
-describe("SecurityValidator.sanitizeString — mutation-killing", () => {
-  it("removes control char \\x01", () => {
-    expect(SecurityValidator.sanitizeString("a\x01b")).toBe("ab");
-  });
-
-  it("removes control char \\x1f", () => {
-    expect(SecurityValidator.sanitizeString("a\x1fb")).toBe("ab");
-  });
-
-  it("removes DEL char \\x7f", () => {
-    expect(SecurityValidator.sanitizeString("a\x7fb")).toBe("ab");
-  });
-
-  it("removes high control chars \\x80-\\x9f", () => {
-    expect(SecurityValidator.sanitizeString("a\x80\x9fb")).toBe("ab");
-  });
-
-  it("removes null bytes specifically", () => {
-    expect(SecurityValidator.sanitizeString("a\0b\0c")).toBe("abc");
-  });
-
-  it("trims leading whitespace", () => {
-    expect(SecurityValidator.sanitizeString("  hello")).toBe("hello");
-  });
-
-  it("trims trailing whitespace", () => {
-    expect(SecurityValidator.sanitizeString("hello  ")).toBe("hello");
-  });
-
-  it("returns empty string when input is only control chars", () => {
-    expect(SecurityValidator.sanitizeString("\x00\x01\x02")).toBe("");
-  });
-
-  it("preserves normal text unchanged", () => {
-    expect(SecurityValidator.sanitizeString("Hello World 123")).toBe("Hello World 123");
-  });
-
-  it("handles combined: control chars + null + whitespace", () => {
-    expect(SecurityValidator.sanitizeString("  \x00\x01hello\x7f  ")).toBe("hello");
-  });
-});
-
-// ============================================================================
 // createSecureSchema — recursive validation
 // ============================================================================
 

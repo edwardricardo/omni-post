@@ -852,8 +852,6 @@
     },
     "queues": {
       "publish": "Publish",
-      "dead-letter-queue": "Dead Letter Queue",
-      "failed-operations-dlq": "Failed Operations DLQ",
       "analytics-aggregation": "Analytics Aggregation",
       "inbox-sync": "Inbox Sync",
       "detect-repurpose": "Detect Repurpose",

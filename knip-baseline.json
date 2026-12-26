@@ -1,6 +1,6 @@
 {
   "_README": "Tracked dead-code debt ledger. The CI gate (scripts/knip-ratchet.mjs) FAILS on any knip finding NOT listed here, so new dead code is prevented. These pre-existing entries must be burned down — never grow this list to silence a new finding. Regenerate after genuine removals: node scripts/knip-ratchet.mjs --write. See docs/development/knip-baseline.md.",
-  "count": 151,
+  "count": 147,
   "keys": [
     "binaries::package.json::k6",
     "exports::apps/api/src/ai/agent/repurposeGraph.ts::RepurposeState",
@@ -48,9 +48,6 @@
     "types::apps/api/src/analytics/crossPlatform/types.ts::ProviderName",
     "types::apps/api/src/analytics/crossPlatform/types.ts::ProviderType",
     "types::apps/api/src/analytics/crossPlatform/types.ts::TimeRange",
-    "types::apps/api/src/analytics/performanceComparison/types.ts::ContentPerformanceMetrics",
-    "types::apps/api/src/analytics/performanceComparison/types.ts::ProviderBenchmark",
-    "types::apps/api/src/analytics/performanceComparison/types.ts::ProviderMetrics",
     "types::apps/api/src/analytics/roi/types.ts::ROICalculation",
     "types::apps/api/src/analytics/roi/types.ts::TimeRange",
     "types::apps/api/src/auth/providerOAuth.ts::OAuthConfig",
@@ -134,7 +131,6 @@
     "types::apps/client/lib/api/types.ts::PostMedia",
     "types::apps/client/lib/api/types.ts::ProviderCapability",
     "types::apps/client/lib/api/types.ts::ValidationError",
-    "types::apps/client/lib/auth/authApi.ts::AuthResponse",
     "types::apps/client/lib/auth/authApi.ts::RefreshResponse",
     "types::apps/client/lib/csv/bulkSchedulingCsvParser.ts::SchedulingCsvRowError",
     "types::apps/client/lib/csv/bulkSchedulingCsvParser.ts::SchedulingCsvRowMedia",

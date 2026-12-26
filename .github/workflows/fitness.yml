@@ -374,10 +374,9 @@ jobs:
           # is not a fallback and is skipped. Residual limits: an alias
           # (`const e = env`), bracket access (`env["X_SECRET"]`) or a destructuring
           # default is invisible to this line grep.
-          # Excludes `_template` (scaffolding example).
           MATCHES=$(grep -rnE '(^|[^![:alnum:]_])env\.[A-Z_]*(SECRET|KEY|PASSWORD|TOKEN|CREDENTIAL)[A-Z_]*\s*(\|\||\?\?)' \
             apps/api/src apps/workers/src packages/providers --include="*.ts" 2>/dev/null | \
-            grep -v "node_modules\|\.test\.\|/tests/\|/dist/\|config/env\.ts\|providers/_template/" || true)
+            grep -v "node_modules\|\.test\.\|/tests/\|/dist/\|config/env\.ts" || true)
           COUNT=$(printf "%s" "$MATCHES" | grep -c . || true)
           COUNT=${COUNT:-0}
           if [ "$COUNT" -gt 0 ]; then
@@ -395,9 +394,9 @@ jobs:
           # inside an Adapter.ts file reintroduces the CWE-798 anti-pattern
           # by smuggling secrets through the module rather than via injection.
           # Operational config that legitimately lives in apiClient.ts is
-          # allowed there but NOT in the adapter itself. Excludes _template.
+          # allowed there but NOT in the adapter itself.
           MATCHES=$(grep -rnE 'process\.env\.' packages/providers/*/src/*Adapter.ts 2>/dev/null | \
-            grep -v "providers/_template/\|/dist/" || true)
+            grep -v "/dist/" || true)
           COUNT=$(printf "%s" "$MATCHES" | grep -c . || true)
           COUNT=${COUNT:-0}
           if [ "$COUNT" -gt 0 ]; then
@@ -1441,12 +1440,12 @@ jobs:
           # cites. Asking jq for the keys of `.scripts` removes both paths.
           # ONE EXCLUSION VOCABULARY, for the same reason. The floor walk and the
           # violation walk must open the SAME files: if the floor counted a directory the
-          # scan skipped, TOTAL could clear 90 over manifests VIOLATIONS never read, which
+          # scan skipped, TOTAL could clear 89 over manifests VIOLATIONS never read, which
           # is the failure mode the floor exists to prevent. `manifests()` backs both.
           # FAIL-CLOSED on both sides. If the exception stops declaring ANY lifecycle
           # script, the check exits 1 rather than quietly exempting whatever is re-created
           # at that path — the rule #30's quarantine holds too, where an entry whose file
-          # is gone fails. And if fewer than 90 manifests are found the workspace layout
+          # is gone fails. And if fewer than 89 manifests are found the workspace layout
           # moved and the gate would report a clean zero over packages it never opened, so
           # that exits 1 too.
           # RESIDUAL LIMIT, stated rather than implied: this proves no manifest DECLARES
@@ -1472,8 +1471,8 @@ jobs:
             exit 1
           fi
           TOTAL=$(manifests | wc -l)
-          if [ "$TOTAL" -lt 90 ]; then
-            echo "fitness #42 scope error: only $TOTAL manifests found against a floor of 90 — the workspace layout moved and this gate would report a clean zero over packages it never opened."
+          if [ "$TOTAL" -lt 89 ]; then
+            echo "fitness #42 scope error: only $TOTAL manifests found against a floor of 89 — the workspace layout moved and this gate would report a clean zero over packages it never opened."
             exit 1
           fi
           VIOLATIONS=$(manifests | while IFS= read -r f; do

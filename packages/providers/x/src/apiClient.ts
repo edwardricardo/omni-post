@@ -518,24 +518,4 @@ export class XApiClient {
       cacheKeyDiscriminant: hashCallScope(this.credentials, terms),
     });
   }
-
-  /**
-   * @method forceCircuitBreakerOpen
-   * @description Forces the circuit breaker open for an operation of `x-api`.
-   * @param operation - Operation name the breaker is registered under
-   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
-   */
-  forceCircuitBreakerOpen(operation: string): boolean {
-    return circuitBreaker.forceOpen("x-api", operation);
-  }
-
-  /**
-   * @method forceCircuitBreakerClose
-   * @description Forces the circuit breaker closed for an operation of `x-api`.
-   * @param operation - Operation name the breaker is registered under
-   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
-   */
-  forceCircuitBreakerClose(operation: string): boolean {
-    return circuitBreaker.forceClose("x-api", operation);
-  }
 }

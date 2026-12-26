@@ -1,7 +1,6 @@
 /**
  * @file invalidation.ts
- * @description Cache invalidation manager: removes keys by tag, by pattern and by the
- *              dependency graph it tracks.
+ * @description Cache invalidation manager: removes keys by tag and by pattern.
  * @layer infrastructure
  */
 
@@ -17,48 +16,11 @@ const logger = pino({
 });
 
 export class CacheInvalidationManager {
-  private dependencyGraph = new Map<string, Set<string>>();
-
   constructor(
     private redis: Redis,
     private l1Cache: L1CacheManager,
     private keyPrefix: string
   ) {}
-
-  /**
-   * @method updateDependencyGraph
-   * @description Records `key` as depending on each of `dependencies`, so invalidating one of
-   *   them removes `key`.
-   * @param key - The cache key that depends on the others.
-   * @param dependencies - The keys `key` depends on.
-   */
-  updateDependencyGraph(key: string, dependencies: string[]): void {
-    for (const dependency of dependencies) {
-      if (!this.dependencyGraph.has(dependency)) {
-        this.dependencyGraph.set(dependency, new Set());
-      }
-      this.dependencyGraph.get(dependency)!.add(key);
-    }
-  }
-
-  /**
-   * @method removeDependency
-   * @description Removes `key` from the dependents of every dependency in the graph.
-   * @param key - The cache key to forget.
-   */
-  removeDependency(key: string): void {
-    this.dependencyGraph.forEach((deps) => {
-      deps.delete(key);
-    });
-  }
-
-  /**
-   * @method clearDependencies
-   * @description Empties the dependency graph.
-   */
-  clearDependencies(): void {
-    this.dependencyGraph.clear();
-  }
 
   /**
    * @method invalidateByTag
@@ -124,46 +86,6 @@ export class CacheInvalidationManager {
       return ok(deletedCount);
     } catch (error: unknown) {
       logger.error(`Cache pattern invalidation error for pattern ${pattern}: ${error}`);
-      return err("CACHE_ERROR");
-    }
-  }
-
-  /**
-   * @method invalidateByDependencies
-   * @description Removes, through `delFn`, every key recorded as depending on one of
-   *   `dependencies`.
-   * @param dependencies - The keys whose dependents are removed.
-   * @param delFn - Removes one key from every tier.
-   * @returns ok(count) with the number of dependent keys, or err("CACHE_ERROR").
-   */
-  async invalidateByDependencies(
-    dependencies: string[],
-    delFn: (key: string) => Promise<Result<boolean, "CACHE_ERROR">>
-  ): Promise<Result<number, "CACHE_ERROR">> {
-    try {
-      const keysToInvalidate = new Set<string>();
-
-      for (const dependency of dependencies) {
-        const dependentKeys = this.dependencyGraph.get(dependency);
-        if (dependentKeys) {
-          dependentKeys.forEach((key) => keysToInvalidate.add(key));
-        }
-      }
-
-      if (keysToInvalidate.size === 0) {
-        return ok(0);
-      }
-
-      // Invalidate all dependent keys
-      const promises = Array.from(keysToInvalidate).map((key) => delFn(key));
-      await Promise.all(promises);
-
-      logger.info(
-        `Invalidated ${keysToInvalidate.size} keys by dependencies: ${dependencies.join(", ")}`
-      );
-      return ok(keysToInvalidate.size);
-    } catch (error: unknown) {
-      logger.error(`Cache dependency invalidation error: ${error}`);
       return err("CACHE_ERROR");
     }
   }

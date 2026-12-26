@@ -11,7 +11,6 @@
  * @layer domain
  */
 
-import { z } from "zod";
 import { EventStoreEvent } from "./events.js";
 import { ok, err, type Result } from "./types.js";
 import { Command, POST_COMMANDS } from "./cqrs.js";
@@ -93,27 +92,6 @@ export interface SagaContext {
   stepData: Record<string, unknown>;
   events: EventStoreEvent[];
 }
-
-// ============================================================================
-// Step classification
-// ============================================================================
-
-/**
- * Step classes:
- *
- * - "compensable" — pre-pivot step. MUST implement compensate(). Idempotent.
- *   On saga failure pre-pivot, compensable steps are walked in reverse order
- *   and their compensate() methods are invoked.
- *
- * - "pivot" — point of no return. NO compensate. If retries are exhausted,
- *   the saga transitions to FAILED but no rollback is attempted: the
- *   pivot's external side-effects (e.g., enqueued provider jobs that may
- *   already have published) cannot be canonically undone.
- *
- * - "retryable" — post-pivot step. NO compensate. Forward-recovery only.
- *   Idempotent by construction; retried until success or terminal failure.
- */
-export type StepClass = "compensable" | "pivot" | "retryable";
 
 // ============================================================================
 // Countermeasures
@@ -1226,47 +1204,7 @@ export const SAGA_EVENTS = {
   SAGA_FAILED: "saga.failed",
   SAGA_COMPENSATION_STARTED: "saga.compensation.started",
   SAGA_COMPENSATION_COMPLETED: "saga.compensation.completed",
-  SAGA_COMPENSATION_FAILED: "saga.compensation.failed",
 } as const;
-
-export const SagaStartedEventSchema = z.object({
-  sagaId: z.string(),
-  definitionId: z.string(),
-  correlationId: z.string(),
-  userId: z.string().optional(),
-  startedAt: z.date(),
-  totalSteps: z.number(),
-});
-export type SagaStartedEvent = z.infer<typeof SagaStartedEventSchema>;
-
-export const SagaStepCompletedEventSchema = z.object({
-  sagaId: z.string(),
-  stepId: z.string(),
-  stepName: z.string(),
-  stepIndex: z.number(),
-  // The audit record carries the same discriminator the engine branched on.
-  // `waiting` is absent by construction: a step that has not finished writes
-  // no step event at all, because one event per channel check is audit noise,
-  // not audit history.
-  result: z.discriminatedUnion("outcome", [
-    z.object({ outcome: z.literal("succeeded"), data: z.unknown().optional() }),
-    z.object({ outcome: z.literal("failed"), error: z.string() }),
-  ]),
-  completedAt: z.date(),
-});
-export type SagaStepCompletedEvent = z.infer<typeof SagaStepCompletedEventSchema>;
-
-export const SagaCompletedEventSchema = z.object({
-  sagaId: z.string(),
-  definitionId: z.string(),
-  correlationId: z.string(),
-  status: z.enum(["COMPLETED", "FAILED", "COMPENSATED"]),
-  completedAt: z.date(),
-  duration: z.number(),
-  stepsCompleted: z.number(),
-  stepsFailed: z.number(),
-});
-export type SagaCompletedEvent = z.infer<typeof SagaCompletedEventSchema>;
 
 /**
  * @function createSagaId

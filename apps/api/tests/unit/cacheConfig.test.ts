@@ -22,7 +22,6 @@ import { describe, it, expect } from "vitest";
 import {
   CACHE_CONFIG,
   CACHE_INVALIDATION_RULES,
-  CACHE_STATS_CONFIG,
   getCacheConfig,
   getInvalidationTags,
   generateApiCacheKey,
@@ -285,23 +284,5 @@ describe("Cache Configuration - generateApiCacheKey", () => {
   it("should return basic key when no config exists", () => {
     const key = generateApiCacheKey("GET", "/unknown-route", {}, {}, {});
     expect(key).toBe("api:GET:/unknown-route");
-  });
-});
-
-describe("Cache Configuration - CACHE_STATS_CONFIG", () => {
-  it("should have hot key tracking enabled", () => {
-    expect(CACHE_STATS_CONFIG.trackHotKeys).toBe(true);
-  });
-
-  it("should have hot key threshold of 10", () => {
-    expect(CACHE_STATS_CONFIG.hotKeyThreshold).toBe(10);
-  });
-
-  it("should have 60 second stats collection interval", () => {
-    expect(CACHE_STATS_CONFIG.statsCollectionInterval).toBe(60000);
-  });
-
-  it("should track top 100 hot keys", () => {
-    expect(CACHE_STATS_CONFIG.maxHotKeys).toBe(100);
   });
 });

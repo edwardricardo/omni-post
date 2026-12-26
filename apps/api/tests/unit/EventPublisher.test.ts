@@ -169,28 +169,7 @@ describe("EventPublisher - Event Publishing", () => {
     await publisher.publish(event);
 
     const messages = mockRedis.getPublishedMessages();
-    expect(messages.length >= 2).toBe(true);
-
-    const channelMessages = messages.filter(
-      (m) => m.channel === `events:${EVENT_TYPES.POST_CREATED}`
-    );
-    expect(channelMessages.length).toBe(1);
-  });
-
-  it("should publish event to global channel", async () => {
-    const event: EventStoreEvent = createEventStoreEvent(
-      EVENT_TYPES.POST_UPDATED,
-      "post-123",
-      "Post",
-      { postId: "post-123", changes: {}, previousVersion: 1, newVersion: 2, projectId: "proj-1" },
-      { source: "TestSuite" }
-    );
-
-    await publisher.publish(event);
-
-    const messages = mockRedis.getPublishedMessages();
-    const globalMessages = messages.filter((m) => m.channel === "events:all");
-    expect(globalMessages.length).toBe(1);
+    expect(messages.map((m) => m.channel)).toEqual([`events:${EVENT_TYPES.POST_CREATED}`]);
   });
 
   it("should increment published metrics", async () => {
@@ -366,23 +345,6 @@ describe("EventPublisher - Subscription Management", () => {
     expect(health.details.activeSubscriptions).toBe(1);
   });
 
-  it("should unregister event handler", async () => {
-    const handler: EventHandler = {
-      eventType: EVENT_TYPES.POST_CREATED,
-      async handle(_event: EventStoreEvent): Promise<void> {
-        // Handler logic
-      },
-    };
-
-    publisher.subscribe(EVENT_TYPES.POST_CREATED, handler);
-    const healthBefore = await publisher.healthCheck();
-    expect(healthBefore.details.activeSubscriptions).toBe(1);
-
-    publisher.unsubscribe(EVENT_TYPES.POST_CREATED, handler);
-    const healthAfter = await publisher.healthCheck();
-    expect(healthAfter.details.activeSubscriptions).toBe(0);
-  });
-
   it("should support multiple handlers for same event type", async () => {
     const handler1: EventHandler = {
       eventType: EVENT_TYPES.POST_CREATED,
@@ -404,20 +366,6 @@ describe("EventPublisher - Subscription Management", () => {
     // Both handlers are in same event type bucket, so activeSubscriptions = 1 (1 event type)
     const health = await publisher.healthCheck();
     expect(health.details.activeSubscriptions).toBe(1);
-  });
-
-  it("should subscribe to all events with wildcard", async () => {
-    const handler: EventHandler = {
-      eventType: "*",
-      async handle(_event: EventStoreEvent): Promise<void> {
-        // Global handler
-      },
-    };
-
-    publisher.subscribeToAll(handler);
-
-    const health = await publisher.healthCheck();
-    expect(health.details.activeSubscriptions >= 1).toBeTruthy();
   });
 });
 
@@ -490,24 +438,6 @@ describe("EventPublisher - Metrics", () => {
 
     const metrics = publisher.getMetrics();
     expect(metrics.averageLatency >= 0).toBe(true);
-  });
-
-  it("should reset metrics", async () => {
-    const event: EventStoreEvent = createEventStoreEvent(
-      EVENT_TYPES.POST_CREATED,
-      "post-123",
-      "Post",
-      { postId: "post-123", projectId: "project-456", status: "DRAFT", channelIds: [] },
-      { source: "TestSuite" }
-    );
-
-    await publisher.publish(event);
-    publisher.resetMetrics();
-
-    const metrics = publisher.getMetrics();
-    expect(metrics.published).toBe(0);
-    expect(metrics.delivered).toBe(0);
-    expect(metrics.failed).toBe(0);
   });
 });
 

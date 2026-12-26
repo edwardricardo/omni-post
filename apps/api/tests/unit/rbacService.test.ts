@@ -219,8 +219,8 @@ describe("RbacService Tests", () => {
       expect(adminPermissions.userId).toBe(adminUser.id);
       expect(adminPermissions.role).toBe("ADMIN");
       expect(adminPermissions.permissions.length > 0).toBeTruthy();
-      expect(adminPermissions.canAccess(Permission.USER_MANAGE)).toBe(true);
-      expect(adminPermissions.canAccess(Permission.PRICING_MANAGE)).toBe(false);
+      expect(adminPermissions.permissions.includes(Permission.USER_MANAGE)).toBe(true);
+      expect(adminPermissions.permissions.includes(Permission.PRICING_MANAGE)).toBe(false);
     });
   });
 

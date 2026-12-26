@@ -10,7 +10,6 @@
  *   - Template versions  GET|POST .../versions[/:versionId/restore]
  *   - Analytics          GET .../analytics, POST .../usage
  *   - A/B testing        GET|POST .../ab-tests[/:testId/start|stop|results]
- *   - Platform info      GET /platforms[/:platform/limits]
  *
  * @module templates/templateRoutes
  */
@@ -172,26 +171,6 @@ const templateRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Templates"], summary: "Get A/B test results" },
     },
     (request, reply) => handler.getABTestResults(request, reply)
-  );
-
-  // ── Platform information ───────────────────────────────────────────────────
-
-  fastify.get(
-    "/platforms/:platform/limits",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Templates"], summary: "Get platform limits" },
-    },
-    (request, reply) => handler.getPlatformLimits(request, reply)
-  );
-
-  fastify.get(
-    "/platforms",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Templates"], summary: "Get supported platforms" },
-    },
-    (request, reply) => handler.getSupportedPlatforms(request, reply)
   );
 };
 

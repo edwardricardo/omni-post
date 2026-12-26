@@ -92,9 +92,6 @@
       "project": ["src/**/*.ts"],
       "ignore": ["tests/**"]
     },
-    "packages/providers/_template": {
-      "project": ["src/**/*.ts"]
-    },
     "packages/adapters/cache-redis": {
       "project": ["src/**/*.ts"],
       "ignore": ["tests/**"]
@@ -109,9 +106,6 @@
       "project": ["src/**/*.ts"]
     },
     "packages/adapters/storage-s3": {
-      "project": ["src/**/*.ts"]
-    },
-    "packages/adapters/dead-letter-queue": {
       "project": ["src/**/*.ts"]
     },
     "packages/adapters/fallback-strategies": {

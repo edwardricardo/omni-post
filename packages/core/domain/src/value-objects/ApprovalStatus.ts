@@ -124,42 +124,6 @@ export class ApprovalStatus {
   }
 
   /**
-   * @method isApproved
-   * @description Returns true if the status is APPROVED
-   * @returns Whether the status is APPROVED
-   */
-  isApproved(): boolean {
-    return this._value === APPROVAL_STATUSES.APPROVED;
-  }
-
-  /**
-   * @method isRejected
-   * @description Returns true if the status is REJECTED
-   * @returns Whether the status is REJECTED
-   */
-  isRejected(): boolean {
-    return this._value === APPROVAL_STATUSES.REJECTED;
-  }
-
-  /**
-   * @method isCancelled
-   * @description Returns true if the status is CANCELLED
-   * @returns Whether the status is CANCELLED
-   */
-  isCancelled(): boolean {
-    return this._value === APPROVAL_STATUSES.CANCELLED;
-  }
-
-  /**
-   * @method isTerminal
-   * @description Returns true if no further transitions are possible.
-   * @returns Whether the status allows no further transition
-   */
-  isTerminal(): boolean {
-    return VALID_TRANSITIONS[this._value].length === 0;
-  }
-
-  /**
    * @method equals
    * @description Value-based equality check.
    * @param other - The ApprovalStatus to compare

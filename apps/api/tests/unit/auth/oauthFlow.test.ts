@@ -13,7 +13,6 @@ import {
   assertRegisteredRedirect,
   buildAuthorizationUrl,
   consumeOAuthFlow,
-  redirectsMatchExactly,
 } from "../../../src/auth/oauth/oauthFlow.js";
 
 const baseArgs = (store: OAuthFlowStore, sendChallenge: boolean) => ({
@@ -84,15 +83,6 @@ describe("assertRegisteredRedirect", () => {
 
   it("throws on a non-http(s) scheme", () => {
     assert.throws(() => assertRegisteredRedirect("ftp://x/cb"), /http\(s\)/);
-  });
-});
-
-describe("redirectsMatchExactly", () => {
-  it("is true only for byte-identical strings (no normalization)", () => {
-    const a = "https://app.example.com/auth/callback/x";
-    assert.strictEqual(redirectsMatchExactly(a, a), true);
-    assert.strictEqual(redirectsMatchExactly(a, a + "/"), false);
-    assert.strictEqual(redirectsMatchExactly(a, "https://APP.example.com/auth/callback/x"), false);
   });
 });
 

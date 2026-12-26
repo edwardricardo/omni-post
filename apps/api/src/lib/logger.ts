@@ -75,15 +75,5 @@ export function createLogger(name: string): Logger {
 export const logger = createLogger("api");
 export const authLogger = createLogger("auth");
 
-/**
- * @description Creates a child logger that attaches the given bindings to every entry.
- * @param parent - Parent logger instance
- * @param bindings - Additional context to attach to all log entries
- * @returns The child logger
- */
-export function createChildLogger(parent: Logger, bindings: Record<string, unknown>): Logger {
-  return parent.child(bindings);
-}
-
 // Re-export pino types for convenience
 export type { Logger, LoggerOptions } from "pino";

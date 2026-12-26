@@ -39,7 +39,6 @@ function makeRepo(
         ? err(new EntityNotFoundError("Project", PROJECT_ID))
         : ok({ accountId: { value: ownerAccountId } })
     ),
-    findByAccountId: vi.fn(async () => []),
     delete: vi.fn(async () => ok(undefined)),
     restore: vi.fn(async () => ok(undefined)),
     hardDelete: vi.fn(async () => ok(undefined)),

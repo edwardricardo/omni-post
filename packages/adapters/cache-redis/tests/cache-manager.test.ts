@@ -342,78 +342,6 @@ describe("RedisCacheManager — del()", { concurrency: 1 }, () => {
   });
 });
 
-// ── getOrSet() ───────────────────────────────────────────────────────────────
-
-describe("RedisCacheManager — getOrSet()", { concurrency: 1 }, () => {
-  let manager: RedisCacheManager;
-
-  beforeEach(() => {
-    const setup = makeManager();
-    manager = setup.manager;
-  });
-
-  afterEach(async () => {
-    await manager.close();
-  });
-
-  it("calls factory when key is not cached", async () => {
-    let factoryCalled = false;
-    const result = await manager.getOrSet(
-      "computed",
-      async () => {
-        factoryCalled = true;
-        return "factory-value";
-      },
-      { ttl: 60 }
-    );
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe("factory-value");
-    expect(factoryCalled).toBe(true);
-  });
-
-  it("does NOT call factory when key is already cached", async () => {
-    await manager.set("cached-key", "existing", { ttl: 60 });
-
-    let factoryCalled = false;
-    const result = await manager.getOrSet(
-      "cached-key",
-      async () => {
-        factoryCalled = true;
-        return "new-value";
-      },
-      { ttl: 60 }
-    );
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe("existing");
-    expect(factoryCalled).toBe(false);
-  });
-
-  it("returns err(FACTORY_ERROR) when factory throws", async () => {
-    const result = await manager.getOrSet(
-      "failing-key",
-      async () => {
-        throw new Error("Factory failed");
-      },
-      { ttl: 60 }
-    );
-    expect(result.ok).toBe(false);
-    expect((result as any).error).toBe("FACTORY_ERROR");
-  });
-
-  it("caches factory result so second call does not re-invoke factory", async () => {
-    let callCount = 0;
-    await manager.getOrSet("once-key", async () => {
-      callCount++;
-      return "val";
-    });
-    await manager.getOrSet("once-key", async () => {
-      callCount++;
-      return "val";
-    });
-    expect(callCount).toBe(1);
-  });
-});
-
 // ── invalidation ─────────────────────────────────────────────────────────────
 
 describe("RedisCacheManager — invalidation methods", { concurrency: 1 }, () => {
@@ -459,14 +387,6 @@ describe("RedisCacheManager — invalidation methods", { concurrency: 1 }, () =>
     expect(fakeRedis.store.get("user:1")).toBe(undefined);
     expect(fakeRedis.store.get("user:2")).toBe(undefined);
     expect(fakeRedis.store.get("post:1")).toBe("p1"); // unaffected
-  });
-
-  it("invalidateByDependencies() cascades to dependent keys", async () => {
-    await manager.set("post:1", "data", { ttl: 60, dependencies: ["project:1"] });
-
-    const result = await manager.invalidateByDependencies(["project:1"]);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(1);
   });
 });
 

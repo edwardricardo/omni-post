@@ -34,17 +34,6 @@ const mockRedisInstance = {
     });
     return "OK";
   },
-  keys: async (pattern: string) => {
-    const prefix = pattern.replace("*", "");
-    return [...redisStore.keys()].filter((k) => k.startsWith(prefix));
-  },
-  del: async (...keys: string[]) => {
-    let count = 0;
-    for (const key of keys) {
-      if (redisStore.delete(key)) count++;
-    }
-    return count;
-  },
 };
 
 // ioredis exposes Redis both as the default export and as a named export.
@@ -137,18 +126,6 @@ describe("FallbackManager.executeFallback()", () => {
         { strategy: "STATIC_RESPONSE", staticResponse: staticData },
         baseContext()
       );
-
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(result.value).toEqual(staticData);
-      }
-    });
-
-    it("returns static response from registered fallback", async () => {
-      const staticData = { cached: true };
-      mgr.registerStaticFallback("test-service", "test-op", staticData);
-
-      const result = await mgr.executeFallback({ strategy: "STATIC_RESPONSE" }, baseContext());
 
       expect(result.ok).toBe(true);
       if (result.ok) {

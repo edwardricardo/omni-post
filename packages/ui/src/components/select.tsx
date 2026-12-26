@@ -4,7 +4,7 @@
  * @file select.tsx
  * @description Radix-based Select primitives (Root, Group, Value, Trigger, Content, Label, Item,
  *              Separator, Scroll buttons) with themed styling.
- * @component Select, SelectGroup, SelectValue, SelectTrigger, SelectContent, SelectLabel, SelectItem, SelectSeparator, SelectScrollUpButton, SelectScrollDownButton
+ * @component Select, SelectValue, SelectTrigger, SelectContent, SelectLabel, SelectItem, SelectSeparator, SelectScrollUpButton, SelectScrollDownButton
  * @layer infrastructure
  */
 import * as React from "react";
@@ -14,8 +14,6 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "../lib/utils";
 
 const Select = SelectPrimitive.Root;
-
-const SelectGroup = SelectPrimitive.Group;
 
 const SelectValue = SelectPrimitive.Value;
 
@@ -148,7 +146,6 @@ SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
 
 export {
   Select,
-  SelectGroup,
   SelectValue,
   SelectTrigger,
   SelectContent,

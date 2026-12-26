@@ -15,7 +15,9 @@ import { AnalyticsAggregator } from "../analyticsUtils.js";
 
 export class RevenueCalculator {
   /**
-   * Get default revenue model
+   * @method getDefaultRevenueModel
+   * @description Supplies the built-in revenue assumptions.
+   * @returns The default revenue model
    */
   getDefaultRevenueModel(): RevenueModel {
     return {
@@ -29,8 +31,14 @@ export class RevenueCalculator {
   }
 
   /**
-   * Calculate comprehensive revenue breakdown
-   * Uses AnalyticsAggregator for metric calculations
+   * @method calculateRevenue
+   * @description Breaks down revenue by source: tracked sales, a value per lead or signup, and
+   * estimates from views (brand awareness, and organic traffic at a 2% click rate) and from
+   * engagement (retention). Paid traffic is always 0.
+   * @param analyticsData - Analytics rows of the range
+   * @param conversionsData - Conversions tracked in the range
+   * @param revenueModel - Unit values to apply
+   * @returns The revenue per source
    */
   calculateRevenue(
     analyticsData: AnalyticsDataPoint[],
@@ -73,7 +81,13 @@ export class RevenueCalculator {
   }
 
   /**
-   * Calculate revenue for a specific provider
+   * @method calculateProviderRevenue
+   * @description Adds the value of every conversion of one provider to the brand awareness and
+   * organic traffic estimates of its views.
+   * @param providerAnalytics - Analytics rows of the provider
+   * @param providerConversions - Conversions attributed to the provider
+   * @param revenueModel - Unit values to apply
+   * @returns The total revenue of the provider
    */
   calculateProviderRevenue(
     providerAnalytics: AnalyticsDataPoint[],
@@ -95,15 +109,10 @@ export class RevenueCalculator {
   }
 
   /**
-   * Calculate estimated clicks from analytics data
-   */
-  calculateEstimatedClicks(analyticsData: AnalyticsDataPoint[], ctrRate = 0.02): number {
-    const totalViews = analyticsData.reduce((sum, a) => sum + (a.views || 0), 0);
-    return Math.floor(totalViews * ctrRate);
-  }
-
-  /**
-   * Calculate total revenue from all sources
+   * @method calculateTotalRevenue
+   * @description Sums every source of a revenue breakdown.
+   * @param revenueBreakdown - Revenue per source
+   * @returns The total revenue
    */
   calculateTotalRevenue(revenueBreakdown: RevenueBreakdown): number {
     return Object.values(revenueBreakdown).reduce((sum, revenue) => sum + revenue, 0);

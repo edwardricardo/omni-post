@@ -220,8 +220,8 @@
         "apps/api/tests/unit/infrastructure/adapters/Argon2PasswordHasher.test.ts"
       ],
       "deleted": {
-        "files": 1,
-        "blocks": 28
+        "files": 2,
+        "blocks": 36
       }
     },
     "2.8.4": {
@@ -311,8 +311,8 @@
         "packages/observability/logger/tests/createLogger.test.ts"
       ],
       "deleted": {
-        "files": 2,
-        "blocks": 97
+        "files": 3,
+        "blocks": 104
       }
     },
     "2.8.6c": {

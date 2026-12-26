@@ -51,19 +51,4 @@ export class PrismaAuditLogRepository implements AuditLogRepository {
       },
     });
   }
-
-  /**
-   * @method anonymizeUser
-   * @description Detach a user from their audit entries by nulling the userId, preserving
-   *   the entries for compliance after the user is deleted.
-   * @param userId - The user's id
-   * @returns How many entries changed
-   */
-  async anonymizeUser(userId: string): Promise<number> {
-    const result = await this.getClient().auditLog.updateMany({
-      where: { userId },
-      data: { userId: null },
-    });
-    return result.count;
-  }
 }

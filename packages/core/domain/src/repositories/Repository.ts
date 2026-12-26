@@ -30,11 +30,6 @@ export interface Repository<T, TId extends EntityId> {
    * Delete an aggregate by its ID
    */
   delete(id: TId): Promise<Result<void, EntityNotFoundError>>;
-
-  /**
-   * Check if an aggregate exists
-   */
-  exists(id: TId): Promise<boolean>;
 }
 
 /**

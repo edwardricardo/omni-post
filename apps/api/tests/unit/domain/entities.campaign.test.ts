@@ -156,11 +156,5 @@ describe("Campaign entity", () => {
       const activateAgain = r.value.activate();
       assert.ok(!activateAgain.ok);
     });
-
-    it("entityType returns Campaign", () => {
-      const r = Campaign.create(makeProps());
-      assert.ok(r.ok);
-      assert.equal(r.value.entityType, "Campaign");
-    });
   });
 });

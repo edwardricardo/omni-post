@@ -43,100 +43,6 @@ export interface CampaignProps extends EntityProps {
 }
 
 /**
- * Domain event: Campaign was created
- */
-export class CampaignCreated {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-  readonly name: string;
-  readonly projectId: string;
-
-  constructor(campaignId: string, projectId: string, name: string) {
-    this.aggregateId = campaignId;
-    this.occurredAt = new Date();
-    this.name = name;
-    this.projectId = projectId;
-  }
-}
-
-/**
- * Domain event: Campaign was activated
- */
-export class CampaignActivated {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-
-  constructor(campaignId: string) {
-    this.aggregateId = campaignId;
-    this.occurredAt = new Date();
-  }
-}
-
-/**
- * Domain event: Campaign was completed
- */
-export class CampaignCompleted {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-
-  constructor(campaignId: string) {
-    this.aggregateId = campaignId;
-    this.occurredAt = new Date();
-  }
-}
-
-/**
- * Domain event: Campaign was archived
- */
-export class CampaignArchived {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-
-  constructor(campaignId: string) {
-    this.aggregateId = campaignId;
-    this.occurredAt = new Date();
-  }
-}
-
-/**
- * Domain event: Post was tagged with a campaign
- */
-export class PostTaggedWithCampaign {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-  readonly postId: string;
-
-  constructor(campaignId: string, postId: string) {
-    this.aggregateId = campaignId;
-    this.occurredAt = new Date();
-    this.postId = postId;
-  }
-}
-
-/**
- * Domain event: Post was untagged from a campaign
- */
-export class PostUntaggedFromCampaign {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-  readonly postId: string;
-
-  constructor(campaignId: string, postId: string) {
-    this.aggregateId = campaignId;
-    this.occurredAt = new Date();
-    this.postId = postId;
-  }
-}
-
-export type CampaignEvent =
-  | CampaignCreated
-  | CampaignActivated
-  | CampaignCompleted
-  | CampaignArchived
-  | PostTaggedWithCampaign
-  | PostUntaggedFromCampaign;
-
-/**
  * @class Campaign
  * @description Entity representing a marketing campaign that groups posts.
  *   Manages lifecycle state transitions and optional UTM parameters.
@@ -178,6 +84,8 @@ export class Campaign extends Entity<CampaignId> {
   /**
    * @method create
    * @description Create a new Campaign entity with validation.
+   * @param props - The fields of the new campaign
+   * @returns The campaign, or the error of the first field that is not valid
    */
   static create(props: CampaignCreateProps): Result<Campaign, DomainError> {
     if (!props.name || props.name.trim().length === 0) {
@@ -217,6 +125,8 @@ export class Campaign extends Entity<CampaignId> {
   /**
    * @method fromPersistence
    * @description Reconstitute a Campaign from persistence.
+   * @param props - The stored fields
+   * @returns The campaign, with no validation
    */
   static fromPersistence(props: CampaignProps): Campaign {
     return new Campaign(props);
@@ -264,15 +174,12 @@ export class Campaign extends Entity<CampaignId> {
     return this._utmMedium;
   }
 
-  get entityType(): string {
-    return "Campaign";
-  }
-
   // Commands
 
   /**
    * @method activate
    * @description Transition campaign to ACTIVE status.
+   * @returns Ok, or the transition error when the current status does not allow it
    */
   activate(): Result<void, DomainError> {
     const result = this._status.transitionTo("ACTIVE" as CampaignStatusValue);
@@ -287,6 +194,7 @@ export class Campaign extends Entity<CampaignId> {
   /**
    * @method pause
    * @description Transition campaign to PAUSED status.
+   * @returns Ok, or the transition error when the current status does not allow it
    */
   pause(): Result<void, DomainError> {
     const result = this._status.transitionTo("PAUSED" as CampaignStatusValue);
@@ -301,6 +209,7 @@ export class Campaign extends Entity<CampaignId> {
   /**
    * @method complete
    * @description Transition campaign to COMPLETED status.
+   * @returns Ok, or the transition error when the current status does not allow it
    */
   complete(): Result<void, DomainError> {
     const result = this._status.transitionTo("COMPLETED" as CampaignStatusValue);
@@ -315,6 +224,7 @@ export class Campaign extends Entity<CampaignId> {
   /**
    * @method archive
    * @description Transition campaign to ARCHIVED status.
+   * @returns Ok, or the transition error when the current status does not allow it
    */
   archive(): Result<void, DomainError> {
     const result = this._status.transitionTo("ARCHIVED" as CampaignStatusValue);
@@ -329,6 +239,8 @@ export class Campaign extends Entity<CampaignId> {
   /**
    * @method updateDetails
    * @description Update campaign name, description, dates, and UTM params.
+   * @param updates - The fields to change; one that is absent keeps its value
+   * @returns Ok, or the error of the first field that is not valid
    */
   updateDetails(updates: {
     name?: string;
@@ -385,6 +297,7 @@ export class Campaign extends Entity<CampaignId> {
   /**
    * @method toJSON
    * @description Serialize to plain object.
+   * @returns The campaign as primitives
    */
   toJSON(): Record<string, unknown> {
     return {

@@ -82,10 +82,6 @@ export interface DsarRequestRepository {
     Result<{ requests: DsarRequestRowWithAccount[]; total: number }, DsarRequestStoreError>
   >;
 
-  findByIdWithAccount(
-    id: string
-  ): Promise<Result<DsarRequestRowWithAccount | null, DsarRequestStoreError>>;
-
   findById(id: string): Promise<Result<DsarRequestRow | null, DsarRequestStoreError>>;
 
   countPendingByEmail(email: string): Promise<Result<number, DsarRequestStoreError>>;

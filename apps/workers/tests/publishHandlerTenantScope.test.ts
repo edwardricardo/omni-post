@@ -15,6 +15,7 @@
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
 import type pino from "pino";
+import { Registry } from "prom-client";
 import {
   COMMON_ERRORS,
   CREDENTIALS_ERRORS,
@@ -29,7 +30,6 @@ import type {
   PublishRepo,
   SagaNotifier,
 } from "../src/publishHandlerTypes.js";
-import type { WorkerMetrics } from "../src/metrics/workerMetrics.js";
 import {
   createMockProvider,
   createMockRepo,
@@ -112,10 +112,10 @@ function createRecordingRepo(): {
 }
 
 async function readCounter(
-  workerMetrics: WorkerMetrics,
+  metricsRegistry: Registry,
   name: string
 ): Promise<Array<{ labels: Record<string, string | number>; value: number }>> {
-  const snapshot = await workerMetrics.getRegistry().getMetricsAsJSON();
+  const snapshot = await metricsRegistry.getMetricsAsJSON();
   const metric = snapshot.find((entry) => entry.name === name);
   return (metric?.values ?? []) as Array<{
     labels: Record<string, string | number>;
@@ -271,10 +271,10 @@ function failureCountersAfterFailedLookup(contentType: "single" | "thread", trai
 
 /** How many observations each label set of a histogram holds, read from its `_count` series. */
 async function readObservationCounts(
-  workerMetrics: WorkerMetrics,
+  metricsRegistry: Registry,
   name: string
 ): Promise<Array<{ labels: Record<string, string | number>; value: number }>> {
-  const snapshot = await workerMetrics.getRegistry().getMetricsAsJSON();
+  const snapshot = await metricsRegistry.getMetricsAsJSON();
   const metric = snapshot.find((entry) => entry.name === name);
   const values = (metric?.values ?? []) as Array<{
     labels: Record<string, string | number>;
@@ -290,13 +290,16 @@ async function readObservationCounts(
  * What the timers of a publish attempt left behind: the in-progress thread gauge, and how many
  * times each duration histogram was observed, by label set.
  */
-async function readTimers(workerMetrics: WorkerMetrics) {
+async function readTimers(metricsRegistry: Registry) {
   return {
-    threadsInProgress: await readCounter(workerMetrics, "worker_threads_in_progress"),
-    publishDuration: await readObservationCounts(workerMetrics, "worker_publish_duration_seconds"),
-    threadDuration: await readObservationCounts(workerMetrics, "worker_thread_duration_seconds"),
+    threadsInProgress: await readCounter(metricsRegistry, "worker_threads_in_progress"),
+    publishDuration: await readObservationCounts(
+      metricsRegistry,
+      "worker_publish_duration_seconds"
+    ),
+    threadDuration: await readObservationCounts(metricsRegistry, "worker_thread_duration_seconds"),
     providerRequestDuration: await readObservationCounts(
-      workerMetrics,
+      metricsRegistry,
       "worker_provider_request_duration_seconds"
     ),
   };
@@ -314,10 +317,10 @@ const FAILURE_COUNTERS = [
 
 /** Each of those counters by name, as `readCounter` reads it, whether it moved or not. */
 async function readFailureCounters(
-  workerMetrics: WorkerMetrics
+  metricsRegistry: Registry
 ): Promise<Record<string, Awaited<ReturnType<typeof readCounter>>>> {
   const read = await Promise.all(
-    FAILURE_COUNTERS.map(async (name) => [name, await readCounter(workerMetrics, name)] as const)
+    FAILURE_COUNTERS.map(async (name) => [name, await readCounter(metricsRegistry, name)] as const)
   );
   return Object.fromEntries(read);
 }
@@ -356,7 +359,7 @@ function arrangeFailedLookup(
     value: createTestThreadReceipt(),
   }));
   const resolveCalls: Array<{ channelId: string; accountId: string }> = [];
-  const workerMetrics = createTestWorkerMetrics();
+  const metricsRegistry = new Registry();
   const handler = new PublishHandler(
     createTestDeps({
       repo,
@@ -374,7 +377,7 @@ function arrangeFailedLookup(
           return err(failure);
         },
       },
-      workerMetrics,
+      workerMetrics: createTestWorkerMetrics(metricsRegistry),
       logger,
     })
   );
@@ -386,7 +389,7 @@ function arrangeFailedLookup(
     publish,
     publishThread,
     resolveCalls,
-    workerMetrics,
+    metricsRegistry,
   };
 }
 
@@ -433,7 +436,7 @@ function arrangePublishJob(
     value: createTestThreadReceipt(),
   }));
   const resolveCalls: Array<{ channelId: string; accountId: string }> = [];
-  const workerMetrics = createTestWorkerMetrics();
+  const metricsRegistry = new Registry();
   const handler = new PublishHandler(
     createTestDeps({
       repo,
@@ -451,7 +454,7 @@ function arrangePublishJob(
           return { ok: true, value: { accessToken: "test-token" } };
         },
       },
-      workerMetrics,
+      workerMetrics: createTestWorkerMetrics(metricsRegistry),
       logger,
       notifyRedis: saga.notifier,
     })
@@ -467,7 +470,7 @@ function arrangePublishJob(
     publish,
     publishThread,
     resolveCalls,
-    workerMetrics,
+    metricsRegistry,
   };
 }
 
@@ -574,11 +577,11 @@ describe("PublishHandler — publish job tenant scope", () => {
       expect(arranged.resolveCalls).toStrictEqual([]);
       expect(arranged.publish).not.toHaveBeenCalled();
       expect(arranged.publishThread).not.toHaveBeenCalled();
-      expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+      expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
         failureCountersAfterFailedLookup("single", SCOPE_MISSING_TRAIL)
       );
       expect(
-        await readCounter(arranged.workerMetrics, "worker_correlation_requests_active")
+        await readCounter(arranged.metricsRegistry, "worker_correlation_requests_active")
       ).toEqual([{ labels: {}, value: 0 }]);
       expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
         [
@@ -621,7 +624,7 @@ describe("PublishHandler — publish job tenant scope", () => {
     expect(arranged.createThread).not.toHaveBeenCalled();
     expect(arranged.publishThread).not.toHaveBeenCalled();
     expect(arranged.publish).not.toHaveBeenCalled();
-    expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+    expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
       failureCountersAfterFailedLookup("thread", SCOPE_MISSING_TRAIL)
     );
   });
@@ -674,9 +677,9 @@ describe("PublishHandler — publish job tenant scope", () => {
       })
     ).rejects.toBe(rowWriteFailure);
 
-    expect(await readCounter(arranged.workerMetrics, "worker_correlation_requests_active")).toEqual(
-      [{ labels: {}, value: 0 }]
-    );
+    expect(
+      await readCounter(arranged.metricsRegistry, "worker_correlation_requests_active")
+    ).toEqual([{ labels: {}, value: 0 }]);
     expect(arranged.logs).toStrictEqual([]);
     expect(arranged.resolveCalls).toStrictEqual([]);
     expect(arranged.publish).not.toHaveBeenCalled();
@@ -711,7 +714,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
     ]);
     expect(arranged.logs).toEqual(publishLogsAfterFailedLookup("single", UNREADABLE_TRAIL));
-    expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+    expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
       failureCountersAfterFailedLookup("single", UNREADABLE_TRAIL)
     );
     expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
@@ -747,7 +750,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
     ]);
     expect(arranged.logs).toEqual(publishLogsAfterFailedLookup("single", SCOPE_MISSING_TRAIL));
-    expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+    expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
       failureCountersAfterFailedLookup("single", SCOPE_MISSING_TRAIL)
     );
     expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
@@ -787,7 +790,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       expect(arranged.logs).toEqual(
         publishLogsAfterFailedLookup("single", failedLookupTrail(code))
       );
-      expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+      expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
         failureCountersAfterFailedLookup("single", failedLookupTrail(code))
       );
       expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
@@ -836,7 +839,7 @@ describe("PublishHandler — a failed credential lookup", () => {
         },
         { status: "ERR", payload: { error: "AUTH", correlationId: expect.any(String) } },
       ]);
-      expect(await readFailureCounters(arranged.workerMetrics)).toEqual({
+      expect(await readFailureCounters(arranged.metricsRegistry)).toEqual({
         worker_publish_errors_total: [
           {
             labels: {
@@ -903,7 +906,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       expect(plan.tweets.length).toBeGreaterThan(0);
       expect(arranged.repo.createTweet).toHaveBeenCalledTimes(plan.tweets.length);
       expect(arranged.repo.updateTweet).not.toHaveBeenCalled();
-      expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+      expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
         failureCountersAfterFailedLookup("thread", trail)
       );
       expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
@@ -925,7 +928,7 @@ describe("PublishHandler — a failed credential lookup", () => {
         content: createTestThreadPlan(),
       });
       const inProgressBefore = await readCounter(
-        arranged.workerMetrics,
+        arranged.metricsRegistry,
         "worker_threads_in_progress"
       );
 
@@ -937,7 +940,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       ).rejects.toThrow();
 
       expect(inProgressBefore).toEqual([]);
-      expect(await readTimers(arranged.workerMetrics)).toEqual({
+      expect(await readTimers(arranged.metricsRegistry)).toEqual({
         threadsInProgress: [{ labels: { provider: "x" }, value: 0 }],
         publishDuration: [{ labels: { provider: "x", content_type: "thread" }, value: 1 }],
         threadDuration: [{ labels: {}, value: 1 }],
@@ -956,7 +959,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       rowWriteFailure
     );
     const inProgressBefore = await readCounter(
-      arranged.workerMetrics,
+      arranged.metricsRegistry,
       "worker_threads_in_progress"
     );
 
@@ -968,7 +971,7 @@ describe("PublishHandler — a failed credential lookup", () => {
     ).rejects.toBe(rowWriteFailure);
 
     expect(inProgressBefore).toEqual([]);
-    expect(await readTimers(arranged.workerMetrics)).toEqual({
+    expect(await readTimers(arranged.metricsRegistry)).toEqual({
       threadsInProgress: [{ labels: { provider: "x" }, value: 0 }],
       publishDuration: [{ labels: { provider: "x", content_type: "thread" }, value: 1 }],
       threadDuration: [{ labels: {}, value: 1 }],
@@ -995,7 +998,7 @@ describe("PublishHandler — a failed credential lookup", () => {
         })
       ).rejects.toThrow();
 
-      expect(await readTimers(arranged.workerMetrics)).toEqual({
+      expect(await readTimers(arranged.metricsRegistry)).toEqual({
         threadsInProgress: [],
         publishDuration: [{ labels: { provider: "x", content_type: "single" }, value: 1 }],
         threadDuration: [],
@@ -1021,7 +1024,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       })
     ).rejects.toBe(rowWriteFailure);
 
-    expect(await readTimers(arranged.workerMetrics)).toEqual({
+    expect(await readTimers(arranged.metricsRegistry)).toEqual({
       threadsInProgress: [],
       publishDuration: [{ labels: { provider: "x", content_type: "single" }, value: 1 }],
       threadDuration: [],

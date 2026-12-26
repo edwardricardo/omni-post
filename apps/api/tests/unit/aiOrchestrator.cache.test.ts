@@ -62,12 +62,18 @@ describe("AIOrchestrator — Cache & Metrics", () => {
       const messages: AIMessage[] = [{ role: "user", content: "Cacheable message" }];
 
       // First request
-      const result1 = await orchestrator.generateContent(messages);
+      const result1 = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
       expect(result1.ok).toBe(true);
       expect(result1.metadata.cached).toBe(false);
 
       // Second identical request
-      const result2 = await orchestrator.generateContent(messages);
+      const result2 = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
       expect(result2.ok).toBe(true);
       expect(result2.metadata.cached).toBe(true);
       expect(result2.metadata.provider).toBe("cache");
@@ -83,10 +89,8 @@ describe("AIOrchestrator — Cache & Metrics", () => {
       const messages: AIMessage[] = [{ role: "user", content: "TTL test message" }];
 
       // First request with 1s TTL (CachePort floor is 1 second; cacheTTL
-      // remains in milliseconds for backward-compat with callers). The TTL is task config,
-      // which only executeTask takes: the second argument of generateContent is the model's
-      // generation options, so a TTL passed there would change the cache key and set no TTL.
-      // The task below is the one generateContent(messages) builds, so both share one entry.
+      // is in milliseconds). The TTL is task config, so it leaves the cache key alone: every
+      // request of this block shares one entry.
       const result1 = await orchestrator.executeTask<string>(
         { type: "generate", data: { messages } },
         { cacheTTL: 1000 }
@@ -95,13 +99,19 @@ describe("AIOrchestrator — Cache & Metrics", () => {
 
       // Just short of the TTL the entry still answers.
       await vi.advanceTimersByTimeAsync(999);
-      const beforeExpiry = await orchestrator.generateContent(messages);
+      const beforeExpiry = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
       expect(beforeExpiry.metadata.cached).toBe(true);
       expect(mockOpenAI.callCount).toBe(1);
 
       // Past the TTL it no longer does.
       await vi.advanceTimersByTimeAsync(101);
-      const result2 = await orchestrator.generateContent(messages);
+      const result2 = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
       expect(result2.ok).toBe(true);
       expect(result2.metadata.cached).toBe(false);
 
@@ -114,20 +124,25 @@ describe("AIOrchestrator — Cache & Metrics", () => {
       const messages: AIMessage[] = [{ role: "user", content: `No cache test ${timestamp}` }];
 
       // First request with cache enabled to populate cache
-      const result1 = await orchestrator.generateContent(messages);
+      const result1 = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
       expect(result1.ok).toBe(true);
       expect(result1.metadata.cached).toBe(false);
       expect(mockOpenAI.callCount).toBe(1);
 
       // Second request with cache enabled — should use cache
-      const result2 = await orchestrator.generateContent(messages);
+      const result2 = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
       expect(result2.ok).toBe(true);
       expect(result2.metadata.cached).toBe(true);
       expect(mockOpenAI.callCount).toBe(1);
 
       // Third request with cache disabled — should bypass cache and call provider. The switch is
-      // task config, so it goes through executeTask with the task generateContent(messages)
-      // builds: the same cache key, so only the disabled cache can explain the miss.
+      // task config, so the cache key is the same and only the disabled cache can explain the miss.
       const result3 = await orchestrator.executeTask<string>(
         { type: "generate", data: { messages } },
         { cacheResults: false }
@@ -148,7 +163,9 @@ describe("AIOrchestrator — Cache & Metrics", () => {
 
       // Make many requests to trigger rate limit
       const results = await Promise.all(
-        Array.from({ length: 60 }, () => orchestrator.generateContent(messages))
+        Array.from({ length: 60 }, () =>
+          orchestrator.executeTask<string>({ type: "generate", data: { messages } })
+        )
       );
 
       // Should have successful results but potentially hit rate limit
@@ -167,7 +184,10 @@ describe("AIOrchestrator — Cache & Metrics", () => {
       const fixture = createOrchestrator(undefined, { rateLimiter: denyOpenAI });
 
       const messages: AIMessage[] = [{ role: "user", content: "Test message" }];
-      const result = await fixture.orchestrator.generateContent(messages);
+      const result = await fixture.orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
 
       expect(result.ok).toBe(true);
       expect(fixture.mockOpenAI.callCount).toBe(0);
@@ -185,7 +205,7 @@ describe("AIOrchestrator — Cache & Metrics", () => {
       const fixture = createOrchestrator(undefined, { rateLimiter: recordingLimiter });
 
       const messages: AIMessage[] = [{ role: "user", content: "Message that consumes a permit" }];
-      await fixture.orchestrator.generateContent(messages);
+      await fixture.orchestrator.executeTask<string>({ type: "generate", data: { messages } });
 
       expect(keys.length > 0).toBeTruthy();
       expect(keys).toContain("openai");
@@ -204,7 +224,10 @@ describe("AIOrchestrator — Cache & Metrics", () => {
       const fixture = createOrchestrator({ openai: 50, perplexity: 75, gemini: 100 });
       const messages: AIMessage[] = [{ role: "user", content: "Latency test" }];
 
-      const call = fixture.orchestrator.generateContent(messages);
+      const call = fixture.orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
       await vi.advanceTimersByTimeAsync(50);
       const result = await call;
 

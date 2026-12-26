@@ -44,7 +44,6 @@ function createMockTaskRepository(): TaskRepository {
     findById: vi.fn(),
     findByAccountId: vi.fn(),
     save: vi.fn().mockResolvedValue(ok(undefined)),
-    softDelete: vi.fn().mockResolvedValue(ok(undefined)),
   };
 }
 

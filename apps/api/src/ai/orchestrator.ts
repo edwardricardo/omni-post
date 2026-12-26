@@ -384,23 +384,6 @@ export class AIOrchestrator {
   }
 
   /**
-   * @method generateContent
-   * @description Runs a generation task through `executeTask`.
-   * @param messages - Conversation messages
-   * @param options - Generation options (model, tokens, temperature)
-   * @returns The generated text, or the all-failed error
-   */
-  async generateContent(
-    messages: AIMessage[],
-    options?: GenerationOptions
-  ): Promise<AIResponse<string>> {
-    return this.executeTask<string>({
-      type: "generate",
-      data: { messages, ...(options !== undefined && { options }) },
-    });
-  }
-
-  /**
    * @method generateStructured
    * @description Schema-validated structured generation with the same
    *   provider-selection, rate-limit, availability, retry/backoff, metrics and

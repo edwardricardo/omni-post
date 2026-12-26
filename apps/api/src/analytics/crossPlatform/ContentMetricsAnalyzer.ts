@@ -44,12 +44,14 @@ interface ContentTypeData {
  */
 export class ContentMetricsAnalyzer {
   /**
-   * Get top performing posts based on analytics data
-   *
+   * @method getTopPerformingPosts
+   * @description Aggregates the analytics of each post and ranks the posts by engagement rate.
+   * Reach and clicks are estimated from impressions (70% and 2.5%). Posts without analytics or a
+   * creation date are left out.
    * @param analyticsData - Raw analytics data from database
    * @param postsData - Post data with content and media information
    * @param limit - Maximum number of posts to return
-   * @returns Array of top performing posts sorted by engagement rate
+   * @returns The top posts, highest engagement rate first; empty when the analysis fails
    */
   async getTopPerformingPosts(
     analyticsData: DomainAnalytics[],
@@ -157,11 +159,12 @@ export class ContentMetricsAnalyzer {
   }
 
   /**
-   * Analyze performance by content type
-   *
+   * @method analyzeContentTypePerformance
+   * @description Aggregates analytics per content type and provider, with an estimated reach, a
+   * weighted performance score, a trend and a recommendation for each pair.
    * @param analyticsData - Raw analytics data from database
    * @param postsData - Post data with media information
-   * @returns Array of content type performance metrics
+   * @returns The pairs, highest performance score first; empty when the analysis fails
    */
   async analyzeContentTypePerformance(
     analyticsData: DomainAnalytics[],
@@ -259,33 +262,6 @@ export class ContentMetricsAnalyzer {
     } catch (error) {
       analyticsLogger.error({ err: error }, "Error analyzing content type performance");
       return [];
-    }
-  }
-
-  /**
-   * Find top performing content type
-   *
-   * @param postsData - Post data with media information
-   * @param analyticsData - Raw analytics data from database
-   * @returns Name of the best performing content type
-   */
-  async findTopPerformingContentType(
-    postsData: PostDataItem[],
-    analyticsData: DomainAnalytics[]
-  ): Promise<string> {
-    try {
-      const contentTypes = await this.analyzeContentTypePerformance(analyticsData, postsData);
-
-      if (contentTypes.length === 0) {
-        return "image"; // Default fallback
-      }
-
-      // Already sorted by performance score in analyzeContentTypePerformance
-      const topContentType = contentTypes[0];
-      return topContentType ? topContentType.contentType : "image";
-    } catch (error) {
-      analyticsLogger.error({ err: error }, "Error finding top performing content type");
-      return "image";
     }
   }
 

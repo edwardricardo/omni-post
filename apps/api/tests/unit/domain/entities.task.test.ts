@@ -208,22 +208,6 @@ describe("Task entity", () => {
     });
   });
 
-  describe("updatePriority", () => {
-    it("updates priority value", () => {
-      const task = makeTask();
-      const result = task.updatePriority(TASK_PRIORITY.HIGH);
-      assert.ok(result.ok);
-      assert.equal(task.priority, TASK_PRIORITY.HIGH);
-    });
-
-    it("updates updatedAt timestamp", () => {
-      const task = makeReconstituted();
-      const before = task.toJSON().updatedAt;
-      task.updatePriority(TASK_PRIORITY.LOW);
-      assert.ok(task.toJSON().updatedAt.getTime() >= before.getTime());
-    });
-  });
-
   describe("update", () => {
     it("updates title", () => {
       const task = makeTask();

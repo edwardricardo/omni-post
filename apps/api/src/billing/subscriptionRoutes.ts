@@ -77,16 +77,6 @@ const subscriptionRoutes: FastifyPluginAsync = async (fastify) => {
     async (request, reply) => accountHandler.validateLimits(request, reply)
   );
 
-  // Suspend account subscription
-  fastify.post(
-    "/admin/billing/accounts/:accountId/suspend",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.BILLING_MANAGE)],
-      schema: { tags: ["Billing"], summary: "Suspend account subscription" },
-    },
-    async (request, reply) => accountHandler.suspendSubscription(request, reply)
-  );
-
   // Subscription health endpoint
   fastify.get(
     "/admin/billing/health",

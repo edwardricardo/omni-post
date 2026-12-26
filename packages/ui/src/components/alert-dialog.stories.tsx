@@ -1,15 +1,15 @@
 /**
  * @file alert-dialog.stories.tsx
- * @description Storybook stories for the AlertDialog component, the confirmation prompt: the
- *              closed prompt with the trigger that opens it; the prompt opened through that
- *              trigger, which enters with a fade and a zoom, with no directional slide, and stays
- *              centred in the viewport; its confirmation, which runs the action and closes it; and
- *              the two ways a user declines, its cancel control and the Escape key, each of which
- *              closes it without running the action and hands the focus back to the trigger, the
- *              cancel control's way with an exit that fades and zooms out with no directional
- *              slide. The entrance and the exit are read from the computed style of the content
- *              in the browser, while it is open and while it is closing, so a slide utility on the
- *              content fails Open or Cancelled.
+ * @description Storybook stories for the AlertDialog component, the confirmation prompt, open or
+ *              closed by the state its caller holds: the closed prompt beside the button of the
+ *              caller; the prompt opened through that button, which enters with a fade and a zoom,
+ *              with no directional slide, and stays centred in the viewport; its confirmation,
+ *              which runs the action and closes it; and the two ways a user declines, its cancel
+ *              control and the Escape key, each of which closes it without running the action and
+ *              gives the page back, so the button opens it again, the cancel control's way with an
+ *              exit that fades and zooms out with no directional slide. The entrance and the exit
+ *              are read from the computed style of the content in the browser, while it is open
+ *              and while it is closing, so a slide utility on the content fails Open or Cancelled.
  *              States covered: default (Closed) and open (Open, Cancelled, Confirmed,
  *              DismissedFromTheKeyboard).
  *              Absent by decision: disabled, loading, error and empty, because the prompt is a
@@ -17,6 +17,7 @@
  *              others.
  * @layer infrastructure
  */
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -35,7 +36,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "./alert-dialog";
 
 const TRIGGER_LABEL = "Delete draft";
@@ -47,11 +47,41 @@ const CONFIRM_LABEL = "Delete";
 /** Stands in for the action the prompt confirms. */
 const onConfirm = fn();
 
+/** The prompt as a screen uses it: the caller holds the open state, and its own button sets it. */
+function PromptOpenedByItsCaller({ onOpenChange, ...props }: ComponentProps<typeof AlertDialog>) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        {TRIGGER_LABEL}
+      </button>
+      <AlertDialog
+        {...props}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          onOpenChange?.(next);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{TITLE}</AlertDialogTitle>
+            <AlertDialogDescription>{DESCRIPTION}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{CANCEL_LABEL}</AlertDialogCancel>
+            <AlertDialogAction onClick={onConfirm}>{CONFIRM_LABEL}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
 const meta = {
   title: "Components/UI/AlertDialog",
   component: AlertDialog,
   subcomponents: {
-    AlertDialogTrigger,
     AlertDialogContent,
     AlertDialogHeader,
     AlertDialogTitle,
@@ -66,31 +96,17 @@ const meta = {
   beforeEach: () => {
     onConfirm.mockClear();
   },
-  render: (args) => (
-    <AlertDialog {...args}>
-      <AlertDialogTrigger>{TRIGGER_LABEL}</AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{TITLE}</AlertDialogTitle>
-          <AlertDialogDescription>{DESCRIPTION}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{CANCEL_LABEL}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>{CONFIRM_LABEL}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  ),
+  render: (args) => <PromptOpenedByItsCaller {...args} />,
 } satisfies Meta<typeof AlertDialog>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ args, canvas, canvasElement }) => {
     const trigger = canvas.getByRole("button", { name: TRIGGER_LABEL });
     await expect(trigger).toBeVisible();
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
     await expect(within(canvasElement.ownerDocument.body).queryByRole("alertdialog")).toBeNull();
   },
 };
@@ -103,8 +119,8 @@ export const Open: Story = {
       name: TITLE,
     });
     await expect(prompt).toHaveAccessibleDescription(DESCRIPTION);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
+    await expect(prompt).toHaveAttribute("data-state", "open");
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
 
     await expect(enterStyleOf(prompt)).toEqual(ENTRANCE_WITHOUT_SLIDE);
     const offset = await restingCentreOffsetOf(prompt);
@@ -129,8 +145,10 @@ export const Cancelled: Story = {
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull());
     await expect(onConfirm).not.toHaveBeenCalled();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-    // The primitive hands the focus back in a task of its own, after the content unmounts.
-    await waitFor(() => expect(trigger).toHaveFocus());
+    // The prompt hides the rest of the page while it is open: only a page given back reopens it.
+    await userEvent.click(canvas.getByRole("button", { name: TRIGGER_LABEL }));
+    const reopened = await page.findByRole("alertdialog", { name: TITLE });
+    await waitFor(() => expect(reopened).toBeVisible());
   },
 };
 
@@ -164,7 +182,9 @@ export const DismissedFromTheKeyboard: Story = {
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull());
     await expect(onConfirm).not.toHaveBeenCalled();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-    // The primitive hands the focus back in a task of its own, after the content unmounts.
-    await waitFor(() => expect(trigger).toHaveFocus());
+    // The prompt hides the rest of the page while it is open: only a page given back reopens it.
+    await userEvent.click(canvas.getByRole("button", { name: TRIGGER_LABEL }));
+    const reopened = await page.findByRole("alertdialog", { name: TITLE });
+    await waitFor(() => expect(reopened).toBeVisible());
   },
 };

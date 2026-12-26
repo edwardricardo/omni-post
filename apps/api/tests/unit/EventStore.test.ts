@@ -27,98 +27,8 @@ interface MockStoredEventRow {
 class MockPrismaClient {
   private events: MockStoredEventRow[] = [];
   private shouldFailTransaction = false;
-  private shouldFailQuery = false;
+  private shouldFailExecute = false;
   private currentVersion = 0;
-
-  storedEvent = {
-    findMany: async (args?: {
-      where?: {
-        streamId?: string;
-        eventType?: string;
-        version?: { gte?: number };
-        sequence?: { gte?: bigint | number };
-        timestamp?: { gte?: Date };
-      };
-      orderBy?: Record<string, "asc" | "desc">;
-      take?: number;
-    }): Promise<MockStoredEventRow[]> => {
-      if (this.shouldFailQuery) throw new Error("Query failed");
-      let result = [...this.events];
-      const where = args?.where;
-      if (where) {
-        if (where.streamId !== undefined) {
-          result = result.filter((e) => e.streamId === where.streamId);
-        }
-        if (where.eventType !== undefined) {
-          result = result.filter((e) => e.eventType === where.eventType);
-        }
-        if (where.version?.gte !== undefined) {
-          const min = where.version.gte;
-          result = result.filter((e) => e.version >= min);
-        }
-        if (where.sequence?.gte !== undefined) {
-          const min = BigInt(where.sequence.gte);
-          result = result.filter((e) => e.sequence >= min);
-        }
-        if (where.timestamp?.gte !== undefined) {
-          const min = where.timestamp.gte;
-          result = result.filter((e) => e.timestamp >= min);
-        }
-      }
-      if (args?.orderBy) {
-        const [orderField, direction] = Object.entries(args.orderBy)[0] ?? [];
-        if (orderField) {
-          result.sort((a, b) => {
-            const av = (a as Record<string, unknown>)[orderField] as
-              number | bigint | Date | string | null;
-            const bv = (b as Record<string, unknown>)[orderField] as
-              number | bigint | Date | string | null;
-            const aNum = av instanceof Date ? av.getTime() : av;
-            const bNum = bv instanceof Date ? bv.getTime() : bv;
-            const cmp = (aNum ?? 0) < (bNum ?? 0) ? -1 : (aNum ?? 0) > (bNum ?? 0) ? 1 : 0;
-            return direction === "desc" ? -cmp : cmp;
-          });
-        }
-      }
-      if (args?.take !== undefined) {
-        result = result.slice(0, args.take);
-      }
-      return result;
-    },
-    aggregate: async (args?: {
-      where?: { streamId?: string };
-      _count?: { _all?: boolean };
-      _max?: { version?: boolean; timestamp?: boolean };
-      _min?: { timestamp?: boolean };
-    }): Promise<{
-      _count: { _all: number };
-      _max: { version: number | null; timestamp: Date | null };
-      _min: { timestamp: Date | null };
-    }> => {
-      if (this.shouldFailQuery) throw new Error("Query failed");
-      let scope = [...this.events];
-      if (args?.where?.streamId !== undefined) {
-        const sid = args.where.streamId;
-        scope = scope.filter((e) => e.streamId === sid);
-      }
-      return {
-        _count: { _all: scope.length },
-        _max: {
-          version: scope.length > 0 ? Math.max(...scope.map((e) => e.version)) : null,
-          timestamp:
-            scope.length > 0
-              ? new Date(Math.max(...scope.map((e) => e.timestamp.getTime())))
-              : null,
-        },
-        _min: {
-          timestamp:
-            scope.length > 0
-              ? new Date(Math.min(...scope.map((e) => e.timestamp.getTime())))
-              : null,
-        },
-      };
-    },
-  };
 
   /**
    * Extract SQL text from a Prisma.sql() object or template literal.
@@ -140,7 +50,6 @@ class MockPrismaClient {
   }
 
   async $queryRaw<T = unknown>(query: unknown): Promise<T> {
-    if (this.shouldFailQuery) throw new Error("Query failed");
     const sqlText = this.extractSqlText(query);
 
     if (sqlText.includes("MAX(version)")) {
@@ -153,7 +62,7 @@ class MockPrismaClient {
   }
 
   async $executeRaw(query: unknown): Promise<number> {
-    if (this.shouldFailQuery) throw new Error("Execute failed");
+    if (this.shouldFailExecute) throw new Error("Execute failed");
     const sqlText = this.extractSqlText(query);
     const values =
       query && typeof query === "object" && "values" in query
@@ -203,17 +112,12 @@ class MockPrismaClient {
     return this.events;
   }
 
-  clearEvents(): void {
-    this.events = [];
-    this.currentVersion = 0;
-  }
-
   setFailTransaction(shouldFail: boolean): void {
     this.shouldFailTransaction = shouldFail;
   }
 
-  setFailQuery(shouldFail: boolean): void {
-    this.shouldFailQuery = shouldFail;
+  setFailExecute(shouldFail: boolean): void {
+    this.shouldFailExecute = shouldFail;
   }
 
   setCurrentVersion(version: number): void {
@@ -380,61 +284,6 @@ describe("EventStore - Event Appending", () => {
   });
 });
 
-describe("EventStore - Event Retrieval", () => {
-  let eventStore: any;
-  let mockPrisma: MockPrismaClient;
-  let mockRedis: MockRedis;
-
-  beforeEach(() => {
-    mockPrisma = new MockPrismaClient();
-    mockRedis = new MockRedis();
-    eventStore = new PostgreSQLEventStore({
-      prisma: mockPrisma as any,
-      redis: mockRedis as any,
-    });
-  });
-
-  it("should handle query failures gracefully", async () => {
-    mockPrisma.setFailQuery(true);
-
-    await expect(eventStore.getEvents("post-123")).rejects.toThrow(/Query failed/);
-  });
-});
-
-describe("EventStore - Stream Statistics", () => {
-  let eventStore: any;
-  let mockPrisma: MockPrismaClient;
-  let mockRedis: MockRedis;
-
-  beforeEach(async () => {
-    mockPrisma = new MockPrismaClient();
-    mockRedis = new MockRedis();
-    eventStore = new PostgreSQLEventStore({
-      prisma: mockPrisma as any,
-      redis: mockRedis as any,
-    });
-
-    // Pre-populate storage so getStreamStats can find events
-    await mockPrisma.$executeRaw`INSERT INTO stored_events VALUES (...)`;
-  });
-
-  it("should include first and last event timestamps", async () => {
-    const stats = await eventStore.getStreamStats("post-123");
-
-    expect("firstEventAt" in stats || stats.firstEventAt === undefined).toBeTruthy();
-    expect("lastEventAt" in stats || stats.lastEventAt === undefined).toBeTruthy();
-  });
-
-  it("should handle empty stream", async () => {
-    mockPrisma.clearEvents();
-
-    const stats = await eventStore.getStreamStats("empty-stream");
-
-    expect(stats.eventCount).toBe(0);
-    expect(stats.currentVersion).toBe(0);
-  });
-});
-
 describe("EventStore - Cleanup", () => {
   let eventStore: any;
   let mockPrisma: MockPrismaClient;
@@ -450,7 +299,7 @@ describe("EventStore - Cleanup", () => {
   });
 
   it("should handle cleanup failures", async () => {
-    mockPrisma.setFailQuery(true);
+    mockPrisma.setFailExecute(true);
     const olderThan = new Date("2023-01-01T00:00:00Z");
 
     await expect(eventStore.cleanup(olderThan)).rejects.toThrow(/Execute failed/);

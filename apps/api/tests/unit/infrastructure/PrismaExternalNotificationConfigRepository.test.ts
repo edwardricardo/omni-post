@@ -160,7 +160,7 @@ describe("PrismaExternalNotificationConfigRepository", () => {
     });
   });
 
-  describe("findActiveByProjectAndEvent", () => {
+  describe("findByProjectId", () => {
     it("decrypts each row's webhookUrl in the result list", async () => {
       const enc1 = encryption.encrypt("https://hooks.slack.com/services/A", {
         fieldName: "ExternalNotificationConfig.webhookUrl",
@@ -203,7 +203,7 @@ describe("PrismaExternalNotificationConfigRepository", () => {
         },
       ]);
 
-      const result = await repo.findActiveByProjectAndEvent("proj-1", "post.published");
+      const result = await repo.findByProjectId("proj-1");
       expect(result.ok).toBe(true);
       if (result.ok) {
         expect(result.value).toHaveLength(2);

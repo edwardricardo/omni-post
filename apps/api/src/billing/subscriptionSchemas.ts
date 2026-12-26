@@ -63,10 +63,6 @@ export const ValidateLimitsSchema = z.object({
   amount: z.number().min(1).default(1),
 });
 
-export const SuspendSubscriptionSchema = z.object({
-  reason: SecureSchemas.userName,
-});
-
 export const EndTrialSchema = z.object({
   reason: SecureSchemas.userName,
 });

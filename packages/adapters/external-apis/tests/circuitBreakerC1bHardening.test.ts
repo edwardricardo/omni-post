@@ -4,17 +4,10 @@
  *              - W-1: write operations partition circuit STATE per tenant (cacheEnabled:false
  *                stays uncached, but STATE is per-tenant so A's write failures never open B's
  *                write circuit).
- *              - W-2: admin controls (`forceOpen`/`forceClose`/`getStatus`) addressed by the
- *                generic two-part `service:operation` reach the now-partitioned breakers and
- *                aggregate worst-of across partitions, instead of silently no-op'ing / returning
- *                null.
+ *              - W-2: a partition matches by whole key segment, so sibling operations that share a
+ *                name prefix never bleed into each other.
  *              - S-2: an empty or whitespace-only discriminant is treated as ABSENT (fail-safe)
  *                on BOTH the L1 cache decision and the breaker STATE key.
- *
- *              RED without the C1b change: an empty-string discriminant is `!== undefined`, so
- *              pre-fix it keys a shared `service:operation:` entry (B served A's payload); a
- *              two-part `forceOpen`/`getStatus` misses every three-part partition (no-op / null).
- *              GREEN after: blank ⇒ absent, and the admin controls are prefix-aware.
  *
  *              Tier 0: no external services. Each test builds a fresh breaker with its own
  *              registry so opossum rolling counters never leak between tests.
@@ -33,7 +26,6 @@ const LENIENT = {
   halfOpenRetries: 100,
   resetTimeout: 60_000,
   fallbackEnabled: false,
-  deadLetterEnabled: false,
   maxRetries: 0,
 } as const;
 
@@ -45,11 +37,41 @@ const OPEN_FAST = {
   monitoringPeriod: 60_000,
   halfOpenRetries: 1,
   fallbackEnabled: false,
-  deadLetterEnabled: false,
   cacheEnabled: false,
 } as const;
 
 const SVC = "c1b-svc";
+
+/** The resident breaker partitions of one operation, as the pool-size gauge reports them. */
+async function residentPartitions(registry: client.Registry, operation: string): Promise<number> {
+  const samples = await poolSamples(registry);
+  return samples.find(({ labels }) => labels.operation === operation)?.value ?? 0;
+}
+
+/** Every series of the pool-size gauge. */
+async function poolSamples(registry: client.Registry) {
+  const gauge = registry.getSingleMetric("circuit_breaker_pool_size");
+  assert.ok(gauge, "the breaker registers its pool-size gauge");
+  return (await gauge.get()).values;
+}
+
+/** Calls the operation with a succeeding function; false when the OPEN circuit refused to run it. */
+async function runsThroughCircuit(
+  cb: ExternalApiCircuitBreaker,
+  operation: string,
+  discriminant?: string
+): Promise<boolean> {
+  const probe = vi.fn(async (): Promise<string> => "ok");
+  await cb
+    .call(SVC, operation, probe, [], {
+      ...OPEN_FAST,
+      ...(discriminant !== undefined && { cacheKeyDiscriminant: discriminant }),
+    })
+    .catch((error: unknown) => {
+      if ((error as { code?: string }).code !== "EOPENBREAKER") throw error;
+    });
+  return probe.mock.calls.length > 0;
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -120,73 +142,32 @@ describe("W-1: write ops partition circuit STATE per tenant", { concurrent: fals
 });
 
 /* ──────────────────────────────────────────────────────────────────────
- * W-2: admin controls are partition-aware  [MERGE-BLOCKING]
+ * W-2: an operation's partitions match by whole key segment  [MERGE-BLOCKING]
  * ────────────────────────────────────────────────────────────────────── */
-describe("W-2: admin controls reach partitioned breakers", { concurrent: false }, () => {
-  it("forceOpen/forceClose/getStatus addressed by the 2-part operation reach a 3-part partition", async () => {
-    const cb = new ExternalApiCircuitBreaker(new client.Registry());
-    const op = "w2-op";
-    const ok = async (): Promise<string> => "ok";
-
-    // Create a per-tenant partition (3-part key) — no exact 2-part key exists.
-    await cb.call(SVC, op, ok, [], { ...LENIENT, cacheKeyDiscriminant: "tenant-A" });
-    const keys = Object.keys(cb.getAllStatuses());
-    assert.ok(keys.includes(`${SVC}:${op}:tenant-A`), "a 3-part partition breaker exists");
-    assert.ok(!keys.includes(`${SVC}:${op}`), "no legacy 2-part breaker exists for this op");
-
-    // forceOpen addressed by the generic 2-part operation must reach the partition.
-    assert.strictEqual(
-      cb.forceOpen(SVC, op),
-      true,
-      "forceOpen must match the partition (not a no-op)"
-    );
-
-    const opened = cb.getStatus(SVC, op);
-    assert.ok(opened !== null, "getStatus must aggregate the partition, not return null");
-    assert.strictEqual(opened?.state, "OPEN", "worst-of aggregation reports OPEN");
-
-    // forceClose reaches it too.
-    assert.strictEqual(cb.forceClose(SVC, op), true, "forceClose must match the partition");
-    assert.strictEqual(cb.getStatus(SVC, op)?.state, "CLOSED");
-  });
-
-  it("getStatus returns null only when no partition exists for the operation", () => {
-    const cb = new ExternalApiCircuitBreaker(new client.Registry());
-    assert.strictEqual(cb.getStatus(SVC, "never-called-op"), null);
-  });
-
-  it("worst-of aggregation reports OPEN when any one partition is open", async () => {
-    const cb = new ExternalApiCircuitBreaker(new client.Registry());
-    const op = "w2-agg-op";
+describe("W-2: partitions match by whole key segment", { concurrent: false }, () => {
+  it("prefix match does not bleed across sibling operations sharing a name prefix", async () => {
+    const registry = new client.Registry();
+    const cb = new ExternalApiCircuitBreaker(registry);
     const ok = async (): Promise<string> => "ok";
     const failing = async (): Promise<string> => {
       throw new Error("down");
     };
 
-    // Tenant A's partition trips OPEN; tenant B's partition stays CLOSED.
-    await assert.rejects(() =>
-      cb.call(SVC, op, failing, [], { ...OPEN_FAST, cacheKeyDiscriminant: "A" })
-    );
-    await cb.call(SVC, op, ok, [], { ...LENIENT, cacheKeyDiscriminant: "B" });
-
-    const status = cb.getStatus(SVC, op);
-    assert.strictEqual(status?.state, "OPEN", "one OPEN partition must dominate the aggregate");
-  });
-
-  it("prefix match does not bleed across sibling operations sharing a name prefix", async () => {
-    const cb = new ExternalApiCircuitBreaker(new client.Registry());
-    const ok = async (): Promise<string> => "ok";
-
     // `get-post` and `get-post-comments` share a textual prefix but are distinct ops.
-    await cb.call(SVC, "get-post", ok, [], { ...LENIENT, cacheKeyDiscriminant: "A" });
     await cb.call(SVC, "get-post-comments", ok, [], { ...LENIENT, cacheKeyDiscriminant: "A" });
+    await assert.rejects(() =>
+      cb.call(SVC, "get-post", failing, [], { ...OPEN_FAST, cacheKeyDiscriminant: "A" })
+    );
 
-    // Opening `get-post` must NOT open `get-post-comments`.
-    cb.forceOpen(SVC, "get-post");
-    assert.strictEqual(cb.getStatus(SVC, "get-post")?.state, "OPEN");
     assert.strictEqual(
-      cb.getStatus(SVC, "get-post-comments")?.state,
-      "CLOSED",
+      await residentPartitions(registry, "get-post"),
+      1,
+      "the sibling op's partition must not count as one of get-post's"
+    );
+    assert.strictEqual(await runsThroughCircuit(cb, "get-post", "A"), false);
+    assert.strictEqual(
+      await runsThroughCircuit(cb, "get-post-comments", "A"),
+      true,
       "sibling op sharing a name prefix must be unaffected"
     );
   });
@@ -226,20 +207,26 @@ describe("S-2: blank discriminant is treated as absent", { concurrent: false }, 
   });
 
   it("whitespace-only discriminant does not create a blank STATE partition", async () => {
-    const cb = new ExternalApiCircuitBreaker(new client.Registry());
+    const registry = new client.Registry();
+    const cb = new ExternalApiCircuitBreaker(registry);
     const op = "s2-ws-op";
-    const ok = async (): Promise<string> => "ok";
+    const failing = async (): Promise<string> => {
+      throw new Error("down");
+    };
 
-    await cb.call(SVC, op, ok, [], { ...LENIENT, cacheKeyDiscriminant: "   " });
-
-    const keys = Object.keys(cb.getAllStatuses());
-    assert.ok(
-      keys.includes(`${SVC}:${op}`),
-      "blank discriminant falls back to the legacy 2-part STATE key"
+    await assert.rejects(() =>
+      cb.call(SVC, op, failing, [], { ...OPEN_FAST, cacheKeyDiscriminant: "   " })
     );
-    assert.ok(
-      !keys.some((k) => k.startsWith(`${SVC}:${op}:`)),
-      "no blank 3-part partition (`service:operation:`) is ever created"
+
+    assert.strictEqual(
+      await runsThroughCircuit(cb, op),
+      false,
+      "a blank discriminant shares the circuit of a call that carries none"
+    );
+    assert.strictEqual(
+      await residentPartitions(registry, op),
+      1,
+      "no blank partition is ever created beside the shared one"
     );
   });
 });

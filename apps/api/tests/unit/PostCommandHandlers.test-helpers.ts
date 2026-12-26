@@ -18,7 +18,7 @@ import { ok, err, type Result } from "@shared/types";
 import { randomUUID } from "crypto";
 import type { CreatePostOutput } from "@core/posts/CreatePostUseCase.js";
 import type { CompletePostPublishingOutput } from "@core/posts/CompletePostPublishingUseCase.js";
-import type { PostDTO } from "@core/posts/GetPostUseCase.js";
+import type { PostDTO } from "@core/posts/PostDTO.js";
 import { UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import { EntityNotFoundError } from "@core/domain/index.js";
 import type { PostCommandHandlersConfig } from "../../src/cqrs/handlers/PostCommandHandlers.js";
@@ -198,7 +198,6 @@ export function createMockPostAggregate(overrides?: {
     },
     status: {
       value: statusVal,
-      isDraft: () => statusVal === "DRAFT",
       isPublished: () => statusVal === "PUBLISHED",
       isCancelled: () => statusVal === "CANCELLED",
     },

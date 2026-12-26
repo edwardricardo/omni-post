@@ -1,7 +1,7 @@
 /**
  * @file authApi.test.ts
  * @description Mutation-killing tests for the AuthAPI class.
- * Covers completeMfaLogin, logout, refreshToken, getCurrentUser,
+ * Covers logout, refreshToken, getCurrentUser,
  * requestPasswordReset, resetPassword, verifyEmail, and error handling.
  * @layer infrastructure
  */
@@ -24,84 +24,6 @@ function mockJsonResponse(data: unknown, ok = true, status = 200) {
     text: vi.fn().mockResolvedValue(JSON.stringify(data)),
   };
 }
-
-// ============================================================================
-// completeMfaLogin
-// ============================================================================
-
-describe("authApi.completeMfaLogin", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("POSTs the challenge token, code, and rememberMe to /login/mfa", async () => {
-    mockFetch.mockResolvedValue(
-      mockJsonResponse({ data: { user: { id: "u1" }, expiresAt: "2025-12-31" } })
-    );
-
-    await authApi.completeMfaLogin({
-      challengeToken: "challenge-jwt-abc",
-      code: "123456",
-      rememberMe: true,
-    });
-
-    expect(mockFetch).toHaveBeenCalledWith(
-      "/api/backend/customer/auth/login/mfa",
-      expect.objectContaining({
-        method: "POST",
-        credentials: "include",
-        body: JSON.stringify({
-          challengeToken: "challenge-jwt-abc",
-          code: "123456",
-          rememberMe: true,
-        }),
-      })
-    );
-  });
-
-  it("returns user and expiresAt on success", async () => {
-    const user = {
-      id: "u1",
-      email: "a@b.com",
-      name: "Alice",
-      createdAt: "2025-01-01",
-      updatedAt: "2025-01-01",
-    };
-    mockFetch.mockResolvedValue(mockJsonResponse({ data: { user, expiresAt: "2025-12-31" } }));
-
-    const result = await authApi.completeMfaLogin({
-      challengeToken: "challenge-jwt-abc",
-      code: "123456",
-    });
-    expect(result).toEqual({ user, expiresAt: "2025-12-31" });
-  });
-
-  it("throws error on non-ok response", async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 401,
-      json: vi.fn().mockResolvedValue({ error: "Invalid MFA code." }),
-    });
-
-    await expect(
-      authApi.completeMfaLogin({ challengeToken: "challenge-jwt-abc", code: "000000" })
-    ).rejects.toThrow("Invalid MFA code.");
-  });
-
-  it("throws fallback error message when error json parsing fails", async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 500,
-      json: vi.fn().mockRejectedValue(new Error("parse error")),
-    });
-
-    // Body-parsing failure is caught silently in `readErrorBody` and the
-    // endpoint-specific fallback is used.
-    await expect(
-      authApi.completeMfaLogin({ challengeToken: "challenge-jwt-abc", code: "000000" })
-    ).rejects.toThrow("MFA verification failed");
-  });
-});
 
 // ============================================================================
 // logout
@@ -179,6 +101,16 @@ describe("authApi.refreshToken", () => {
       ok: false,
       status: 401,
       json: vi.fn().mockRejectedValue(new Error("no body")),
+    });
+
+    await expect(authApi.refreshToken()).rejects.toThrow("Token refresh failed");
+  });
+
+  it("throws the endpoint's fallback text when the error body is not JSON", async () => {
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: vi.fn().mockRejectedValue(new Error("parse error")),
     });
 
     await expect(authApi.refreshToken()).rejects.toThrow("Token refresh failed");

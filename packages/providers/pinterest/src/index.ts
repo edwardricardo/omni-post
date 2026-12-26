@@ -19,5 +19,4 @@ export type {
   PinterestBoardResponse,
   PinterestBoardsListResponse,
   PinterestPinAnalyticsResponse,
-  PinterestBoardSectionResponse,
 } from "./apiClient.js";

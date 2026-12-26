@@ -126,7 +126,6 @@ describe("taskRoutes", () => {
     ["PATCH", "/tasks/task-1"],
     ["POST", "/tasks/task-1/complete"],
     ["POST", "/tasks/task-1/cancel"],
-    ["DELETE", "/tasks/task-1"],
   ] as const)("answers 401 to %s %s without a token", async (method, url) => {
     const response = await app.inject({ method, url });
 
@@ -301,31 +300,6 @@ describe("taskRoutes", () => {
 
       expect(response.statusCode).toBe(403);
       expect(storedTask()?.status).toBe("OPEN");
-    });
-  });
-
-  describe("DELETE /tasks/:id", () => {
-    it("removes a task of the signed-in Member's Organization, with no body", async () => {
-      const response = await app.inject({
-        method: "DELETE",
-        url: `/tasks/${taskId}`,
-        headers: asCreator,
-      });
-
-      expect(response.statusCode).toBe(200);
-      expect(storedTask()?.deletedAt).toBeInstanceOf(Date);
-    });
-
-    it("answers 404 to a Member of another Organization that names the task's", async () => {
-      const response = await app.inject({
-        method: "DELETE",
-        url: `/tasks/${taskId}`,
-        headers: asStranger,
-        payload: { accountId: ACCOUNT_ID },
-      });
-
-      expect(response.statusCode).toBe(404);
-      expect(storedTask()?.deletedAt).toBeNull();
     });
   });
 });

@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 158,
+  "pendingBaseline": 157,
   "entries": {
     "admin:analytics": { "status": "pending" },
     "admin:announcements": { "status": "pending" },
@@ -95,12 +95,7 @@
     "queue:analytics-aggregation": { "status": "pending" },
     "queue:bulk-schedule": { "status": "pending" },
     "queue:bulk-schedule-dead-letter": { "status": "pending" },
-    "queue:dead-letter-queue": { "status": "pending" },
     "queue:detect-repurpose": { "status": "pending" },
-    "queue:failed-operations-dlq": {
-      "status": "non-feature",
-      "note": "No producer: nothing enqueues to it; `setupServices.ts` only gives it default job options and the Admin queue health panel lists it."
-    },
     "queue:gateway-switch": { "status": "pending" },
     "queue:generate-repurpose": { "status": "pending" },
     "queue:inbox-sync": { "status": "pending" },

@@ -74,7 +74,6 @@ export class GetConversationQuery implements UseCase<
       channelId: entity.channelId.value,
       provider: entity.provider,
       subject: entity.subject,
-      participantCount: entity.participantCount,
       messageCount: entity.messageCount,
       lastMessageAt: entity.lastMessageAt,
       isResolved: entity.isResolved,

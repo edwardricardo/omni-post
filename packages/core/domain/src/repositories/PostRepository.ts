@@ -170,16 +170,6 @@ export interface GlobalPostFilter {
  */
 export interface PostQueryRepository {
   /**
-   * Get post read model by ID, scoped to the caller's account (CWE-639).
-   *
-   * `accountId` is the server-derived caller account; ownership is the stored
-   * transitive relation `post.project.accountId == accountId`. A post owned by
-   * another account (or a nonexistent id) resolves to EntityNotFoundError —
-   * indistinguishable, so the gate never reveals a foreign id exists.
-   */
-  getById(id: PostId, accountId: AccountId): Promise<Result<PostReadModel, EntityNotFoundError>>;
-
-  /**
    * List posts for a project (optimized for listing), scoped to the caller's
    * account (CWE-639).
    *
@@ -200,8 +190,7 @@ export interface PostQueryRepository {
 
   /**
    * Get a post by ID enriched with thread data (tweets ordered by sequence),
-   * scoped to the caller's account (CWE-639). Same NOT_FOUND semantics as
-   * {@link getById}: a foreign-account post is indistinguishable from a
+   * scoped to the caller's account (CWE-639): a foreign-account post is indistinguishable from a
    * nonexistent one.
    */
   getByIdWithThread(

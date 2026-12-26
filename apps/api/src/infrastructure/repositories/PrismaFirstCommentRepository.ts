@@ -128,51 +128,6 @@ export class PrismaFirstCommentRepository implements FirstCommentRepository {
   }
 
   /**
-   * @method updateStatus
-   * @description Updates publishing status and optional result fields.
-   * @param postId - The post ID whose first comment status to update
-   * @param status - New status value
-   * @param result - Optional publish result data
-   * @returns Result<void> on success
-   */
-  async updateStatus(
-    postId: string,
-    status: string,
-    result?: { providerCommentId?: string; error?: string }
-  ): Promise<Result<void, DomainError>> {
-    try {
-      const existing = await this.prisma.firstComment.findUnique({
-        where: { postId },
-      });
-
-      if (!existing) {
-        return err(new EntityNotFoundError("FirstComment", postId));
-      }
-
-      await this.prisma.firstComment.update({
-        where: { postId },
-        data: {
-          status,
-          ...(status === "PUBLISHED" && { publishedAt: new Date() }),
-          ...(result?.providerCommentId !== undefined && {
-            providerCommentId: result.providerCommentId,
-          }),
-          ...(result?.error !== undefined && { error: result.error }),
-        },
-      });
-
-      return ok(undefined);
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "FirstComment",
-          `updateStatus failed: ${error instanceof Error ? error.message : String(error)}`
-        )
-      );
-    }
-  }
-
-  /**
    * @method toData
    * @description Maps a Prisma row to a FirstCommentData DTO.
    * @param row - Raw Prisma record

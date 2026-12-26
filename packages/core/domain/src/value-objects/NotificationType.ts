@@ -23,11 +23,6 @@ export type NotificationTypeValue = (typeof NOTIFICATION_TYPES)[keyof typeof NOT
 
 const VALID_VALUES = Object.values(NOTIFICATION_TYPES) as readonly string[];
 
-const INBOX_TYPES: readonly NotificationTypeValue[] = [
-  NOTIFICATION_TYPES.INBOX_MESSAGE_RECEIVED,
-  NOTIFICATION_TYPES.INBOX_MENTION_RECEIVED,
-];
-
 /**
  * @class NotificationType
  * @description Immutable value object encapsulating a notification's type,
@@ -76,15 +71,6 @@ export class NotificationType {
    */
   static fromString(value: string): Result<NotificationType, InvalidValueError> {
     return NotificationType.create(value);
-  }
-
-  /**
-   * @method isInboxRelated
-   * @description Returns true if this type is related to social inbox messages.
-   * @returns Whether the type is an inbox notification
-   */
-  isInboxRelated(): boolean {
-    return INBOX_TYPES.includes(this._value);
   }
 
   /**

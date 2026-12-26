@@ -1,16 +1,12 @@
 /**
  * @file AuditableService.test.ts
- * @description Unit tests for the AuditableService base class after the audit
- *              actor polymorphism change. The write seam is now a first-class
- *              `AuditActor` discriminated union: wrappers are actor-first, and
- *              `writeAuditLog` maps the union to port fields in ONE switch
- *              (ADMIN→userId, CUSTOMER→customerUserId + accountId, SYSTEM→neither;
- *              always actorType). It must persist audit entries through the
- *              injected AuditLogRepository port (never a Prisma singleton), fold
- *              category/severity into details, record success/failure via
- *              executeWithAudit, isolate write failures from the caller, and keep
- *              the admin write byte-identical to the pre-change behavior (plus the
- *              additive actorType).
+ * @description Unit tests for the AuditableService base class. Its wrappers take
+ *              the actor first, and `writeAuditLog` maps the `AuditActor` union to
+ *              port fields in one place (ADMIN→userId, CUSTOMER→customerUserId +
+ *              accountId, SYSTEM→neither; always actorType). It persists audit
+ *              entries through the injected AuditLogRepository port, folds
+ *              category/severity into details, stores an entry that names a failure
+ *              as failed, and isolates a write failure from the caller.
  * @layer infrastructure
  */
 import { describe, it, beforeEach, expect, vi } from "vitest";
@@ -21,13 +17,13 @@ import {
   auditActor,
   type AuditActor,
   type AccountActionOptions,
-  type ResourceActionOptions,
   type UserActionOptions,
   type AuditLogEntry,
 } from "../../src/services/AuditableService.js";
-import type {
-  AuditLogRepository,
-  AuditLogCreateInput,
+import {
+  AUDIT_ACTOR_TYPE,
+  type AuditLogRepository,
+  type AuditLogCreateInput,
 } from "@core/domain/repositories/AuditLogRepository.js";
 
 /**
@@ -37,14 +33,8 @@ class TestAuditableService extends AuditableService {
   constructor(auditLog: AuditLogRepository) {
     super("TestAuditableService", auditLog);
   }
-  logUser(actor: AuditActor, options: UserActionOptions): Promise<void> {
-    return this.logUserAction(actor, options);
-  }
   logAccount(actor: AuditActor, options: AccountActionOptions): Promise<void> {
     return this.logAccountAction(actor, options);
-  }
-  logResource(actor: AuditActor, options: ResourceActionOptions): Promise<void> {
-    return this.logResourceAction(actor, options);
   }
   logSecurity(
     actor: AuditActor,
@@ -55,19 +45,6 @@ class TestAuditableService extends AuditableService {
   }
   writeRaw(entry: AuditLogEntry): Promise<void> {
     return this.writeAuditLog(entry);
-  }
-  runWithAudit<T>(
-    context: { operation: string; userId?: string; accountId?: string },
-    auditOptions: {
-      action: string;
-      category: AuditLogEntry["category"];
-      resourceType?: string;
-      resourceId?: string;
-      severity?: AuditLogEntry["severity"];
-    },
-    operation: () => Promise<T>
-  ): Promise<T> {
-    return this.executeWithAudit(context, auditOptions, operation);
   }
 }
 
@@ -81,9 +58,10 @@ describe("AuditableService", () => {
     service = new TestAuditableService(repo);
   });
 
-  describe("logUserAction", () => {
+  describe("entry fields", () => {
     it("persists the entry through the port with category/severity folded into details", async () => {
-      await service.logUser(auditActor.admin("user-1"), {
+      await service.logAccount(auditActor.admin("user-1"), {
+        accountId: "acc-1",
         action: "USER_LOGIN",
         category: "AUTHENTICATION",
         severity: "INFO",
@@ -107,7 +85,8 @@ describe("AuditableService", () => {
     });
 
     it("stores a refused action as failed, with its code, when the entry names a failure", async () => {
-      await service.logUser(auditActor.admin("user-1"), {
+      await service.writeRaw({
+        actor: auditActor.admin("user-1"),
         action: "USER_LOGIN",
         category: "AUTHENTICATION",
         severity: "HIGH",
@@ -121,11 +100,13 @@ describe("AuditableService", () => {
     });
 
     it("omits optional fields when undefined and includes them when provided", async () => {
-      await service.logUser(auditActor.admin("user-1"), {
+      await service.logAccount(auditActor.admin("user-1"), {
+        accountId: "acc-1",
         action: "NO_OPTIONAL",
         category: "AUTHENTICATION",
       });
-      await service.logUser(auditActor.admin("user-1"), {
+      await service.logAccount(auditActor.admin("user-1"), {
+        accountId: "acc-1",
         action: "WITH_OPTIONAL",
         category: "AUTHENTICATION",
         ipAddress: "10.0.0.1",
@@ -141,7 +122,8 @@ describe("AuditableService", () => {
     });
 
     it("preserves complex nested details verbatim", async () => {
-      await service.logUser(auditActor.admin("user-1"), {
+      await service.logAccount(auditActor.admin("user-1"), {
+        accountId: "acc-1",
         action: "COMPLEX",
         category: "AUTHENTICATION",
         details: { nested: { field: "value", array: [1, 2, 3] }, boolean: true, number: 42 },
@@ -186,28 +168,10 @@ describe("AuditableService", () => {
     });
   });
 
-  describe("logResourceAction", () => {
-    it("maps resourceType to the resource column with resourceId", async () => {
-      await service.logResource(auditActor.admin("user-1"), {
-        accountId: "acc-1",
-        action: "RESOURCE_CREATE",
-        category: "DATA",
-        resourceType: "Post",
-        resourceId: "post-1",
-        severity: "LOW",
-        details: { title: "Test Post" },
-      });
-
-      const row = repo.rows[0]!;
-      expect(row.resource).toBe("Post");
-      expect(row.resourceId).toBe("post-1");
-      expect((row.details as Record<string, unknown>).title).toBe("Test Post");
-    });
-  });
-
   describe("actor discriminated union mapping", () => {
     it("ADMIN actor → userId set, customerUserId null, actorType ADMIN", async () => {
-      await service.logUser(auditActor.admin("admin-9"), {
+      await service.logAccount(auditActor.admin("admin-9"), {
+        accountId: "acc-1",
         action: "ADMIN_ACTION",
         category: "SECURITY",
       });
@@ -231,9 +195,11 @@ describe("AuditableService", () => {
     });
 
     it("CUSTOMER actor without an explicit entry accountId falls back to the actor's accountId", async () => {
-      await service.logUser(auditActor.customer("cust-3", "acc-fallback"), {
+      await service.writeRaw({
+        actor: auditActor.customer("cust-3", "acc-fallback"),
         action: "CUSTOMER_PROFILE_UPDATE",
         category: "ACCOUNT",
+        severity: "INFO",
       });
       const row = repo.rows[0]!;
       expect(row.customerUserId).toBe("cust-3");
@@ -261,7 +227,7 @@ describe("AuditableService", () => {
         action: "SYSTEM_TICK",
         category: "SYSTEM",
         severity: "LOW",
-        actor: auditActor.system(),
+        actor: { type: AUDIT_ACTOR_TYPE.SYSTEM },
       });
       const row = repo.rows[0]!;
       expect(row.userId).toBe(null);
@@ -275,11 +241,11 @@ describe("AuditableService", () => {
         create: async (input) => {
           captured.push(input);
         },
-        anonymizeUser: async () => 0,
       };
       const svc = new TestAuditableService(capturingRepo);
 
-      await svc.logUser(auditActor.admin("admin-1"), {
+      await svc.writeRaw({
+        actor: auditActor.admin("admin-1"),
         action: "USER_LOGIN",
         category: "AUTHENTICATION",
         severity: "INFO",
@@ -299,48 +265,6 @@ describe("AuditableService", () => {
     });
   });
 
-  describe("executeWithAudit", () => {
-    it("returns the operation result and logs a success entry with operation metadata", async () => {
-      const result = await service.runWithAudit(
-        { operation: "testOperation", userId: "user-1", accountId: "acc-1" },
-        { action: "DATA_CREATE", category: "DATA", resourceType: "Post", resourceId: "post-1" },
-        async () => ({ ok: true })
-      );
-
-      expect(result).toStrictEqual({ ok: true });
-      const row = repo.rows.find((r) => r.action === "DATA_CREATE")!;
-      expect(row).toBeTruthy();
-      expect(row.userId).toBe("user-1");
-      expect(row.actorType).toBe("ADMIN");
-      expect(row.resource).toBe("Post");
-      expect(row.resourceId).toBe("post-1");
-      const details = row.details as Record<string, unknown>;
-      expect(details.operation).toBe("testOperation");
-      expect(details.success).toBe(true);
-      expect(typeof details.durationMs).toBe("number");
-    });
-
-    it("rethrows on failure and logs a HIGH-severity failure entry", async () => {
-      await expect(
-        service.runWithAudit(
-          { operation: "failOperation", userId: "user-1" },
-          { action: "DATA_UPDATE", category: "DATA", resourceType: "Post", resourceId: "post-2" },
-          async () => {
-            throw new Error("Test error");
-          }
-        )
-      ).rejects.toThrow("Test error");
-
-      const row = repo.rows.find((r) => r.action === "DATA_UPDATE")!;
-      expect(row).toBeTruthy();
-      const details = row.details as Record<string, unknown>;
-      expect(details.operation).toBe("failOperation");
-      expect(details.success).toBe(false);
-      expect(details.error).toBe("Test error");
-      expect(details.severity).toBe("HIGH");
-    });
-  });
-
   describe("failure isolation", () => {
     it("does not throw when the audit write fails (audit must not break the caller)", async () => {
       const create = vi.fn(async () => {
@@ -348,12 +272,12 @@ describe("AuditableService", () => {
       });
       const failing: AuditLogRepository = {
         create,
-        anonymizeUser: async () => 0,
       };
       const svc = new TestAuditableService(failing);
 
       await expect(
-        svc.logUser(auditActor.admin("user-1"), {
+        svc.logAccount(auditActor.admin("user-1"), {
+          accountId: "acc-1",
           action: "USER_LOGIN",
           category: "AUTHENTICATION",
         })

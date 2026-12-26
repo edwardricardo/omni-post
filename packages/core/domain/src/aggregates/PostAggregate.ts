@@ -189,10 +189,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
 
   // Getters
 
-  get entityType(): string {
-    return "PostAggregate";
-  }
-
   get projectId(): ProjectId {
     return this._projectId;
   }
@@ -219,24 +215,12 @@ export class PostAggregate extends AggregateRoot<PostId> {
 
   // Status predicates
 
-  get isDraft(): boolean {
-    return this._status.isDraft();
-  }
-
-  get isScheduled(): boolean {
-    return this._status.isScheduled();
-  }
-
   get isPublishing(): boolean {
     return this._status.isPublishing();
   }
 
   get isPublished(): boolean {
     return this._status.isPublished();
-  }
-
-  get isFailed(): boolean {
-    return this._status.isFailed();
   }
 
   get isEditable(): boolean {

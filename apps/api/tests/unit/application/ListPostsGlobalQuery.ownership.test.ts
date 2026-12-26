@@ -48,7 +48,6 @@ function page(items: PostReadModel[]) {
  */
 function createMockQueryRepository(): PostQueryRepository {
   return {
-    getById: vi.fn(),
     getByIdWithThread: vi.fn(),
     listByProject: vi.fn(async () => page([])),
     listGlobal: vi.fn(async (accountId: AccountId) => {

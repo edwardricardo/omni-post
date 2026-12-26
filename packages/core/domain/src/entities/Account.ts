@@ -8,7 +8,7 @@ import { type Result, ok, err } from "@shared/types";
 import { Entity, type EntityProps } from "./Entity.js";
 import { AccountId } from "../value-objects/EntityId.js";
 import { MAX_EMAIL_ADDRESS_LENGTH, normalizeEmail } from "../value-objects/EmailAddress.js";
-import { InvalidValueError, InvariantViolationError } from "../errors/index.js";
+import { InvalidValueError } from "../errors/index.js";
 
 /**
  * @deprecated Use AccountSubscription model with provider-based pricing instead.
@@ -241,10 +241,6 @@ export class Account extends Entity<AccountId> {
 
   // Getters
 
-  get entityType(): string {
-    return "Account";
-  }
-
   get email(): string {
     return this._email;
   }
@@ -333,67 +329,6 @@ export class Account extends Entity<AccountId> {
   // Domain behavior
 
   /**
-   * @method updateName
-   * @description Update account name, trimmed.
-   * @param newName - The new name
-   * @returns Ok, or an InvalidValueError when the name is empty
-   */
-  updateName(newName: string): Result<void, InvalidValueError> {
-    if (!newName || newName.trim().length === 0) {
-      return err(new InvalidValueError("name", newName, "Name cannot be empty"));
-    }
-
-    this._name = newName.trim();
-    this.markUpdated();
-
-    return ok(undefined);
-  }
-
-  /**
-   * @method extendTrial
-   * @description Extend trial period from its current end, or from now when it has none.
-   * @param additionalDays - The days to add
-   * @returns Ok, or an InvariantViolationError when the account is paid or the days are not
-   *   positive
-   */
-  extendTrial(additionalDays: number): Result<void, InvariantViolationError> {
-    if (!this._isOnTrial) {
-      return err(new InvariantViolationError("Cannot extend trial for paid account"));
-    }
-
-    if (additionalDays <= 0) {
-      return err(new InvariantViolationError("Additional days must be positive"));
-    }
-
-    const currentEnd = this._trialEndDate ?? new Date();
-    const newEnd = new Date(currentEnd.getTime() + additionalDays * 24 * 60 * 60 * 1000);
-    this._trialEndDate = newEnd;
-    this.markUpdated();
-
-    return ok(undefined);
-  }
-
-  /**
-   * @method setAutoRenewal
-   * @description Toggle auto-renewal.
-   * @param enabled - Whether the subscription renews by itself
-   */
-  setAutoRenewal(enabled: boolean): void {
-    this._autoRenewal = enabled;
-    this.markUpdated();
-  }
-
-  /**
-   * @method setBillingCycle
-   * @description Change billing cycle.
-   * @param cycle - The new billing cycle
-   */
-  setBillingCycle(cycle: BillingCycleValue): void {
-    this._billingCycle = cycle;
-    this.markUpdated();
-  }
-
-  /**
    * @method startTrial
    * @description Begin a trial period of the given duration. The next billing date is only
    *   recorded when auto-renewal is enabled and a date is supplied; otherwise the
@@ -461,17 +396,6 @@ export class Account extends Entity<AccountId> {
     this._lastBillingDate = params.lastBillingDate;
     this._nextBillingDate = params.nextBillingDate;
     this.markUpdated();
-  }
-
-  /**
-   * @method decrementProjectCount
-   * @description Decrement project count (called when project is deleted); it never goes
-   *   below zero.
-   */
-  decrementProjectCount(): void {
-    if (this._projectCount > 0) {
-      this._projectCount -= 1;
-    }
   }
 
   /**

@@ -20,7 +20,6 @@ export {
   TweetStatus,
   InstagramContentType,
   ABTestStatus,
-  TemplateComponentType,
   SocialMessageType,
   SocialMessageStatus,
   OutboundReplyStatus,
@@ -56,8 +55,6 @@ export type {
   Template,
   TemplateVersion,
   ABTest,
-  TemplateComponent,
-  TemplateComponentUsage,
 } from "../generated/prisma/client/browser.js";
 
 // ── Prisma namespace stub ──

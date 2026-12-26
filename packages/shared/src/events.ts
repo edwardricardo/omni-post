@@ -41,15 +41,6 @@ export interface EventMetadata {
   [key: string]: unknown; // Allow additional metadata properties
 }
 
-// Event envelope for serialization
-export interface EventEnvelope {
-  event: EventStoreEvent;
-  occurredAt: Date;
-  sequence: number;
-  streamId: string;
-  streamVersion: number;
-}
-
 // Event handler interface
 export interface EventHandler<T extends EventStoreEvent = EventStoreEvent> {
   handle(event: T): Promise<void>;
@@ -59,8 +50,6 @@ export interface EventHandler<T extends EventStoreEvent = EventStoreEvent> {
 // Event store interface
 export interface EventStore {
   append(streamId: string, events: EventStoreEvent[], expectedVersion?: number): Promise<void>;
-  getEvents(streamId: string, fromVersion?: number): Promise<EventEnvelope[]>;
-  getEventsByType(eventType: string, fromTimestamp?: Date): Promise<EventEnvelope[]>;
 }
 
 // Event publisher interface
@@ -68,7 +57,6 @@ export interface EventPublisher {
   publish(event: EventStoreEvent): Promise<void>;
   publishBatch(events: EventStoreEvent[]): Promise<void>;
   subscribe(eventType: string, handler: EventHandler): void;
-  unsubscribe(eventType: string, handler: EventHandler): void;
 }
 
 // === POST DOMAIN EVENTS ===
@@ -91,22 +79,7 @@ export const PostPublishedEventSchema = z.object({
     .optional(),
 });
 
-export const PostDeletedEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  deletedBy: z.string(),
-  deletedAt: z.date(),
-  reason: z.string().optional(),
-});
-
 // Channel events
-export const ChannelDisconnectedEventSchema = z.object({
-  channelId: z.string(),
-  projectId: z.string(),
-  provider: z.string(),
-  reason: z.string(),
-  disconnectedAt: z.date(),
-});
 
 export const ChannelRateLimitReachedEventSchema = z.object({
   channelId: z.string(),
@@ -130,11 +103,7 @@ export const UserActionEventSchema = z.object({
 
 // Event type definitions
 export type PostPublishedEvent = EventStoreEvent<z.infer<typeof PostPublishedEventSchema>>;
-export type PostDeletedEvent = EventStoreEvent<z.infer<typeof PostDeletedEventSchema>>;
 
-export type ChannelDisconnectedEvent = EventStoreEvent<
-  z.infer<typeof ChannelDisconnectedEventSchema>
->;
 export type ChannelRateLimitReachedEvent = EventStoreEvent<
   z.infer<typeof ChannelRateLimitReachedEventSchema>
 >;
@@ -193,19 +162,6 @@ export function createEventStoreEvent<T>(
     ...(options?.causationId && { causationId: options.causationId }),
     ...(options?.correlationId && { correlationId: options.correlationId }),
   };
-}
-
-/**
- * @description Narrows an event to a given type by its `type` field.
- * @param event - The event.
- * @param eventType - The type to compare with.
- * @returns True when the event has that type.
- */
-export function isEventType<T extends EventStoreEvent>(
-  event: EventStoreEvent,
-  eventType: string
-): event is T {
-  return event.type === eventType;
 }
 
 /**

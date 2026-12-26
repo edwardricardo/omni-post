@@ -20,16 +20,13 @@ import React, {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { authApi, type CompleteMfaLoginParams, type User } from "./authApi";
+import { authApi, type User } from "./authApi";
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  /** Complete a login that answered with an MFA challenge by submitting the code. */
-  completeMfaLogin: (params: CompleteMfaLoginParams) => Promise<void>;
   logout: () => Promise<void>;
-  error: string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,7 +38,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -101,37 +97,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [user, refreshSession]);
 
-  const completeMfaLogin = useCallback(
-    async (params: CompleteMfaLoginParams): Promise<void> => {
-      try {
-        setError(null);
-        setIsLoading(true);
-
-        const response = await authApi.completeMfaLogin(params);
-
-        // Step 2 succeeded — the proxy set the session cookie. Populate context.
-        setUser(response.user);
-        router.push("/dashboard");
-      } catch (mfaError: unknown) {
-        setError(mfaError instanceof Error ? mfaError.message : "MFA verification failed");
-        throw mfaError;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [router]
-  );
-
   const value: AuthContextType = useMemo(
     () => ({
       user,
       isLoading,
       isAuthenticated: !!user,
-      completeMfaLogin,
       logout,
-      error,
     }),
-    [user, isLoading, completeMfaLogin, logout, error]
+    [user, isLoading, logout]
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
@@ -140,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 /**
  * @hook useAuth
  * @description Reads the customer's auth context. Throws when called outside an `AuthProvider`.
- * @returns The user, the loading and error state, and the logout and MFA-completion handlers
+ * @returns The user, the loading state and the logout handler
  */
 export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);

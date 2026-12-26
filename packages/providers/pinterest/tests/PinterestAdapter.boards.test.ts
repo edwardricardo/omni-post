@@ -1,7 +1,7 @@
 /**
  * @file PinterestAdapter.boards.test.ts
- * @description Unit tests for Pinterest board creation, board sections,
- *              and enhanced pin-level analytics via getPinAnalytics().
+ * @description Unit tests for the account and pin-level analytics the Pinterest adapter reads,
+ *              the second through getPinAnalytics().
  *              All tests are Tier 0 (no network, no DB, no Redis).
  * @layer infrastructure
  */
@@ -17,17 +17,6 @@ import type { PinterestApiClient, PinterestCredentials } from "../src/apiClient.
 
 function makeMockApiClient() {
   return {
-    createBoard: vi.fn(async () => ({
-      id: "board-123",
-      name: "Test Board",
-      description: "A test board",
-      privacy: "PUBLIC" as const,
-      owner: { username: "testuser" },
-    })),
-    createBoardSection: vi.fn(async () => ({
-      id: "section-456",
-      name: "Test Section",
-    })),
     getUserAccount: vi.fn(async () => ({
       username: "testuser",
       account_type: "BUSINESS" as const,
@@ -54,10 +43,7 @@ function makeMockApiClient() {
       created_at: "2026-03-10T00:00:00Z",
       media: { media_type: "image" as const },
     })),
-    getPin: vi.fn(async () => ({})),
     getBoards: vi.fn(async () => ({ items: [], bookmark: undefined })),
-    forceCircuitBreakerOpen: vi.fn(() => true),
-    forceCircuitBreakerClose: vi.fn(() => true),
   };
 }
 
@@ -73,61 +59,7 @@ function makeAdapter(client: ReturnType<typeof makeMockApiClient>): PinterestAda
 }
 
 // ============================================================================
-// 1. Board Creation Tests (mock-only, exercise mock client directly)
-// ============================================================================
-
-describe("PinterestApiClient - Board Creation", { concurrency: 1 }, () => {
-  it("creates a board with name and description", async () => {
-    const mockClient = makeMockApiClient();
-
-    const result = await mockClient.createBoard({
-      name: "My Board",
-      description: "Board description",
-      privacy: "PUBLIC",
-    });
-
-    assert.strictEqual(result.id, "board-123");
-    assert.strictEqual(result.name, "Test Board");
-    assert.strictEqual(mockClient.createBoard.mock.calls.length, 1);
-  });
-
-  it("creates a board with privacy setting", async () => {
-    const mockClient = makeMockApiClient();
-
-    await mockClient.createBoard({
-      name: "Secret Board",
-      privacy: "SECRET",
-    });
-
-    const call = mockClient.createBoard.mock.calls[0];
-    assert.ok(call);
-    assert.strictEqual(call[0].privacy, "SECRET");
-  });
-});
-
-// ============================================================================
-// 2. Board Section Tests
-// ============================================================================
-
-describe("PinterestApiClient - Board Sections", { concurrency: 1 }, () => {
-  it("creates a section in a board", async () => {
-    const mockClient = makeMockApiClient();
-
-    const result = await mockClient.createBoardSection("board-123", "Summer Pins");
-
-    assert.strictEqual(result.id, "section-456");
-    assert.strictEqual(result.name, "Test Section");
-    assert.strictEqual(mockClient.createBoardSection.mock.calls.length, 1);
-
-    const call = mockClient.createBoardSection.mock.calls[0];
-    assert.ok(call);
-    assert.strictEqual(call[0], "board-123");
-    assert.strictEqual(call[1], "Summer Pins");
-  });
-});
-
-// ============================================================================
-// 3. Enhanced Analytics Tests
+// Analytics
 // ============================================================================
 
 describe("PinterestAdapter - Enhanced Analytics", { concurrency: 1 }, () => {

@@ -10,5 +10,4 @@ export const CacheTTL = {
   SHORT: 300, // 5 minutes
   MEDIUM: 1800, // 30 minutes
   LONG: 3600, // 1 hour
-  WEEK: 604800, // 7 days
 };

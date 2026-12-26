@@ -284,11 +284,6 @@ export class RedisCacheManager {
         this.l1Cache.set(key, cacheItem);
       }
 
-      // Update dependency graph (in-memory, synchronous)
-      if (options.dependencies && options.dependencies.length > 0) {
-        this.invalidationManager.updateDependencyGraph(key, options.dependencies);
-      }
-
       // L2 (Redis) — async persistence and cross-process sharing
       await this.redis.set(key, finalPayload, "EX", ttl);
 
@@ -312,7 +307,7 @@ export class RedisCacheManager {
 
   /**
    * @method del
-   * @description Removes a key from L1, the dependency graph and Redis.
+   * @description Removes a key from L1 and Redis.
    * @param key - The key to remove, unprefixed.
    * @returns ok(true) when Redis held the key, ok(false) when it did not, or err("CACHE_ERROR").
    */
@@ -322,9 +317,6 @@ export class RedisCacheManager {
     try {
       // Remove from L1
       this.l1Cache.delete(key);
-
-      // Remove from dependency graph
-      this.invalidationManager.removeDependency(key);
 
       // Remove from L2
       const result = await this.redis.del(key);
@@ -377,54 +369,6 @@ export class RedisCacheManager {
       logger.error(`Cache pattern invalidation error for pattern ${pattern}: ${error}`);
       timer({ operation: "invalidate_pattern", status: "error" });
       return err("CACHE_ERROR");
-    }
-  }
-
-  /**
-   * @method invalidateByDependencies
-   * @description Removes every key recorded as depending on one of `dependencies`.
-   * @param dependencies - The dependency keys whose dependents are removed.
-   * @returns ok(count) with the number of keys removed, or err("CACHE_ERROR").
-   */
-  async invalidateByDependencies(dependencies: string[]): Promise<Result<number, "CACHE_ERROR">> {
-    return this.invalidationManager.invalidateByDependencies(dependencies, this.del.bind(this));
-  }
-
-  /**
-   * @method getOrSet
-   * @description Cache-aside: returns the cached value, or runs `factory`, caches its result and
-   *   returns it. It is not atomic: concurrent callers on a missed key each run the factory. A
-   *   failed write of the fresh value is logged and does not fail the call.
-   * @param key - The key to read and write, unprefixed.
-   * @param factory - Produces the value on a miss.
-   * @param options - The write options `set` takes.
-   * @returns ok(value), or err("FACTORY_ERROR") when the factory throws.
-   */
-  async getOrSet<T = any>(
-    key: string,
-    factory: () => Promise<T>,
-    options: CacheOptions = {}
-  ): Promise<Result<T, "CACHE_ERROR" | "FACTORY_ERROR">> {
-    // Try to get from cache first
-    const cached = await this.get<T>(key);
-    if (cached.ok && cached.value !== null) {
-      return ok(cached.value);
-    }
-
-    try {
-      // Generate new value
-      const value = await factory();
-
-      // Cache the new value
-      const setResult = await this.set(key, value, options);
-      if (!setResult.ok) {
-        logger.warn(`Failed to cache generated value for key ${key}`);
-      }
-
-      return ok(value);
-    } catch (error: unknown) {
-      logger.error(`Factory function error for key ${key}: ${error}`);
-      return err("FACTORY_ERROR");
     }
   }
 
@@ -564,7 +508,7 @@ export class RedisCacheManager {
 
   /**
    * @method flush
-   * @description Clears L1, the dependency graph, the access patterns and the whole Redis
+   * @description Clears L1, the access patterns and the whole Redis
    *   database. Destructive beyond this cache: `FLUSHDB` removes every key in the database, not
    *   only the keys under the configured prefix.
    * @returns ok on success, or err("CACHE_ERROR").
@@ -573,7 +517,6 @@ export class RedisCacheManager {
     try {
       // Clear L1
       this.l1Cache.clear();
-      this.invalidationManager.clearDependencies();
       this.accessTracker.clear();
 
       // Clear L2
@@ -653,7 +596,6 @@ export class RedisCacheManager {
     }
     this.l1Cache.clear();
     this.accessTracker.clear();
-    this.invalidationManager.clearDependencies();
     try {
       await this.redis.quit();
     } catch {

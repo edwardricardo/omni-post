@@ -252,10 +252,6 @@ export class ApprovalRequestAggregate extends AggregateRoot<ApprovalRequestId> {
 
   // --- Getters ---
 
-  get entityType(): string {
-    return "ApprovalRequestAggregate";
-  }
-
   /** @description The post this approval request is for */
   get postId(): string {
     return this._postId;
@@ -274,26 +270,6 @@ export class ApprovalRequestAggregate extends AggregateRoot<ApprovalRequestId> {
     return [...this._reviews];
   }
 
-  /** @description Whether this request is still pending */
-  get isPending(): boolean {
-    return this._status.isPending();
-  }
-
-  /** @description Whether this request has been approved */
-  get isApproved(): boolean {
-    return this._status.isApproved();
-  }
-
-  /** @description Whether this request has been rejected */
-  get isRejected(): boolean {
-    return this._status.isRejected();
-  }
-
-  /** @description Whether this request has reached a terminal state */
-  get isTerminal(): boolean {
-    return this._status.isTerminal();
-  }
-
   /** @description The workflow ID if using a multi-level workflow */
   get workflowId(): string | undefined {
     return this._workflowId;
@@ -307,11 +283,6 @@ export class ApprovalRequestAggregate extends AggregateRoot<ApprovalRequestId> {
   /** @description The total number of approval levels */
   get totalLevels(): number {
     return this._totalLevels;
-  }
-
-  /** @description Whether this is a multi-level approval request */
-  get isMultiLevel(): boolean {
-    return this._totalLevels > 1;
   }
 
   // --- Factory ---

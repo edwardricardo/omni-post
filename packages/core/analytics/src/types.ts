@@ -1,6 +1,6 @@
 /**
  * @file types.ts
- * @description Type definitions for analytics use cases including TimeRange, ProviderType, and input/output DTOs for cross-platform analytics, performance comparison, and ROI calculation.
+ * @description Type definitions for analytics use cases including TimeRange, ProviderType, and input/output DTOs for cross-platform analytics and ROI calculation.
  * @layer application
  */
 
@@ -12,8 +12,6 @@ export type TimeRange = "7d" | "30d" | "90d" | "1y" | "custom";
 // Canonical: aliased to ProviderName (11 platforms, Prisma-aligned) so this
 // application DTO type no longer diverges from the shared/domain model.
 export type ProviderType = ProviderName;
-export type MetricType =
-  "engagement_rate" | "reach" | "views" | "click_through_rate" | "follower_growth" | "roi";
 
 // ============ GetCrossPlatformAnalytics Types ============
 
@@ -45,46 +43,6 @@ export interface GetAnalyticsOutput {
   recommendations?: string[];
   generatedAt: Date;
 }
-
-// ============ ComparePerformance Types ============
-
-export interface ComparePerformanceInput {
-  accountId: string;
-  projectId?: string;
-  timeRange: TimeRange;
-  startDate?: string;
-  endDate?: string;
-  providers?: ProviderType[];
-  includeIndustryBenchmarks?: boolean;
-  includeHistoricalComparison?: boolean;
-  includeCompetitorData?: boolean;
-  metrics?: MetricType[];
-  comparePeriods?: TimeRange[];
-}
-
-export interface PerformanceSnapshot {
-  totalPosts: number;
-  totalEngagements: number;
-  avgEngagementRate: number;
-  totalReach?: number;
-  clickThroughRate?: number;
-  followerGrowth?: number;
-  roi?: number;
-}
-
-export interface ComparePerformanceOutput {
-  currentPerformance: PerformanceSnapshot;
-  industryBenchmarks?: unknown[];
-  competitorComparisons?: unknown[];
-  historicalComparison?: Record<string, unknown>;
-  providerComparison?: Record<string, unknown>;
-  contentTypeComparison?: Record<string, unknown>;
-  keyInsights: string[];
-  recommendations: string[];
-  metricsComparison?: Record<string, unknown>;
-}
-
-// ============ PredictEngagement Types ============
 
 // ============ CalculateROI Types ============
 

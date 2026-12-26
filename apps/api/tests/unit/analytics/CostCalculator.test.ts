@@ -4,7 +4,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, beforeEach, vi } from "vitest";
 import assert from "node:assert/strict";
 import { CostCalculator } from "../../../src/analytics/roi/CostCalculator.js";
 
@@ -126,56 +126,6 @@ describe("CostCalculator", () => {
       assert.ok(result.platformCosts.LINKEDIN !== undefined);
       // ~30 * (30/30) = ~30
       assert.ok(Math.abs((result.platformCosts as any).LINKEDIN - 30) < 2);
-    });
-  });
-
-  describe("calculateCostAttribution", () => {
-    it("returns percentage that sums to ~100%", async () => {
-      const posts = [makePost(), makePost()];
-      const model = makeCostModel();
-      const start = new Date("2025-01-01");
-      const end = new Date("2025-01-31");
-
-      const attr = await calc.calculateCostAttribution(posts, model as any, start, end);
-
-      const totalPct = Object.values(attr).reduce((sum, v) => sum + v.percentage, 0);
-      assert.ok(Math.abs(totalPct - 100) < 0.1);
-    });
-
-    it("returns 0 percentages when total cost is 0", async () => {
-      const model = makeCostModel({
-        contentCreationCostPerPost: 0,
-        personnelCostPerHour: 0,
-        toolingCostPerMonth: 0,
-        platformCosts: {},
-        advertisingBudget: 0,
-      });
-
-      const attr = await calc.calculateCostAttribution(
-        [],
-        model as any,
-        new Date("2025-01-01"),
-        new Date("2025-01-31")
-      );
-
-      for (const val of Object.values(attr)) {
-        assert.equal(val.percentage, 0);
-      }
-    });
-
-    it("includes all 5 cost categories", async () => {
-      const attr = await calc.calculateCostAttribution(
-        [makePost()],
-        makeCostModel() as any,
-        new Date("2025-01-01"),
-        new Date("2025-01-31")
-      );
-
-      expect(Object.keys(attr)).toContain("Content Creation");
-      expect(Object.keys(attr)).toContain("Personnel");
-      expect(Object.keys(attr)).toContain("Platform Subscriptions");
-      expect(Object.keys(attr)).toContain("Tools & Software");
-      expect(Object.keys(attr)).toContain("Advertising");
     });
   });
 

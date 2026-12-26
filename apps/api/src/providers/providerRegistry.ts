@@ -8,7 +8,6 @@ import type { ProviderAdapter } from "@ports/core";
 import { createBuiltInAdapters } from "@providers/built-in";
 import {
   PROVIDER_CONFIGS,
-  getProviderConfig,
   type ProviderMetadata,
   type ProviderCapabilities,
   type ProviderLimits,
@@ -37,17 +36,6 @@ class ProviderRegistryService {
     for (const [id, adapter] of Object.entries(createBuiltInAdapters())) {
       this.adapters.set(id, adapter);
     }
-  }
-
-  /**
-   * @method getProvider
-   * @description Reads a provider's metadata from the centralized configuration, whatever its
-   *   status.
-   * @param id - The provider id
-   * @returns The provider's metadata, or undefined when the catalog holds no such id
-   */
-  getProvider(id: string): ProviderMetadata | undefined {
-    return getProviderConfig(id);
   }
 
   /**
@@ -153,18 +141,6 @@ class ProviderRegistryService {
     }
 
     return results;
-  }
-
-  /**
-   * @method supportsCapability
-   * @description Says whether a provider's metadata enables a capability, whatever its status.
-   * @param providerId - The provider id
-   * @param capability - The capability
-   * @returns True when the catalog holds the provider with that capability enabled
-   */
-  supportsCapability(providerId: string, capability: keyof ProviderCapabilities): boolean {
-    const provider = this.getProvider(providerId);
-    return provider?.capabilities[capability] || false;
   }
 }
 

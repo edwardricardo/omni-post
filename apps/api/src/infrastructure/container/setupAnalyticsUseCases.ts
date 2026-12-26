@@ -15,13 +15,8 @@ import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/Anal
 import type { ProjectQueryRepositoryPort } from "@core/domain/repositories/ProjectQueryRepository.js";
 import type { ConversionRepositoryPort } from "@core/domain/repositories/ConversionRepository.js";
 import type { TrackedLinkRepository } from "@core/domain/repositories/TrackedLinkRepository.js";
-import {
-  GetCrossPlatformAnalyticsUseCase,
-  ComparePerformanceUseCase,
-  CalculateROIUseCase,
-} from "@core/analytics/index.js";
+import { GetCrossPlatformAnalyticsUseCase, CalculateROIUseCase } from "@core/analytics/index.js";
 import { CrossPlatformAnalyticsAdapter } from "../adapters/CrossPlatformAnalyticsAdapter.js";
-import { PerformanceComparatorAdapter } from "../adapters/PerformanceComparatorAdapter.js";
 import { ROICalculatorAdapter } from "../adapters/ROICalculatorAdapter.js";
 import {
   CreateCampaignUseCase,
@@ -67,16 +62,6 @@ export function setupAnalyticsUseCases(container: Container): void {
       ),
     true
   );
-  container.register<PerformanceComparatorAdapter>(
-    TOKENS.PerformanceComparatorAdapter,
-    () =>
-      new PerformanceComparatorAdapter(
-        container.resolve<CachePort>(TOKENS.CachePort),
-        container.resolve<ProjectQueryRepositoryPort>(TOKENS.ProjectQueryRepository),
-        container.resolve<AnalyticsReadRepositoryPort>(TOKENS.AnalyticsReadRepository)
-      ),
-    true
-  );
   container.register<ROICalculatorAdapter>(
     TOKENS.ROICalculatorAdapter,
     () =>
@@ -95,14 +80,6 @@ export function setupAnalyticsUseCases(container: Container): void {
     () =>
       new GetCrossPlatformAnalyticsUseCase(
         container.resolve<CrossPlatformAnalyticsAdapter>(TOKENS.CrossPlatformAnalyticsAdapter)
-      ),
-    true
-  );
-  container.register<ComparePerformanceUseCase>(
-    TOKENS.ComparePerformanceUseCase,
-    () =>
-      new ComparePerformanceUseCase(
-        container.resolve<PerformanceComparatorAdapter>(TOKENS.PerformanceComparatorAdapter)
       ),
     true
   );

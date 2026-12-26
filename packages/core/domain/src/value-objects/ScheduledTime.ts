@@ -161,26 +161,6 @@ export class ScheduledTime {
   }
 
   /**
-   * @method toFormattedString
-   * @description Formats the scheduled time for the en-US locale in its own timezone.
-   * @param options - Intl formatting options that override the default date, time and timezone name
-   * @returns The formatted scheduled time
-   */
-  toFormattedString(options?: Intl.DateTimeFormatOptions): string {
-    const defaultOptions: Intl.DateTimeFormatOptions = {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: this._timezone,
-      timeZoneName: "short",
-    };
-
-    return this._dateTime.toLocaleString("en-US", { ...defaultOptions, ...options });
-  }
-
-  /**
    * @method equals
    * @description Compares two scheduled times by instant and timezone.
    * @param other - The scheduled time to compare with

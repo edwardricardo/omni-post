@@ -133,56 +133,6 @@ describe("Container", () => {
     });
   });
 
-  describe("createChild", () => {
-    it("should create child that inherits from parent", () => {
-      const parentService = { id: "parent" };
-      container.register(TOKENS.PostRepository, () => parentService);
-
-      const child = container.createChild();
-      const resolved = child.resolve(TOKENS.PostRepository);
-
-      expect(resolved).toBe(parentService);
-    });
-
-    it("should allow child to override parent", () => {
-      const parentService = { id: "parent" };
-      const childService = { id: "child" };
-
-      container.register(TOKENS.PostRepository, () => parentService);
-
-      const child = container.createChild();
-      child.register(TOKENS.PostRepository, () => childService);
-
-      expect(container.resolve(TOKENS.PostRepository)).toBe(parentService);
-      expect(child.resolve(TOKENS.PostRepository)).toBe(childService);
-    });
-  });
-
-  describe("getRegisteredTokens", () => {
-    it("should return all registered tokens", () => {
-      container.register(TOKENS.PostRepository, () => ({}));
-      container.register(TOKENS.EventDispatcher, () => ({}));
-
-      const tokens = container.getRegisteredTokens();
-
-      expect(tokens.includes(TOKENS.PostRepository)).toBeTruthy();
-      expect(tokens.includes(TOKENS.EventDispatcher)).toBeTruthy();
-      expect(tokens.length).toBe(2);
-    });
-
-    it("should include parent tokens", () => {
-      container.register(TOKENS.PostRepository, () => ({}));
-
-      const child = container.createChild();
-      child.register(TOKENS.EventDispatcher, () => ({}));
-
-      const tokens = child.getRegisteredTokens();
-
-      expect(tokens.includes(TOKENS.PostRepository)).toBeTruthy();
-      expect(tokens.includes(TOKENS.EventDispatcher)).toBeTruthy();
-    });
-  });
-
   describe("peekInstance", () => {
     it("returns undefined for a singleton that has never been resolved (no construction)", () => {
       let callCount = 0;

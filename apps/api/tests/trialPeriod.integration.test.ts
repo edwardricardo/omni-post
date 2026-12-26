@@ -14,7 +14,6 @@ import { TrialManagementService } from "@core/billing/TrialManagementService.js"
 import { SubscriptionService } from "@core/billing/SubscriptionService.js";
 import { PrismaAccountQueryRepository } from "../src/infrastructure/repositories/PrismaAccountQueryRepository.js";
 import { PrismaAccountRepository } from "../src/infrastructure/repositories/PrismaAccountRepository.js";
-import { PrismaAccountSubscriptionAdapter } from "../src/infrastructure/repositories/PrismaAccountSubscriptionAdapter.js";
 import { PrismaAccountSubscriptionQueryRepository } from "../src/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.js";
 import { PrismaSubscriptionStatsQueryRepository } from "../src/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.js";
 import { PrismaProjectQueryRepository } from "../src/infrastructure/repositories/PrismaProjectQueryRepository.js";
@@ -39,12 +38,8 @@ const acctQueryRepo = new PrismaAccountQueryRepository(prisma);
 const planSvc = new SubscriptionPlanService(subQueryRepo);
 const statsSvc = new SubscriptionStatsService(new PrismaSubscriptionStatsQueryRepository(prisma));
 const managementSvc = new SubscriptionManagementService(
-  acctQueryRepo,
   subQueryRepo,
-  new PrismaAccountSubscriptionAdapter(prisma),
-  new PrismaProjectQueryRepository(prisma),
-  billingSvc,
-  auditEmitter
+  new PrismaProjectQueryRepository(prisma)
 );
 const trialSvc = new TrialManagementService(
   new PrismaAccountRepository(prisma),
@@ -54,13 +49,7 @@ const trialSvc = new TrialManagementService(
   billingSvc,
   auditEmitter
 );
-const subscriptionService = new SubscriptionService(
-  planSvc,
-  managementSvc,
-  trialSvc,
-  statsSvc,
-  billingSvc
-);
+const subscriptionService = new SubscriptionService(planSvc, managementSvc, trialSvc, statsSvc);
 
 describe("Trial Period Management", () => {
   let superAdminUserId: string;

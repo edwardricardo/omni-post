@@ -68,7 +68,6 @@ export interface InboxConversation {
   channelId: string;
   provider: string;
   subject: string | null;
-  participantCount: number;
   messageCount: number;
   lastMessageAt: string;
   isResolved: boolean;

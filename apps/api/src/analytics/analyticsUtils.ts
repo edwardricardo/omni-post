@@ -41,7 +41,11 @@ type GroupingPeriod = "hour" | "day" | "week" | "month";
  */
 export class AnalyticsAggregator {
   /**
-   * Calculate engagement metrics from analytics array
+   * @method calculateEngagementMetrics
+   * @description Sums views, likes, comments and shares over the rows and derives the engagement
+   * rate, as a percentage of views, and the averages per row. Every figure is 0 for an empty list.
+   * @param analytics - Analytics rows to aggregate
+   * @returns The totals and averages
    *
    * @example
    * const metrics = AnalyticsAggregator.calculateEngagementMetrics(analytics);
@@ -88,7 +92,10 @@ export class AnalyticsAggregator {
   }
 
   /**
-   * Calculate engagement rate for a single analytics entry
+   * @method calculateEngagementRate
+   * @description Computes likes, comments and shares of one row as a percentage of its views.
+   * @param analytics - Analytics row to rate
+   * @returns The percentage, or 0 when the row has no views
    */
   static calculateEngagementRate(analytics: Analytics): number {
     const views = analytics.views || 0;
@@ -100,7 +107,12 @@ export class AnalyticsAggregator {
   }
 
   /**
-   * Group analytics by time period
+   * @method groupByPeriod
+   * @description Buckets the rows by their capture time, read in the local time zone, and
+   * aggregates each bucket.
+   * @param analytics - Analytics rows to group
+   * @param period - Size of each bucket
+   * @returns One data point per non-empty bucket, ordered by date key
    *
    * @example
    * const dailyData = AnalyticsAggregator.groupByPeriod(analytics, 'day');
@@ -182,20 +194,11 @@ export class AnalyticsAggregator {
   }
 
   /**
-   * Find top performing posts by engagement rate
-   */
-  static findTopPerforming(analytics: Analytics[], limit = 10): Analytics[] {
-    return [...analytics]
-      .sort((a, b) => {
-        const rateA = this.calculateEngagementRate(a);
-        const rateB = this.calculateEngagementRate(b);
-        return rateB - rateA;
-      })
-      .slice(0, limit);
-  }
-
-  /**
-   * Find poor performing posts by engagement rate
+   * @method findPoorPerforming
+   * @description Ranks the rows that have more than 100 views from the lowest engagement rate up.
+   * @param analytics - Analytics rows to rank
+   * @param limit - Maximum number of rows to return
+   * @returns The rows with the lowest engagement rate
    */
   static findPoorPerforming(analytics: Analytics[], limit = 10): Analytics[] {
     return [...analytics]
@@ -209,7 +212,12 @@ export class AnalyticsAggregator {
   }
 
   /**
-   * Calculate growth rate between two periods
+   * @method calculateGrowthRate
+   * @description Computes the percentage change of each total and of the engagement rate between
+   * two periods. A figure that grows from 0 counts as 100.
+   * @param current - Metrics of the later period
+   * @param previous - Metrics of the earlier period, the base of the percentages
+   * @returns The growth of each figure, in percent
    */
   static calculateGrowthRate(
     current: EngagementMetrics,
@@ -238,28 +246,13 @@ export class AnalyticsAggregator {
   }
 
   /**
-   * Calculate percentile for a metric
-   */
-  static calculatePercentile(
-    analytics: Analytics[],
-    metric: keyof Analytics,
-    value: number
-  ): number {
-    const values = analytics
-      .map((a) => a[metric] as number)
-      .filter((v) => typeof v === "number")
-      .sort((a, b) => a - b);
-
-    if (values.length === 0) return 0;
-
-    const index = values.findIndex((v) => v >= value);
-    if (index === -1) return 100;
-
-    return (index / values.length) * 100;
-  }
-
-  /**
-   * Calculate average metrics over time windows
+   * @method calculateMovingAverage
+   * @description Averages each metric over a trailing window of data points; the post count is
+   * summed over the window instead.
+   * @param dataPoints - Data points in chronological order
+   * @param windowSize - Number of points in each window
+   * @returns One point per full window, dated by its last point, or the input itself when
+   * it holds fewer points than the window
    */
   static calculateMovingAverage(
     dataPoints: TimeSeriesDataPoint[],
@@ -301,7 +294,12 @@ export class AnalyticsAggregator {
   }
 
   /**
-   * Compare analytics between two groups (e.g., two time periods, two providers)
+   * @method compareGroups
+   * @description Aggregates two sets of rows and measures the first against the second.
+   * @param groupA - Rows being compared
+   * @param groupB - Rows that serve as the base
+   * @returns Both sets of metrics, their difference (A minus B) and the percentage change
+   * relative to B, which is 100 for a positive figure over a base of 0
    */
   static compareGroups(
     groupA: Analytics[],

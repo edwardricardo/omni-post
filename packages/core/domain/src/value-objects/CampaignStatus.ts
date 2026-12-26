@@ -106,62 +106,6 @@ export class CampaignStatus {
     return ok(new CampaignStatus(target));
   }
 
-  // Status predicates
-
-  /**
-   * @method isDraft
-   * @description Returns true if the status is DRAFT.
-   * @returns Whether the status is DRAFT
-   */
-  isDraft(): boolean {
-    return this._value === CAMPAIGN_STATUS.DRAFT;
-  }
-
-  /**
-   * @method isPaused
-   * @description Returns true if the status is PAUSED.
-   * @returns Whether the status is PAUSED
-   */
-  isPaused(): boolean {
-    return this._value === CAMPAIGN_STATUS.PAUSED;
-  }
-
-  /**
-   * @method isCompleted
-   * @description Returns true if the status is COMPLETED.
-   * @returns Whether the status is COMPLETED
-   */
-  isCompleted(): boolean {
-    return this._value === CAMPAIGN_STATUS.COMPLETED;
-  }
-
-  /**
-   * @method isArchived
-   * @description Returns true if the status is ARCHIVED.
-   * @returns Whether the status is ARCHIVED
-   */
-  isArchived(): boolean {
-    return this._value === CAMPAIGN_STATUS.ARCHIVED;
-  }
-
-  /**
-   * @method isTerminal
-   * @description Check if status is terminal (no further transitions possible).
-   * @returns Whether the status allows no further transition
-   */
-  isTerminal(): boolean {
-    return VALID_TRANSITIONS[this._value].length === 0;
-  }
-
-  /**
-   * @method validNextStatuses
-   * @description Get list of valid next statuses.
-   * @returns A copy of the statuses this one may move to
-   */
-  validNextStatuses(): CampaignStatusValue[] {
-    return [...VALID_TRANSITIONS[this._value]];
-  }
-
   /**
    * @method equals
    * @description Value equality of two statuses.

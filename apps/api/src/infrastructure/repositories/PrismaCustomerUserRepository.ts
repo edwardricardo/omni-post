@@ -453,7 +453,6 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
       permissions,
       isActive: row.isActive,
       isEmailVerified: row.isEmailVerified,
-      ...(row.resetTokenExpiry !== null && { resetTokenExpiry: row.resetTokenExpiry }),
       mfaEnabled: row.mfaEnabled,
       ...(row.lastLoginAt !== null && { lastLoginAt: row.lastLoginAt }),
       ...(row.invitedBy !== null && { invitedBy: row.invitedBy }),

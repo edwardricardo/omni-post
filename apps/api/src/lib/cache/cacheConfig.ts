@@ -396,13 +396,3 @@ export function generateApiCacheKey(
 
   return keyParts.join(":");
 }
-
-/**
- * Cache statistics configuration
- */
-export const CACHE_STATS_CONFIG = {
-  trackHotKeys: true,
-  hotKeyThreshold: 10, // Keys accessed 10+ times are considered hot
-  statsCollectionInterval: 60000, // Collect stats every minute
-  maxHotKeys: 100, // Track top 100 hot keys
-} as const;

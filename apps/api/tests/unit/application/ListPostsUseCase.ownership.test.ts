@@ -56,7 +56,6 @@ function page(items: PostReadModel[]) {
  */
 function createMockQueryRepository(): PostQueryRepository {
   return {
-    getById: vi.fn(),
     getByIdWithThread: vi.fn(),
     // Scope FIRST, projectId second — the double mirrors the port it stands in
     // for, so a signature drift shows up here as a failing ownership gate rather

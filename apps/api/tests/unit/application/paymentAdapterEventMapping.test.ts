@@ -17,11 +17,6 @@ describe("StripePaymentAdapter.mapEventType", () => {
     adapter = new StripePaymentAdapter({
       secretKey: "sk_test_xxx",
       webhookSecret: "whsec_xxx",
-      prices: {
-        BASIC: { monthly: "price_1", yearly: "price_2" },
-        PRO: { monthly: "price_3", yearly: "price_4" },
-        ENTERPRISE: { monthly: "price_5", yearly: "price_6" },
-      },
     });
   });
 
@@ -52,11 +47,6 @@ describe("PaddlePaymentAdapter.mapEventType", () => {
       apiKey: "test_key",
       webhookSecret: "test_secret",
       sandbox: true,
-      prices: {
-        BASIC: { monthly: "pri_1", yearly: "pri_2" },
-        PRO: { monthly: "pri_3", yearly: "pri_4" },
-        ENTERPRISE: { monthly: "pri_5", yearly: "pri_6" },
-      },
     });
   });
 

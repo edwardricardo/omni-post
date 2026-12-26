@@ -3,9 +3,6 @@
  * @description The template engine of the transactional emails: the shared Handlebars
  *              `BaseTemplateEngine`, with the email layout registered as a partial and every
  *              email template compiled once, in strict mode, from an in-source catalogue.
- *              `ServerTemplateEngine` is the post-content sibling and does not fit here: it needs
- *              Prisma and runs DOMPurify over its output, which would strip the document shell
- *              and the Outlook conditional comments an email carries.
  * @layer infrastructure
  */
 
@@ -27,10 +24,12 @@ type CompiledTemplate = ReturnType<BaseTemplateEngine["compile"]>;
 export class EmailTemplateEngine extends BaseTemplateEngine {
   private readonly compiledTemplates: ReadonlyMap<string, CompiledTemplate>;
 
-  constructor(
-    private readonly catalogue: readonly Template[],
-    layout: string
-  ) {
+  /**
+   * @description Registers the layout and compiles every template of the catalogue.
+   * @param catalogue - The email templates the engine renders.
+   * @param layout - The source of the layout partial the templates call.
+   */
+  constructor(catalogue: readonly Template[], layout: string) {
     super();
     // A partial registered as a string compiles with the options of the template that calls it,
     // so the layout runs in strict mode too.
@@ -62,49 +61,5 @@ export class EmailTemplateEngine extends BaseTemplateEngine {
       // Strict mode reports a variable the view lacks by throwing; it stays inside the engine.
       return err(error instanceof Error ? error : new Error(String(error)));
     }
-  }
-
-  /**
-   * @method loadTemplates
-   * @description Lists the templates of the catalogue that match a filter.
-   * @param filter - An optional category and tags; a template matches when it carries every tag.
-   * @returns The matching templates.
-   */
-  async loadTemplates(filter?: { category?: string; tags?: string[] }): Promise<Template[]> {
-    return this.catalogue.filter(
-      (template) =>
-        (filter?.category === undefined || template.category === filter.category) &&
-        (filter?.tags ?? []).every((tag) => template.tags?.includes(tag) === true)
-    );
-  }
-
-  /**
-   * @method loadTemplate
-   * @description Finds one template of the catalogue.
-   * @param id - The template's id.
-   * @returns The template, or null when the catalogue has none with that id.
-   */
-  async loadTemplate(id: string): Promise<Template | null> {
-    return this.catalogue.find((template) => template.id === id) ?? null;
-  }
-
-  /**
-   * @method saveTemplate
-   * @description Refuses: an email template changes in the source tree, where it is reviewed.
-   * @param template - The template a caller tried to save.
-   * @returns A rejected promise naming the template.
-   */
-  async saveTemplate(template: Template): Promise<Template> {
-    throw new Error(`Email templates are part of the source tree; ${template.id} is read-only`);
-  }
-
-  /**
-   * @method deleteTemplate
-   * @description Refuses: an email template is removed in the source tree, where it is reviewed.
-   * @param id - The id of the template a caller tried to delete.
-   * @returns A rejected promise naming the template.
-   */
-  async deleteTemplate(id: string): Promise<boolean> {
-    throw new Error(`Email templates are part of the source tree; ${id} is read-only`);
   }
 }

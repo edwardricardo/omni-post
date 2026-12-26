@@ -109,8 +109,6 @@ export function createMockApiClient() {
     })),
     searchReplies: vi.fn(async () => ({ data: [], meta: { result_count: 0 } })),
     searchMentions: vi.fn(async () => ({ data: [], meta: { result_count: 0 } })),
-    forceCircuitBreakerOpen: vi.fn(() => true),
-    forceCircuitBreakerClose: vi.fn(() => true),
   };
 }
 
@@ -154,8 +152,6 @@ export function createFailingApiClient(errorMessage = "API error", statusCode?: 
     searchMentions: vi.fn(async () => {
       throw makeError();
     }),
-    forceCircuitBreakerOpen: vi.fn(() => true),
-    forceCircuitBreakerClose: vi.fn(() => true),
   };
 }
 

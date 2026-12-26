@@ -24,14 +24,6 @@ export interface FacebookError {
   fbtrace_id?: string;
 }
 
-export interface FacebookRateLimitInfo {
-  callCount: number;
-  totalTime: number;
-  totalCpuTime: number;
-  type: "application" | "page";
-  resetTime?: number;
-}
-
 export interface FacebookBusinessAccount {
   id: string;
   name: string;

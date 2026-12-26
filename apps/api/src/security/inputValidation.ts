@@ -131,24 +131,6 @@ export class SecurityValidator {
 
     return { isValid: threats.length === 0, threats };
   }
-
-  /**
-   * @method sanitizeString
-   * @description Removes the control characters of U+0000-U+001F and U+007F-U+009F, including null bytes, then trims
-   *              surrounding whitespace. It does not remove SQL, script or path content.
-   * @param value - String to clean
-   * @returns The cleaned string
-   */
-  static sanitizeString(value: string): string {
-    return (
-      value
-        // Strip control chars — regex intentionally matches control range.
-        // eslint-disable-next-line no-control-regex
-        .replace(/[\u0000-\u001f\u007f-\u009f]/g, "") // Remove control characters
-        .replace(/\0/g, "") // Remove null bytes
-        .trim()
-    );
-  }
 }
 
 /**

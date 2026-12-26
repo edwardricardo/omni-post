@@ -670,7 +670,7 @@ describe("AssignMessageUseCase", () => {
 
     assert.ok(!r.ok);
     assert.equal(r.error.code, "NOT_FOUND");
-    assert.equal(aggregate.isAssigned, false);
+    assert.equal(aggregate.assigneeId, null);
     expect(msgRepo.save).not.toHaveBeenCalled();
   });
 });

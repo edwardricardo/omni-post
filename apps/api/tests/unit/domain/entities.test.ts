@@ -15,7 +15,6 @@ import {
   Channel,
   Account,
   Project,
-  ChannelId,
   AccountId,
   Provider,
   InvalidValueError,
@@ -57,7 +56,7 @@ describe("Domain Entities", () => {
       expect(result.ok).toBeTruthy();
       if (result.ok) {
         expect(result.value.handle).toBe("@testhandle");
-        expect(result.value.provider.isX()).toBeTruthy();
+        expect(result.value.provider.type).toBe("X");
         expect(result.value.isConnected).toBeTruthy();
       }
     });
@@ -98,7 +97,7 @@ describe("Domain Entities", () => {
 
       expect(result.ok).toBeTruthy();
       if (result.ok) {
-        expect(result.value.provider.isInstagram()).toBeTruthy();
+        expect(result.value.provider.type).toBe("INSTAGRAM");
       }
     });
 
@@ -197,49 +196,6 @@ describe("Domain Entities", () => {
         expect(result.error.value).toBe("[hidden]");
         expect(result.error.message).not.toContain("s3cret-token");
       });
-    });
-
-    it("should track error count", () => {
-      const result = Channel.create({
-        projectId,
-        accountId,
-        provider: "X",
-        handle: "@test",
-        credentials: { accessToken: "token" },
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const channel = result.value;
-        channel.recordError("API error");
-        expect(channel.errorCount).toBe(1);
-        channel.recordError("Another error");
-        expect(channel.errorCount).toBe(2);
-        channel.recordError("Third error");
-        expect(channel.errorCount).toBe(3);
-        expect(channel.hasError).toBeTruthy();
-      }
-    });
-
-    it("should reset errors", () => {
-      const result = Channel.create({
-        projectId,
-        accountId,
-        provider: "X",
-        handle: "@test",
-        credentials: { accessToken: "token" },
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const channel = result.value;
-        channel.recordError("Error 1");
-        channel.recordError("Error 2");
-        channel.recordError("Error 3");
-        channel.resetErrors();
-        expect(channel.errorCount).toBe(0);
-        expect(channel.isConnected).toBeTruthy();
-      }
     });
 
     it("defaults isPrimary to false on creation", () => {
@@ -489,41 +445,6 @@ describe("Domain Entities", () => {
       channel.updateProfile({});
       expect(channel.updatedAt.getTime()).toBe(updatedAtBefore);
     });
-
-    describe("areCredentialsExpired", () => {
-      const reconstituteWith = (credentials: Record<string, unknown>): Channel =>
-        Channel.reconstitute(ChannelId.generate(), {
-          projectId,
-          accountId,
-          provider: providerOf("X"),
-          handle: "@test",
-          credentials,
-          status: "CONNECTED",
-          errorCount: 0,
-          createdAt: new Date("2026-01-01T00:00:00.000Z"),
-          updatedAt: new Date("2026-01-01T00:00:00.000Z"),
-        });
-
-      it("returns true when a persisted expiresAt is an ISO string in the past", () => {
-        const channel = reconstituteWith({ expiresAt: "2020-01-01T00:00:00.000Z" });
-        expect(channel.areCredentialsExpired).toBe(true);
-      });
-
-      it("returns false when expiresAt is a Date in the future", () => {
-        const channel = reconstituteWith({ expiresAt: new Date(Date.now() + 60_000) });
-        expect(channel.areCredentialsExpired).toBe(false);
-      });
-
-      it("returns false when the credentials store no expiresAt", () => {
-        const channel = reconstituteWith({ identifier: "alice.bsky.social", appPassword: "x" });
-        expect(channel.areCredentialsExpired).toBe(false);
-      });
-
-      it("returns false when a persisted expiresAt does not parse as a date", () => {
-        const channel = reconstituteWith({ expiresAt: "not-a-date" });
-        expect(channel.areCredentialsExpired).toBe(false);
-      });
-    });
   });
 
   describe("Account Entity", () => {
@@ -582,38 +503,6 @@ describe("Domain Entities", () => {
       if (result.ok) {
         expect(result.value.trialDaysRemaining <= 14).toBeTruthy();
         expect(result.value.trialDaysRemaining >= 13).toBeTruthy();
-      }
-    });
-
-    it("should extend trial", () => {
-      const result = Account.create({
-        email: "test@example.com",
-        name: "Test",
-        trialDays: 7,
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const account = result.value;
-        const initialDays = account.trialDaysRemaining;
-        const extendResult = account.extendTrial(7);
-        expect(extendResult.ok).toBeTruthy();
-        expect(account.trialDaysRemaining > initialDays).toBeTruthy();
-      }
-    });
-
-    it("should not decrement below zero", () => {
-      const result = Account.create({
-        email: "test@example.com",
-        name: "Test",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const account = result.value;
-        expect(account.toJSON().projectCount).toBe(0);
-        account.decrementProjectCount();
-        expect(account.toJSON().projectCount).toBe(0);
       }
     });
   });

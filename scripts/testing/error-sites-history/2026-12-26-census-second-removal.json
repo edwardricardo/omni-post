@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "fixed": {
+    "adapters/cache-redis": 2,
+    "adapters/dead-letter-queue": 1,
+    "adapters/queue-bullmq": 1,
+    "api/ai": 2,
+    "api/billing": 3,
+    "api/events": 1,
+    "api/infrastructure": 10,
+    "api/lib": 1,
+    "api/services": 2,
+    "api/tasks": 3,
+    "api/templates": 6,
+    "core/analytics": 3,
+    "core/assets": 8,
+    "core/billing": 4,
+    "core/domain": 3,
+    "core/first-comment": 5,
+    "core/posts": 3,
+    "monitoring/health-checks": 10,
+    "providers/_template": 22,
+    "providers/facebook": 1
+  }
+}

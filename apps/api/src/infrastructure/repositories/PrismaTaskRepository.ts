@@ -179,37 +179,6 @@ export class PrismaTaskRepository implements TaskRepository {
   }
 
   /**
-   * @method softDelete
-   * @description Sets deletedAt on a task without physical removal.
-   * @param id - The task ID
-   * @returns Result<void, Error>
-   */
-  async softDelete(id: string): Promise<Result<void, Error>> {
-    try {
-      const existing = await this.getClient().task.findUnique({
-        where: { id },
-      });
-
-      if (!existing) {
-        return err(new Error(`Task not found: ${id}`));
-      }
-
-      await this.getClient().task.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-      });
-
-      return ok(undefined);
-    } catch (error: unknown) {
-      return err(
-        new Error(
-          `Failed to soft-delete Task ${id}: ${error instanceof Error ? error.message : String(error)}`
-        )
-      );
-    }
-  }
-
-  /**
    * @method toDomain
    * @description Maps a Prisma row to a Task domain entity.
    */

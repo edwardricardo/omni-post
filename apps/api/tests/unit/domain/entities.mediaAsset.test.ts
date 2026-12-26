@@ -26,7 +26,7 @@ describe("MediaAsset", () => {
       expect(result.ok).toBe(true);
       if (!result.ok) return;
       expect(result.value.name).toBe("photo.jpg");
-      expect(result.value.usageCount).toBe(0);
+      expect(result.value.sizeBytes).toBe(1024);
       expect(result.value.tagIds).toEqual([]);
       expect(result.value.folderId).toBeUndefined();
       expect(result.value.deletedAt).toBeUndefined();
@@ -159,18 +159,6 @@ describe("MediaAsset", () => {
     });
   });
 
-  describe("incrementUsage()", () => {
-    it("increments usage count", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      expect(result.value.usageCount).toBe(0);
-      result.value.incrementUsage();
-      expect(result.value.usageCount).toBe(1);
-      result.value.incrementUsage();
-      expect(result.value.usageCount).toBe(2);
-    });
-  });
-
   describe("toJSON()", () => {
     it("serializes all fields", () => {
       const result = MediaAsset.create(
@@ -188,7 +176,7 @@ describe("MediaAsset", () => {
       expect(json.description).toBe("Desc");
       expect(json.width).toBe(800);
       expect(json.height).toBe(600);
-      expect(json.usageCount).toBe(0);
+      expect(json.tagIds).toEqual([]);
       expect(json.createdAt).toBeTruthy();
     });
   });

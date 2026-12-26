@@ -135,10 +135,6 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
 
   // --- Getters ---
 
-  get entityType(): string {
-    return "PostCommentAggregate";
-  }
-
   /** @description The post this comment belongs to */
   get postId(): string {
     return this._postId;

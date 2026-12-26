@@ -197,17 +197,6 @@ export class TrackedLink extends Entity<TrackedLinkId> {
     return this._isActive;
   }
 
-  get entityType(): string {
-    return "TrackedLink";
-  }
-
-  /**
-   * Get the effective short code (vanity or generated)
-   */
-  get effectiveCode(): string {
-    return this._vanitySlug ?? this._shortCode.value;
-  }
-
   get utmSource(): string | undefined {
     return this._utmSource;
   }

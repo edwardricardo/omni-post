@@ -5,7 +5,6 @@
  * @layer infrastructure
  */
 
-import { FastifyRequest } from "fastify";
 import { ZodSchema, ZodError } from "zod";
 import type { Result } from "@shared/types";
 import { createLogger } from "../logger.js";
@@ -321,18 +320,6 @@ export abstract class BaseRouteHandler extends LegacyReplyHelpers {
       ...meta,
       message,
     });
-  }
-
-  /**
-   * Extract user context from authenticated request
-   */
-  protected getUserContext(request: FastifyRequest): { userId?: string; tenantId?: string } {
-    const user = (request as unknown as Record<string, unknown>).user as
-      { id?: string; tenantId?: string } | undefined;
-    return {
-      ...(user?.id !== undefined && { userId: user.id }),
-      ...(user?.tenantId !== undefined && { tenantId: user.tenantId }),
-    };
   }
 
   /**

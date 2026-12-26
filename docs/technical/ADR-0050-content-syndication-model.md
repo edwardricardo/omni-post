@@ -7,6 +7,7 @@
 - **Informed**: Maintainer
 - **Supersedes**: —
 - **Superseded by**: —
+- **Amended**: 2026-12-26 — the content profile per Platform (`PlatformContentProfile`, §Context) left the tree in #1187.
 - **Related**: [ADR-0016](ADR-0016-channel-canonical-post-targeting.md) (one canonical post sent to
   Channels, the Platform taken from the Channel); [ADR-0028](ADR-0028-storage-configuration-and-media-access.md)
   and [ADR-0029](ADR-0029-media-upload-limits.md) (where the master file is kept and how large it

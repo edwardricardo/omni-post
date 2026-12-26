@@ -37,7 +37,6 @@ import {
   SAGA_SYSTEM_REASON,
   failSagaAsSystem,
   newSagaRecoveryCorrelationId,
-  resolveSagaAccountId,
   resolveSagaTenant,
   runAsSagaTenant,
   runSagaTenantTransaction,
@@ -270,22 +269,6 @@ describe("saga tenant module", () => {
       const instance = makeInstance(makeContext({ metadata: { accountId: 42 } }));
 
       expect(resolveSagaTenant(instance)).toEqual({ kind: "unresolvable-account" });
-    });
-  });
-
-  describe("resolveSagaAccountId", () => {
-    it("returns the resolved account for a persistable row", () => {
-      const instance = makeInstance(makeContext({ accountId: OTHER_ACCOUNT_ID }));
-
-      expect(resolveSagaAccountId(instance)).toBe(OTHER_ACCOUNT_ID);
-    });
-
-    it("returns null for a mismatched row so no value is guessed onto the write", () => {
-      const instance = makeInstance(makeContext({ accountId: OTHER_ACCOUNT_ID }), {
-        accountId: ACCOUNT_ID,
-      });
-
-      expect(resolveSagaAccountId(instance)).toBeNull();
     });
   });
 

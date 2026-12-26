@@ -7,10 +7,7 @@
 import Stripe from "stripe";
 import type {
   PaymentAdapter,
-  BillingPlan,
-  BillingCycle,
   CreateCustomerResult,
-  CreateSubscriptionResult,
   BillingPortalResult,
   WebhookEvent,
   BillingDomainEvent,
@@ -20,13 +17,11 @@ import type {
 export interface StripeConfig {
   secretKey: string;
   webhookSecret: string;
-  prices: Record<BillingPlan, Record<BillingCycle, string>>;
 }
 
 export class StripePaymentAdapter implements PaymentAdapter {
   readonly provider = "stripe" as const;
   private readonly stripe: Stripe;
-  private readonly priceMap: Record<BillingPlan, Record<BillingCycle, string>>;
   private readonly webhookSecret: string;
 
   constructor(config: StripeConfig) {
@@ -39,7 +34,6 @@ export class StripePaymentAdapter implements PaymentAdapter {
       throw new Error("Stripe webhook secret must not be empty");
     }
     this.stripe = new Stripe(config.secretKey);
-    this.priceMap = config.prices;
     this.webhookSecret = config.webhookSecret;
   }
 
@@ -60,62 +54,6 @@ export class StripePaymentAdapter implements PaymentAdapter {
       metadata: { accountId: params.metadata.accountId },
     });
     return { externalCustomerId: customer.id };
-  }
-
-  /**
-   * @method createSubscription
-   * @description Creates a Stripe subscription with the resolved price id and optional trial.
-   * @param params - Customer id, plan, billing cycle, and optional trial period in days
-   * @returns Subscription id, mapped status, and current period end
-   */
-  async createSubscription(params: {
-    externalCustomerId: string;
-    plan: BillingPlan;
-    cycle: BillingCycle;
-    trialDays?: number;
-  }): Promise<CreateSubscriptionResult> {
-    const priceId = this.priceMap[params.plan][params.cycle];
-    const subscription = await this.stripe.subscriptions.create({
-      customer: params.externalCustomerId,
-      items: [{ price: priceId }],
-      ...(params.trialDays !== undefined && { trial_period_days: params.trialDays }),
-      payment_behavior: "default_incomplete",
-      expand: ["latest_invoice.payment_intent"],
-    });
-    const sub = subscription as unknown as Record<string, unknown>;
-    return {
-      externalSubscriptionId: subscription.id,
-      status: this.mapStatus(subscription.status),
-      currentPeriodEnd: new Date(((sub.current_period_end as number) ?? Date.now() / 1000) * 1000),
-    };
-  }
-
-  /**
-   * @method updateSubscription
-   * @description Swaps the subscription's price to the new plan/cycle with prorations.
-   * @param params - Subscription id and new plan/cycle
-   * @returns Updated subscription summary
-   */
-  async updateSubscription(params: {
-    externalSubscriptionId: string;
-    newPlan: BillingPlan;
-    newCycle: BillingCycle;
-  }): Promise<CreateSubscriptionResult> {
-    const priceId = this.priceMap[params.newPlan][params.newCycle];
-    const sub = await this.stripe.subscriptions.retrieve(params.externalSubscriptionId);
-    const firstItem = sub.items.data[0];
-    if (!firstItem) throw new Error("Subscription has no items");
-
-    const updated = await this.stripe.subscriptions.update(params.externalSubscriptionId, {
-      items: [{ id: firstItem.id, price: priceId }],
-      proration_behavior: "create_prorations",
-    });
-    const raw = updated as unknown as Record<string, unknown>;
-    return {
-      externalSubscriptionId: updated.id,
-      status: this.mapStatus(updated.status),
-      currentPeriodEnd: new Date(((raw.current_period_end as number) ?? Date.now() / 1000) * 1000),
-    };
   }
 
   /**

@@ -24,26 +24,31 @@ export class OutboxCleaner {
     private readonly retentionDays: number = 7
   ) {}
 
-  /** Start the hourly cleanup task. Idempotent. */
+  /**
+   * @method start
+   * @description Starts the hourly cleanup task. Idempotent.
+   */
   start(): void {
     if (this.running) return;
     this.scheduler.register(this.taskId, () => this.clean().then(() => undefined), 60 * 60 * 1000);
     this.running = true;
   }
 
-  /** Stop the cleanup task. Idempotent. */
+  /**
+   * @method stop
+   * @description Stops the cleanup task. Idempotent.
+   */
   stop(): void {
     if (!this.running) return;
     this.scheduler.unregister(this.taskId);
     this.running = false;
   }
 
-  /** Returns true if the cleaner is currently scheduled. */
-  get isRunning(): boolean {
-    return this.running;
-  }
-
-  /** Delete published outbox events older than the retention period. Returns count deleted. */
+  /**
+   * @method clean
+   * @description Deletes the published outbox events older than the retention period.
+   * @returns The number of events deleted
+   */
   async clean(): Promise<number> {
     const cutoff = new Date(Date.now() - this.retentionDays * 24 * 60 * 60 * 1000);
     const result = await this.prisma.outboxEvent.deleteMany({

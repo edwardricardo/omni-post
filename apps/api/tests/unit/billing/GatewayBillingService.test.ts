@@ -120,8 +120,6 @@ function makeMockRegistry(overrides: Record<string, unknown> = {}) {
     createCustomer: vi.fn().mockResolvedValue({ externalCustomerId: "cus_test" }),
     createCheckoutSession: vi.fn().mockResolvedValue({ url: "https://checkout.test" }),
     createBillingPortalSession: vi.fn().mockResolvedValue({ url: "https://portal.test" }),
-    createSubscription: vi.fn(),
-    updateSubscription: vi.fn(),
     cancelSubscription: vi.fn(),
     parseWebhookEvent: vi.fn(),
     mapEventType: vi.fn(),

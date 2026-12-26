@@ -1103,11 +1103,10 @@ model Template {
   deletedAt DateTime? @db.Timestamptz(6)
 
   // Relationships
-  project         Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  account         Account                  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  versions        TemplateVersion[]
-  abTests         ABTest[]
-  componentUsages TemplateComponentUsage[]
+  project  Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  account  Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  versions TemplateVersion[]
+  abTests  ABTest[]
 
   @@index([projectId, isActive], where: { deletedAt: null })
   @@index([accountId, isActive], where: { deletedAt: null })
@@ -1190,57 +1189,6 @@ enum ABTestStatus {
   PAUSED
   COMPLETED
   STOPPED
-}
-
-// Enhanced Template System Components
-
-model TemplateComponent {
-  id          String                @id @default(uuid())
-  name        String
-  description String?
-  type        TemplateComponentType
-  content     Json // Component content structure
-  variables   Json                  @default("[]")
-  platforms   String[]              @default([])
-
-  // Usage in templates
-  templates TemplateComponentUsage[]
-
-  // Timestamps
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  @@index([type])
-  @@index([platforms])
-  @@index([createdAt])
-}
-
-model TemplateComponentUsage {
-  id          String @id @default(uuid())
-  templateId  String
-  componentId String
-  position    Int // Order in template
-  overrides   Json? // Component-specific overrides
-
-  template  Template          @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  component TemplateComponent @relation(fields: [componentId], references: [id], onDelete: Cascade)
-
-  @@unique([templateId, componentId, position])
-  @@index([templateId])
-  @@index([componentId])
-}
-
-// Enhanced Template System Enums
-
-enum TemplateComponentType {
-  HEADER
-  BODY
-  FOOTER
-  MEDIA_BLOCK
-  CALL_TO_ACTION
-  HASHTAG_BLOCK
-  VARIABLE_BLOCK
-  CUSTOM
 }
 
 // Outbox Pattern for reliable event publishing
@@ -1487,7 +1435,6 @@ model SocialConversation {
   channelId             String
   provider              Provider
   subject               String?
-  participantCount      Int       @default(1)
   messageCount          Int       @default(0)
   lastMessageAt         DateTime  @db.Timestamptz(6)
   isResolved            Boolean   @default(false)
@@ -1956,7 +1903,6 @@ model MediaAsset {
   width       Int?
   height      Int?
   duration    Int?
-  usageCount  Int       @default(0)
   folderId    String?
   createdAt   DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(6)

@@ -114,12 +114,8 @@ import type { NotificationMailer } from "@core/domain/repositories/NotificationM
 import type { DeletedAccountNoticeMailer } from "@core/domain/repositories/DeletedAccountNoticeMailer.js";
 import { TransactionalEmailAdapter } from "../adapters/TransactionalEmailAdapter.js";
 import { ThrottledDeletedAccountNoticeMailer } from "../adapters/ThrottledDeletedAccountNoticeMailer.js";
-import {
-  BullMQQueuePortRegistry,
-  BullMQDeadLetterQueueAdapter,
-  QUEUE_NAMES,
-} from "@adapters/queue-bullmq";
-import type { QueuePortRegistry, DeadLetterQueuePort } from "@ports/core";
+import { BullMQQueuePortRegistry, QUEUE_NAMES } from "@adapters/queue-bullmq";
+import type { QueuePortRegistry } from "@ports/core";
 import { Redis } from "ioredis";
 import {
   DefaultBackgroundTaskScheduler,
@@ -417,12 +413,8 @@ export function setupServices(container: Container): void {
     TOKENS.SubscriptionManagementService,
     () =>
       new SubscriptionManagementService(
-        container.resolve(TOKENS.AccountQueryRepository),
         container.resolve(TOKENS.AccountSubscriptionQueryRepository),
-        container.resolve(TOKENS.AccountSubscriptionPort),
-        container.resolve(TOKENS.ProjectQueryRepository),
-        container.resolve(TOKENS.BillingService),
-        container.resolve(TOKENS.AuditEmitterPort)
+        container.resolve(TOKENS.ProjectQueryRepository)
       ),
     true
   );
@@ -447,8 +439,7 @@ export function setupServices(container: Container): void {
         container.resolve(TOKENS.SubscriptionPlanService),
         container.resolve(TOKENS.SubscriptionManagementService),
         container.resolve(TOKENS.TrialManagementService),
-        container.resolve(TOKENS.SubscriptionStatsService),
-        container.resolve(TOKENS.BillingService)
+        container.resolve(TOKENS.SubscriptionStatsService)
       ),
     true
   );
@@ -569,21 +560,11 @@ export function setupServices(container: Container): void {
           attempts: 3,
           backoff: { type: "exponential" as const, delay: 5000, jitter: 0.5 },
         },
-        // DLQs: terminal — no retry policy.
-        [QUEUE_NAMES.DEAD_LETTER_QUEUE]: { attempts: 1 },
-        [QUEUE_NAMES.FAILED_OPERATIONS_DLQ]: { attempts: 1 },
+        // Dead-letter queue: terminal, no retry policy.
         [QUEUE_NAMES.BULK_SCHEDULE_DEAD_LETTER]: { attempts: 1 },
       };
       return new BullMQQueuePortRegistry({ connection, defaultJobOptionsByQueue });
     },
-    true
-  );
-  container.register<DeadLetterQueuePort>(
-    TOKENS.DeadLetterQueuePort,
-    () =>
-      new BullMQDeadLetterQueueAdapter({
-        registry: container.resolve<QueuePortRegistry>(TOKENS.QueuePortRegistry),
-      }),
     true
   );
 

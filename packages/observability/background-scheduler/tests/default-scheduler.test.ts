@@ -257,15 +257,6 @@ describe("DefaultBackgroundTaskScheduler", () => {
       expect(result).toEqual({ taskCount: 0, drained: 0, pending: 0, timedOut: false });
     });
 
-    it("clears getActiveTasks", async () => {
-      scheduler = new DefaultBackgroundTaskScheduler();
-      scheduler.register("a", () => {}, 1000);
-      scheduler.register("b", () => {}, 1000);
-      expect(scheduler.getActiveTasks()).toHaveLength(2);
-      await scheduler.shutdownAll();
-      expect(scheduler.getActiveTasks()).toHaveLength(0);
-    });
-
     it("logs completion message with task count when logger supplied", async () => {
       const logger = makeLogger();
       scheduler = new DefaultBackgroundTaskScheduler({ logger });
@@ -334,23 +325,6 @@ describe("DefaultBackgroundTaskScheduler", () => {
       const data = logger.errorCalls[0]?.data as { timedOut: boolean; timeoutMs: number };
       expect(data.timedOut).toBe(true);
       expect(data.timeoutMs).toBe(50);
-    });
-  });
-
-  describe("getActiveTasks", () => {
-    it("returns the list of registered task ids", () => {
-      scheduler = new DefaultBackgroundTaskScheduler();
-      scheduler.register("alpha", () => {}, 1000);
-      scheduler.register("beta", () => {}, 1000);
-      expect(scheduler.getActiveTasks().slice().sort()).toEqual(["alpha", "beta"]);
-    });
-
-    it("omits unregistered tasks", () => {
-      scheduler = new DefaultBackgroundTaskScheduler();
-      scheduler.register("alpha", () => {}, 1000);
-      scheduler.register("beta", () => {}, 1000);
-      scheduler.unregister("alpha");
-      expect(scheduler.getActiveTasks()).toEqual(["beta"]);
     });
   });
 });

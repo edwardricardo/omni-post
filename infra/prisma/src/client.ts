@@ -39,8 +39,6 @@ export type {
   Template,
   TemplateVersion,
   ABTest,
-  TemplateComponent,
-  TemplateComponentUsage,
   ProviderPricingTier,
   AccountPricingTier,
   ProviderBundle,
@@ -55,7 +53,6 @@ export {
   TweetStatus,
   InstagramContentType,
   ABTestStatus,
-  TemplateComponentType,
   CredentialGroup,
   AccountCredentialGroup,
 } from "../generated/prisma/client/client.js";

@@ -1,7 +1,7 @@
 /**
  * @file templateSchemas.ts
  * @description Zod validation schemas for template management endpoints covering CRUD,
- *              versioning, A/B testing, analytics, and platform-specific limit queries.
+ *              versioning, A/B testing, and analytics.
  * @layer infrastructure
  */
 import { z } from "zod";
@@ -34,11 +34,6 @@ export const VersionIdParamsSchema = z.object({
 export const TestIdParamsSchema = z.object({
   projectId: IdSchema,
   testId: IdSchema,
-});
-
-/** Route params for platform-specific operations */
-export const PlatformParamsSchema = z.object({
-  platform: z.string().min(1),
 });
 
 // ============================================================================

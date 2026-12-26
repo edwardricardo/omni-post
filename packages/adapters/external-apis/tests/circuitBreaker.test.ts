@@ -6,9 +6,8 @@
  * registry. The underlying opossum library is a real dependency (pure JS,
  * no network), so no mocking is required for the breaker itself.
  *
- * Fallback and dead-letter integrations are tested only through the
- * constructor path -- since no Redis URL is provided, they degrade
- * gracefully to no-ops.
+ * The fallback integration is tested only through the constructor path:
+ * since no Redis URL is provided, it degrades gracefully to a no-op.
  *
  * IMPORTANT: Each describe block creates a fresh ExternalApiCircuitBreaker
  * with its own prom-client.Registry to prevent breaker state leaking
@@ -32,7 +31,6 @@ const LENIENT_BREAKER_OPTS = {
   halfOpenRetries: 100,
   resetTimeout: 60_000,
   fallbackEnabled: false,
-  deadLetterEnabled: false,
 } as const;
 
 beforeAll(() => {
@@ -97,14 +95,6 @@ describe("DEFAULT_EXTERNAL_API_OPTIONS", { concurrent: false }, () => {
 
   it("has fallback DISABLED by default (fail-fast policy, R1-B)", () => {
     expect(DEFAULT_EXTERNAL_API_OPTIONS.fallbackEnabled).toBe(false);
-  });
-
-  it("has dead letter enabled by default", () => {
-    expect(DEFAULT_EXTERNAL_API_OPTIONS.deadLetterEnabled).toBe(true);
-  });
-
-  it("has normal dead letter priority by default", () => {
-    expect(DEFAULT_EXTERNAL_API_OPTIONS.deadLetterPriority).toBe("normal");
   });
 });
 
@@ -373,72 +363,6 @@ describe("ExternalApiCircuitBreaker -- failed calls", { concurrent: false }, () 
 /* ──────────────────────────────────────────────────────────────────────
  * 5. Circuit breaker status management
  * ────────────────────────────────────────────────────────────────────── */
-describe("ExternalApiCircuitBreaker -- status & management", { concurrent: false }, () => {
-  let cb: ExternalApiCircuitBreaker;
-
-  beforeAll(() => {
-    cb = new ExternalApiCircuitBreaker(new client.Registry());
-  });
-
-  it("getStatus returns null for unknown service/operation", () => {
-    const status = cb.getStatus("unknown", "unknown");
-    expect(status).toBe(null);
-  });
-
-  it("getStatus returns CLOSED state after successful call", async () => {
-    const operation = async () => "ok";
-
-    await cb.call("stat-svc", "stat-op", operation, [], {
-      maxRetries: 0,
-      ...LENIENT_BREAKER_OPTS,
-    });
-
-    const status = cb.getStatus("stat-svc", "stat-op");
-    expect(status).toBeTruthy();
-    expect(status!.state).toBe("CLOSED");
-  });
-
-  it("forceOpen returns false for unknown breaker", () => {
-    expect(cb.forceOpen("nope", "nope")).toBe(false);
-  });
-
-  it("forceOpen opens a known breaker", async () => {
-    const operation = async () => "ok";
-
-    await cb.call("force-svc", "force-op", operation, [], {
-      maxRetries: 0,
-      ...LENIENT_BREAKER_OPTS,
-    });
-
-    const opened = cb.forceOpen("force-svc", "force-op");
-    expect(opened).toBe(true);
-
-    const status = cb.getStatus("force-svc", "force-op");
-    expect(status).toBeTruthy();
-    expect(status!.state).toBe("OPEN");
-  });
-
-  it("forceClose returns false for unknown breaker", () => {
-    expect(cb.forceClose("nope2", "nope2")).toBe(false);
-  });
-
-  it("forceClose closes a known breaker", async () => {
-    const operation = async () => "ok";
-
-    await cb.call("close-svc", "close-op", operation, [], {
-      maxRetries: 0,
-      ...LENIENT_BREAKER_OPTS,
-    });
-
-    cb.forceOpen("close-svc", "close-op");
-    const closed = cb.forceClose("close-svc", "close-op");
-    expect(closed).toBe(true);
-
-    const status = cb.getStatus("close-svc", "close-op");
-    expect(status).toBeTruthy();
-    expect(status!.state).toBe("CLOSED");
-  });
-});
 
 /* ──────────────────────────────────────────────────────────────────────
  * 6. Cache management

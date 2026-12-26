@@ -51,7 +51,6 @@ function emptyPage() {
 
 function createMockQueryRepository(): PostQueryRepository {
   return {
-    getById: vi.fn(async (id: PostId) => err(new EntityNotFoundError("Post", id.value))),
     getByIdWithThread: vi.fn(async (id: PostId, accountId: AccountId) => {
       if (accountId && accountId.value === OWNER_ACCOUNT && id.value === OWNED_POST) {
         return ok(makeThreadReadModel(id.value));
@@ -99,5 +98,29 @@ describe("GetPostWithThreadQuery — ownership gate (CWE-639)", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error.code).toBe(USE_CASE_ERRORS.NOT_FOUND);
+  });
+
+  it("rejects an invalid caller account id with VALIDATION_FAILED and reads nothing", async () => {
+    const result = await query.execute({
+      postId: OWNED_POST,
+      callerAccountId: "not-a-uuid",
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe(USE_CASE_ERRORS.VALIDATION_FAILED);
+    expect(repo.getByIdWithThread).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid post id with VALIDATION_FAILED and reads nothing", async () => {
+    const result = await query.execute({
+      postId: "invalid-id",
+      callerAccountId: OWNER_ACCOUNT,
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe(USE_CASE_ERRORS.VALIDATION_FAILED);
+    expect(repo.getByIdWithThread).not.toHaveBeenCalled();
   });
 });

@@ -67,7 +67,6 @@ const seededConversation: InboxConversation = {
   channelId: "chan-1",
   provider: "INSTAGRAM",
   subject: "Refund request",
-  participantCount: 1,
   messageCount: 1,
   lastMessageAt: "2026-05-20T09:30:00.000Z",
   isResolved: false,

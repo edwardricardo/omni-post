@@ -53,8 +53,7 @@ export class PrismaAccountQueryRepository implements AccountQueryRepositoryPort 
    * @method findById
    * @description Find a single account by ID without loading the projects relation.
    *
-   *   Lighter than findWithProjects — use when only the base Account row is needed
-   *   (e.g., audit logging in suspendSubscription).
+   *   Lighter than findWithProjects: for a caller that needs only the base Account row.
    * @param accountId - The account's id
    * @returns The account, or NOT_FOUND
    */

@@ -224,11 +224,4 @@ describe("WorkerMetrics", () => {
       assert.strictEqual(match.value, 1);
     });
   });
-
-  describe("getRegistry", () => {
-    it("should return the registry passed in constructor", () => {
-      const returned = metrics.getRegistry();
-      assert.strictEqual(returned, registry);
-    });
-  });
 });

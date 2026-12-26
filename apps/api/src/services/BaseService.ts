@@ -108,47 +108,6 @@ export abstract class BaseService {
   }
 
   /**
-   * Validate that all required values are present and non-null
-   * Throws error if any value is null/undefined
-   *
-   * @example
-   * this.validateRequired(
-   *   { userId, accountId },
-   *   'Missing required fields'
-   * );
-   */
-  protected validateRequired(
-    values: Record<string, unknown>,
-    errorMessage = "Missing required fields"
-  ): void {
-    const missingFields: string[] = [];
-
-    for (const [key, value] of Object.entries(values)) {
-      if (value === null || value === undefined || value === "") {
-        missingFields.push(key);
-      }
-    }
-
-    if (missingFields.length > 0) {
-      throw new Error(`${errorMessage}: ${missingFields.join(", ")}`);
-    }
-  }
-
-  /**
-   * Validate that at least one of the provided values is present
-   */
-  protected validateAtLeastOne(
-    values: Record<string, unknown>,
-    errorMessage = "At least one field is required"
-  ): void {
-    const hasValue = Object.values(values).some((value) => value !== null && value !== undefined);
-
-    if (!hasValue) {
-      throw new Error(`${errorMessage}: ${Object.keys(values).join(", ")}`);
-    }
-  }
-
-  /**
    * Create a standardized service error
    */
   protected createServiceError(error: unknown, context: ServiceContext): ServiceError {

@@ -16,7 +16,6 @@ import {
   type ContentLocale,
   contentLocaleFromStorage,
   PublishStatus,
-  type PublishStatusValue,
   ScheduledTime,
   MediaAttachment,
   type MediaType,
@@ -261,42 +260,6 @@ export class PostAggregateMapper {
         body: content.body,
         tags: [...content.tags],
       },
-    };
-  }
-
-  /**
-   * @method toReadModel
-   * @description Maps a PostAggregate to the read model queries return.
-   * @param aggregate - The aggregate.
-   * @returns The post's read model.
-   */
-  static toReadModel(aggregate: PostAggregate): {
-    id: string;
-    projectId: string;
-    title: string | undefined;
-    body: string;
-    status: PublishStatusValue;
-    locale: string;
-    tags: string[];
-    mediaCount: number;
-    scheduledAt: Date | undefined;
-    publishedAt: Date | undefined;
-    createdAt: Date;
-    updatedAt: Date;
-  } {
-    return {
-      id: aggregate.id.value,
-      projectId: aggregate.projectId.value,
-      title: aggregate.content.title,
-      body: aggregate.content.body,
-      status: aggregate.status.value,
-      locale: aggregate.content.locale,
-      tags: [...aggregate.content.tags],
-      mediaCount: aggregate.media.length,
-      scheduledAt: aggregate.scheduledAt?.dateTime,
-      publishedAt: aggregate.publishedAt,
-      createdAt: aggregate.createdAt,
-      updatedAt: aggregate.updatedAt,
     };
   }
 }

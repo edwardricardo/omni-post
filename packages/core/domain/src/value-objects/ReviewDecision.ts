@@ -59,29 +59,27 @@ export class ReviewDecision {
   }
 
   /**
+   * @method approved
    * @description Factory for APPROVED decision
+   * @returns The APPROVED decision
    */
   static approved(): ReviewDecision {
     return new ReviewDecision(REVIEW_DECISIONS.APPROVED);
   }
 
   /**
+   * @method rejected
    * @description Factory for REJECTED decision
+   * @returns The REJECTED decision
    */
   static rejected(): ReviewDecision {
     return new ReviewDecision(REVIEW_DECISIONS.REJECTED);
   }
 
   /**
-   * @description Factory for CHANGES_REQUESTED decision
-   */
-  static changesRequested(): ReviewDecision {
-    return new ReviewDecision(REVIEW_DECISIONS.CHANGES_REQUESTED);
-  }
-
-  /**
    * @method isApproval
    * @description Returns true if this decision represents an approval.
+   * @returns Whether the decision is APPROVED
    */
   isApproval(): boolean {
     return this._value === REVIEW_DECISIONS.APPROVED;
@@ -91,6 +89,7 @@ export class ReviewDecision {
    * @method isRejection
    * @description Returns true if this decision represents a rejection
    *   (either explicit rejection or changes requested).
+   * @returns Whether the decision is REJECTED or CHANGES_REQUESTED
    */
   isRejection(): boolean {
     return (
@@ -109,10 +108,20 @@ export class ReviewDecision {
     return this._value === other._value;
   }
 
+  /**
+   * @method toString
+   * @description Renders the decision as its raw value.
+   * @returns The raw value
+   */
   toString(): string {
     return this._value;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the decision to its raw value.
+   * @returns The raw value
+   */
   toJSON(): string {
     return this._value;
   }

@@ -9,7 +9,15 @@ import type { CostBreakdown, CostModel, ProviderType, PostDataPoint } from "./ty
 
 export class CostCalculator {
   /**
-   * Calculate comprehensive cost breakdown
+   * @method calculateCosts
+   * @description Breaks down the costs of a date range. Platform and tooling fees are monthly and
+   * prorated over 30-day months, content and personnel costs scale with the number of posts, and
+   * the advertising budget is taken whole.
+   * @param postsData - Posts published in the range
+   * @param costModel - Unit costs to apply
+   * @param startDate - Start of the range
+   * @param endDate - End of the range
+   * @returns The cost per category
    */
   calculateCosts(
     postsData: PostDataPoint[],
@@ -41,45 +49,13 @@ export class CostCalculator {
   }
 
   /**
-   * Calculate cost attribution for different activities
-   */
-  async calculateCostAttribution(
-    postsData: PostDataPoint[],
-    costModel: CostModel,
-    startDate: Date,
-    endDate: Date
-  ): Promise<Record<string, { cost: number; percentage: number }>> {
-    const totalPosts = postsData.length;
-
-    // Calculate time period for monthly costs
-    const timePeriodDays = (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
-    const monthlyMultiplier = timePeriodDays / 30;
-
-    const costs = {
-      "Content Creation": totalPosts * costModel.contentCreationCostPerPost,
-      Personnel: totalPosts * costModel.avgTimePerPost * costModel.personnelCostPerHour,
-      "Platform Subscriptions":
-        Object.values(costModel.platformCosts).reduce((sum, cost) => sum + cost, 0) *
-        monthlyMultiplier,
-      "Tools & Software": costModel.toolingCostPerMonth * monthlyMultiplier,
-      Advertising: costModel.advertisingBudget || 0,
-    };
-
-    const totalCost = Object.values(costs).reduce((sum, cost) => sum + cost, 0);
-
-    const attribution: Record<string, { cost: number; percentage: number }> = {};
-    for (const [category, cost] of Object.entries(costs)) {
-      attribution[category] = {
-        cost,
-        percentage: totalCost > 0 ? (cost / totalCost) * 100 : 0,
-      };
-    }
-
-    return attribution;
-  }
-
-  /**
-   * Calculate provider-specific costs
+   * @method calculateProviderCosts
+   * @description Adds the monthly platform fee of one provider, not prorated, to the content and
+   * personnel costs of its posts.
+   * @param providerPosts - Posts published on the provider
+   * @param provider - Provider whose platform fee applies
+   * @param costModel - Unit costs to apply
+   * @returns The total cost of the provider
    */
   calculateProviderCosts(
     providerPosts: PostDataPoint[],
@@ -95,7 +71,9 @@ export class CostCalculator {
   }
 
   /**
-   * Get default cost model
+   * @method getDefaultCostModel
+   * @description Supplies the built-in unit costs.
+   * @returns The default cost model
    */
   getDefaultCostModel(): CostModel {
     return {

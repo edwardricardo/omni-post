@@ -371,10 +371,9 @@ describe("The actor of reviews, comments, tasks and notifications (integration)"
         (await send(stranger, "PATCH", `/tasks/${id}`, { ...naming, title: "Taken" })).status,
         (await send(stranger, "POST", `/tasks/${id}/complete`, naming)).status,
         (await send(stranger, "POST", `/tasks/${id}/cancel`, naming)).status,
-        (await send(stranger, "DELETE", `/tasks/${id}`, naming)).status,
       ];
 
-      assert.deepEqual(statuses, [404, 404, 404, 404, 404]);
+      assert.deepEqual(statuses, [404, 404, 404, 404]);
       const stored = await prisma.task.findUniqueOrThrow({ where: { id } });
       assert.deepEqual([stored.title, stored.status, stored.deletedAt], ["Review", "OPEN", null]);
     });

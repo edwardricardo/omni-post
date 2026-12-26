@@ -80,12 +80,6 @@
       "grants": "read the account's public boards and their pins",
       "note": "`PinterestApiClient.createPin` creates a Pin on a board, and Pinterest needs this scope to read that board."
     },
-    "pinterest:boards:write": {
-      "status": "unused",
-      "sources": ["login", "adapter"],
-      "grants": "create, update and delete the account's public boards",
-      "note": "`PinterestApiClient.createBoard` exists, but no adapter or route calls it; the shared metadata does not list it."
-    },
     "pinterest:pins:read": {
       "status": "required",
       "sources": ["login", "adapter", "shared"],

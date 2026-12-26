@@ -46,12 +46,6 @@ const permissiveBruteForce = {
   recordSuccessfulAttempt: async () => undefined,
   unlockAccount: async () => false,
   unblockIp: async () => false,
-  getStats: async () => ({
-    lockedAccounts: 0,
-    blockedIps: 0,
-    recentFailures: 0,
-    suspiciousActivities: 0,
-  }),
 };
 
 /** No administrator here enrols a second factor, so a call to it is a defect of the case. */

@@ -1023,10 +1023,6 @@
       "status": "not-personal",
       "note": "Name of a template."
     },
-    "TemplateComponent.name": {
-      "status": "not-personal",
-      "note": "Name of a template component."
-    },
     "TemplateVersion.author": {
       "status": "personal",
       "category": "identifier",

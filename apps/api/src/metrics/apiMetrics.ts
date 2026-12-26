@@ -1,7 +1,7 @@
 /**
  * @file apiMetrics.ts
  * @description Prometheus metrics collector for HTTP requests, database operations, queue
- *              operations, storage, and provider interactions.
+ *              operations, rate limiting, security events and content operations.
  * @layer infrastructure
  */
 import * as client from "prom-client";
@@ -25,7 +25,6 @@ interface ApiMetricsCollector {
   // Database operation metrics
   dbOperations: client.Counter<string>;
   dbDuration: client.Histogram<string>;
-  dbConnections: client.Gauge<string>;
   dbErrors: client.Counter<string>;
 
   // Queue operation metrics
@@ -33,11 +32,6 @@ interface ApiMetricsCollector {
   queueDuration: client.Histogram<string>;
   queueDepth: client.Gauge<string>;
   queueErrors: client.Counter<string>;
-
-  // Storage operation metrics
-  storageOperations: client.Counter<string>;
-  storageDuration: client.Histogram<string>;
-  storageErrors: client.Counter<string>;
 
   // Business logic metrics
   postsCreated: client.Counter<string>;
@@ -61,31 +55,15 @@ interface ApiMetricsCollector {
 
   // Health and system metrics
   apiHealth: client.Gauge<string>;
-  activeConnections: client.Gauge<string>;
-  memoryUsage: client.Gauge<string>;
   responseSize: client.Histogram<string>;
 
   // Error classification
-  errorsByType: client.Counter<string>;
   errorsByEndpoint: client.Counter<string>;
-  validationErrors: client.Counter<string>;
 
   // Performance metrics
   renderDuration: client.Histogram<string>;
   previewRequests: client.Counter<string>;
   cacheHitRate: client.Gauge<string>;
-
-  // Provider API metrics
-  providerApiCalls: client.Counter<string>;
-  providerApiDuration: client.Histogram<string>;
-  providerApiErrors: client.Counter<string>;
-  providerHealthStatus: client.Gauge<string>;
-
-  // Cache metrics
-  cacheOperations: client.Counter<string>;
-  cacheDuration: client.Histogram<string>;
-  cacheSize: client.Gauge<string>;
-  cacheEvictions: client.Counter<string>;
 }
 
 /**
@@ -93,12 +71,9 @@ interface ApiMetricsCollector {
  * record on them.
  */
 export class ApiMetrics {
-  private registry: client.Registry;
   public metrics: ApiMetricsCollector;
 
   constructor(registry: client.Registry) {
-    this.registry = registry;
-
     // Clear existing metrics to avoid "already registered" errors
     try {
       registry.clear();
@@ -145,13 +120,6 @@ export class ApiMetrics {
         registers: [registry],
       }),
 
-      dbConnections: new client.Gauge({
-        name: "api_db_connections_active",
-        help: "Active database connections",
-        labelNames: ["pool"],
-        registers: [registry],
-      }),
-
       dbErrors: new client.Counter({
         name: "api_db_errors_total",
         help: "Database errors by type",
@@ -186,29 +154,6 @@ export class ApiMetrics {
         name: "api_queue_errors_total",
         help: "Queue operation errors",
         labelNames: ["error_type", "queue_name"],
-        registers: [registry],
-      }),
-
-      // Storage operation metrics
-      storageOperations: new client.Counter({
-        name: "api_storage_operations_total",
-        help: "Storage operations performed",
-        labelNames: ["operation", "provider", "result"],
-        registers: [registry],
-      }),
-
-      storageDuration: new client.Histogram({
-        name: "api_storage_duration_seconds",
-        help: "Storage operation duration",
-        labelNames: ["operation", "provider"],
-        buckets: [0.1, 0.5, 1, 2, 5, 10, 30],
-        registers: [registry],
-      }),
-
-      storageErrors: new client.Counter({
-        name: "api_storage_errors_total",
-        help: "Storage operation errors",
-        labelNames: ["error_type", "operation", "provider"],
         registers: [registry],
       }),
 
@@ -321,19 +266,6 @@ export class ApiMetrics {
         registers: [registry],
       }),
 
-      activeConnections: new client.Gauge({
-        name: "api_active_connections",
-        help: "Currently active connections",
-        registers: [registry],
-      }),
-
-      memoryUsage: new client.Gauge({
-        name: "api_memory_usage_bytes",
-        help: "API memory usage in bytes",
-        labelNames: ["type"],
-        registers: [registry],
-      }),
-
       responseSize: new client.Histogram({
         name: "api_response_size_bytes",
         help: "HTTP response size in bytes",
@@ -343,24 +275,10 @@ export class ApiMetrics {
       }),
 
       // Error classification
-      errorsByType: new client.Counter({
-        name: "api_errors_by_type_total",
-        help: "Errors classified by type and source",
-        labelNames: ["component", "error_type", "recoverable"],
-        registers: [registry],
-      }),
-
       errorsByEndpoint: new client.Counter({
         name: "api_errors_by_endpoint_total",
         help: "Errors by endpoint and status code",
         labelNames: ["endpoint", "status_code", "error_category"],
-        registers: [registry],
-      }),
-
-      validationErrors: new client.Counter({
-        name: "api_validation_errors_total",
-        help: "Input validation errors",
-        labelNames: ["endpoint", "field", "validation_type"],
         registers: [registry],
       }),
 
@@ -384,66 +302,6 @@ export class ApiMetrics {
         name: "api_cache_hit_rate",
         help: "Cache hit rate percentage",
         labelNames: ["cache_type"],
-        registers: [registry],
-      }),
-
-      // Provider API metrics
-      providerApiCalls: new client.Counter({
-        name: "provider_api_calls_total",
-        help: "Total API calls to social media providers",
-        labelNames: ["provider", "operation", "status"],
-        registers: [registry],
-      }),
-
-      providerApiDuration: new client.Histogram({
-        name: "provider_api_duration_seconds",
-        help: "Provider API call duration",
-        labelNames: ["provider", "operation"],
-        buckets: [0.1, 0.5, 1, 2, 5, 10, 30, 60],
-        registers: [registry],
-      }),
-
-      providerApiErrors: new client.Counter({
-        name: "provider_api_errors_total",
-        help: "Provider API errors by type",
-        labelNames: ["provider", "error_type", "operation"],
-        registers: [registry],
-      }),
-
-      providerHealthStatus: new client.Gauge({
-        name: "provider_health_status",
-        help: "Provider health status (1=healthy, 0=unhealthy)",
-        labelNames: ["provider"],
-        registers: [registry],
-      }),
-
-      // Cache metrics
-      cacheOperations: new client.Counter({
-        name: "cache_operations_total",
-        help: "Total cache operations",
-        labelNames: ["operation", "cache_type", "result"],
-        registers: [registry],
-      }),
-
-      cacheDuration: new client.Histogram({
-        name: "cache_operation_duration_seconds",
-        help: "Cache operation duration",
-        labelNames: ["operation", "cache_type"],
-        buckets: [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1],
-        registers: [registry],
-      }),
-
-      cacheSize: new client.Gauge({
-        name: "cache_size_bytes",
-        help: "Current cache size in bytes",
-        labelNames: ["cache_type"],
-        registers: [registry],
-      }),
-
-      cacheEvictions: new client.Counter({
-        name: "cache_evictions_total",
-        help: "Total cache evictions",
-        labelNames: ["cache_type", "reason"],
         registers: [registry],
       }),
     };
@@ -531,177 +389,5 @@ export class ApiMetrics {
       timer();
       this.metrics.queueOperations.inc({ operation, queue_name: queueName, result });
     };
-  }
-
-  /**
-   * @method recordStorageOperation
-   * @description Starts timing one storage operation.
-   * @param operation - The operation's kind
-   * @param provider - The storage provider it acts on
-   * @returns The function that ends it with its result
-   */
-  recordStorageOperation(
-    operation: string,
-    provider: string
-  ): (result: "success" | "error") => void {
-    const timer = this.metrics.storageDuration.startTimer({ operation, provider });
-
-    return (result: "success" | "error") => {
-      timer();
-      this.metrics.storageOperations.inc({ operation, provider, result });
-    };
-  }
-
-  /**
-   * @method recordError
-   * @description Counts one error by the component that raised it and its type.
-   * @param component - The component that raised it
-   * @param errorType - The error's type
-   * @param isRecoverable - Whether the component recovers from it
-   */
-  recordError(component: string, errorType: string, isRecoverable: boolean): void {
-    this.metrics.errorsByType.inc({
-      component,
-      error_type: errorType,
-      recoverable: isRecoverable ? "true" : "false",
-    });
-  }
-
-  /**
-   * @method recordValidationError
-   * @description Counts one input that failed validation.
-   * @param endpoint - The endpoint that received it
-   * @param field - The field that failed
-   * @param validationType - The rule it failed
-   */
-  recordValidationError(endpoint: string, field: string, validationType: string): void {
-    this.metrics.validationErrors.inc({ endpoint, field, validation_type: validationType });
-  }
-
-  /**
-   * @method setHealthy
-   * @description Sets the health gauge to healthy.
-   */
-  setHealthy(): void {
-    this.metrics.apiHealth.set(1);
-  }
-
-  /**
-   * @method updateMemoryUsage
-   * @description Sets the memory gauges from the process's current usage.
-   */
-  updateMemoryUsage(): void {
-    const memUsage = process.memoryUsage();
-    this.metrics.memoryUsage.set({ type: "rss" }, memUsage.rss);
-    this.metrics.memoryUsage.set({ type: "heapUsed" }, memUsage.heapUsed);
-    this.metrics.memoryUsage.set({ type: "heapTotal" }, memUsage.heapTotal);
-    this.metrics.memoryUsage.set({ type: "external" }, memUsage.external);
-  }
-
-  /**
-   * @method updateDbConnections
-   * @description Sets the active-connection gauge of one database pool.
-   * @param pool - The pool
-   * @param count - Its active connections
-   */
-  updateDbConnections(pool: string, count: number): void {
-    this.metrics.dbConnections.set({ pool }, count);
-  }
-
-  /**
-   * @method updateActiveConnections
-   * @description Sets the gauge of currently active connections.
-   * @param count - The active connections
-   */
-  updateActiveConnections(count: number): void {
-    this.metrics.activeConnections.set(count);
-  }
-
-  /**
-   * @method getRegistry
-   * @description Returns the registry the families are registered on.
-   * @returns The registry
-   */
-  getRegistry(): client.Registry {
-    return this.registry;
-  }
-
-  /**
-   * @method recordProviderApiCall
-   * @description Starts timing one call to a social provider's API.
-   * @param provider - The provider called
-   * @param operation - The operation called
-   * @returns The function that ends it with its status
-   */
-  recordProviderApiCall(
-    provider: string,
-    operation: string
-  ): (status: "success" | "error") => void {
-    const timer = this.metrics.providerApiDuration.startTimer({ provider, operation });
-
-    return (status: "success" | "error") => {
-      timer();
-      this.metrics.providerApiCalls.inc({ provider, operation, status });
-    };
-  }
-
-  /**
-   * @method recordProviderError
-   * @description Counts one error a social provider's API returned.
-   * @param provider - The provider
-   * @param errorType - The error's type
-   * @param operation - The operation that failed
-   */
-  recordProviderError(provider: string, errorType: string, operation: string): void {
-    this.metrics.providerApiErrors.inc({ provider, error_type: errorType, operation });
-  }
-
-  /**
-   * @method updateProviderHealth
-   * @description Sets the health gauge of one social provider.
-   * @param provider - The provider
-   * @param isHealthy - Whether it is healthy
-   */
-  updateProviderHealth(provider: string, isHealthy: boolean): void {
-    this.metrics.providerHealthStatus.set({ provider }, isHealthy ? 1 : 0);
-  }
-
-  /**
-   * @method recordCacheOperation
-   * @description Starts timing one cache operation.
-   * @param operation - The operation's kind
-   * @param cacheType - The cache it acts on
-   * @returns The function that ends it with its result
-   */
-  recordCacheOperation(
-    operation: "get" | "set" | "delete" | "clear",
-    cacheType: "memory" | "redis" | "distributed"
-  ): (result: "hit" | "miss" | "success" | "error") => void {
-    const timer = this.metrics.cacheDuration.startTimer({ operation, cache_type: cacheType });
-
-    return (result: "hit" | "miss" | "success" | "error") => {
-      timer();
-      this.metrics.cacheOperations.inc({ operation, cache_type: cacheType, result });
-    };
-  }
-
-  /**
-   * @method updateCacheSize
-   * @description Sets the size gauge of one cache.
-   * @param cacheType - The cache
-   * @param sizeInBytes - Its current size in bytes
-   */
-  updateCacheSize(cacheType: string, sizeInBytes: number): void {
-    this.metrics.cacheSize.set({ cache_type: cacheType }, sizeInBytes);
-  }
-
-  /**
-   * @method recordCacheEviction
-   * @description Counts one entry a cache evicted.
-   * @param cacheType - The cache
-   * @param reason - Why it evicted the entry
-   */
-  recordCacheEviction(cacheType: string, reason: "size" | "ttl" | "manual"): void {
-    this.metrics.cacheEvictions.inc({ cache_type: cacheType, reason });
   }
 }

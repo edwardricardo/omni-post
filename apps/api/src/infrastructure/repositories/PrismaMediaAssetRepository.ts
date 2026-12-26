@@ -33,7 +33,6 @@ interface PrismaMediaAssetRow {
   width: number | null;
   height: number | null;
   duration: number | null;
-  usageCount: number;
   folderId: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -137,7 +136,6 @@ export class PrismaMediaAssetRepository implements MediaAssetRepository {
         storageKey: asset.storageKey,
         mimeType: asset.mimeType,
         sizeBytes: asset.sizeBytes,
-        usageCount: asset.usageCount,
         ...(asset.projectId !== undefined && { projectId: asset.projectId }),
         ...(asset.description !== undefined && { description: asset.description }),
         ...(asset.width !== undefined && { width: asset.width }),
@@ -315,7 +313,6 @@ export class PrismaMediaAssetRepository implements MediaAssetRepository {
       ...(row.width !== null && { width: row.width }),
       ...(row.height !== null && { height: row.height }),
       ...(row.duration !== null && { duration: row.duration }),
-      usageCount: row.usageCount,
       ...(row.folderId !== null && { folderId: row.folderId }),
       tagIds,
       createdAt: row.createdAt,

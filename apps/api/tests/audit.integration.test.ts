@@ -51,8 +51,8 @@ describe("Audit System", () => {
   describe("Basic Audit Logging", () => {
     it("should create audit log entry", async () => {
       const logResult = await auditService.log({
-        action: AuditActions.SYSTEM_CONFIG_CHANGED,
-        resource: "System",
+        action: AuditActions.ACCOUNT_DELETED,
+        resource: AuditResources.ACCOUNT,
         details: {
           configKey: "test_setting",
           oldValue: "old",
@@ -68,10 +68,10 @@ describe("Audit System", () => {
       assert.ok(logResult.value.id, "Audit log should have an ID");
       assert.strictEqual(
         logResult.value.action,
-        AuditActions.SYSTEM_CONFIG_CHANGED,
+        AuditActions.ACCOUNT_DELETED,
         "Action should match"
       );
-      assert.strictEqual(logResult.value.resource, "System", "Resource should match");
+      assert.strictEqual(logResult.value.resource, AuditResources.ACCOUNT, "Resource should match");
 
       testAuditLogIds.push(logResult.value.id);
     });
@@ -81,10 +81,10 @@ describe("Audit System", () => {
     before(async () => {
       // Create several test logs with different actions
       const testLogs = [
-        { action: AuditActions.LOGIN, success: true },
-        { action: AuditActions.LOGIN_FAILED, success: false },
-        { action: AuditActions.USER_CREATED, success: true },
-        { action: AuditActions.LOGOUT, success: true },
+        { action: "LOGIN_SUCCESS", success: true },
+        { action: "LOGIN_FAILURE", success: false },
+        { action: "USER_ROLE_UPDATED", success: true },
+        { action: "ACCOUNT_UNLOCKED", success: true },
       ];
 
       for (const logData of testLogs) {
@@ -149,7 +149,7 @@ describe("Audit System", () => {
     before(async () => {
       for (const success of [true, false]) {
         const result = await auditService.log({
-          action: success ? AuditActions.LOGIN : AuditActions.LOGIN_FAILED,
+          action: success ? "LOGIN_SUCCESS" : "LOGIN_FAILURE",
           resource: AuditResources.USER,
           success,
           ipAddress: "127.0.0.1",
@@ -185,38 +185,34 @@ describe("Audit System", () => {
       const testResourceId = "test-resource-123";
 
       // Create logs for a specific resource
-      const createResult = await auditService.log({
-        action: AuditActions.POST_CREATED,
-        resource: "Post",
+      const refusedResult = await auditService.log({
+        action: AuditActions.PROJECT_DELETED,
+        resource: AuditResources.PROJECT,
         resourceId: testResourceId,
-        details: {
-          title: "Test Post",
-          projectId: "test-project",
-        },
+        details: { mode: "soft" },
+        success: false,
+        error: "Database unavailable",
+      });
+
+      assert.ok(refusedResult.ok, "Should create the audit log of the failed deletion");
+      if (!refusedResult.ok) return;
+      testAuditLogIds.push(refusedResult.value.id);
+
+      const completedResult = await auditService.log({
+        action: AuditActions.PROJECT_DELETED,
+        resource: AuditResources.PROJECT,
+        resourceId: testResourceId,
+        details: { mode: "soft" },
         success: true,
       });
 
-      assert.ok(createResult.ok, "Should create resource audit log");
-      if (!createResult.ok) return;
-      testAuditLogIds.push(createResult.value.id);
-
-      const updateResult = await auditService.log({
-        action: AuditActions.POST_UPDATED,
-        resource: "Post",
-        resourceId: testResourceId,
-        details: {
-          changes: ["title", "body"],
-        },
-        success: true,
-      });
-
-      assert.ok(updateResult.ok, "Should create update audit log");
-      if (!updateResult.ok) return;
-      testAuditLogIds.push(updateResult.value.id);
+      assert.ok(completedResult.ok, "Should create the audit log of the completed deletion");
+      if (!completedResult.ok) return;
+      testAuditLogIds.push(completedResult.value.id);
 
       // Get logs for the specific resource
       const resourceLogsResult = await auditService.getLogs({
-        resource: "Post",
+        resource: AuditResources.PROJECT,
         resourceId: testResourceId,
         limit: 10,
       });
@@ -233,7 +229,7 @@ describe("Audit System", () => {
 
       // Verify all logs are for the correct resource
       resourceLogsResult.value.forEach((log) => {
-        assert.strictEqual(log.resource, "Post", "Should be POST resource");
+        assert.strictEqual(log.resource, AuditResources.PROJECT, "Should be the project resource");
         assert.strictEqual(log.resourceId, testResourceId, "Should have correct resource ID");
       });
     });

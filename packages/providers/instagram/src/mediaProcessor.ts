@@ -65,14 +65,6 @@ const registry = new client.Registry();
 const circuitBreaker = createExternalApiCircuitBreaker(registry, process.env.REDIS_URL);
 
 export class InstagramMediaProcessor {
-  private storageBaseUrl: string;
-
-  constructor(
-    storageBaseUrl: string = process.env.MEDIA_STORAGE_URL || "https://your-storage.com"
-  ) {
-    this.storageBaseUrl = storageBaseUrl;
-  }
-
   /**
    * Downloads a video to a private directory, which is removed whatever `use` does with it.
    */

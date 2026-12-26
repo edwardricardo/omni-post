@@ -136,22 +136,6 @@ describe("AnalyticsAggregator - groupByPeriod", () => {
   });
 });
 
-describe("AnalyticsAggregator - findTopPerforming", () => {
-  it("sorts by engagement rate and returns top N", () => {
-    const performanceAnalytics = [
-      createAnalytics({ id: "low", views: 1000, likes: 10, comments: 5, shares: 0 }), // 1.5%
-      createAnalytics({ id: "high", views: 1000, likes: 50, comments: 20, shares: 10 }), // 8%
-      createAnalytics({ id: "medium", views: 1000, likes: 30, comments: 10, shares: 5 }), // 4.5%
-    ];
-
-    const topPerforming = AnalyticsAggregator.findTopPerforming(performanceAnalytics, 2);
-
-    expect(topPerforming.length).toBe(2);
-    expect(topPerforming[0]?.id).toBe("high");
-    expect(topPerforming[1]?.id).toBe("medium");
-  });
-});
-
 describe("AnalyticsAggregator - calculateGrowthRate", () => {
   it("calculates growth between periods correctly", () => {
     const previousMetrics = {

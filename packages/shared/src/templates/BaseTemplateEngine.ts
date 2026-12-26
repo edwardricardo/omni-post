@@ -295,29 +295,33 @@ export abstract class BaseTemplateEngine {
   }
 
   /**
-   * ✅ Shared: Register custom helper
-   */
-  registerHelper(name: string, helper: Handlebars.HelperDelegate): void {
-    this.handlebars.registerHelper(name, helper);
-    this.registeredHelpers.add(name);
-  }
-
-  /**
-   * ✅ Shared: Get all registered helpers
+   * @method getRegisteredHelpers
+   * @description Lists the helpers this engine registered on its Handlebars instance.
+   * @returns The helper names
    */
   getRegisteredHelpers(): string[] {
     return Array.from(this.registeredHelpers);
   }
 
   /**
-   * ✅ Shared: Compile template
+   * @method compile
+   * @description Compiles a template on this engine's Handlebars instance. Handlebars parses the
+   * source when the delegate first runs, so a syntax error surfaces then.
+   * @param templateContent - Handlebars source
+   * @returns The template delegate
    */
   compile(templateContent: string): Handlebars.TemplateDelegate {
     return this.handlebars.compile(templateContent);
   }
 
   /**
-   * ✅ Shared: Render template with context
+   * @method render
+   * @description Renders a template and reports the variables it names, those absent from the
+   * context, and counts of characters, words, hashtags, mentions and URLs.
+   * @param templateContent - Handlebars source
+   * @param context - Values available to the template
+   * @returns The rendered content with its metadata, or success false with the error
+   * message when rendering throws
    */
   render(templateContent: string, context: TemplateContext): TemplateCompilationResult {
     try {
@@ -361,7 +365,12 @@ export abstract class BaseTemplateEngine {
   }
 
   /**
-   * ✅ Shared: Validate template syntax
+   * @method validate
+   * @description Checks that opening and closing double braces are balanced, that the template
+   * compiles, and warns about names after an opening brace that are neither registered helpers nor
+   * built-ins.
+   * @param templateContent - Handlebars source
+   * @returns The errors and warnings; valid when there are no errors
    */
   validate(templateContent: string): ValidationResult {
     const errors: string[] = [];
@@ -426,14 +435,12 @@ export abstract class BaseTemplateEngine {
   }
 
   /**
-   * ✅ Shared: Check if template has variants
-   */
-  hasVariants(template: Template): boolean {
-    return !!template.variants && template.variants.length > 0;
-  }
-
-  /**
-   * ✅ Shared: Select variant for A/B testing
+   * @method selectVariant
+   * @description Picks a variant at random for A/B testing, by the given percentages or evenly.
+   * @param template - Template whose variants are drawn
+   * @param trafficSplit - Percentage of each variant, in variant order
+   * @returns The picked variant, or one built from the template content when it has no
+   * variants
    */
   selectVariant(template: Template, trafficSplit?: number[]): TemplateVariant {
     if (!template.variants || template.variants.length === 0) {
@@ -458,26 +465,4 @@ export abstract class BaseTemplateEngine {
     // Fallback to first variant
     return template.variants[0]!;
   }
-
-  // ===== Abstract Methods (to be implemented by server/client) =====
-
-  /**
-   * Load templates from storage (DB for server, API for client)
-   */
-  abstract loadTemplates(filter?: { category?: string; tags?: string[] }): Promise<Template[]>;
-
-  /**
-   * Load single template by ID
-   */
-  abstract loadTemplate(id: string): Promise<Template | null>;
-
-  /**
-   * Save template (create or update)
-   */
-  abstract saveTemplate(template: Template): Promise<Template>;
-
-  /**
-   * Delete template
-   */
-  abstract deleteTemplate(id: string): Promise<boolean>;
 }

@@ -18,6 +18,7 @@ import {
   ContentId,
   Content,
   PublishStatus,
+  PUBLISH_STATUS,
   MediaAttachment,
   PostCreated,
   PostScheduled,
@@ -49,7 +50,7 @@ describe("Domain Aggregates & Events", () => {
         expect(result.ok).toBeTruthy();
         if (result.ok) {
           expect(result.value.content.body).toBe("Hello world!");
-          expect(result.value.isDraft).toBeTruthy();
+          expect(result.value.status.value).toBe(PUBLISH_STATUS.DRAFT);
           expect(result.value.version).toBe(0);
         }
       });
@@ -225,7 +226,7 @@ describe("Domain Aggregates & Events", () => {
           const futureDate = new Date(Date.now() + 60 * 60 * 1000);
           const scheduleResult = post.schedule(futureDate, "America/New_York");
           expect(scheduleResult.ok).toBeTruthy();
-          expect(post.isScheduled).toBeTruthy();
+          expect(post.status.value).toBe(PUBLISH_STATUS.SCHEDULED);
 
           const events = post.domainEvents;
           expect(events.length).toBe(1);
@@ -250,7 +251,7 @@ describe("Domain Aggregates & Events", () => {
 
           const unscheduleResult = post.unschedule();
           expect(unscheduleResult.ok).toBeTruthy();
-          expect(post.isDraft).toBeTruthy();
+          expect(post.status.value).toBe(PUBLISH_STATUS.DRAFT);
 
           const events = post.domainEvents;
           expect(events.length).toBe(1);
@@ -287,7 +288,7 @@ describe("Domain Aggregates & Events", () => {
 
           // Schedule
           post.schedule(new Date(Date.now() + 60 * 60 * 1000));
-          expect(post.isScheduled).toBeTruthy();
+          expect(post.status.value).toBe(PUBLISH_STATUS.SCHEDULED);
 
           // Start publishing
           const startResult = post.startPublishing(["X", "INSTAGRAM"]);

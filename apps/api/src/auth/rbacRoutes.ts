@@ -42,12 +42,6 @@ const RoleIdParamSchema = z.object({
   }),
 });
 
-const _UserIdParamSchema = z.object({
-  params: z.object({
-    userId: IdSchema,
-  }),
-});
-
 const UpdateUserRoleSchema = z.object({
   params: z.object({
     userId: IdSchema,

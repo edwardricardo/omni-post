@@ -12,10 +12,5 @@ export {
   type TelegramApiClientFactory,
 } from "./TelegramAdapter.js";
 
-export type {
-  TelegramCredentials,
-  TelegramInlineKeyboard,
-  TelegramPollConfig,
-  TelegramAudioConfig,
-} from "./apiClient.js";
+export type { TelegramCredentials, TelegramPollConfig } from "./apiClient.js";
 export { TelegramApiClient } from "./apiClient.js";

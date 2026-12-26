@@ -17,18 +17,17 @@ import { server } from "../mocks/server";
 
 const AUTH_BASE = "/api/backend/customer/auth";
 
-/** The step-2 sign-in, a call that reads its failed response's body like every other. */
-const completeSignIn = () =>
-  authApi.completeMfaLogin({ challengeToken: "challenge-jwt-abc", code: "000000" });
+/** The session refresh, a call that reads its failed response's body like every other. */
+const refreshSession = () => authApi.refreshToken();
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 describe("authApi given the API's problem body", () => {
-  it("rejects a sign-in with an ApiError carrying the problem's status, code and detail", async () => {
+  it("rejects a refresh with an ApiError carrying the problem's status, code and detail", async () => {
     server.use(
-      http.post(`${AUTH_BASE}/login/mfa`, () =>
+      http.post(`${AUTH_BASE}/refresh`, () =>
         HttpResponse.json(
           {
             type: "https://omnipost.app/problems/VALIDATION_FAILED",
@@ -47,7 +46,7 @@ describe("authApi given the API's problem body", () => {
       )
     );
 
-    const failure = await completeSignIn().then(
+    const failure = await refreshSession().then(
       () => undefined,
       (reason: unknown) => reason
     );
@@ -62,9 +61,9 @@ describe("authApi given the API's problem body", () => {
 });
 
 describe("authApi given the rate limiter's legacy body", () => {
-  it("rejects a sign-in with an ApiError whose message is the body's error, not its message", async () => {
+  it("rejects a refresh with an ApiError whose message is the body's error, not its message", async () => {
     server.use(
-      http.post(`${AUTH_BASE}/login/mfa`, () =>
+      http.post(`${AUTH_BASE}/refresh`, () =>
         HttpResponse.json(
           {
             ok: false,
@@ -77,7 +76,7 @@ describe("authApi given the rate limiter's legacy body", () => {
       )
     );
 
-    const failure = await completeSignIn().then(
+    const failure = await refreshSession().then(
       () => undefined,
       (reason: unknown) => reason
     );
@@ -94,13 +93,11 @@ describe("authApi given a JSON body that is not an object", () => {
     ["null", null],
     ["an array", []],
   ])(
-    "rejects a sign-in with the endpoint's fallback text when the body is %s",
+    "rejects a refresh with the endpoint's fallback text when the body is %s",
     async (_kind, body) => {
-      server.use(
-        http.post(`${AUTH_BASE}/login/mfa`, () => HttpResponse.json(body, { status: 502 }))
-      );
+      server.use(http.post(`${AUTH_BASE}/refresh`, () => HttpResponse.json(body, { status: 502 })));
 
-      const failure = await completeSignIn().then(
+      const failure = await refreshSession().then(
         () => undefined,
         (reason: unknown) => reason
       );
@@ -109,7 +106,7 @@ describe("authApi given a JSON body that is not an object", () => {
       expect(failure).toMatchObject({
         status: 502,
         code: null,
-        message: "MFA verification failed",
+        message: "Token refresh failed",
       });
     }
   );

@@ -8,7 +8,7 @@
  * @layer infrastructure
  */
 
-import { BaseService, type ServiceContext } from "./BaseService.js";
+import { BaseService } from "./BaseService.js";
 import {
   AUDIT_ACTOR_TYPE,
   type AuditLogRepository,
@@ -16,8 +16,8 @@ import {
 import { logger } from "../lib/logger.js";
 
 // Audit action types (matching database schema - uses strings, not enums)
-export type AuditAction = string;
-export type AuditCategory =
+type AuditAction = string;
+type AuditCategory =
   | "AUTHENTICATION"
   | "ACCOUNT"
   | "DATA"
@@ -26,13 +26,13 @@ export type AuditCategory =
   | "COMPLIANCE"
   | "SYSTEM"
   | "BILLING";
-export type AuditSeverity = "LOW" | "INFO" | "MEDIUM" | "HIGH" | "CRITICAL";
+type AuditSeverity = "LOW" | "INFO" | "MEDIUM" | "HIGH" | "CRITICAL";
 
 /**
  * A system actor carries no identity FK — scheduled jobs, background processors,
  * and other non-user-initiated writes.
  */
-export interface SystemActor {
+interface SystemActor {
   readonly type: typeof AUDIT_ACTOR_TYPE.SYSTEM;
 }
 
@@ -67,7 +67,6 @@ export type AuditActor = SystemActor | AdminActor | CustomerActor;
  * combination a compile error.
  */
 export const auditActor = {
-  system: (): SystemActor => ({ type: AUDIT_ACTOR_TYPE.SYSTEM }),
   admin: (id: string): AdminActor => ({ type: AUDIT_ACTOR_TYPE.ADMIN, id }),
   customer: (id: string, accountId: string): CustomerActor => ({
     type: AUDIT_ACTOR_TYPE.CUSTOMER,
@@ -82,8 +81,6 @@ export interface AuditLogEntry {
   severity: AuditSeverity;
   actor: AuditActor;
   accountId?: string;
-  resourceType?: string;
-  resourceId?: string;
   details?: Record<string, unknown>;
   ipAddress?: string;
   userAgent?: string;
@@ -99,17 +96,10 @@ export interface UserActionOptions {
   details?: Record<string, unknown>;
   ipAddress?: string;
   userAgent?: string;
-  /** The code of the refusal or failure; the row is stored as failed with it. Absent: stored as successful. */
-  failure?: string;
 }
 
 export interface AccountActionOptions extends UserActionOptions {
   accountId: string;
-}
-
-export interface ResourceActionOptions extends AccountActionOptions {
-  resourceType: string;
-  resourceId: string;
 }
 
 /**
@@ -128,34 +118,6 @@ export abstract class AuditableService extends BaseService {
     protected readonly auditLog: AuditLogRepository
   ) {
     super(serviceName);
-  }
-
-  /**
-   * Log a user action (authentication, profile changes, etc.)
-   *
-   * @example
-   * await this.logUserAction(auditActor.admin(userId), {
-   *   action: 'USER_LOGIN',
-   *   category: 'AUTHENTICATION',
-   *   severity: 'INFO',
-   *   details: { method: 'password' },
-   *   ipAddress: req.ip,
-   *   userAgent: req.headers['user-agent']
-   * });
-   */
-  protected async logUserAction(actor: AuditActor, options: UserActionOptions): Promise<void> {
-    const entry: AuditLogEntry = {
-      action: options.action,
-      category: options.category,
-      severity: options.severity || "INFO",
-      actor,
-      ...(options.details !== undefined && { details: options.details }),
-      ...(options.ipAddress !== undefined && { ipAddress: options.ipAddress }),
-      ...(options.userAgent !== undefined && { userAgent: options.userAgent }),
-      ...(options.failure !== undefined && { failure: options.failure }),
-    };
-
-    await this.writeAuditLog(entry);
   }
 
   /**
@@ -189,40 +151,6 @@ export abstract class AuditableService extends BaseService {
   }
 
   /**
-   * Log a resource action (create, update, delete operations)
-   *
-   * @example
-   * await this.logResourceAction(auditActor.admin(userId), {
-   *   accountId: account.id,
-   *   action: 'RESOURCE_CREATE',
-   *   category: 'DATA',
-   *   resourceType: 'Post',
-   *   resourceId: post.id,
-   *   severity: 'LOW',
-   *   details: { title: post.title, status: post.status }
-   * });
-   */
-  protected async logResourceAction(
-    actor: AuditActor,
-    options: ResourceActionOptions
-  ): Promise<void> {
-    const entry: AuditLogEntry = {
-      action: options.action,
-      category: options.category,
-      severity: options.severity || "LOW",
-      actor,
-      accountId: options.accountId,
-      resourceType: options.resourceType,
-      resourceId: options.resourceId,
-      ...(options.details !== undefined && { details: options.details }),
-      ...(options.ipAddress !== undefined && { ipAddress: options.ipAddress }),
-      ...(options.userAgent !== undefined && { userAgent: options.userAgent }),
-    };
-
-    await this.writeAuditLog(entry);
-  }
-
-  /**
    * Log security-related events (MFA, password changes, permission changes)
    *
    * @example
@@ -245,53 +173,6 @@ export abstract class AuditableService extends BaseService {
   }
 
   /**
-   * Log data access events (for compliance and privacy)
-   *
-   * @example
-   * await this.logDataAccess(auditActor.admin(userId), accountId, {
-   *   action: 'DATA_EXPORT',
-   *   resourceType: 'Analytics',
-   *   resourceId: project.id,
-   *   details: { format: 'CSV', recordCount: 1000 }
-   * });
-   */
-  protected async logDataAccess(
-    actor: AuditActor,
-    accountId: string,
-    options: Omit<ResourceActionOptions, "category" | "accountId">
-  ): Promise<void> {
-    await this.logResourceAction(actor, {
-      accountId,
-      category: "DATA_ACCESS",
-      severity: "MEDIUM",
-      ...options,
-    });
-  }
-
-  /**
-   * Log compliance-related events (GDPR, data deletion, consent)
-   *
-   * @example
-   * await this.logComplianceEvent(auditActor.admin(userId), accountId, {
-   *   action: 'DATA_DELETION_REQUEST',
-   *   severity: 'CRITICAL',
-   *   details: { scope: 'all_personal_data' }
-   * });
-   */
-  protected async logComplianceEvent(
-    actor: AuditActor,
-    accountId: string,
-    options: Omit<AccountActionOptions, "category" | "accountId">
-  ): Promise<void> {
-    await this.logAccountAction(actor, {
-      accountId,
-      category: "COMPLIANCE",
-      severity: "CRITICAL",
-      ...options,
-    });
-  }
-
-  /**
    * Write audit log entry to database. The single choke point that maps the
    * `AuditActor` union to port columns in ONE mapping: ADMIN → userId, CUSTOMER →
    * customerUserId (+ accountId from the actor when the entry has none), SYSTEM →
@@ -299,7 +180,6 @@ export abstract class AuditableService extends BaseService {
    *
    * Note: Maps AuditableService structure to the Prisma AuditLog schema
    * - action: stored as-is
-   * - resourceType: stored as 'resource' field
    * - category/severity: stored in details for queryability
    */
   protected async writeAuditLog(entry: AuditLogEntry): Promise<void> {
@@ -332,8 +212,6 @@ export abstract class AuditableService extends BaseService {
         success: entry.failure === undefined,
         ...(entry.failure !== undefined && { error: entry.failure }),
         ...actorFields,
-        ...(entry.resourceType && { resource: entry.resourceType }),
-        ...(entry.resourceId && { resourceId: entry.resourceId }),
         ...(resolvedAccountId !== undefined && { accountId: resolvedAccountId }),
         ...(entry.ipAddress && { ipAddress: entry.ipAddress }),
         ...(entry.userAgent && { userAgent: entry.userAgent }),
@@ -347,98 +225,6 @@ export abstract class AuditableService extends BaseService {
         },
         "Failed to write audit log"
       );
-    }
-  }
-
-  /**
-   * Execute operation with automatic audit logging
-   * Logs both success and failure
-   *
-   * The context's `userId` is an admin-scoped identity — `executeWithAudit`
-   * consumers are admin flows — so it maps to `auditActor.admin(...)` internally.
-   * Changing `ServiceContext` to carry a full actor would ripple through
-   * `BaseService` and every service, out of scope for this seam.
-   *
-   * @example
-   * return this.executeWithAudit(
-   *   { operation: 'updateUser', userId, accountId },
-   *   { action: 'USER_UPDATE', category: 'ACCOUNT', resourceType: 'User', resourceId: userId },
-   *   async () => {
-   *     const updated = await prisma.user.update({ ... });
-   *     return updated;
-   *   }
-   * );
-   */
-  protected async executeWithAudit<T>(
-    context: Omit<ServiceContext, "serviceName">,
-    auditOptions: {
-      action: AuditAction;
-      category: AuditCategory;
-      resourceType?: string;
-      resourceId?: string;
-      severity?: AuditSeverity;
-      ipAddress?: string;
-      userAgent?: string;
-    },
-    operation: () => Promise<T>
-  ): Promise<T> {
-    const startTime = Date.now();
-    let error: unknown;
-
-    try {
-      const result = await operation();
-      // Log successful operation
-      if (context.userId) {
-        const entry: AuditLogEntry = {
-          action: auditOptions.action,
-          category: auditOptions.category,
-          severity: auditOptions.severity || "LOW",
-          actor: auditActor.admin(context.userId),
-          ...(context.accountId !== undefined && { accountId: context.accountId }),
-          ...(auditOptions.resourceType !== undefined && {
-            resourceType: auditOptions.resourceType,
-          }),
-          ...(auditOptions.resourceId !== undefined && { resourceId: auditOptions.resourceId }),
-          ...(auditOptions.ipAddress !== undefined && { ipAddress: auditOptions.ipAddress }),
-          ...(auditOptions.userAgent !== undefined && { userAgent: auditOptions.userAgent }),
-          details: {
-            operation: context.operation,
-            durationMs: Date.now() - startTime,
-            success: true,
-          },
-        };
-        await this.writeAuditLog(entry);
-      }
-
-      return result;
-    } catch (err) {
-      error = err;
-
-      // Log failed operation
-      if (context.userId) {
-        const entry: AuditLogEntry = {
-          action: auditOptions.action,
-          category: auditOptions.category,
-          severity: "HIGH", // Failed operations are high severity
-          actor: auditActor.admin(context.userId),
-          ...(context.accountId !== undefined && { accountId: context.accountId }),
-          ...(auditOptions.resourceType !== undefined && {
-            resourceType: auditOptions.resourceType,
-          }),
-          ...(auditOptions.resourceId !== undefined && { resourceId: auditOptions.resourceId }),
-          ...(auditOptions.ipAddress !== undefined && { ipAddress: auditOptions.ipAddress }),
-          ...(auditOptions.userAgent !== undefined && { userAgent: auditOptions.userAgent }),
-          details: {
-            operation: context.operation,
-            durationMs: Date.now() - startTime,
-            success: false,
-            error: error instanceof Error ? error.message : String(error),
-          },
-        };
-        await this.writeAuditLog(entry);
-      }
-
-      throw err;
     }
   }
 }

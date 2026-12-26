@@ -69,42 +69,6 @@ export class SocialMessageType {
   }
 
   /**
-   * @method directMessage
-   * @description Factory for the DIRECT_MESSAGE type.
-   * @returns The DIRECT_MESSAGE type
-   */
-  static directMessage(): SocialMessageType {
-    return new SocialMessageType(SOCIAL_MESSAGE_TYPES.DIRECT_MESSAGE);
-  }
-
-  /**
-   * @method isComment
-   * @description Returns true if this is a comment type.
-   * @returns Whether the type is COMMENT
-   */
-  isComment(): boolean {
-    return this._value === SOCIAL_MESSAGE_TYPES.COMMENT;
-  }
-
-  /**
-   * @method isDirectMessage
-   * @description Returns true if this is a direct message type.
-   * @returns Whether the type is DIRECT_MESSAGE
-   */
-  isDirectMessage(): boolean {
-    return this._value === SOCIAL_MESSAGE_TYPES.DIRECT_MESSAGE;
-  }
-
-  /**
-   * @method isReply
-   * @description Returns true if this is a reply type.
-   * @returns Whether the type is REPLY
-   */
-  isReply(): boolean {
-    return this._value === SOCIAL_MESSAGE_TYPES.REPLY;
-  }
-
-  /**
    * @method requiresResponse
    * @description Returns true if this type typically requires a response (mention or DM).
    * @returns Whether the type is MENTION or DIRECT_MESSAGE

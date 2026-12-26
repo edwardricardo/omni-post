@@ -142,14 +142,16 @@ describe("AnalyticsStreamBroadcaster", () => {
   });
 
   it("auto-removes a subscription whose callback throws", async () => {
-    broadcaster.subscribe("sub-bad", ["post-1"], () => {
+    const callback = vi.fn(() => {
       throw new Error("dead connection");
     });
-    expect(broadcaster.getActiveConnectionCount()).toBe(1);
+    broadcaster.subscribe("sub-bad", ["post-1"], callback);
+    expect(broadcaster.getWatchedPostIds()).toEqual(["post-1"]);
 
     await broadcaster.broadcast(makeEvent("post-1"), "post-1");
+    await broadcaster.broadcast(makeEvent("post-1"), "post-1");
 
-    expect(broadcaster.getActiveConnectionCount()).toBe(0);
+    expect(callback).toHaveBeenCalledTimes(1);
     expect(broadcaster.getWatchedPostIds()).toEqual([]);
   });
 

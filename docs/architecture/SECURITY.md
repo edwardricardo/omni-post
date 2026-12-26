@@ -404,17 +404,16 @@ class AuditService {
 // Audit action constants
 const AuditActions = {
   // Authentication
-  LOGIN: "LOGIN",
-  LOGIN_FAILED: "LOGIN_FAILED",
-  MFA_ENABLED: "MFA_ENABLED",
+  SESSION_REVOKED: "SESSION_REVOKED",
 
-  // User Management
-  USER_CREATED: "USER_CREATED",
-  ROLE_CHANGED: "ROLE_CHANGED",
+  // Account Management
+  ACCOUNT_DELETED: "ACCOUNT_DELETED",
 
-  // Security
-  PERMISSION_DENIED: "PERMISSION_DENIED",
-  SUSPICIOUS_ACTIVITY: "SUSPICIOUS_ACTIVITY",
+  // Project Management
+  PROJECT_DELETED: "PROJECT_DELETED",
+
+  // Sensitive-data access: every credential decrypt is audited
+  CREDENTIAL_DECRYPTED: "CREDENTIAL_DECRYPTED",
 };
 ```
 
@@ -467,7 +466,6 @@ The security-relevant names it declares:
 | Data stores (required)      | `DATABASE_URL`, `REDIS_URL` (the rate limiter, the brute-force counters and the cache run on Redis)                                                                                                                                                                                                                                |
 | Client-IP trust             | `TRUSTED_PROXY_MODE`, `TRUSTED_PROXY_RANGES` (SECURITY_CANON.md, Rate Limiting)                                                                                                                                                                                                                                                    |
 | Public addresses (required) | `CLIENT_URL` and `API_BASE_URL`, each an `http` or `https` origin with no credentials, path, query or fragment, and no default: the reset and referral links, the payment returns, the redirect after a provider connection, the webhook URL and the OIDC `redirect_uri` start with one of them, never with a host a request names |
-| Media origins               | `ALLOWED_MEDIA_HOSTS`                                                                                                                                                                                                                                                                                                              |
 | Logging and metrics         | `LOG_LEVEL`, `METRICS_PORT`                                                                                                                                                                                                                                                                                                        |
 
 It also refuses to boot while a variable it no longer reads is still set, naming the variable and

@@ -16,10 +16,8 @@ import { withGucBoundTransaction } from "@infra/prisma/extensions/tenantGuc.js";
 import { Redis } from "ioredis";
 import {
   EventStoreEvent,
-  EventEnvelope,
   EventStore as IEventStore,
   serializeEvent,
-  deserializeEvent,
 } from "@shared/types/events.js";
 import { logger } from "../lib/logger.js";
 import { getAmbientGucScope } from "../security/tenantContext.js";
@@ -29,21 +27,6 @@ interface EventStoreConfig {
   redis: Redis;
   streamPrefix?: string;
   maxBatchSize?: number;
-}
-
-/**
- * Subset of the Prisma `StoredEvent` row used by `mapToEventEnvelope`. The
- * extra fields the model carries (`metadata`) are ignored here — events
- * deserialise into envelopes without round-tripping the metadata blob.
- */
-interface StoredEventRow {
-  streamId: string;
-  eventData: string;
-  version: number;
-  sequence: bigint | number;
-  timestamp: Date;
-  correlationId: string | null;
-  causationId: string | null;
 }
 
 export class PostgreSQLEventStore implements IEventStore {
@@ -168,95 +151,6 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * @method getEvents
-   * @description Reads a stream's events in version order. A database error is logged and
-   *   rethrown.
-   * @param streamId - The stream, without the store's prefix
-   * @param fromVersion - The first version to return; every version when absent
-   * @returns The stream's event envelopes, oldest version first
-   */
-  async getEvents(streamId: string, fromVersion?: number): Promise<EventEnvelope[]> {
-    const fullStreamId = `${this.streamPrefix}${streamId}`;
-
-    try {
-      const storedEvents = await this.prisma.storedEvent.findMany({
-        where: {
-          streamId: fullStreamId,
-          ...(fromVersion !== undefined && { version: { gte: fromVersion } }),
-        },
-        orderBy: { version: "asc" },
-      });
-
-      return storedEvents.map((evt) => this.mapToEventEnvelope(evt));
-    } catch (error) {
-      logger.error({ err: error, streamId }, "Failed to get events from stream");
-      throw error;
-    }
-  }
-
-  /**
-   * @method getEventsByType
-   * @description Reads the events of one type across every stream, newest first, at most 1000 per
-   *   call. A database error is logged and rethrown.
-   * @param eventType - The event type to read
-   * @param fromTimestamp - The earliest event time to return; no lower bound when absent
-   * @returns Up to 1000 event envelopes, most recent first
-   */
-  async getEventsByType(eventType: string, fromTimestamp?: Date): Promise<EventEnvelope[]> {
-    try {
-      const storedEvents = await this.prisma.storedEvent.findMany({
-        where: {
-          eventType,
-          ...(fromTimestamp && { timestamp: { gte: fromTimestamp } }),
-        },
-        orderBy: { timestamp: "desc" },
-        take: 1000,
-      });
-
-      return storedEvents.map((evt) => this.mapToEventEnvelope(evt));
-    } catch (error) {
-      logger.error({ err: error, eventType }, "Failed to get events by type");
-      throw error;
-    }
-  }
-
-  /**
-   * @method getStreamStats
-   * @description Counts a stream's events and reads its current version and the times of its first
-   *   and last events. A database error is logged and rethrown.
-   * @param streamId - The stream, without the store's prefix
-   * @returns The event count, the current version (0 for an empty stream) and, when the stream
-   *   holds events, the first and last event times
-   */
-  async getStreamStats(streamId: string): Promise<{
-    eventCount: number;
-    currentVersion: number;
-    firstEventAt?: Date;
-    lastEventAt?: Date;
-  }> {
-    const fullStreamId = `${this.streamPrefix}${streamId}`;
-
-    try {
-      const result = await this.prisma.storedEvent.aggregate({
-        where: { streamId: fullStreamId },
-        _count: { _all: true },
-        _max: { version: true, timestamp: true },
-        _min: { timestamp: true },
-      });
-
-      return {
-        eventCount: result._count._all,
-        currentVersion: result._max.version ?? 0,
-        ...(result._min.timestamp && { firstEventAt: result._min.timestamp }),
-        ...(result._max.timestamp && { lastEventAt: result._max.timestamp }),
-      };
-    } catch (error) {
-      logger.error({ err: error, streamId }, "Failed to get stream stats");
-      throw error;
-    }
-  }
-
-  /**
    * Publish events to Redis for real-time subscriptions.
    */
   private async publishEvents(events: EventStoreEvent[]): Promise<void> {
@@ -267,32 +161,12 @@ export class PostgreSQLEventStore implements IEventStore {
         const channel = `events:${event.type}`;
         const payload = serializeEvent(event);
         pipeline.publish(channel, payload);
-        pipeline.publish("events:all", payload);
       }
 
       await pipeline.exec();
     } catch (error) {
       logger.error({ err: error }, "Failed to publish events to Redis");
     }
-  }
-
-  /**
-   * Map a `StoredEvent` row to the canonical `EventEnvelope` shape.
-   */
-  private mapToEventEnvelope(storedEvent: StoredEventRow): EventEnvelope {
-    const event = deserializeEvent(storedEvent.eventData);
-
-    return {
-      event: {
-        ...event,
-        ...(storedEvent.correlationId && { correlationId: storedEvent.correlationId }),
-        ...(storedEvent.causationId && { causationId: storedEvent.causationId }),
-      },
-      occurredAt: storedEvent.timestamp,
-      sequence: Number(storedEvent.sequence),
-      streamId: storedEvent.streamId.replace(this.streamPrefix, ""),
-      streamVersion: storedEvent.version,
-    };
   }
 
   /**

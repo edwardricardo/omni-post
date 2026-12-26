@@ -78,8 +78,6 @@ import type { RecurringPostRepository } from "@core/domain/repositories/Recurrin
 import { PrismaRecurringPostRepository } from "../repositories/PrismaRecurringPostRepository.js";
 import type { TaskRepository } from "@core/domain/repositories/TaskRepository.js";
 import { PrismaTaskRepository } from "../repositories/PrismaTaskRepository.js";
-import type { AccountSubscriptionPort } from "@core/domain/repositories/AccountSubscriptionPort.js";
-import { PrismaAccountSubscriptionAdapter } from "../repositories/PrismaAccountSubscriptionAdapter.js";
 import type { AccountSubscriptionQueryRepository } from "@core/domain/repositories/AccountSubscriptionQueryRepository.js";
 import { PrismaAccountSubscriptionQueryRepository } from "../repositories/PrismaAccountSubscriptionQueryRepository.js";
 import type { SubscriptionStatsQueryRepository } from "@core/domain/repositories/SubscriptionStatsQueryRepository.js";
@@ -337,12 +335,7 @@ export function setupRepositories(container: Container): void {
     true
   );
 
-  // Register AccountSubscription command + query repositories (billing)
-  container.register<AccountSubscriptionPort>(
-    TOKENS.AccountSubscriptionPort,
-    () => new PrismaAccountSubscriptionAdapter(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
+  // Register the AccountSubscription query repository (billing)
   container.register<AccountSubscriptionQueryRepository>(
     TOKENS.AccountSubscriptionQueryRepository,
     () => new PrismaAccountSubscriptionQueryRepository(container.resolve(TOKENS.PrismaClient)),

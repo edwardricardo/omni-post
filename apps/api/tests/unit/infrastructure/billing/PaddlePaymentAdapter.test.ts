@@ -27,11 +27,6 @@ const makeConfig = (overrides?: Partial<PaddleConfig>): PaddleConfig => ({
   apiKey: "pdl_sdbx_apikey_unit_test",
   webhookSecret: WEBHOOK_SECRET,
   sandbox: true,
-  prices: {
-    BASIC: { monthly: "pri_basic_monthly", yearly: "pri_basic_yearly" },
-    PRO: { monthly: "pri_pro_monthly", yearly: "pri_pro_yearly" },
-    ENTERPRISE: { monthly: "pri_enterprise_monthly", yearly: "pri_enterprise_yearly" },
-  },
   ...overrides,
 });
 

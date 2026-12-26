@@ -77,12 +77,6 @@ export interface InstagramCarouselItemData {
   media_url: string;
 }
 
-export interface InstagramStoryData {
-  media_type: "STORIES";
-  media_url: string;
-  story_duration?: number; // Duration in seconds for video stories
-}
-
 // Global registry for circuit breaker metrics
 const registry = new client.Registry();
 const circuitBreaker = createExternalApiCircuitBreaker(registry, process.env.REDIS_URL);
@@ -435,38 +429,6 @@ export class InstagramApiClient {
   }
 
   /**
-   * @method getMediaInsights
-   * @description Reads the insights of one media object. When the breaker answers with its
-   *              fallback, every metric reads zero.
-   * @param mediaId - The media to read
-   * @param metrics - Metric names (default impressions, reach and engagement)
-   * @returns The insights, one entry per metric
-   */
-  async getMediaInsights(
-    mediaId: string,
-    metrics: string[] = ["impressions", "reach", "engagement"]
-  ): Promise<InstagramInsightsResponse> {
-    const url = `${this.baseUrl}/${mediaId}/insights?metric=${metrics.join(",")}&access_token=${this.credentials.accessToken}`;
-
-    const fallbackResponse: InstagramInsightsResponse = {
-      data: metrics.map((metric) => ({
-        name: metric,
-        period: "lifetime",
-        values: [{ value: 0, end_time: new Date().toISOString() }],
-        title: metric.charAt(0).toUpperCase() + metric.slice(1),
-        description: `${metric} data`,
-      })),
-    };
-
-    return this.makeRequest<InstagramInsightsResponse>(
-      "get-insights",
-      url,
-      { method: "GET" },
-      fallbackResponse
-    );
-  }
-
-  /**
    * @method getUserInsights
    * @description Reads the account's insights for a period and an optional window. When the
    *              breaker answers with its fallback, every metric reads zero.
@@ -566,25 +528,5 @@ export class InstagramApiClient {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams(body).toString(),
     });
-  }
-
-  /**
-   * @method forceCircuitBreakerOpen
-   * @description Forces the API breaker of one operation open, for tests and emergencies.
-   * @param operation - The operation whose breaker opens
-   * @returns Whether any breaker of that operation existed to open
-   */
-  forceCircuitBreakerOpen(operation: string): boolean {
-    return circuitBreaker.forceOpen("instagram-api", operation);
-  }
-
-  /**
-   * @method forceCircuitBreakerClose
-   * @description Forces the API breaker of one operation closed, for tests and emergencies.
-   * @param operation - The operation whose breaker closes
-   * @returns Whether any breaker of that operation existed to close
-   */
-  forceCircuitBreakerClose(operation: string): boolean {
-    return circuitBreaker.forceClose("instagram-api", operation);
   }
 }

@@ -1363,23 +1363,5 @@
       "severity": "error",
       "name": "routes-no-repositories"
     }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/tasks/taskRoutes.ts",
-    "to": "packages/core/domain/src/repositories/TaskRepository.ts",
-    "unresolvedTo": "@core/domain/repositories/TaskRepository.js",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-repositories"
-    }
   }
 ]

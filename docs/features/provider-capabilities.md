@@ -102,8 +102,6 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Max video duration**: Unknown (the adapter declares none)
 - **Content types**: Text, Photo, Video, Poll, Media group; documents and audio are not on the publish path
 - **Polls**: Quiz and regular polls via `sendPoll`
-- **Message editing**: `editMessageText` (within 48 hours)
-- **Message deletion**: `deleteMessage` (within 48 hours)
 - **Inline keyboards**: `reply_markup` support on all send methods
 - **Limitations**: no comments or replies (`comments: false`, `replies: false`); analytics come through `fetchAnalytics`
 - **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
@@ -174,7 +172,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 | LinkedIn  | OAuth 2.0                                           | `w_member_social`, `w_organization_social`, `openid`, `profile`                              |
 | Telegram  | Bot Token                                           | N/A (bot token is the auth)                                                                  |
 | Snapchat  | OAuth 2.0                                           | `snapchat-marketing-api`, `snapchat-profile-api`                                             |
-| Pinterest | OAuth 2.0                                           | `boards:read`, `boards:write`, `pins:read`, `pins:write`, `user_accounts:read`               |
+| Pinterest | OAuth 2.0                                           | `boards:read`, `pins:read`, `pins:write`, `user_accounts:read`                               |
 | Bluesky   | AT Protocol                                         | N/A (`identifier` and `appPassword`)                                                         |
 | Threads   | OAuth; the API's connect flow does not implement it | `threads_basic`, `threads_content_publish`, `threads_read_replies`, `threads_manage_replies` |
 
@@ -219,7 +217,7 @@ Every provider package but Bluesky and Threads calls its provider through `Exter
 
 1. Add its value to the `Provider` enum of `infra/prisma/schema.prisma`, with a migration.
 2. Add its metadata to `PROVIDER_CONFIGS` (`packages/shared/src/providers/providerConfig.ts`); the API's registry (`getProvidersWithAdapters`) lists a provider only when it is there.
-3. Create `packages/providers/<name>/` with the adapter class and its factory. `packages/providers/_template/` holds an `apiClient.ts`, an `index.ts` and a sandbox test example, and no vitest config.
+3. Create `packages/providers/<name>/` with the adapter class and its factory. An existing adapter is the model to copy.
 4. Route the provider's HTTP calls through `ExternalApiCircuitBreaker`.
 5. Register the adapter where adapters are built: `createBuiltInAdapters` in `packages/providers/built-in/src/builtInAdapters.ts`, with the new package in that package's manifest and build references. The API's registry (`apps/api/src/providers/providerRegistry.ts`) and the two workers (`apps/workers/src/publishWorker.ts`, `apps/workers/src/mentionIngestWorker.ts`) build their adapters from it, so no composition root lists a provider. Each worker passes its own logger; the API's registry passes none, so its adapters build a logger of their own (plan row `LOGGER-FACTORY-PKGS`).
 6. Give the package a `vitest.config.ts` and a `test` script, as `docs/development/TESTING_INFRASTRUCTURE.md` "How to extend" says; a contract test follows its section 6.

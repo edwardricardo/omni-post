@@ -11,9 +11,7 @@
  *   4. **forgot-password bypass** — `isBypassForRecovery(identifier)` is
  *      OUT OF SCOPE for the adapter: the recovery flow MUST NOT call
  *      `checkLoginAttempt` (the caller controls bypass).
- *   5. **No `redis.keys()` O(N)** — `getStats` uses explicit counters
- *      (`bf:stats:*`) updated atomically on each lockout/block emit.
- *   6. **`AuditService` injection** — every state-changing call emits an
+ *   5. **`AuditService` injection** — every state-changing call emits an
  *      audit event for the durable trail.
  *
  *   **Fail-open on Redis outage** (anti-DoS canon, OWASP Auth Cheat Sheet):
@@ -29,7 +27,6 @@ import type {
   CheckLoginAttemptInput,
   CheckLoginAttemptResult,
   RecordAttemptInput,
-  BruteForceStats,
 } from "@ports/core";
 import { AuditResources, type AuditService } from "../../audit/auditService.js";
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
@@ -89,12 +86,6 @@ const DEFAULT_CONFIG: RedisBruteForceConfig = {
   ipBlockDurationMinutes: 60,
   captchaThreshold: 3,
 };
-
-/** Redis key for the durable stats counters (incremented per lockout/block). */
-const STATS_LOCKOUT_TOTAL = "bf:stats:lockout-total";
-const STATS_IP_BLOCK_TOTAL = "bf:stats:ip-block-total";
-const STATS_RECENT_FAILURES = "bf:stats:recent-failures";
-const STATS_SUSPICIOUS = "bf:stats:suspicious-total";
 
 export class RedisBruteForceAdapter implements BruteForceProtectionPort {
   private readonly config: RedisBruteForceConfig;
@@ -218,8 +209,6 @@ export class RedisBruteForceAdapter implements BruteForceProtectionPort {
         threat_type: "failed_login",
         endpoint: "login",
       });
-      await this.redis.incr(STATS_RECENT_FAILURES);
-      await this.redis.expire(STATS_RECENT_FAILURES, this.config.failureWindowMinutes * 60);
 
       // Lockout check (account primary).
       await this.checkAndApplyAccountLockout(identifier);
@@ -336,35 +325,6 @@ export class RedisBruteForceAdapter implements BruteForceProtectionPort {
     }
   }
 
-  /**
-   * @method getStats
-   * @description Reads the explicit stats counters, without scanning keys.
-   * @returns The lockout and IP-block totals and the failure and suspicious-activity counts, or
-   *   zeros when Redis fails
-   */
-  async getStats(): Promise<BruteForceStats> {
-    // Canon: no redis.keys() O(N). Counters maintained explicitly on each
-    // lockout / block emit. Stats reflect cumulative totals + window-based
-    // failures (TTL'd).
-    try {
-      const [lockoutTotal, ipBlockTotal, recentFailures, suspicious] = await Promise.all([
-        this.redis.get(STATS_LOCKOUT_TOTAL),
-        this.redis.get(STATS_IP_BLOCK_TOTAL),
-        this.redis.get(STATS_RECENT_FAILURES),
-        this.redis.get(STATS_SUSPICIOUS),
-      ]);
-      return {
-        lockedAccounts: parseInt(lockoutTotal ?? "0", 10),
-        blockedIps: parseInt(ipBlockTotal ?? "0", 10),
-        recentFailures: parseInt(recentFailures ?? "0", 10),
-        suspiciousActivities: parseInt(suspicious ?? "0", 10),
-      };
-    } catch (error) {
-      authLogger.warn({ err: error }, "BF adapter: error reading stats counters");
-      return { lockedAccounts: 0, blockedIps: 0, recentFailures: 0, suspiciousActivities: 0 };
-    }
-  }
-
   // ─── Private helpers ────────────────────────────────────────────────────
 
   private async checkAccountLockout(identifier: string): Promise<Date | undefined> {
@@ -420,7 +380,6 @@ export class RedisBruteForceAdapter implements BruteForceProtectionPort {
       this.config.lockoutDurationMinutes * 60,
       JSON.stringify({ expiresAt: expiresAt.toISOString(), reason: "brute_force_threshold" })
     );
-    await this.redis.incr(STATS_LOCKOUT_TOTAL);
 
     await this.auditService.log({
       action: "ACCOUNT_LOCKED",
@@ -450,7 +409,6 @@ export class RedisBruteForceAdapter implements BruteForceProtectionPort {
       this.config.ipBlockDurationMinutes * 60,
       JSON.stringify({ expiresAt: expiresAt.toISOString(), reason: "ip_threshold" })
     );
-    await this.redis.incr(STATS_IP_BLOCK_TOTAL);
 
     await this.auditService.log({
       action: "IP_BLOCKED",

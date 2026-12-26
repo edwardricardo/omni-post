@@ -17,9 +17,6 @@
       "path": "./packages/adapters/db-prisma/tsconfig.build.json"
     },
     {
-      "path": "./packages/adapters/dead-letter-queue/tsconfig.build.json"
-    },
-    {
       "path": "./packages/adapters/external-apis/tsconfig.build.json"
     },
     {

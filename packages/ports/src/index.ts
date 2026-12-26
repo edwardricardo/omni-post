@@ -16,7 +16,6 @@ export * from "./OAuthFlowStorePort.js";
 export * from "./ProviderAdapter.js";
 export * from "./QueuePort.js";
 export * from "./QueuePortRegistry.js";
-export * from "./DeadLetterQueuePort.js";
 export * from "./SemanticLockPort.js";
 export * from "./SessionRevocationPort.js";
 export * from "./SessionStatePort.js";

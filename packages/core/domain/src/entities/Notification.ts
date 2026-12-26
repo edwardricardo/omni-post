@@ -37,8 +37,6 @@ interface CreateNotificationParams {
   metadata?: Record<string, unknown>;
 }
 
-const MILLISECONDS_PER_DAY = 86_400_000;
-
 /**
  * @class NotificationEntity
  * @description Domain entity for in-app notifications.
@@ -172,30 +170,6 @@ export class NotificationEntity {
    */
   static reconstitute(props: NotificationProps): NotificationEntity {
     return new NotificationEntity(props);
-  }
-
-  // --- Behavior ---
-
-  /**
-   * @method markAsUnread
-   * @description Marks this notification as unread, clearing the read timestamp.
-   *   Uses conditional spread pattern for exactOptionalPropertyTypes compliance.
-   */
-  markAsUnread(): void {
-    this._props.isRead = false;
-    delete this._props.readAt;
-  }
-
-  /**
-   * @method isExpired
-   * @description Checks whether this notification is older than the specified maximum age.
-   * @param maxAgeDays - The maximum age in days
-   * @returns true if createdAt is older than maxAgeDays from now
-   */
-  isExpired(maxAgeDays: number): boolean {
-    const now = Date.now();
-    const ageMs = now - this._props.createdAt.getTime();
-    return ageMs > maxAgeDays * MILLISECONDS_PER_DAY;
   }
 }
 

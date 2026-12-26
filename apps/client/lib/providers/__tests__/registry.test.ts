@@ -86,24 +86,7 @@ describe("providerRegistry.getProvider", () => {
 });
 
 // ============================================================================
-// getProviderMetadata
-// ============================================================================
-
-describe("providerRegistry.getProviderMetadata", () => {
-  it("returns centralized metadata for known provider", () => {
-    const meta = providerRegistry.getProviderMetadata("x");
-    expect(meta).toBeDefined();
-    expect(meta?.id).toBe("x");
-  });
-
-  it("returns undefined for unknown provider", () => {
-    const meta = providerRegistry.getProviderMetadata("nonexistent");
-    expect(meta).toBeUndefined();
-  });
-});
-
-// ============================================================================
-// getAllProviders / getAllProviderMetadata
+// getAllProviders
 // ============================================================================
 
 describe("providerRegistry.getAllProviders", () => {
@@ -111,48 +94,6 @@ describe("providerRegistry.getAllProviders", () => {
     const providers = providerRegistry.getAllProviders();
     expect(Array.isArray(providers)).toBe(true);
     expect(providers.length).toBeGreaterThan(0);
-  });
-});
-
-describe("providerRegistry.getAllProviderMetadata", () => {
-  it("returns an array of metadata", () => {
-    const metadata = providerRegistry.getAllProviderMetadata();
-    expect(Array.isArray(metadata)).toBe(true);
-    expect(metadata.length).toBeGreaterThan(0);
-  });
-
-  it("only includes active providers", () => {
-    const metadata = providerRegistry.getAllProviderMetadata();
-    for (const m of metadata) {
-      expect(m.status).toBe("active");
-    }
-  });
-});
-
-// ============================================================================
-// getProvidersByFeature
-// ============================================================================
-
-describe("providerRegistry.getProvidersByFeature", () => {
-  it("returns providers that support threading", () => {
-    const providers = providerRegistry.getProvidersByFeature("threads");
-    expect(providers.length).toBeGreaterThan(0);
-    for (const p of providers) {
-      expect(p.features.threads).toBe(true);
-    }
-  });
-
-  it("returns providers that support scheduling", () => {
-    const providers = providerRegistry.getProvidersByFeature("scheduling");
-    for (const p of providers) {
-      expect(p.features.scheduling).toBe(true);
-    }
-  });
-
-  it("returns empty array for feature no provider supports", () => {
-    // polls is set to false for all providers
-    const providers = providerRegistry.getProvidersByFeature("polls");
-    expect(providers).toEqual([]);
   });
 });
 
