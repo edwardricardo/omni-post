@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 145,
+    "names": 147,
     "production": 87,
-    "devOnly": 58,
+    "devOnly": 60,
     "types": 6,
     "aboveFloor": 44,
-    "underFloor": 101,
-    "atZero": 12,
-    "underFloorWithSites": 89,
-    "kept": 100,
+    "underFloor": 103,
+    "atZero": 13,
+    "underFloorWithSites": 90,
+    "kept": 102,
     "remove": 0,
     "pending": 1
   },
@@ -1053,6 +1053,44 @@
             "packages/ui/src/components/input.stories.tsx",
             "packages/ui/src/components/label.stories.tsx"
           ]
+        }
+      }
+    },
+    {
+      "name": "@stryker-mutator/core",
+      "scope": "dev-only",
+      "typedTarget": null,
+      "declarations": [
+        {
+          "manifest": "package.json",
+          "block": "devDependencies",
+          "specifier": "catalog"
+        }
+      ],
+      "bins": ["stryker"],
+      "verdict": "under-floor",
+      "real": 0,
+      "decision": "kept",
+      "sites": {}
+    },
+    {
+      "name": "@stryker-mutator/vitest-runner",
+      "scope": "dev-only",
+      "typedTarget": null,
+      "declarations": [
+        {
+          "manifest": "package.json",
+          "block": "devDependencies",
+          "specifier": "catalog"
+        }
+      ],
+      "bins": [],
+      "verdict": "under-floor",
+      "real": 1,
+      "decision": "kept",
+      "sites": {
+        "config-string": {
+          "config": ["stryker.config.mjs"]
         }
       }
     },

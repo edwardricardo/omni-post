@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1224  |
+| Files                   | 1225  |
 | DELETE                  | 22    |
 | REWRITE                 | 36    |
-| KEEP                    | 1079  |
+| KEEP                    | 1080  |
 | ADJUDICATE              | 87    |
 | unmeasured              | 0     |
-| Machine rows            | 1216  |
+| Machine rows            | 1217  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12828 |
+| Blocks                  | 12898 |
 | Blocks with a criterion | 193   |
 
 ## Slice 2.6a
@@ -986,6 +986,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts`                                        | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/mutationDiff.test.ts`                                                 | test             | 64     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/mutationDiffNode.test.ts`                                             | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/mutationRun.test.ts`                                                  | test             | 70     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/nodeRuntimeAdvisoryGate.test.ts`                                      | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/nodeSummaryReporter.test.ts`                                          | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/oauthScopesInventory.test.ts`                                         | test             | 11     | 0          | KEEP       | machine                         | behavioural          |

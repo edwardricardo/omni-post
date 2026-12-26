@@ -5,6 +5,7 @@
       "entry": [
         ".dependency-cruiser-resolve.cjs",
         "eslint.jsdoc.config.ts",
+        "vitest.mutation.config.ts",
         "scripts/rls-ab-measurement.ts",
         "scripts/testing/lib/ledger-core.mjs",
         "scripts/testing/lib/dependency-sites.mjs",
