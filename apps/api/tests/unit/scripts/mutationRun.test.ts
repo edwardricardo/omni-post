@@ -569,13 +569,16 @@ describe("survivorRanges", () => {
   });
 
   it.each([
-    SOURCE,
-    "apps/client/app/(portal)/posts/[id]/page.tsx",
-    "apps/client/app/(portal)/page.tsx",
-    "apps/client/app/[locale]/page.tsx",
-    "a/{b}/c.ts",
-    "a/@b/c+d!.ts",
-  ])("gives a pattern Stryker accepts and finds the file with: %s", async (file) => {
+    [SOURCE, `${SOURCE}x`],
+    [
+      "apps/client/app/(portal)/posts/[id]/page.tsx",
+      "apps/client/app/(portal)/posts/[ids]/page.tsx",
+    ],
+    ["apps/client/app/(portal)/page.tsx", "apps/client/app/(portals)/page.tsx"],
+    ["apps/client/app/[locale]/page.tsx", "apps/client/app/[locales]/page.tsx"],
+    ["a/{b}/c.ts", "a/{bb}/c.ts"],
+    ["a/@b/c+d!.ts", "a/@b/c+dd!.ts"],
+  ])("gives a pattern Stryker accepts, which finds %s and not %s", async (file, other) => {
     const { Minimatch, FileMatcher, MUTATION_RANGE_REGEX } = await loadStryker();
     const report = JSON.stringify({ files: { [file]: { mutants: [survivor] } } });
 
@@ -584,12 +587,7 @@ describe("survivorRanges", () => {
     const range = MUTATION_RANGE_REGEX.exec(pattern);
     const refused = range !== null && new Minimatch(pattern).hasMagic();
     const matcher = new FileMatcher(range?.[1] ?? pattern, false);
-    const longerName = file.replace(/[[({@]|$/, "$&xx");
-    expect([refused, matcher.matches(file), matcher.matches(longerName)]).toEqual([
-      false,
-      true,
-      false,
-    ]);
+    expect([refused, matcher.matches(file), matcher.matches(other)]).toEqual([false, true, false]);
   });
 });
 

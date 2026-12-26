@@ -68935,246 +68935,246 @@
           "bodyHash": "ba924810413b656d37e7471b0a48086e900216836dc553be04b0f6d47e7570d9"
         },
         {
-          "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::gives a pattern Stryker accepts and finds the file with: %s",
+          "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::gives a pattern Stryker accepts, which finds %s and not %s",
           "line": 571,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "36b25dee07eff05b9f6b7e811b294cac04638967e9a95bacd3c7675799ab6b85"
+          "bodyHash": "4f5321bf2bce4c127e12cc7414883a02a8c5c54d325319c1257a7727009a1ffc"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::tells a run that measured it, for one mutant alone, from one that did not",
-          "line": 597,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "544953db7e9ab378c6a7b0b182d8ad34d22631e21c64faac21181e0f4214b44a"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::roots the package's own configuration at it and adds the tests the run leaves out",
-          "line": 615,
+          "line": 613,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf9e0acea29e02406b37f5e1c41a9d30e4bd49bfd176f913e4c3802f4007bad0"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::keeps vitest's two caches in the copy Stryker works on, never in the shared node_modules",
-          "line": 628,
+          "line": 626,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29f6b4ef0fa306910d6311a4709f9e9ca056067f02bf13658f53dbb81bf34a53"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::collects no test without a run",
-          "line": 637,
+          "line": 635,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c43d82a0d176b4edc3214ceccab255484e27bd1c3dd5da0f39c269bed796964"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::counts a survivor only when it survives with the analysis off",
-          "line": 645,
+          "line": 643,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d2d830fb2b307d6b1e30bece4d8540df3dfa4ceeb513cb283c2320715f70a93a"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::confirms no survivor the second run did not measure",
-          "line": 658,
+          "line": 656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc5d2225042c37cd2f330e371fa8e6d20a1273ea715f44c95df2b051d3733f6e"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::ignores a mutant that survives in the second run alone",
-          "line": 666,
+          "line": 664,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "650e0235057ba1eca0a7c83695f5d4b474e3a29e12e4f5c36a7ce7faff41fe6d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::gives Stryker generated variables and none of the caller's but the ones it needs to run",
-          "line": 726,
+          "line": 724,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8226c7670d7f7b273a5e90267008b4b60c652d4e204cb110723e3786cd57350"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 2 and starts nothing for a directory that is no workspace package",
-          "line": 764,
+          "line": 762,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d38a0b9a3595a7bdbe49e5ae36c9a5b471d24cb09c76ce01a22d73c915499e2"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::leaves out of the run of %s the tests listed for it",
-          "line": 771,
+          "line": 769,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae7e47b786e3334b54f3066378bd6b71de36f10404239e6ffb51fa240b6f53c9"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 0 and prints the totals when mutants survive",
-          "line": 780,
+          "line": 778,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d47640319f44ede42c817bb9eae0acc2744e750f50f631c63907d8e8de7e6386"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::prints the confirmed survivors and leaves the refuted one out of their count",
-          "line": 789,
+          "line": 787,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cf64efdd75d7e80f0f03840d927425c84fa59e6ff82b81b6abaff78be97dc6a"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::prints each test that covers a mutant and kills none",
-          "line": 805,
+          "line": 803,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a2775af1efc096aa291528f413d4940df239eb7d7c80755166a5ed89e0ace6f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 2 and starts nothing for %s",
-          "line": 814,
+          "line": 812,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca3fdf9c035a53424c900bc8c177fa6edb1b3ea453c24c64eb3672339bd412e0"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 2 and starts nothing for %s, which would read as a clean result",
-          "line": 826,
+          "line": 824,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6dcb841d67a1cc848498790db0ed418217ba06510ec6e1d875ed8db2cb38d617"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 when every mutant was left out, so nothing was measured either",
-          "line": 846,
+          "line": 844,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7c6b7809ea5806b0f96d1c7b2f165ce6b46c52db0d67d809eec829b333b4da7"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::does not offer --static to a run that had it",
-          "line": 856,
+          "line": 854,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e5a5fabbc12b8086673395bc95d4d4746b8ea4ffa53b1ce1281924b7370e360"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 0 when one mutant ran beside the ones left out",
-          "line": 865,
+          "line": 863,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3713cba3e911eee9d7a57469476c1b74bd73225a528655b6654b4e724d03595"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::escapes the control characters of the report's path it refuses",
-          "line": 874,
+          "line": 872,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "413f122a29d687e15ed54e3e2d1665e2e8b62c5a393155957613bdf9bdd5d5a8"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::gives the run a home that exists, so a test that writes there does not fail for its lack",
-          "line": 884,
+          "line": 882,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73dd2d875fce5f3d7f1984cffc8861787ad6fd7fdc2901b71c93459c369eeec4"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 when Stryker made no mutant, so nothing was measured",
-          "line": 897,
+          "line": 895,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "69ad82679ad64a4334210405af45dc40dd69008482309685cf831b97b84333d6"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::takes a range, a wildcard and an exclusion of files that exist",
-          "line": 905,
+          "line": 903,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b772349a72fb029184c19637982f3176a2fbdb5e5e80a057eba59e1eaf78492"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 and starts nothing when an entry of the tests left out matches no file",
-          "line": 913,
+          "line": 911,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aca336c9a529fb35718540d80488d90fec69ec749e7fd3c1d60ca8a7478a1d46"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 1 and names the code when Stryker ends with %i",
-          "line": 922,
+          "line": 920,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae3206780bcb39d4ebc915e77a64c100a39fb679bf8ee8d8ee4e721816d9e65b"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::runs only the survivors again to confirm",
-          "line": 929,
+          "line": 927,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f254cdcc8a70e5215d598598c9f5b7f16933f7b55504bbb4bc49a991bbfe1bb5"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 and confirms nothing when the second run also chose its tests by coverage",
-          "line": 937,
+          "line": 935,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d985b2245c177d134cdd6a2de2882b779c399c0e3f1850f4c226857f3f234824"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::runs once and exits 0 when no mutant survives to be confirmed",
-          "line": 953,
+          "line": 951,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b06c6c179d1d2107c222004d04cc92100d6ca9ba0c8700e32fdc275ee4fb983f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 and names the signal when one ends Stryker",
-          "line": 962,
+          "line": 960,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c75af16bdd19b4698bab7e5f91e56cb7e38db59474fc52c05183f1cf29fcc09f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 when Stryker cannot start",
-          "line": 969,
+          "line": 967,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "073fa7380e0586004a17851b13d2e4f49966e1b891c9329bc87e24c71cf291f7"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 when the report cannot be read as one",
-          "line": 980,
+          "line": 978,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5991cea61105d77aa4593ed522c72b063db5327f32ac99f08c1e2b6ceb0ea3b6"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 2, starts nothing and keeps %s when it stands outside the tree",
-          "line": 990,
+          "line": 988,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1acbbe6a83c0ed4ff47c3c3416cd1c550fc8f8d2d4d447cf3b2ec913ab211d0f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::exits 3 when an earlier report cannot be removed",
-          "line": 1003,
+          "line": 1001,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "606d143514511e90be6b80edb0c8821df07033947eb479b955a169fedaada9c6"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::fails when the second run does and keeps the first run's totals",
-          "line": 1011,
+          "line": 1009,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b61d1c3c6eb36beda2589b62270521f7b4cbd33d3738a6476c2cc597fbaa94a"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationRun.test.ts::reads no report an earlier run left in the tree, and leaves none beside its own",
-          "line": 1028,
+          "line": 1026,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "658caad48cd4da8246b8bcd3959839f3f298e9927ec19b1ca4ab95cb4c16a556"
