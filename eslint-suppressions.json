@@ -3330,7 +3330,7 @@
   },
   "packages/providers/facebook/src/apiClient.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 9
     }
   },
   "packages/providers/instagram/src/InstagramAdapter.ts": {

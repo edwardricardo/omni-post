@@ -188,32 +188,6 @@ export class FacebookApiClient {
   }
 
   /**
-   * @method exchangeForLongLivedToken
-   * @description Exchanges a short-lived user token for a long-lived one with the app credentials.
-   * @param shortLivedToken - The short-lived token to exchange
-   * @returns The long-lived token, its type and its lifetime in seconds when given
-   */
-  async exchangeForLongLivedToken(shortLivedToken: string): Promise<{
-    accessToken: string;
-    tokenType: string;
-    expiresIn?: number;
-  }> {
-    const url = new URL(`${this.baseUrl}/oauth/access_token`);
-    url.searchParams.set("grant_type", "fb_exchange_token");
-    url.searchParams.set("client_id", this.credentials.appId);
-    url.searchParams.set("client_secret", this.credentials.appSecret);
-    url.searchParams.set("fb_exchange_token", shortLivedToken);
-
-    const response = await guardedFetch(url.toString());
-    if (!response.ok)
-      throw AppError.externalService(
-        "facebook",
-        `Failed to exchange token: ${response.statusText}`
-      );
-    return response.json();
-  }
-
-  /**
    * @method validateCredentials
    * @description Confirms that the configured page is reachable and its access token is valid,
    *   through the circuit breaker and with no response cache.
