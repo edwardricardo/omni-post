@@ -215,11 +215,6 @@ describe("TelegramAdapter - getProviderInfo / metadata", { concurrent: false }, 
     assert.strictEqual(adapter.metadata.website, "https://telegram.org");
   });
 
-  it("has correct rateLimitHints", () => {
-    const { adapter } = makeAdapter();
-    assert.deepStrictEqual(adapter.limits.rateLimitHints, { burst: 30, perSeconds: 1 });
-  });
-
   it("has empty aspect ratios", () => {
     const { adapter } = makeAdapter();
     assert.deepStrictEqual(adapter.limits.aspectRatios, []);

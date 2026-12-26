@@ -79,17 +79,6 @@ export const PostPublishedEventSchema = z.object({
     .optional(),
 });
 
-// Channel events
-
-export const ChannelRateLimitReachedEventSchema = z.object({
-  channelId: z.string(),
-  projectId: z.string(),
-  provider: z.string(),
-  limitType: z.string(),
-  resetAt: z.date(),
-  requestCount: z.number(),
-});
-
 // User activity events
 export const UserActionEventSchema = z.object({
   userId: z.string(),
@@ -103,10 +92,6 @@ export const UserActionEventSchema = z.object({
 
 // Event type definitions
 export type PostPublishedEvent = EventStoreEvent<z.infer<typeof PostPublishedEventSchema>>;
-
-export type ChannelRateLimitReachedEvent = EventStoreEvent<
-  z.infer<typeof ChannelRateLimitReachedEventSchema>
->;
 
 export type UserActionEvent = EventStoreEvent<z.infer<typeof UserActionEventSchema>>;
 

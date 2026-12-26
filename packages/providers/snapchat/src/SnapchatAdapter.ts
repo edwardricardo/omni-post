@@ -50,7 +50,6 @@ const SNAPCHAT_LIMITS: ProviderLimits = {
   aspectRatios: ["9:16"],
   maxVideoDuration: 60,
   threadingSupported: false,
-  rateLimitHints: { burst: 20, perSeconds: 1 },
 };
 
 const SNAPCHAT_METADATA: ProviderMetadata = {

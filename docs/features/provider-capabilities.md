@@ -40,7 +40,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Polls**: Up to 4 options, 5min–7day duration
 - **Quote tweets**: Supported via `quote_tweet_id`
 - **Thread publishing**: Multi-tweet threads with reply chaining
-- **Rate limits**: 300 calls per 3 hours (`rateLimitHints`)
+- **Rate limits**: 100 posts per 15 minutes per user ([X API rate limits](https://docs.x.com/x-api/fundamentals/rate-limits))
 - **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### Instagram
@@ -61,7 +61,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Max characters**: 63,206
 - **Max images**: 10
 - **Max video duration**: Unknown (the adapter declares none)
-- **Content types**: Post, Story, Reel; the API client's `postWithLink` is not on the publish path
+- **Content types**: Post, Story, Reel
 - **Scheduling**: Native via `scheduled_publish_time` parameter
 - **Comments**: Read via `GET /{post-id}/comments`, reply via `POST /{comment-id}/comments`
 - **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
@@ -75,7 +75,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Content types**: Video, Short, Live Stream
 - **Comments**: Read via `commentThreads.list`, reply via `comments.insert`
 - **Analytics**: Views, likes, comments, shares, watch time, subscribers gained
-- **Quota**: Unknown; the adapter's `rateLimitHints` are 100 calls per hour
+- **Quota**: 100 uploads per day per project ([`videos.insert`](https://developers.google.com/youtube/v3/docs/videos/insert)); a channel's own daily upload limit is separate and has no published number
 - **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### TikTok
@@ -178,20 +178,19 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 
 ## Rate Limits
 
-Burst and Window are each adapter's `rateLimitHints` (`burst` calls per `perSeconds`). The limits each provider enforces are not recorded in the packages, so every Notes cell reads Unknown. TikTok is not offered and has no adapter, so it has no row.
+No adapter declares a limit and nothing in the product counts what a Channel published against one. The table holds what each provider's official documentation states for publishing from one account, read on 2026-12-26. TikTok is not offered and has no adapter, so it has no row; Snapchat's documentation was not read.
 
-| Provider  | Burst | Window   | Notes   |
-| --------- | ----- | -------- | ------- |
-| X         | 300   | 3 hours  | Unknown |
-| Instagram | 25    | 24 hours | Unknown |
-| Facebook  | 200   | 1 hour   | Unknown |
-| YouTube   | 100   | 1 hour   | Unknown |
-| LinkedIn  | 100   | 24 hours | Unknown |
-| Telegram  | 30    | 1 second | Unknown |
-| Snapchat  | 20    | 1 second | Unknown |
-| Pinterest | 100   | 1 second | Unknown |
-| Bluesky   | 100   | 1 hour   | Unknown |
-| Threads   | 60    | 24 hours | Unknown |
+| Provider  | Per account                                                | Does the API tell what is left?                                                                                                                           |
+| --------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| X         | 100 posts per 15 minutes                                   | Yes, in the `x-rate-limit-*` headers of each answer                                                                                                       |
+| Instagram | 100 or 50 posts per 24 hours; the guide states both        | Yes, [`content_publishing_limit`](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/content_publishing_limit) |
+| Threads   | 250 posts per 24 hours                                     | Yes, `threads_publishing_limit` ([overview](https://developers.facebook.com/docs/threads/overview))                                                       |
+| Bluesky   | 1,666 records created per hour, 11,666 per day             | In the headers of many of its services ([rate limits](https://docs.bsky.app/docs/advanced-guides/rate-limits))                                            |
+| LinkedIn  | 150 requests per day per member                            | No ([Share on LinkedIn](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin))                                   |
+| YouTube   | A daily upload limit, with no number                       | No; the refusal is `uploadLimitExceeded` ([errors](https://developers.google.com/youtube/v3/docs/errors))                                                 |
+| Telegram  | One message per second in a chat, 20 per minute in a group | No ([FAQ](https://core.telegram.org/bots/faq))                                                                                                            |
+| Facebook  | No number of posts stated                                  | No; the headers report calls, not posts ([rate limiting](https://developers.facebook.com/docs/graph-api/overview/rate-limiting))                          |
+| Pinterest | No number of pins stated                                   | No; the headers report requests ([rate limits](https://developers.pinterest.com/docs/reference/rate-limits/))                                             |
 
 ## Webhook Processors
 

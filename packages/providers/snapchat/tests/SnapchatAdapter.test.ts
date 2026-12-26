@@ -229,11 +229,6 @@ describe("SnapchatAdapter - getProviderInfo / metadata", { concurrency: 1 }, () 
     assert.strictEqual(adapter.constraints.businessAccountRequired, true);
   });
 
-  it("has correct rateLimitHints", () => {
-    const { adapter } = makeAdapter();
-    assert.deepStrictEqual(adapter.limits.rateLimitHints, { burst: 20, perSeconds: 1 });
-  });
-
   it("declares threading not supported", () => {
     const { adapter } = makeAdapter();
     assert.strictEqual(adapter.limits.threadingSupported, false);

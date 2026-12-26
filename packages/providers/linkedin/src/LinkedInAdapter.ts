@@ -47,7 +47,6 @@ const LINKEDIN_LIMITS: ProviderLimits = {
   aspectRatios: ["1:1", "4:5", "16:9", "9:16"],
   maxMediaPerPost: 9,
   threadingSupported: false,
-  rateLimitHints: { burst: 100, perSeconds: 86400 },
 };
 
 const LINKEDIN_METADATA: ProviderMetadata = {

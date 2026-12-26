@@ -197,10 +197,6 @@ describe("YouTubeAdapter", { concurrent: false }, () => {
       assert.equal(adapter.capabilities.replies, true);
     });
 
-    it("has correct rateLimitHints", () => {
-      assert.deepEqual(adapter.limits.rateLimitHints, { burst: 100, perSeconds: 3600 });
-    });
-
     it("has correct aspect ratios", () => {
       assert.deepEqual(adapter.limits.aspectRatios, ["16:9", "9:16", "1:1"]);
     });

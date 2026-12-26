@@ -66,12 +66,6 @@ describe("providerRegistry.getProvider", () => {
     expect(config?.features.mentions).toBe(false);
   });
 
-  it("has default rateLimit values", () => {
-    const config = providerRegistry.getProvider("x");
-    expect(config?.rateLimit.postsPerHour).toBe(10);
-    expect(config?.rateLimit.postsPerDay).toBe(50);
-  });
-
   it("returns optimalTimes for X on weekdays", () => {
     const config = providerRegistry.getProvider("x");
     expect(config?.optimalTimes.monday).toContain("09:00");
@@ -139,53 +133,6 @@ describe("providerRegistry.getMediaLimits", () => {
   it("returns correct maxFileSize for known provider", () => {
     const limits = providerRegistry.getMediaLimits("instagram");
     expect(limits.maxFiles).toBeGreaterThan(0);
-  });
-});
-
-// ============================================================================
-// getRateLimit
-// ============================================================================
-
-describe("providerRegistry.getRateLimit", () => {
-  it("returns X rate limits", () => {
-    const limits = providerRegistry.getRateLimit("x");
-    expect(limits.postsPerHour).toBe(20);
-    expect(limits.postsPerDay).toBe(300);
-  });
-
-  it("returns Instagram rate limits", () => {
-    const limits = providerRegistry.getRateLimit("instagram");
-    expect(limits.postsPerHour).toBe(5);
-    expect(limits.postsPerDay).toBe(25);
-  });
-
-  it("returns LinkedIn rate limits", () => {
-    const limits = providerRegistry.getRateLimit("linkedin");
-    expect(limits.postsPerHour).toBe(10);
-    expect(limits.postsPerDay).toBe(50);
-  });
-
-  it("returns Facebook rate limits", () => {
-    const limits = providerRegistry.getRateLimit("facebook");
-    expect(limits.postsPerHour).toBe(25);
-    expect(limits.postsPerDay).toBe(200);
-  });
-
-  it("returns YouTube rate limits", () => {
-    const limits = providerRegistry.getRateLimit("youtube");
-    expect(limits.postsPerHour).toBe(6);
-    expect(limits.postsPerDay).toBe(10);
-  });
-
-  it("returns the default rate limits for TikTok, a Platform with no rate-limit entry", () => {
-    const limits = providerRegistry.getRateLimit("tiktok");
-    expect(limits).toEqual({ postsPerHour: 10, postsPerDay: 50 });
-  });
-
-  it("returns default rate limits for unknown provider", () => {
-    const limits = providerRegistry.getRateLimit("unknown");
-    expect(limits.postsPerHour).toBe(10);
-    expect(limits.postsPerDay).toBe(50);
   });
 });
 

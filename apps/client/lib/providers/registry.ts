@@ -31,10 +31,6 @@ export interface ProviderConfig {
     mentions: boolean;
     links: boolean;
   };
-  rateLimit: {
-    postsPerHour: number;
-    postsPerDay: number;
-  };
   optimalTimes: {
     [key: string]: string[]; // day of week -> optimal hours
   };
@@ -135,10 +131,6 @@ class ProviderRegistry {
         mentions: false, // Not in centralized config yet
         links: true, // Default to true
       },
-      rateLimit: {
-        postsPerHour: 10, // Default value
-        postsPerDay: 50, // Default value
-      },
       optimalTimes: this.optimalTimesCache.get(metadata.id) || {},
     };
   }
@@ -204,30 +196,6 @@ class ProviderRegistry {
           `${type === "gif" ? "image" : type}/${type === "gif" ? "gif" : type === "image" ? "jpeg" : "mp4"}`
       ),
     };
-  }
-
-  /**
-   * @method getRateLimit
-   * @description Returns a provider's posting rate limits.
-   * @param providerId - Provider identifier.
-   * @returns Posts per hour and per day, or 10 and 50 for an unknown provider.
-   */
-  getRateLimit(providerId: string) {
-    // Rate limits not yet in centralized config; using sensible defaults per provider
-    const defaults: Record<string, { postsPerHour: number; postsPerDay: number }> = {
-      x: { postsPerHour: 20, postsPerDay: 300 },
-      instagram: { postsPerHour: 5, postsPerDay: 25 },
-      linkedin: { postsPerHour: 10, postsPerDay: 50 },
-      facebook: { postsPerHour: 25, postsPerDay: 200 },
-      youtube: { postsPerHour: 6, postsPerDay: 10 },
-    };
-
-    return (
-      defaults[providerId] || {
-        postsPerHour: 10,
-        postsPerDay: 50,
-      }
-    );
   }
 
   /**

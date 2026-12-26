@@ -51,7 +51,6 @@ const TELEGRAM_LIMITS: ProviderLimits = {
   aspectRatios: [],
   maxMediaPerPost: 10,
   threadingSupported: false,
-  rateLimitHints: { burst: 30, perSeconds: 1 },
 };
 
 const TELEGRAM_METADATA: ProviderMetadata = {

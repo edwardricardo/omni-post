@@ -54,7 +54,6 @@ const FACEBOOK_LIMITS: ProviderLimits = {
   aspectRatios: ["16:9", "1:1", "4:5", "9:16"],
   maxMediaPerPost: 10,
   threadingSupported: false,
-  rateLimitHints: { burst: 200, perSeconds: 3600 },
 };
 
 const FACEBOOK_METADATA: ProviderMetadata = {

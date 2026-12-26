@@ -55,7 +55,6 @@ const YOUTUBE_LIMITS: ProviderLimits = {
   aspectRatios: ["16:9", "9:16", "1:1"],
   maxMediaPerPost: 1,
   threadingSupported: false,
-  rateLimitHints: { burst: 100, perSeconds: 3600 },
 };
 
 const YOUTUBE_METADATA: ProviderMetadata = {
@@ -123,6 +122,8 @@ export class YouTubeAdapter implements ProviderAdapter {
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and accepted
    *   by YouTube. Used by ConnectChannel before persisting a channel.
+   * @param credentials - The Channel's stored credentials, of unknown shape until validated
+   * @returns Nothing on success; `AUTH_EXPIRED` when YouTube answers 401, otherwise `AUTH_INVALID`
    */
   async validateCredentials(
     credentials: unknown
@@ -162,6 +163,8 @@ export class YouTubeAdapter implements ProviderAdapter {
    * @method render
    * @description Validates that a canonical post fits YouTube's limits (description
    *   length, single video media) and builds the rendered content payload.
+   * @param canonical - The post as the product stores it
+   * @returns The content to publish, or the limit the post breaks
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const description = canonical.body;
@@ -203,6 +206,9 @@ export class YouTubeAdapter implements ProviderAdapter {
    * @description Routes the rendered post to the correct publishing flow based on
    *   content type (Short / Community Post / Live Stream / Video) using the
    *   credentials supplied by the caller.
+   * @param input - The Channel, the rendered post and the deduplication key
+   * @param credentials - The Channel's stored credentials, of unknown shape until validated
+   * @returns The receipt of the publication, or the kind of failure
    */
   async publish(
     input: PublishInput,
@@ -256,6 +262,9 @@ export class YouTubeAdapter implements ProviderAdapter {
    * @method fetchAnalytics
    * @description Retrieves channel analytics for a given window. Falls back to
    *   NETWORK on transient/circuit-breaker errors and AUTH on credential issues.
+   * @param q - The Channel and the optional window to read
+   * @param credentials - The Channel's stored credentials, of unknown shape until validated
+   * @returns The channel's analytics, or `AUTH` or `NETWORK`
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -308,6 +317,8 @@ export class YouTubeAdapter implements ProviderAdapter {
   /**
    * @method getComments
    * @description Fetches comments for a YouTube video via commentThreads.list.
+   * @param params - The credentials, the video, and the page cursor and size
+   * @returns The comments with the next page's cursor, none when no video is named; `AUTH` or `NETWORK` on failure
    */
   async getComments(params: {
     channelCredentials: unknown;
@@ -372,6 +383,8 @@ export class YouTubeAdapter implements ProviderAdapter {
   /**
    * @method postReply
    * @description Posts a reply to a YouTube comment via comments.insert.
+   * @param params - The credentials, the comment answered and the text of the reply
+   * @returns The reply's id and time, or `AUTH`, `RATE_LIMIT` or `NETWORK`
    */
   async postReply(params: {
     channelCredentials: unknown;
@@ -639,6 +652,8 @@ export class YouTubeAdapter implements ProviderAdapter {
  * @function createYouTubeAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional client factory for tests).
+ * @param deps - The logger and the client factory; each has a default
+ * @returns The adapter
  */
 export function createYouTubeAdapter(deps: YouTubeAdapterDeps = {}): YouTubeAdapter {
   return new YouTubeAdapter(deps);

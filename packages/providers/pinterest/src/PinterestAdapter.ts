@@ -50,7 +50,6 @@ const PINTEREST_LIMITS: ProviderLimits = {
   aspectRatios: ["1:1", "4:5", "3:2"],
   maxVideoDuration: 900, // 15 minutes
   threadingSupported: false,
-  rateLimitHints: { burst: 100, perSeconds: 1 },
 };
 
 const PINTEREST_METADATA: ProviderMetadata = {
