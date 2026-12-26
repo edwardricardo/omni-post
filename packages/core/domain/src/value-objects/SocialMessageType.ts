@@ -69,18 +69,6 @@ export class SocialMessageType {
   }
 
   /**
-   * @method requiresResponse
-   * @description Returns true if this type typically requires a response (mention or DM).
-   * @returns Whether the type is MENTION or DIRECT_MESSAGE
-   */
-  requiresResponse(): boolean {
-    return (
-      this._value === SOCIAL_MESSAGE_TYPES.MENTION ||
-      this._value === SOCIAL_MESSAGE_TYPES.DIRECT_MESSAGE
-    );
-  }
-
-  /**
    * @method equals
    * @description Value-based equality check.
    * @param other - The SocialMessageType to compare
