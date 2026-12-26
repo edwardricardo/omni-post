@@ -552,24 +552,4 @@ export class FacebookApiClient {
     });
     return response.json();
   }
-
-  /**
-   * @method postWithLink
-   * @description Creates a post with an OG link preview on the page feed.
-   * @param message - Post text
-   * @param link - URL for OG preview
-   * @returns The id of the post
-   */
-  async postWithLink(message: string, link: string): Promise<{ id: string }> {
-    const response = await this.makeApiRequest(`/${this.credentials.pageId}/feed`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        message,
-        link,
-        access_token: this.credentials.accessToken,
-      }).toString(),
-    });
-    return response.json();
-  }
 }
