@@ -75,27 +75,29 @@ export class OutboxRelay {
     this.maxRetries = options.maxRetries ?? 5;
   }
 
-  /** Start polling the outbox table on a fixed interval. Idempotent. */
+  /**
+   * @method start
+   * @description Starts polling the outbox table on a fixed interval. Idempotent.
+   */
   start(): void {
     if (this.scheduled) return;
     this.options.scheduler.register(this.taskId, () => this.poll(), this.pollIntervalMs);
     this.scheduled = true;
   }
 
-  /** Stop the polling task. Idempotent. */
+  /**
+   * @method stop
+   * @description Stops the polling task. Idempotent.
+   */
   stop(): void {
     if (!this.scheduled) return;
     this.options.scheduler.unregister(this.taskId);
     this.scheduled = false;
   }
 
-  /** Returns true if the relay is currently scheduled. */
-  get isRunning(): boolean {
-    return this.scheduled;
-  }
-
   /**
-   * Run a single poll cycle: claim a batch, dispatch each event, mark
+   * @method poll
+   * @description Runs a single poll cycle: claim a batch, dispatch each event, mark
    * published or schedule retry / archive to DLQ on failure. Re-entrant
    * guarded — overlapping ticks return immediately.
    */

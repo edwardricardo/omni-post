@@ -14,13 +14,28 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, expect } from "vitest";
+import { describe, it, beforeAll, expect, onTestFinished, vi } from "vitest";
 import { z } from "zod";
 import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
 // ---------------------------------------------------------------------------
 // Default registry (pre-populated with all 11 production events at v1)
 // ---------------------------------------------------------------------------
+
+/** The event types the default registry holds, each at version 1. */
+const PRODUCTION_EVENTS = [
+  "PostCreated",
+  "PostContentUpdated",
+  "PostScheduled",
+  "PostUnscheduled",
+  "PostPublishingStarted",
+  "PostPublished",
+  "PostPublishingFailed",
+  "PostMediaAdded",
+  "PostMediaRemoved",
+  "CrisisModeEntered",
+  "CrisisModeExited",
+];
 
 describe("EventSchemaRegistry — default constructor", () => {
   let registry: EventSchemaRegistry;
@@ -30,29 +45,20 @@ describe("EventSchemaRegistry — default constructor", () => {
   });
 
   it("registers all 11 production events", () => {
-    const expected = [
-      "PostCreated",
-      "PostContentUpdated",
-      "PostScheduled",
-      "PostUnscheduled",
-      "PostPublishingStarted",
-      "PostPublished",
-      "PostPublishingFailed",
-      "PostMediaAdded",
-      "PostMediaRemoved",
-      "CrisisModeEntered",
-      "CrisisModeExited",
-    ].sort();
+    const expected = [...PRODUCTION_EVENTS].sort();
 
-    const registered = registry.registeredEventTypes.sort();
-    expect(registered).toEqual(expected);
+    const register = vi.spyOn(EventSchemaRegistry.prototype, "register");
+    onTestFinished(() => register.mockRestore());
+    const built = new EventSchemaRegistry();
+
+    expect(register.mock.calls.map(([eventType]) => eventType).sort()).toEqual(expected);
+    expect(expected.filter((eventType) => !built.hasEventType(eventType))).toEqual([]);
   });
 
   it("getCurrentVersion returns 1 for all pre-registered events", () => {
-    for (const eventType of registry.registeredEventTypes) {
-      const version = registry.getCurrentVersion(eventType);
-      expect(version).toBe(1);
-    }
+    const versions = PRODUCTION_EVENTS.map((eventType) => registry.getCurrentVersion(eventType));
+
+    expect(versions).toEqual(PRODUCTION_EVENTS.map(() => 1));
   });
 
   it("getSchema returns undefined for unknown event type", () => {

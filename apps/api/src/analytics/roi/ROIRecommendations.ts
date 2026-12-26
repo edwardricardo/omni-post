@@ -9,7 +9,12 @@ import type { ROIRecommendation, RecommendationInput } from "./types.js";
 
 export class ROIRecommendations {
   /**
-   * Generate comprehensive ROI recommendations
+   * @method generateROIRecommendations
+   * @description Recommends actions when ROI is under 50%, when the best provider more than
+   * doubles the ROI of the worst, when personnel exceeds 60% of costs, and when brand awareness
+   * value exceeds direct sales.
+   * @param data - ROI, its split by provider, and the cost and revenue breakdowns
+   * @returns The recommendations that apply, highest priority first
    */
   generateROIRecommendations(data: RecommendationInput): ROIRecommendation[] {
     const recommendations: ROIRecommendation[] = [];
@@ -148,22 +153,5 @@ export class ROIRecommendations {
   private sortRecommendationsByPriority(recommendations: ROIRecommendation[]): ROIRecommendation[] {
     const priorityOrder = { high: 3, medium: 2, low: 1 };
     return recommendations.sort((a, b) => priorityOrder[b.priority] - priorityOrder[a.priority]);
-  }
-
-  /**
-   * Filter recommendations by type
-   */
-  filterByType(
-    recommendations: ROIRecommendation[],
-    type: ROIRecommendation["type"]
-  ): ROIRecommendation[] {
-    return recommendations.filter((rec) => rec.type === type);
-  }
-
-  /**
-   * Get high priority recommendations only
-   */
-  getHighPriorityRecommendations(recommendations: ROIRecommendation[]): ROIRecommendation[] {
-    return recommendations.filter((rec) => rec.priority === "high");
   }
 }

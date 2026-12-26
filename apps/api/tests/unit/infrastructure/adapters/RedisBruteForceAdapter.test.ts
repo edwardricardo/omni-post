@@ -65,13 +65,6 @@ class FakeRedis {
     return this.store.has(key) || this.zsets.has(key) ? 1 : 0;
   }
 
-  async incr(key: string): Promise<number> {
-    this.throwIfFailing("incr");
-    const current = parseInt(this.store.get(key) ?? "0", 10) + 1;
-    this.store.set(key, String(current));
-    return current;
-  }
-
   async expire(key: string, _ttlSeconds: number): Promise<number> {
     this.throwIfFailing("expire");
     return this.store.has(key) || this.zsets.has(key) ? 1 : 0;

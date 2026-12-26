@@ -58,7 +58,10 @@ describe("AIOrchestrator — Providers", () => {
   describe("Provider Selection Strategy", () => {
     it("should select preferred provider for generate tasks", async () => {
       const messages: AIMessage[] = [{ role: "user", content: "Test message" }];
-      const result = await orchestrator.generateContent(messages);
+      const result = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
 
       expect(result.ok).toBe(true);
       // OpenAI is preferred for generate tasks
@@ -69,7 +72,10 @@ describe("AIOrchestrator — Providers", () => {
       mockOpenAI.setAvailable(false);
 
       const messages: AIMessage[] = [{ role: "user", content: "Test message" }];
-      const result = await orchestrator.generateContent(messages);
+      const result = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
 
       expect(result.ok).toBe(true);
       expect(mockOpenAI.callCount).toBe(0);
@@ -86,7 +92,10 @@ describe("AIOrchestrator — Providers", () => {
       mockOpenAI.setShouldFail(true);
 
       const messages: AIMessage[] = [{ role: "user", content: "Test message" }];
-      const result = await orchestrator.generateContent(messages, { retryAttempts: 1 });
+      const result = await orchestrator.executeTask<string>(
+        { type: "generate", data: { messages } },
+        { retryAttempts: 1 }
+      );
 
       expect(result.ok).toBe(true);
       expect(mockOpenAI.callCount >= 1).toBeTruthy();
@@ -99,7 +108,10 @@ describe("AIOrchestrator — Providers", () => {
       mockGemini.setShouldFail(true);
 
       const messages: AIMessage[] = [{ role: "user", content: "Test message" }];
-      const result = await orchestrator.generateContent(messages, { retryAttempts: 1 });
+      const result = await orchestrator.executeTask<string>(
+        { type: "generate", data: { messages } },
+        { retryAttempts: 1 }
+      );
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -125,7 +137,10 @@ describe("AIOrchestrator — Providers", () => {
       mockGemini.setAvailable(false);
 
       const messages: AIMessage[] = [{ role: "user", content: "Test message" }];
-      const result = await orchestrator.generateContent(messages, { retryAttempts: 2 });
+      const result = await orchestrator.executeTask<string>(
+        { type: "generate", data: { messages } },
+        { retryAttempts: 2 }
+      );
 
       expect(result.ok).toBe(true);
       expect(attemptCount >= 2).toBeTruthy();
@@ -142,7 +157,10 @@ describe("AIOrchestrator — Providers", () => {
 
       // Make multiple requests
       const requests = Array.from({ length: 10 }, () =>
-        orchestrator.generateContent(messages, { cacheResults: false })
+        orchestrator.executeTask<string>(
+          { type: "generate", data: { messages } },
+          { cacheResults: false }
+        )
       );
 
       await Promise.all(requests);
@@ -161,7 +179,10 @@ describe("AIOrchestrator — Providers", () => {
 
       // Make several requests
       for (let i = 0; i < 5; i++) {
-        await orchestrator.generateContent(messages, { cacheResults: false });
+        await orchestrator.executeTask<string>(
+          { type: "generate", data: { messages } },
+          { cacheResults: false }
+        );
       }
 
       // OpenAI should have been selected due to better latency

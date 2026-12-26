@@ -163,19 +163,6 @@ export function resolveSagaTenant(instance: SagaInstance): SagaTenantResolution 
 }
 
 /**
- * @function resolveSagaAccountId
- * @description The persistable form of {@link resolveSagaTenant}: the owning
- *   account, or `null` when it is unresolvable OR contradicted. A contradicted
- *   row yields `null` so no value is ever guessed onto a write.
- * @param instance - The saga whose owning account is being resolved.
- * @returns The owning account id, or `null`.
- */
-export function resolveSagaAccountId(instance: SagaInstance): string | null {
-  const resolution = resolveSagaTenant(instance);
-  return resolution.kind === "resolved" ? resolution.accountId : null;
-}
-
-/**
  * @function withSagaSystemRead
  * @description Runs a tenant-UNKNOWN read with BOTH isolation layers bound to
  *   the system scope, and hands the callback the transaction client the read

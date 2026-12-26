@@ -59,7 +59,10 @@ describe("AIOrchestrator — Content & Errors", () => {
         { role: "user", content: "Write a tweet about AI" },
       ];
 
-      const result = await orchestrator.generateContent(messages);
+      const result = await orchestrator.executeTask<string>({
+        type: "generate",
+        data: { messages },
+      });
 
       expect(result.ok).toBe(true);
       if (result.ok) {
@@ -73,7 +76,7 @@ describe("AIOrchestrator — Content & Errors", () => {
       const messages: AIMessage[] = [{ role: "user", content: "Test" }];
       const options = { maxTokens: 100, temperature: 0.7 };
 
-      await orchestrator.generateContent(messages, options);
+      await orchestrator.executeTask<string>({ type: "generate", data: { messages, options } });
 
       expect(mockOpenAI.callCount).toBe(1);
     });
@@ -92,7 +95,10 @@ describe("AIOrchestrator — Content & Errors", () => {
       const messages: AIMessage[] = [{ role: "user", content: "Test" }];
 
       // Should timeout and fallback — slow provider will take too long
-      const result = await orchestrator.generateContent(messages, { cacheResults: false });
+      const result = await orchestrator.executeTask<string>(
+        { type: "generate", data: { messages } },
+        { cacheResults: false }
+      );
 
       expect(result.ok).toBe(true);
     });
@@ -109,7 +115,10 @@ describe("AIOrchestrator — Content & Errors", () => {
       mockG.setShouldFail(true);
 
       const messages: AIMessage[] = [{ role: "user", content: "Test" }];
-      const result = await failOrchestrator.generateContent(messages, { retryAttempts: 2 });
+      const result = await failOrchestrator.executeTask<string>(
+        { type: "generate", data: { messages } },
+        { retryAttempts: 2 }
+      );
 
       expect(result.ok).toBe(false);
       if (!result.ok) {

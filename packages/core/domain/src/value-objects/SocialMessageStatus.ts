@@ -132,33 +132,6 @@ export class SocialMessageStatus {
   }
 
   /**
-   * @method isArchived
-   * @description Returns true if the status is ARCHIVED.
-   * @returns Whether the status is ARCHIVED
-   */
-  isArchived(): boolean {
-    return this._value === SOCIAL_MESSAGE_STATUSES.ARCHIVED;
-  }
-
-  /**
-   * @method isTerminal
-   * @description Check if status is terminal (no further transitions possible).
-   * @returns Whether the status allows no further transition
-   */
-  isTerminal(): boolean {
-    return VALID_TRANSITIONS[this._value].length === 0;
-  }
-
-  /**
-   * @method validNextStatuses
-   * @description Get list of valid next statuses.
-   * @returns A copy of the statuses this one may move to
-   */
-  validNextStatuses(): SocialMessageStatusValue[] {
-    return [...VALID_TRANSITIONS[this._value]];
-  }
-
-  /**
    * @method equals
    * @description Value-based equality check.
    * @param other - The SocialMessageStatus to compare

@@ -30,7 +30,6 @@ import { CreatePostUseCase } from "@core/posts/CreatePostUseCase.js";
 import { UpdatePostUseCase } from "@core/posts/UpdatePostUseCase.js";
 import { SchedulePostUseCase } from "@core/posts/SchedulePostUseCase.js";
 import { DeletePostUseCase, type DeletePostCaller } from "@core/posts/DeletePostUseCase.js";
-import { GetPostUseCase } from "@core/posts/GetPostUseCase.js";
 import { ListPostsUseCase } from "@core/posts/ListPostsUseCase.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
 
@@ -127,11 +126,6 @@ function createMockChannelRepository() {
 function createMockQueryRepository() {
   const store = new Map<string, PostReadModel>();
   const repo = {
-    getById: vi.fn(async (id: PostId, _accountId: AccountId) => {
-      const post = store.get(id.value);
-      if (!post) return err(new EntityNotFoundError("Post", id.value));
-      return ok(post);
-    }),
     listByProject: vi.fn(
       async (
         _scope: TenantScope,
@@ -636,60 +630,6 @@ describe("DeletePostUseCase", () => {
         })
       ).rejects.toThrow(/Unhandled delete caller type/);
       expect(repo.delete).not.toHaveBeenCalled();
-    });
-  });
-});
-
-describe("GetPostUseCase", () => {
-  let useCase: GetPostUseCase;
-  let queryRepo: ReturnType<typeof createMockQueryRepository>;
-
-  beforeEach(() => {
-    queryRepo = createMockQueryRepository();
-    useCase = new GetPostUseCase(queryRepo);
-  });
-
-  describe("success", () => {
-    it("returns the post read model", async () => {
-      const postId = PostId.generate().value;
-      queryRepo.store.set(postId, {
-        id: postId,
-        projectId: TEST_PROJECT_ID,
-        body: "Hello",
-        status: "DRAFT",
-        locale: "en",
-        tags: [],
-        mediaCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-
-      const result = await useCase.execute({ postId, callerAccountId: TEST_ACCOUNT_ID });
-      expect(result.ok).toBe(true);
-      if (!result.ok) return;
-      expect(result.value.id).toBe(postId);
-      expect(result.value.body).toBe("Hello");
-    });
-  });
-
-  describe("validation", () => {
-    it("rejects invalid postId", async () => {
-      const result = await useCase.execute({ postId: "bad-id", callerAccountId: TEST_ACCOUNT_ID });
-      expect(result.ok).toBe(false);
-      if (result.ok) return;
-      expect(result.error.code).toBe(USE_CASE_ERRORS.VALIDATION_FAILED);
-    });
-  });
-
-  describe("error handling", () => {
-    it("returns NOT_FOUND for unknown post", async () => {
-      const result = await useCase.execute({
-        postId: PostId.generate().value,
-        callerAccountId: TEST_ACCOUNT_ID,
-      });
-      expect(result.ok).toBe(false);
-      if (result.ok) return;
-      expect(result.error.code).toBe(USE_CASE_ERRORS.NOT_FOUND);
     });
   });
 });

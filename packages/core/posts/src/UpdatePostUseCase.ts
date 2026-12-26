@@ -13,7 +13,7 @@ import {
   type EventDispatcher,
 } from "@core/domain/index.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
-import { type PostDTO } from "./GetPostUseCase.js";
+import { type PostDTO } from "./PostDTO.js";
 
 /**
  * Input DTO for updating a post.
@@ -62,6 +62,14 @@ export class UpdatePostUseCase implements UseCase<UpdatePostInput, PostDTO, UseC
     private readonly unitOfWork?: UnitOfWork
   ) {}
 
+  /**
+   * @method execute
+   * @description Checks ownership when a caller account is given, updates the content of an
+   * editable post and persists it with its domain events.
+   * @param input - Post id, new content, and the optional caller account and expected version
+   * @returns The updated post, or a UseCaseError: VALIDATION_FAILED, NOT_FOUND, FORBIDDEN
+   * for a post that is not editable, CONFLICT for a stale expected version, or the persistence error
+   */
   async execute(input: UpdatePostInput): Promise<Result<PostDTO, UseCaseError>> {
     // Validate post ID
     const postIdResult = PostId.fromString(input.postId);

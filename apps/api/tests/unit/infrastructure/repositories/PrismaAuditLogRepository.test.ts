@@ -113,16 +113,6 @@ describe("PrismaAuditLogRepository", () => {
     expect(data.customerUserId).toBe("cust-1");
     expect("userId" in data).toBe(false);
   });
-
-  it("anonymizeUser nulls userId via updateMany and returns the count", async () => {
-    prisma.auditLog.updateMany.mockResolvedValue({ count: 4 });
-    const count = await repo.anonymizeUser("u-1");
-    expect(prisma.auditLog.updateMany).toHaveBeenCalledWith({
-      where: { userId: "u-1" },
-      data: { userId: null },
-    });
-    expect(count).toBe(4);
-  });
 });
 
 describe("PrismaAuditLogRepository inside a unit of work", () => {

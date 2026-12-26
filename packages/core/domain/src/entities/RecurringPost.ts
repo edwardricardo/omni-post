@@ -98,38 +98,6 @@ function isValidContentVariation(value: string): value is ContentVariation {
 }
 
 // ---------------------------------------------------------------------------
-// Domain Events
-// ---------------------------------------------------------------------------
-
-/**
- * Domain event: RecurringPost was activated
- */
-export class RecurringPostActivated {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-
-  constructor(recurringPostId: string) {
-    this.aggregateId = recurringPostId;
-    this.occurredAt = new Date();
-  }
-}
-
-/**
- * Domain event: RecurringPost was deactivated
- */
-export class RecurringPostDeactivated {
-  readonly aggregateId: string;
-  readonly occurredAt: Date;
-
-  constructor(recurringPostId: string) {
-    this.aggregateId = recurringPostId;
-    this.occurredAt = new Date();
-  }
-}
-
-export type RecurringPostEvent = RecurringPostActivated | RecurringPostDeactivated;
-
-// ---------------------------------------------------------------------------
 // Entity Props
 // ---------------------------------------------------------------------------
 
@@ -370,9 +338,6 @@ export class RecurringPost extends Entity<RecurringPostId> {
   }
   get contentVariation(): ContentVariation {
     return this._contentVariation;
-  }
-  get entityType(): string {
-    return "RecurringPost";
   }
 
   // -- Commands --

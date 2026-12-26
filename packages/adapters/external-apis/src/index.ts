@@ -7,7 +7,6 @@
 export {
   ExternalApiCircuitBreaker,
   type ExternalApiOptions,
-  type CircuitBreakerStatus,
   type CircuitBreakerLimits,
   DEFAULT_EXTERNAL_API_OPTIONS,
   ANALYTICS_CB_OPTIONS,

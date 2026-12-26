@@ -18,6 +18,13 @@ import type {
 export class PrismaDsarRequestRepository implements DsarRequestRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /**
+   * @method listWithAccount
+   * @description Reads one page of requests with their account, newest request first, and counts
+   * every request that matches the filters.
+   * @param filters - Optional status and type, plus the 1-based page and its size
+   * @returns The page and the total, or DATABASE_ERROR
+   */
   async listWithAccount(
     filters: DsarListFilters
   ): Promise<
@@ -45,20 +52,12 @@ export class PrismaDsarRequestRepository implements DsarRequestRepository {
     }
   }
 
-  async findByIdWithAccount(
-    id: string
-  ): Promise<Result<DsarRequestRowWithAccount | null, DsarRequestStoreError>> {
-    try {
-      const row = await this.prisma.dsarRequest.findUnique({
-        where: { id },
-        include: { account: { select: { id: true, name: true, email: true } } },
-      });
-      return ok(row as DsarRequestRowWithAccount | null);
-    } catch {
-      return err("DATABASE_ERROR");
-    }
-  }
-
+  /**
+   * @method findById
+   * @description Reads one request by its id.
+   * @param id - Request to read
+   * @returns The row or null when none has the id, or DATABASE_ERROR
+   */
   async findById(id: string): Promise<Result<DsarRequestRow | null, DsarRequestStoreError>> {
     try {
       const row = await this.prisma.dsarRequest.findUnique({ where: { id } });
@@ -68,6 +67,12 @@ export class PrismaDsarRequestRepository implements DsarRequestRepository {
     }
   }
 
+  /**
+   * @method countPendingByEmail
+   * @description Counts the requests of a requestor that are pending or in progress.
+   * @param email - Requestor email
+   * @returns The count, or DATABASE_ERROR
+   */
   async countPendingByEmail(email: string): Promise<Result<number, DsarRequestStoreError>> {
     try {
       const count = await this.prisma.dsarRequest.count({
@@ -82,6 +87,12 @@ export class PrismaDsarRequestRepository implements DsarRequestRepository {
     }
   }
 
+  /**
+   * @method create
+   * @description Inserts a request.
+   * @param input - Requestor, type, jurisdiction, deadline and verification token
+   * @returns The inserted row, or DATABASE_ERROR
+   */
   async create(
     input: DsarRequestCreateInput
   ): Promise<Result<DsarRequestRow, DsarRequestStoreError>> {
@@ -104,6 +115,13 @@ export class PrismaDsarRequestRepository implements DsarRequestRepository {
     }
   }
 
+  /**
+   * @method update
+   * @description Writes the given fields of one request.
+   * @param id - Request to update
+   * @param fields - Values to write
+   * @returns The updated row, or DATABASE_ERROR, also when no row has the id
+   */
   async update(
     id: string,
     fields: DsarRequestUpdateInput
@@ -119,6 +137,13 @@ export class PrismaDsarRequestRepository implements DsarRequestRepository {
     }
   }
 
+  /**
+   * @method markOverdueAsExpired
+   * @description Expires every pending or in-progress request whose deadline is before the given
+   * instant.
+   * @param now - Instant the deadlines are compared with
+   * @returns The number of requests expired, or DATABASE_ERROR
+   */
   async markOverdueAsExpired(now: Date): Promise<Result<number, DsarRequestStoreError>> {
     try {
       const result = await this.prisma.dsarRequest.updateMany({

@@ -37,14 +37,6 @@ export type QueueHealth = {
   consumers: number | null;
 };
 
-/**
- * Per-job execution state. Mirrors BullMQ's `Job.getState()` return values
- * (https://docs.bullmq.io/guide/jobs/job-states). "missing" is our addition
- * for jobs that no longer exist in the queue (e.g., evicted by retention
- * policy) — the saga treats these as failed for safety.
- */
-export type JobState = "waiting" | "active" | "completed" | "failed" | "delayed" | "missing";
-
 export type JobStatesAggregate = {
   completed: number;
   failed: number;
@@ -66,7 +58,7 @@ export interface QueuePort {
    */
   enqueueBulk(jobs: QueueJob[]): Promise<Result<string[], "CONNECTION_ERROR" | "VALIDATION_ERROR">>;
   /**
-   * Report queue health snapshot (connection state + counters per JobState).
+   * Report queue health snapshot (connection state + counters per job state).
    * Used by liveness/readiness probes and ops dashboards.
    */
   health(): Promise<Result<QueueHealth, "CONNECTION_ERROR">>;

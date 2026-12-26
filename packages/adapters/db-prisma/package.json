@@ -24,7 +24,6 @@
   },
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "build": "tsc -b tsconfig.build.json",
     "typecheck": "tsc --noEmit"

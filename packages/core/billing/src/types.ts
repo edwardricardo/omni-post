@@ -40,7 +40,6 @@ export interface BillingEvent {
     | "DOWNGRADE"
     | "RENEWAL"
     | "CANCELLATION"
-    | "SUSPENSION"
     | "REACTIVATION"
     | "TRIAL_START"
     | "TRIAL_END"

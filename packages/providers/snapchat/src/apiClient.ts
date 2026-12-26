@@ -271,26 +271,6 @@ export class SnapchatApiClient {
     });
   }
 
-  /**
-   * @method forceCircuitBreakerOpen
-   * @description Forces the circuit breaker open for an operation of `snapchat-api`.
-   * @param operation - Operation name the breaker is registered under
-   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
-   */
-  forceCircuitBreakerOpen(operation: string): boolean {
-    return circuitBreaker.forceOpen("snapchat-api", operation);
-  }
-
-  /**
-   * @method forceCircuitBreakerClose
-   * @description Forces the circuit breaker closed for an operation of `snapchat-api`.
-   * @param operation - Operation name the breaker is registered under
-   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
-   */
-  forceCircuitBreakerClose(operation: string): boolean {
-    return circuitBreaker.forceClose("snapchat-api", operation);
-  }
-
   private buildHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.credentials.accessToken}`,

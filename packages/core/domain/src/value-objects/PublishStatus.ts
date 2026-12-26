@@ -111,15 +111,6 @@ export class PublishStatus {
   }
 
   /**
-   * @method pendingReview
-   * @description Factory for the PENDING_REVIEW status.
-   * @returns The PENDING_REVIEW status
-   */
-  static pendingReview(): PublishStatus {
-    return new PublishStatus(PUBLISH_STATUS.PENDING_REVIEW);
-  }
-
-  /**
    * @method canTransitionTo
    * @description Check if transition to target status is valid
    * @param target - The status to move to
@@ -143,24 +134,6 @@ export class PublishStatus {
   }
 
   /**
-   * @method isDraft
-   * @description Returns true if the status is DRAFT.
-   * @returns Whether the status is DRAFT
-   */
-  isDraft(): boolean {
-    return this._value === PUBLISH_STATUS.DRAFT;
-  }
-
-  /**
-   * @method isScheduled
-   * @description Returns true if the status is SCHEDULED.
-   * @returns Whether the status is SCHEDULED
-   */
-  isScheduled(): boolean {
-    return this._value === PUBLISH_STATUS.SCHEDULED;
-  }
-
-  /**
    * @method isPublishing
    * @description Returns true if the status is PUBLISHING.
    * @returns Whether the status is PUBLISHING
@@ -179,15 +152,6 @@ export class PublishStatus {
   }
 
   /**
-   * @method isFailed
-   * @description Returns true if the status is FAILED.
-   * @returns Whether the status is FAILED
-   */
-  isFailed(): boolean {
-    return this._value === PUBLISH_STATUS.FAILED;
-  }
-
-  /**
    * @method isCancelled
    * @description Returns true if the status is CANCELLED.
    * @returns Whether the status is CANCELLED
@@ -197,30 +161,12 @@ export class PublishStatus {
   }
 
   /**
-   * @method isTerminal
-   * @description Check if status is terminal (no further transitions possible)
-   * @returns Whether the status allows no further transition
-   */
-  isTerminal(): boolean {
-    return VALID_TRANSITIONS[this._value].length === 0;
-  }
-
-  /**
    * @method isEditable
    * @description Check if content can still be edited: a DRAFT or a FAILED post.
    * @returns Whether the post's content may change
    */
   isEditable(): boolean {
     return this._value === PUBLISH_STATUS.DRAFT || this._value === PUBLISH_STATUS.FAILED;
-  }
-
-  /**
-   * @method validNextStatuses
-   * @description Get list of valid next statuses
-   * @returns A copy of the statuses this one may move to
-   */
-  validNextStatuses(): PublishStatusValue[] {
-    return [...VALID_TRANSITIONS[this._value]];
   }
 
   /**

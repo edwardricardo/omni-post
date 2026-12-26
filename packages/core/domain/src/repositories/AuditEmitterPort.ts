@@ -19,7 +19,7 @@
  * Structured audit input. Mirrors `AuditableService.log*Action` field shape.
  */
 export interface AuditEmitterInput {
-  /** Action verb, e.g. "SUBSCRIPTION_SUSPEND", "TRIAL_START". */
+  /** Action verb, e.g. "TRIAL_START", "GATEWAY_SWITCH_INITIATED". */
   action: string;
   /** Logical category: USER | ACCOUNT | RESOURCE | SYSTEM | SECURITY | COMPLIANCE | BILLING. */
   category: string;

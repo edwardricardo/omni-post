@@ -19,7 +19,7 @@
  */
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
@@ -49,7 +49,7 @@ describe("Public SSO (OIDC) — two-tenant isolation across both param-seam rout
   // Explicit key so the OIDC repo can round-trip the seeded clientSecret without
   // depending on the ambient PLATFORM_ENCRYPTION_KEY.
   const encryption = new EncryptionService({
-    activeKeyBase64: EncryptionService.generateKey(),
+    activeKeyBase64: randomBytes(32).toString("base64"),
     activeKeyVersion: 1,
     priorKeys: new Map(),
   });

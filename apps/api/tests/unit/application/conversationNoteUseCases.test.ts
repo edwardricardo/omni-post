@@ -47,7 +47,6 @@ function makeConversationRepo(accountId: AccountId | null = ACCOUNT) {
             channelId: ChannelId.fromStringUnsafe("1c4b7a52-8e3d-4f6a-9d20-5b8e7c6a4f31"),
             provider: "FACEBOOK",
             subject: null,
-            participantCount: 1,
             messageCount: 1,
             lastMessageAt: now,
             isResolved: false,

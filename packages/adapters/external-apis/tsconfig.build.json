@@ -8,9 +8,6 @@
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx", "**/*.stories.tsx"],
   "references": [
     {
-      "path": "../dead-letter-queue/tsconfig.build.json"
-    },
-    {
       "path": "../fallback-strategies/tsconfig.build.json"
     },
     {

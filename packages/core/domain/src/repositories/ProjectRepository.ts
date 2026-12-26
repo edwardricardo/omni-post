@@ -58,11 +58,6 @@ export interface ProjectRepositoryPort {
   findByIdIncludingDeleted(id: ProjectId): Promise<Result<Project, EntityNotFoundError>>;
 
   /**
-   * Find all projects belonging to an account
-   */
-  findByAccountId(accountId: AccountId): Promise<Project[]>;
-
-  /**
    * Soft-delete a project (sets deletedAt = now).
    * The project becomes invisible to all standard find queries.
    */

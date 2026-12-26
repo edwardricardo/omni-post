@@ -59,7 +59,6 @@ function makeAgent(
       const tp = (initialState as { targetPlatform: string }).targetPlatform;
       return (script[tp] ?? err("GRAPH_NOT_FOUND")) as never;
     },
-    resume: async () => err("RESUME_TOKEN_INVALID") as never,
   };
 }
 

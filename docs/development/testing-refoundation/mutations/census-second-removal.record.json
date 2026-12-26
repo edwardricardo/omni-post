@@ -1,0 +1,1214 @@
+{
+  "base": "4f16470d9245145017a3e329ad18a404a9800f1c",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "34240575ed3e1ee6479e5629b53644ade9c6b246c47cdb8db8a494345801d312",
+            "head": "973c2d3477f0dcde1a969366753a523b7ef49979e14a358373f7b122b3f628ca"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should cache successful results"
+        },
+        {
+          "bodyHash": {
+            "base": "d5c585a3e2746fb864967daef2c36a9f7cb275b7d0338767ccf3cca0b7785b44",
+            "head": "c12518d0aae3819c38ac2b6dad98a836a923083162d40c730a87c0ba4e090f98"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should respect cache TTL"
+        },
+        {
+          "bodyHash": {
+            "base": "a7d5442b2e6a7c046ab132a376450aa1e037b9ddf2a4806cd871e7ea369ab1b3",
+            "head": "0d578d3933daf3dd617539ccb4e0c9552bd0bc6e0ea10814df14a0eea4a7479e"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should skip cache when disabled"
+        }
+      ],
+      "id": "census-second-removal-01-orchestrator-cache-key",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should cache successful results",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should respect cache TTL",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should skip cache when disabled",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > consults the injected rate limiter before calling a provider",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > should enforce request rate limits",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > should skip providers the injected rate limiter denies",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Response Metadata > returns the provider's latency in the response metadata"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.cache.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.cache.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ebf45c7101d3d0cc778b8634078ff6d556e3a34dcb8e4e8bd31b269b56ea3a3b",
+            "head": "06ae2736c868c5013936ad536bacaa435f191b8dd43b512463bf8bcf629dcc26"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::consults the injected rate limiter before calling a provider"
+        },
+        {
+          "bodyHash": {
+            "base": "6c118001355ff05fcfbdd26828b8b2dfb0f3c381ed0833177af48452a3a5567c",
+            "head": "dbb0bcb162cc76fe6763a9d1704b7b540ed8943e3fa14db74c7befa2e5920605"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should enforce request rate limits"
+        },
+        {
+          "bodyHash": {
+            "base": "3330ab3cca88dc50725186be24b3015b201a3d5387914a81755e8cd082f380cd",
+            "head": "73e2a00376b572e95a207abe9838116f942bf1a7e2b131dd838c853ab070bcbb"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should skip providers the injected rate limiter denies"
+        }
+      ],
+      "id": "census-second-removal-02-orchestrator-rate-limiter",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should cache successful results",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should respect cache TTL",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should skip cache when disabled",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > consults the injected rate limiter before calling a provider",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > should enforce request rate limits",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > should skip providers the injected rate limiter denies",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Response Metadata > returns the provider's latency in the response metadata"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.cache.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.cache.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "166c0cb9d765e607fd306bf435652c89fff767774e357ebb15b0136ff681de72",
+            "head": "65ec4c2a0adfc14c07f924ce666c2a7433cf670794912abcee52e621b10ae0a7"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::returns the provider's latency in the response metadata"
+        }
+      ],
+      "id": "census-second-removal-03-orchestrator-latency",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should cache successful results",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should respect cache TTL",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Cache Management > should skip cache when disabled",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > consults the injected rate limiter before calling a provider",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > should enforce request rate limits",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Rate Limiting > should skip providers the injected rate limiter denies",
+          "apps/api/tests/unit/aiOrchestrator.cache.test.ts::AIOrchestrator — Cache & Metrics > Response Metadata > returns the provider's latency in the response metadata"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.cache.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.cache.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "754c4bd203cd166b8482cf803a8a6f76ea38265a27c145336e290c13f00e9842",
+            "head": "81b31223139df2d51506f1c114e590aea6bb9ef4518a1956bde48f54bb8be68a"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should generate text content"
+        },
+        {
+          "bodyHash": {
+            "base": "c6b38bcbc1d8ec0d72ca9c3c2adb6a2a0319f65abd59da1268f2993489a9ffea",
+            "head": "8e3854d13f5b819498327650c3130cf2bbc7fb927048a4449c43ead60126e774"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should handle provider timeout gracefully"
+        },
+        {
+          "bodyHash": {
+            "base": "5180d937f4a27341b0ecbf19984bd788ac4fd27743178f188d5698332d974b98",
+            "head": "afda77c9bbd4448b7f129990065d6c0d98c0e96912eb71bd9fe66d959bad194d"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should pass generation options to provider"
+        }
+      ],
+      "id": "census-second-removal-04-orchestrator-content-availability",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Generation > should generate text content",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Generation > should pass generation options to provider",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Error Handling > should handle provider timeout gracefully",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Error Handling > should provide detailed error information"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c5c04b5c177f07fb73af24b020262a618a66df14006a888d2a25eee70bdda2f7",
+            "head": "c91ff930c0f9a0ac6dba3f002c0682b664d06dc5dda6e0582eaa4a2a8c332a07"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should provide detailed error information"
+        }
+      ],
+      "id": "census-second-removal-05-orchestrator-error-code",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Generation > should generate text content",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Generation > should pass generation options to provider",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Error Handling > should handle provider timeout gracefully",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Error Handling > should provide detailed error information"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "bd5aa1e6be6d18fb868a718b5d48d2b9eca30fb5aa1f65c0b9f4271896fdf8c2",
+            "head": "41de29ca74ca1386f5c16162ff6a590da50d751b01602a21d1524754195fe2a3"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should fallback to next provider on failure"
+        },
+        {
+          "bodyHash": {
+            "base": "f24aed2f9fa4c0d24b860cdafe3fdceee6aed8b1461c3fea890ac1d52e7ad556",
+            "head": "d04d0a35477a3fba27a5afad2650b5d15f9b661268b12a805621fde973541bb4"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should prefer faster providers over time"
+        },
+        {
+          "bodyHash": {
+            "base": "49174797eec6ec875e5632684765211b1909b6f463d4c5e23d20878f2c45779a",
+            "head": "a890e1709904e11bce3eb61364c7e7aad08f68946eff89f84c1a096fc653d517"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should select preferred provider for generate tasks"
+        }
+      ],
+      "id": "census-second-removal-06-orchestrator-provider-order",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should fallback to next provider on failure",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should retry failed provider with exponential backoff",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should try all providers before failing",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should distribute load across healthy providers",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should prefer faster providers over time",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should select preferred provider for generate tasks",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should skip unavailable providers"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "edca083a5d64f7679e187f21fad60c04a4deb0c9eed68d750685997576da57ad",
+            "head": "68ee4a6c9dd1932b184b307bb6d7efb73fcc96656af1314de1ce30b292ab1827"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should distribute load across healthy providers"
+        },
+        {
+          "bodyHash": {
+            "base": "cd9b58522e4852c2ea26b72342212f06ee6abe556e8bf65920d4152ceb53b540",
+            "head": "cc08c3ebf8fb1d30d66810afffd5a1fa3dfaeaa1dd1e6595de35556d71f7f1d5"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should skip unavailable providers"
+        }
+      ],
+      "id": "census-second-removal-07-orchestrator-provider-availability",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should fallback to next provider on failure",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should retry failed provider with exponential backoff",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should try all providers before failing",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should distribute load across healthy providers",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should prefer faster providers over time",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should select preferred provider for generate tasks",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should skip unavailable providers"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "529feba8c3c91f5dc005cc9663cb268dda154b6447ac9238a24b289eff13d6e8",
+            "head": "02679eaf0aa79f6fa2595d74c8b4625e32ab83ad19184403f63c54ae7e48f2d8"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should retry failed provider with exponential backoff"
+        }
+      ],
+      "id": "census-second-removal-08-orchestrator-retry-count",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should fallback to next provider on failure",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should retry failed provider with exponential backoff",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should try all providers before failing",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should distribute load across healthy providers",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should prefer faster providers over time",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should select preferred provider for generate tasks",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should skip unavailable providers"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "867e3a913cfd2ce3b16a45153f87134c26bbc5b4f3b7f82f2b4288e875d1b8d5",
+            "head": "c6c4d455e17d60f69b50abcfe5ba36ed4c04a48e36461496230bd890c8a3417c"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should try all providers before failing"
+        }
+      ],
+      "id": "census-second-removal-09-orchestrator-all-providers-failed",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should fallback to next provider on failure",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should retry failed provider with exponential backoff",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Fallback Handling > should try all providers before failing",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should distribute load across healthy providers",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Load Balancing > should prefer faster providers over time",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should select preferred provider for generate tasks",
+          "apps/api/tests/unit/aiOrchestrator.providers.test.ts::AIOrchestrator — Providers > Provider Selection Strategy > should skip unavailable providers"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "565f871867183bc04d99df2c3cd71455a631f32b0fc86da7829c86f5d2801860",
+            "head": "0f486f21f5b9964e40841a4486b1837f587364c3ad87e295aaf2596c4d9847b3"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create image attachment"
+        },
+        {
+          "bodyHash": {
+            "base": "97dc41a1496d2213ccac3494efd2216d35070e1b042fcc3a8af7b708f5650587",
+            "head": "ce11f996a90a980e1c350c51d089b8f8d864493dcf9bbbb13739706c78cd7fd3"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create video attachment"
+        }
+      ],
+      "id": "census-second-removal-10-media-attachment-type",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a9f172fd805cb52d8a5d828b1c65baf0416b17dcd27c838feba85fa7c8956e8e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isGif() should return false for image type"
+        },
+        {
+          "bodyHash": {
+            "base": "4dceecfc4bb38bedf0879a0f7e823c8612e548b93948d875b180d1cae34777c7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isGif() should return true for gif type"
+        },
+        {
+          "bodyHash": {
+            "base": "7b70c5ddfe357e6aed98913819462f2362b15ccca2d72e354bcdd8509bd46d30",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isImage() should return false for video type"
+        },
+        {
+          "bodyHash": {
+            "base": "431348ad0382e30c6f5a61876ca162344a5f29e5c080df200cdf1dfb3f27fe63",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isVideo() should return false for image type"
+        }
+      ],
+      "id": "census-second-removal-11-media-attachment-type-predicates",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "39c95f7586ab819794fa2c686845ace67a64a6977cc794a158211796e9633c0c",
+            "head": "0fec030dc6bda791658f775dc651ec1cc46f7c4a1f8c67175f6ba86948cef7db"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::creates a Threads provider from string with correct capabilities"
+        },
+        {
+          "bodyHash": {
+            "base": "a93e1f12a5ad6c8fb4a4b0321fe8bb46e58ce7521ceb8e0f6774506a97f6cbd9",
+            "head": "2a9014a93da662a355595b586c303bf8c681e7360590efd4af57fa5572ec77aa"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should accept lowercase provider string"
+        },
+        {
+          "bodyHash": {
+            "base": "988b15f9c82f4743e3a1d4c0a3fa31425fe271ccac65d06ef03dd01c93c0064c",
+            "head": "f78e2639ca49cb9cb231c09e3fa2907859dc4c89ac337b36a75e84c24fc17dd3"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create provider from string"
+        }
+      ],
+      "id": "census-second-removal-12-provider-from-string",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "2974f223118509702cedf3b566a4d92270fe8aa43a9f7c94591facd1772277b7",
+            "head": "2805d0da7e77cc8dfd55a5fd76b0b8803d0e2044d2a8f0417b3ca21f0222458e"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for X"
+        }
+      ],
+      "id": "census-second-removal-13-provider-matrix-x",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c165c9c63d28f3ae5018dc5b469277acd34411039fcdf23c5ef4b1f6d787f134",
+            "head": "648ba9289169fc969712aa0ea7f6ddf6ae41417ca703922371a6783a2303ee15"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Instagram"
+        }
+      ],
+      "id": "census-second-removal-14-provider-matrix-instagram",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8f5cc74677ff56a3453ebbcdb890877c56db328da27a8237c473cb624cb06c1c",
+            "head": "37501a3556adc60571a3556b9366429709f93ddb1f7f178fb798061a30be7d2c"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Facebook"
+        }
+      ],
+      "id": "census-second-removal-15-provider-matrix-facebook",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "1ce1409cd897687a80c578c4e135243a413734b171cef467c079be651159f881",
+            "head": "a93e3dc8841ca622064df0ff14ae781eed6ec0d0673473f1e0b68d255e97e1a9"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for YouTube"
+        }
+      ],
+      "id": "census-second-removal-16-provider-matrix-youtube",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a472f8eca04497fd0a1d73d93934f5781256da344129b1f17b1747e23ded17ca",
+            "head": "51320be1cbe1507d8d9e1cb48cbe9bbc4d17d9bdce1bac3a2e2c186fc29e8df1"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for TikTok"
+        }
+      ],
+      "id": "census-second-removal-17-provider-matrix-tiktok",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8ff0ff36e430d2974fd974512ae5b66a63f379b06dceaa31408b4ba1e0f2cef0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should validate content length"
+        }
+      ],
+      "id": "census-second-removal-18-provider-content-length",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isGif() should return true for gif type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isImage() should return false for video type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > isVideo() should return false for image type",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create image attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - MediaAttachment > should create video attachment",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > creates a Threads provider from string with correct capabilities",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should accept lowercase provider string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should create provider from string",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Facebook",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for Instagram",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for TikTok",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for X",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should have complete capability matrix for YouTube",
+          "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::Domain Value Objects - Provider > should validate content length"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.media-provider.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "3a5377c9b7cda039408d5a5b6ae2453033e6fe96731336eb7f96d12eca4829f4",
+            "head": "7c4214693658db855e767418ed8bc623385c1c029626c44af615defa8c67813c"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create a draft status"
+        },
+        {
+          "bodyHash": {
+            "base": "7ee8acc308c7a7c5b715fdc865e413fe14337023c1c7a3741e1bde7e853ee0e5",
+            "head": "1e697486365b588a41964ec64b08a9074fa8bbb9c013fffb9d2aa0ca72647ba0"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should transition to valid status"
+        }
+      ],
+      "id": "census-second-removal-19-publish-status-draft",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should create a draft status",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should create from string",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should transition to valid status"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c0488cf93818f21485b12c3a32174f3afd65389ebc1afcf46e222065c244f945",
+            "head": "8ae82bdd60e26810a62a55d59dd4e0b052c65d42e258df0be261d6cbdb9079f5"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create from string"
+        }
+      ],
+      "id": "census-second-removal-20-publish-status-from-string",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should create a draft status",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should create from string",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should transition to valid status"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "7fe30ba66c970dad298316538461cd019e262106782c7ebc37cd252dbb6efc82",
+            "head": "61e69ccb30de0357c703cc4d36f4ff5916b480b78f094877300ec60542428f10"
+          },
+          "id": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject invalid state transitions"
+        }
+      ],
+      "id": "census-second-removal-21-publish-status-terminal",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should create a draft status",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should create from string",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should reject invalid state transitions",
+          "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Domain Value Objects > PublishStatus > should transition to valid status"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"],
+        "head": ["apps/api/tests/unit/domain/value-objects.ids-content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8e0611e90605f4731a230a2d08531df8831ac512cbd61d9efd86ed8304763944",
+            "head": "75b9ba0ddddc920427e1458d31578537132d707e61921c6d3b8c304c9e91d481"
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should accept Provider object"
+        },
+        {
+          "bodyHash": {
+            "base": "19ef248eb67e1f7c07f56ef0ab0f684b8821327bebe89058cdf2a10e41f59f7d",
+            "head": "0d4955c528e17dc9bc56cd225713ea9f9062bb9472a8ec884ffb98f6f55153e1"
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should create a new channel"
+        }
+      ],
+      "id": "census-second-removal-22-channel-provider",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should extend trial",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should not decrement below zero",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when a persisted expiresAt does not parse as a date",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when expiresAt is a Date in the future",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when the credentials store no expiresAt",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns true when a persisted expiresAt is an ISO string in the past",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should accept Provider object",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should create a new channel",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should reset errors",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should track error count"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/entities.test.ts"],
+        "head": ["apps/api/tests/unit/domain/entities.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "aa86d3d15d52e221f661b18c85e044d07918dc20548bc028f6e1da3fff8ac82e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should reset errors"
+        },
+        {
+          "bodyHash": {
+            "base": "1b7684a399431f6cc39539337b052e51856edd4a1837b89e5116b3d1cb54005f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should track error count"
+        }
+      ],
+      "id": "census-second-removal-23-channel-error-count",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should extend trial",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should not decrement below zero",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when a persisted expiresAt does not parse as a date",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when expiresAt is a Date in the future",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when the credentials store no expiresAt",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns true when a persisted expiresAt is an ISO string in the past",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should accept Provider object",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should create a new channel",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should reset errors",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should track error count"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/entities.test.ts"],
+        "head": ["apps/api/tests/unit/domain/entities.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d72d6e7d7df358150b051cf28b139afe3eff8c2180588ee460206245be78f9d5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::returns false when a persisted expiresAt does not parse as a date"
+        },
+        {
+          "bodyHash": {
+            "base": "ec0771b875c5f74ebeae04fb3db9bc32c3bea0100a9364a1ebfa0dd201df10b7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::returns false when expiresAt is a Date in the future"
+        },
+        {
+          "bodyHash": {
+            "base": "f6e5cb661836ae05c7f125e202e7cebe401c46f895126856cf1f5aa6fbcff6f1",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::returns false when the credentials store no expiresAt"
+        },
+        {
+          "bodyHash": {
+            "base": "a64d0e974145a5d3fe11f228ea9c95dc5f81f7ca502f9665b156a43aeb681aa5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::returns true when a persisted expiresAt is an ISO string in the past"
+        }
+      ],
+      "id": "census-second-removal-24-channel-credentials-expiry",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should extend trial",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should not decrement below zero",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when a persisted expiresAt does not parse as a date",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when expiresAt is a Date in the future",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when the credentials store no expiresAt",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns true when a persisted expiresAt is an ISO string in the past",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should accept Provider object",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should create a new channel",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should reset errors",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should track error count"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/entities.test.ts"],
+        "head": ["apps/api/tests/unit/domain/entities.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a2916288d04ac11f7541a1220f15b17322a47da2474fbade3ddf145e99bb288e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should extend trial"
+        }
+      ],
+      "id": "census-second-removal-25-account-extend-trial",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should extend trial",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should not decrement below zero",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when a persisted expiresAt does not parse as a date",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when expiresAt is a Date in the future",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when the credentials store no expiresAt",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns true when a persisted expiresAt is an ISO string in the past",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should accept Provider object",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should create a new channel",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should reset errors",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should track error count"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/entities.test.ts"],
+        "head": ["apps/api/tests/unit/domain/entities.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ef32f528a834a64b55ffe9b5d832675c4c59724b9a79affddea5a29aa189a974",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should not decrement below zero"
+        }
+      ],
+      "id": "census-second-removal-26-account-project-count",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should extend trial",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Account Entity > should not decrement below zero",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when a persisted expiresAt does not parse as a date",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when expiresAt is a Date in the future",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns false when the credentials store no expiresAt",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > areCredentialsExpired > returns true when a persisted expiresAt is an ISO string in the past",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should accept Provider object",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should create a new channel",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should reset errors",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Channel Entity > should track error count"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/entities.test.ts"],
+        "head": ["apps/api/tests/unit/domain/entities.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "677db3165865b01e43bfa556e60d57a807b7b0039dc0df57e882268abe2e9ec0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::extracts userId and tenantId from request.user"
+        },
+        {
+          "bodyHash": {
+            "base": "ccc81c545cfe8a16abb51af0582e6669f6e70681e4c4b2f2799210d1aa01a2e0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns undefined fields when request has no user"
+        },
+        {
+          "bodyHash": {
+            "base": "cb7f4d3ecf0330496fa52188fe1fea166efce77b179836989d7d32f939b832f2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns undefined tenantId when user has no tenantId"
+        }
+      ],
+      "id": "census-second-removal-27-route-handler-user-context",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - getUserContext > extracts userId and tenantId from request.user",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - getUserContext > returns undefined fields when request has no user",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - getUserContext > returns undefined tenantId when user has no tenantId"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts"],
+        "head": ["apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "0271e0e8b6abfc624f4716a7216db9e16554fb430052fb51382c96f0ce3eaf95",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::answers 403 to an administrator without billing:manage"
+        },
+        {
+          "bodyHash": {
+            "base": "11f3c2f8c8ebc3ee9f546c4d88140a9d95d6b0d5ae57e3ce2e50d91d7b2a8c02",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject empty reason"
+        },
+        {
+          "bodyHash": {
+            "base": "4a704ed819bfe0f58304f240885c6b907327d0c172e0e3118e0bb96cc698f627",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject without authentication #3"
+        },
+        {
+          "bodyHash": {
+            "base": "b1b4df01cd0c1b281b6a878e25046a44ccc91ae881d9198d95f5849bbfa802ad",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should suspend account subscription"
+        }
+      ],
+      "id": "census-second-removal-28-subscription-suspend-route",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::subscriptionRoutes - Account Operations and Billing Analytics > POST /admin/billing/accounts/:accountId/suspend > answers 403 to an administrator without billing:manage",
+          "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::subscriptionRoutes - Account Operations and Billing Analytics > POST /admin/billing/accounts/:accountId/suspend > should reject empty reason",
+          "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::subscriptionRoutes - Account Operations and Billing Analytics > POST /admin/billing/accounts/:accountId/suspend > should reject without authentication",
+          "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::subscriptionRoutes - Account Operations and Billing Analytics > POST /admin/billing/accounts/:accountId/suspend > should suspend account subscription"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/subscriptionRoutes.operations.test.ts"],
+        "head": ["apps/api/tests/unit/subscriptionRoutes.operations.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "48c90b473c33ea212d029fbf71438b8157a49be4e64bc860f977c731921db2fb",
+            "head": null
+          },
+          "id": "packages/api-errors/tests/ApiError.test.ts::exposes status predicates"
+        }
+      ],
+      "id": "census-second-removal-29-api-error-status-predicates",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/api-errors/tests/ApiError.test.ts::ApiError class > exposes status predicates"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["packages/api-errors/tests/ApiError.test.ts"],
+        "head": ["packages/api-errors/tests/ApiError.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "96c7385378c4dc8a9a9c8591fb7bc10487566e27c7b84d2b23b19307a829ceaa",
+            "head": "dc075551f65d936e7261a695c0f90e6d94967047694efc4ac0af9c35c51f2ccc"
+          },
+          "id": "apps/admin/tests/unit/hooks/useAdminPasswordReset.test.tsx::propagates a generic ApiError on 500 with non-JSON body"
+        }
+      ],
+      "id": "census-second-removal-30-api-error-server-message",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/admin/tests/unit/hooks/useAdminPasswordReset.test.tsx::useAdminPasswordReset > propagates a generic ApiError on 500 with non-JSON body"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/admin/tests/unit/hooks/useAdminPasswordReset.test.tsx"],
+        "head": ["apps/admin/tests/unit/hooks/useAdminPasswordReset.test.tsx"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "55d0bf403ce4fb4731c201a86c5b4d2321a8bc61011ae54243eca1074e2a09d1",
+            "head": "61b779f793c2afe543afc4247899b9efce3c05aa808343eb213911e1e01a1bbf"
+          },
+          "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should create a new post and retrieve it"
+        },
+        {
+          "bodyHash": {
+            "base": "2cea807543607c4ad6ee05ee2091de85f73ba449d68ec937eae45fd2820c99a2",
+            "head": "85453eeaf20ea0f3ec5bb9b9eca33d441b5ef7ca43609b0775be5d5eca2a7266"
+          },
+          "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map Prisma post to domain aggregate"
+        },
+        {
+          "bodyHash": {
+            "base": "83bfde7adf5abae8a1bd15e5db2269c0691b332f150d5cdcbe18165767b5df62",
+            "head": "b24795bebf90a842f2d0655c9d27d3969d86b905f0506f4fe63ff6c567ea04a0"
+          },
+          "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map scheduled post with past date"
+        }
+      ],
+      "id": "census-second-removal-31-post-mapper-status",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PostAggregateMapper > toDomain > should map Prisma post to domain aggregate",
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PostAggregateMapper > toDomain > should map scheduled post with past date",
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PostAggregateMapper > toReadModel > should map aggregate to read model",
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PrismaPostRepository > save and findById > should create a new post and retrieve it"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts"
+        ],
+        "head": ["apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "128c18030d0e543c96232c963bcd12894bc9ee9b90800f7cfd5107507b7a64a6",
+            "head": null
+          },
+          "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map aggregate to read model"
+        }
+      ],
+      "id": "census-second-removal-32-post-mapper-read-model",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PostAggregateMapper > toDomain > should map Prisma post to domain aggregate",
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PostAggregateMapper > toDomain > should map scheduled post with past date",
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PostAggregateMapper > toReadModel > should map aggregate to read model",
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::PrismaPostRepository > save and findById > should create a new post and retrieve it"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts"
+        ],
+        "head": ["apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

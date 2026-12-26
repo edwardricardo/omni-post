@@ -33,7 +33,6 @@ export interface SocialConversationState {
   channelId: ChannelId;
   provider: ProviderType;
   subject: string | null;
-  participantCount: number;
   messageCount: number;
   lastMessageAt: Date;
   isResolved: boolean;
@@ -52,7 +51,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
   private _channelId: ChannelId;
   private _provider: ProviderType;
   private _subject: string | null;
-  private _participantCount: number;
   private _messageCount: number;
   private _lastMessageAt: Date;
   private _isResolved: boolean;
@@ -67,7 +65,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
     channelId: ChannelId,
     provider: ProviderType,
     subject: string | null,
-    participantCount: number,
     messageCount: number,
     lastMessageAt: Date,
     isResolved: boolean,
@@ -82,7 +79,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
     this._channelId = channelId;
     this._provider = provider;
     this._subject = subject;
-    this._participantCount = participantCount;
     this._messageCount = messageCount;
     this._lastMessageAt = lastMessageAt;
     this._isResolved = isResolved;
@@ -111,10 +107,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
 
   get subject(): string | null {
     return this._subject;
-  }
-
-  get participantCount(): number {
-    return this._participantCount;
   }
 
   get messageCount(): number {
@@ -166,7 +158,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
         input.channelId,
         input.provider,
         input.subject ?? null,
-        1,
         0,
         input.lastMessageAt,
         false,
@@ -191,7 +182,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
       state.channelId,
       state.provider,
       state.subject,
-      state.participantCount,
       state.messageCount,
       state.lastMessageAt,
       state.isResolved,
@@ -261,15 +251,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
   }
 
   /**
-   * @method incrementParticipantCount
-   * @description Increments the participant count when a new author contributes.
-   */
-  incrementParticipantCount(): void {
-    this._participantCount += 1;
-    this.markUpdated();
-  }
-
-  /**
    * @method toJSON
    * @description Serialises the conversation to primitives, its resolution state included.
    * @returns Plain object of the conversation's state
@@ -282,7 +263,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
       channelId: this._channelId.value,
       provider: this._provider,
       ...(this._subject !== null && { subject: this._subject }),
-      participantCount: this._participantCount,
       messageCount: this._messageCount,
       lastMessageAt: this._lastMessageAt.toISOString(),
       isResolved: this._isResolved,

@@ -276,16 +276,6 @@ describe("ClientTemplateEngine", () => {
         expect(result.content).toBe("Variant A: Hello John!");
       }
     });
-
-    it("should check if template has variants", () => {
-      expect(engine.hasVariants(template)).toBe(true);
-
-      const noVariants: Template = {
-        ...template,
-        variants: undefined,
-      };
-      expect(engine.hasVariants(noVariants)).toBe(false);
-    });
   });
 
   describe("Preview Mode", () => {
@@ -364,16 +354,7 @@ describe("ClientTemplateEngine", () => {
     });
   });
 
-  describe("Custom Helpers", () => {
-    it("should allow registering custom helpers", () => {
-      engine.registerHelper("reverse", (str: string) => str.split("").reverse().join(""));
-
-      const result = engine.render("Reversed: {{reverse text}}", { text: "hello" });
-
-      expect(result.success).toBe(true);
-      expect(result.content).toBe("Reversed: olleh");
-    });
-
+  describe("Registered Helpers", () => {
     it("should list registered helpers", () => {
       const helpers = engine.getRegisteredHelpers();
 

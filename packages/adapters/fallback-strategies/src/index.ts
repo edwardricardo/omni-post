@@ -61,7 +61,6 @@ function isPresentDiscriminant(discriminant: string | undefined): discriminant i
 
 export class FallbackManager {
   private redis: Redis | null = null;
-  private staticResponses: Map<string, unknown> = new Map();
 
   constructor(redisUrl?: string) {
     if (redisUrl) {
@@ -84,20 +83,6 @@ export class FallbackManager {
         logger.warn({ error: error.message }, "Redis connection error for fallback cache");
       });
     }
-  }
-
-  /**
-   * @method registerStaticFallback
-   * @description Registers the payload the STATIC_RESPONSE strategy returns for one
-   *   `service:operation` pair when its configuration carries no `staticResponse` of its own.
-   * @param service - Provider or service name.
-   * @param operation - Operation name.
-   * @param response - The payload returned as the fallback.
-   */
-  registerStaticFallback(service: string, operation: string, response: unknown): void {
-    const key = `${service}:${operation}`;
-    this.staticResponses.set(key, response);
-    logger.info(`Registered static fallback for ${key}`);
   }
 
   /**
@@ -243,8 +228,7 @@ export class FallbackManager {
     config: FallbackConfig,
     context: FallbackContext
   ): Result<T, "FALLBACK_FAILED"> {
-    const staticResponse =
-      config.staticResponse || this.staticResponses.get(`${context.service}:${context.operation}`);
+    const { staticResponse } = config;
 
     if (!staticResponse) {
       logger.warn(`No static fallback configured for ${context.service}:${context.operation}`);
@@ -366,9 +350,8 @@ export class FallbackManager {
 
   /**
    * @method getCacheKey
-   * @description Builds the tenant-scoped L2 fallback store key. The `fallback:`
-   *   prefix is retained so `redis.keys("fallback:*")` enumeration and clear keep
-   *   working; the trailing discriminant scopes the entry per tenant/credential so
+   * @description Builds the tenant-scoped L2 fallback store key. The
+   *   trailing discriminant scopes the entry per tenant/credential so
    *   distinct tenants never collide on a shared key.
    * @param service - Provider/service name.
    * @param operation - Operation name.
@@ -377,51 +360,6 @@ export class FallbackManager {
    */
   private getCacheKey(service: string, operation: string, discriminant: string): string {
     return `fallback:${service}:${operation}:${discriminant}`;
-  }
-
-  /**
-   * @method getFallbackStats
-   * @description Counts the cached fallback entries in Redis and the registered static payloads.
-   * @returns Both counts; the cached count stays 0 when Redis is absent or its scan fails.
-   */
-  async getFallbackStats(): Promise<{
-    cachedResponses: number;
-    staticResponses: number;
-    cacheHitRate?: number;
-  }> {
-    const stats = {
-      cachedResponses: 0,
-      staticResponses: this.staticResponses.size,
-    };
-
-    if (this.redis) {
-      try {
-        const keys = await this.redis.keys("fallback:*");
-        stats.cachedResponses = keys.length;
-      } catch (error: unknown) {
-        logger.warn({ error }, "Failed to get cache stats");
-      }
-    }
-
-    return stats;
-  }
-
-  /**
-   * @method clearFallbackCache
-   * @description Deletes every `fallback:*` entry from Redis; a failure is logged, not raised.
-   */
-  async clearFallbackCache(): Promise<void> {
-    if (this.redis) {
-      try {
-        const keys = await this.redis.keys("fallback:*");
-        if (keys.length > 0) {
-          await this.redis.del(...keys);
-          logger.info(`Cleared ${keys.length} fallback cache entries`);
-        }
-      } catch (error: unknown) {
-        logger.error({ error }, "Failed to clear fallback cache");
-      }
-    }
   }
 
   /**

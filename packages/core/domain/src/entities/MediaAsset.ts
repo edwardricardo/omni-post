@@ -1,7 +1,7 @@
 /**
  * @file MediaAsset.ts
- * @description MediaAsset entity for the asset library. Carries tag ids,
- *   folder organization, and usage tracking.
+ * @description MediaAsset entity for the asset library. Carries tag ids and
+ *   folder organization.
  * @layer domain
  */
 
@@ -77,7 +77,6 @@ export interface MediaAssetProps extends EntityProps {
   width?: number;
   height?: number;
   duration?: number;
-  usageCount: number;
   folderId?: string;
   tagIds: string[];
   deletedAt?: Date;
@@ -98,7 +97,6 @@ export class MediaAsset extends Entity<MediaAssetId> {
   private _width: number | undefined;
   private _height: number | undefined;
   private _duration: number | undefined;
-  private _usageCount: number;
   private _folderId: string | undefined;
   private _tagIds: string[];
   private _deletedAt: Date | undefined;
@@ -116,7 +114,6 @@ export class MediaAsset extends Entity<MediaAssetId> {
     this._width = props.width;
     this._height = props.height;
     this._duration = props.duration;
-    this._usageCount = props.usageCount;
     this._folderId = props.folderId;
     this._tagIds = [...props.tagIds];
     this._deletedAt = props.deletedAt;
@@ -124,8 +121,8 @@ export class MediaAsset extends Entity<MediaAssetId> {
 
   /**
    * @method create
-   * @description Builds a new asset with a fresh id, no tags and a usage count of zero, after
-   *   checking that the name, URL and MIME type are not blank and the size is not negative.
+   * @description Builds a new asset with a fresh id and no tags, after checking that the name, URL
+   *   and MIME type are not blank and the size is not negative.
    * @param input - The asset's account, file data and optional project, folder and dimensions
    * @returns The new MediaAsset, or the InvalidValueError of the first field that fails
    */
@@ -164,7 +161,6 @@ export class MediaAsset extends Entity<MediaAssetId> {
         ...(input.width !== undefined && { width: input.width }),
         ...(input.height !== undefined && { height: input.height }),
         ...(input.duration !== undefined && { duration: input.duration }),
-        usageCount: 0,
         ...(input.folderId !== undefined && { folderId: input.folderId }),
         tagIds: [],
         createdAt: now,
@@ -226,10 +222,6 @@ export class MediaAsset extends Entity<MediaAssetId> {
     return this._duration;
   }
 
-  get usageCount(): number {
-    return this._usageCount;
-  }
-
   get folderId(): string | undefined {
     return this._folderId;
   }
@@ -278,15 +270,6 @@ export class MediaAsset extends Entity<MediaAssetId> {
   }
 
   /**
-   * @method incrementUsage
-   * @description Counts one more use of the asset.
-   */
-  incrementUsage(): void {
-    this._usageCount += 1;
-    this.markUpdated();
-  }
-
-  /**
    * @method toJSON
    * @description Serialises the asset to primitives, its tag ids and dates included.
    * @returns Plain object of the asset's state
@@ -305,7 +288,6 @@ export class MediaAsset extends Entity<MediaAssetId> {
       ...(this._width !== undefined && { width: this._width }),
       ...(this._height !== undefined && { height: this._height }),
       ...(this._duration !== undefined && { duration: this._duration }),
-      usageCount: this._usageCount,
       ...(this._folderId !== undefined && { folderId: this._folderId }),
       tagIds: [...this._tagIds],
       createdAt: this._createdAt.toISOString(),

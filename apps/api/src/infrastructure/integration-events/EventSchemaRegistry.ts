@@ -237,11 +237,4 @@ export class EventSchemaRegistry {
     const versionMap = this.schemas.get(eventType);
     return versionMap !== undefined && versionMap.size > 0;
   }
-
-  /**
-   * List all registered event types.
-   */
-  get registeredEventTypes(): string[] {
-    return Array.from(this.schemas.keys());
-  }
 }

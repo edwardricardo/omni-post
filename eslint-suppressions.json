@@ -260,7 +260,7 @@
   },
   "apps/api/src/ai/agent/LangGraphAgentOrchestrationAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 3
     }
   },
   "apps/api/src/ai/aiLocalizedRoutes.ts": {
@@ -452,7 +452,7 @@
   },
   "apps/api/src/billing/handlers/SubscriptionAccountHandler.ts": {
     "errors/no-inline-error": {
-      "count": 7
+      "count": 4
     }
   },
   "apps/api/src/billing/handlers/SubscriptionAnalyticsHandler.ts": {
@@ -535,7 +535,7 @@
   },
   "apps/api/src/events/EventService.ts": {
     "errors/no-runtime-error": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/api/src/events/EventStore.ts": {
@@ -648,7 +648,7 @@
   },
   "apps/api/src/infrastructure/billing/StripePaymentAdapter.ts": {
     "errors/no-runtime-error": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/api/src/infrastructure/container/Container.ts": {
@@ -668,7 +668,7 @@
   },
   "apps/api/src/infrastructure/email/EmailTemplateEngine.ts": {
     "errors/no-runtime-error": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/api/src/infrastructure/email/templates/emailTemplates.ts": {
@@ -808,7 +808,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaDsarRequestRepository.ts": {
     "errors/no-inline-error": {
-      "count": 7
+      "count": 6
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaExternalNotificationConfigRepository.ts": {
@@ -818,7 +818,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaFirstCommentRepository.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 4
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaGatewaySwitchEventRepository.ts": {
@@ -888,7 +888,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaPostQueryRepository.ts": {
     "errors/no-inline-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaProjectRepository.ts": {
@@ -937,7 +937,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaSocialMessageRepository.ts": {
     "errors/no-inline-error": {
-      "count": 2
+      "count": 1
     },
     "errors/no-runtime-error": {
       "count": 1
@@ -960,7 +960,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaTaskRepository.ts": {
     "errors/no-runtime-error": {
-      "count": 5
+      "count": 3
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaTrackedLinkRepository.ts": {
@@ -1004,11 +1004,6 @@
   "apps/api/src/lib/route-handler/LegacyReplyHelpers.ts": {
     "errors/no-inline-error": {
       "count": 2
-    }
-  },
-  "apps/api/src/lib/templates/ServerTemplateEngine.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
     }
   },
   "apps/api/src/links/linkRoutes.ts": {
@@ -1145,11 +1140,6 @@
       "count": 1
     }
   },
-  "apps/api/src/services/BaseService.ts": {
-    "errors/no-runtime-error": {
-      "count": 2
-    }
-  },
   "apps/api/src/services/StreamConnectionTracker.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -1170,7 +1160,7 @@
   },
   "apps/api/src/tasks/taskRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 10
     }
   },
   "apps/api/src/team/teamRoutes.ts": {
@@ -1190,7 +1180,7 @@
   },
   "apps/api/src/templates/TemplateCrudHandlers.ts": {
     "errors/no-inline-error": {
-      "count": 17
+      "count": 13
     }
   },
   "apps/api/src/templates/TemplateVersionHandlers.ts": {
@@ -1210,7 +1200,7 @@
   },
   "apps/api/src/templates/templateService.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 4
     }
   },
   "apps/api/src/trends/trendRadarRoutes.ts": {
@@ -1268,11 +1258,6 @@
       "count": 1
     }
   },
-  "apps/api/tests/unit/ServerTemplateEngine.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/admin/CustomerAccountBillingService.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 4
@@ -1285,7 +1270,7 @@
   },
   "apps/api/tests/unit/ai/agent/LangGraphAgentOrchestrationAdapter.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/tests/unit/aiOrchestrator.cache.test.ts": {
@@ -1321,7 +1306,7 @@
   },
   "apps/api/tests/unit/application/AnalyticsUseCases.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 9
+      "count": 6
     }
   },
   "apps/api/tests/unit/application/ai/GenerateLocalizedContentUseCase.test.ts": {
@@ -1487,7 +1472,7 @@
   },
   "apps/api/tests/unit/domain/entities.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 23
+      "count": 13
     }
   },
   "apps/api/tests/unit/domain/linkTracking.test.ts": {
@@ -1532,7 +1517,7 @@
   },
   "apps/api/tests/unit/domain/value-objects.media-provider.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 22
+      "count": 18
     }
   },
   "apps/api/tests/unit/healthRoutes.test.ts": {
@@ -1743,7 +1728,7 @@
   },
   "apps/api/tests/unit/subscriptionManagementService.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 7
+      "count": 6
     }
   },
   "apps/api/tests/unit/templateAnalytics.test.ts": {
@@ -2038,7 +2023,7 @@
   },
   "packages/adapters/cache-redis/src/cache-manager.ts": {
     "errors/no-inline-error": {
-      "count": 12
+      "count": 11
     }
   },
   "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts": {
@@ -2048,7 +2033,7 @@
   },
   "packages/adapters/cache-redis/src/invalidation.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 2
     }
   },
   "packages/adapters/cache-redis/src/redis-cache-adapter.ts": {
@@ -2104,16 +2089,6 @@
       "count": 1
     }
   },
-  "packages/adapters/dead-letter-queue/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 2
-    }
-  },
   "packages/adapters/external-apis/src/circuitBreaker.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -2131,16 +2106,11 @@
   },
   "packages/adapters/fallback-strategies/tests/index.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 22
+      "count": 21
     }
   },
   "packages/adapters/queue-bullmq/src/consumer-adapter.ts": {
     "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "packages/adapters/queue-bullmq/src/dead-letter-queue-adapter.ts": {
-    "errors/no-inline-error": {
       "count": 1
     }
   },
@@ -2160,11 +2130,6 @@
   "packages/adapters/queue-bullmq/src/resilience.ts": {
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "packages/adapters/queue-bullmq/tests/dead-letter-queue-adapter.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 2
     }
   },
   "packages/adapters/queue-bullmq/tests/queue-adapter.test.ts": {
@@ -2283,11 +2248,6 @@
       "count": 3
     }
   },
-  "packages/core/analytics/src/ComparePerformanceUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
   "packages/core/analytics/src/DispatchAnalyticsIngestionUseCase.ts": {
     "errors/no-inline-error": {
       "count": 2
@@ -2378,11 +2338,6 @@
       "count": 1
     }
   },
-  "packages/core/assets/src/ImportFromGoogleDriveUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 8
-    }
-  },
   "packages/core/assets/src/ListAssetTagsQuery.ts": {
     "errors/no-inline-error": {
       "count": 1
@@ -2443,7 +2398,7 @@
   },
   "packages/core/billing/src/SubscriptionManagementService.ts": {
     "errors/no-inline-error": {
-      "count": 4
+      "count": 2
     }
   },
   "packages/core/billing/src/SubscriptionStatsService.ts": {
@@ -2457,11 +2412,6 @@
     },
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "packages/core/billing/src/UpdatePricingConfigUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 2
     }
   },
   "packages/core/brand-kit/src/DeleteBrandKitUseCase.ts": {
@@ -2709,7 +2659,7 @@
   },
   "packages/core/domain/src/entities/Account.ts": {
     "errors/no-inline-error": {
-      "count": 7
+      "count": 4
     }
   },
   "packages/core/domain/src/entities/ApprovalWorkflow.ts": {
@@ -2915,11 +2865,6 @@
   "packages/core/first-comment/src/GetFirstCommentQuery.ts": {
     "errors/no-inline-error": {
       "count": 1
-    }
-  },
-  "packages/core/first-comment/src/PublishFirstCommentUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
     }
   },
   "packages/core/first-comment/src/RemoveFirstCommentUseCase.ts": {
@@ -3128,11 +3073,6 @@
   "packages/core/posts/src/DuplicatePostsBatchUseCase.ts": {
     "errors/no-inline-error": {
       "count": 6
-    }
-  },
-  "packages/core/posts/src/GetPostUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "packages/core/posts/src/GetPostWithThreadQuery.ts": {
@@ -3388,11 +3328,6 @@
       "count": 2
     }
   },
-  "packages/monitoring/health-checks/src/tenantHealth.ts": {
-    "errors/no-inline-error": {
-      "count": 10
-    }
-  },
   "packages/observability/background-scheduler/src/default-scheduler.ts": {
     "errors/no-runtime-error": {
       "count": 2
@@ -3401,16 +3336,6 @@
   "packages/observability/background-scheduler/src/noop-scheduler.ts": {
     "errors/no-runtime-error": {
       "count": 2
-    }
-  },
-  "packages/providers/_template/src/apiClient.ts": {
-    "errors/no-runtime-error": {
-      "count": 2
-    }
-  },
-  "packages/providers/_template/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 20
     }
   },
   "packages/providers/bluesky/src/BlueskyAdapter.ts": {
@@ -3430,7 +3355,7 @@
   },
   "packages/providers/facebook/src/apiClient.ts": {
     "errors/no-inline-error": {
-      "count": 11
+      "count": 10
     }
   },
   "packages/providers/instagram/src/InstagramAdapter.ts": {

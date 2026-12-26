@@ -124,27 +124,6 @@ describe("RevenueCalculator", () => {
     });
   });
 
-  describe("calculateEstimatedClicks", () => {
-    it("uses 2% CTR by default", () => {
-      const analytics = [makeAnalytics(1000)];
-      assert.equal(calc.calculateEstimatedClicks(analytics), 20); // floor(1000×0.02)
-    });
-
-    it("accepts custom CTR", () => {
-      const analytics = [makeAnalytics(1000)];
-      assert.equal(calc.calculateEstimatedClicks(analytics, 0.05), 50); // floor(1000×0.05)
-    });
-
-    it("floors the result", () => {
-      const analytics = [makeAnalytics(33)];
-      assert.equal(calc.calculateEstimatedClicks(analytics), 0); // floor(33×0.02) = 0
-    });
-
-    it("returns 0 for empty data", () => {
-      assert.equal(calc.calculateEstimatedClicks([]), 0);
-    });
-  });
-
   describe("calculateTotalRevenue", () => {
     it("sums all revenue sources", () => {
       const breakdown = {

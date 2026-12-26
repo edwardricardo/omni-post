@@ -117,12 +117,6 @@ function makeBruteForce(): BruteForceProtectionPort {
     recordSuccessfulAttempt: vi.fn(async () => undefined),
     unlockAccount: vi.fn(async () => true),
     unblockIp: vi.fn(async () => true),
-    getStats: vi.fn(async () => ({
-      lockedAccounts: 0,
-      blockedIps: 0,
-      recentFailures: 0,
-      suspiciousActivities: 0,
-    })),
   };
 }
 

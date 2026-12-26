@@ -14,7 +14,6 @@ import { randomUUID } from "crypto";
 
 import { ok, err } from "@shared/types";
 import { CreatePostUseCase } from "@core/posts/CreatePostUseCase.js";
-import { GetPostUseCase } from "@core/posts/GetPostUseCase.js";
 import { UpdatePostUseCase } from "@core/posts/UpdatePostUseCase.js";
 import { ListPostsUseCase } from "@core/posts/ListPostsUseCase.js";
 import { DeletePostUseCase } from "@core/posts/DeletePostUseCase.js";
@@ -41,17 +40,19 @@ function createMockPostRepository(): PostRepository {
 }
 
 function createMockQueryRepository(): PostQueryRepository {
+  const emptyPage = {
+    items: [],
+    total: 0,
+    page: 1,
+    limit: 20,
+    totalPages: 0,
+    hasNext: false,
+    hasPrevious: false,
+  };
   return {
-    getById: vi.fn(async () => err(new EntityNotFoundError("Post", "not-found"))),
-    listByProject: vi.fn(async () => ({
-      items: [],
-      total: 0,
-      page: 1,
-      limit: 20,
-      totalPages: 0,
-      hasNext: false,
-      hasPrevious: false,
-    })),
+    getByIdWithThread: vi.fn(async () => err(new EntityNotFoundError("Post", "not-found"))),
+    listByProject: vi.fn(async () => emptyPage),
+    listGlobal: vi.fn(async () => emptyPage),
   };
 }
 
@@ -174,47 +175,6 @@ describe("Post Use Cases", () => {
 
       expect(result.ok).toBeFalsy();
       expect(result.error.code).toBe(USE_CASE_ERRORS.INTERNAL_ERROR);
-    });
-  });
-
-  describe("GetPostUseCase", () => {
-    it("should retrieve a post by ID from query repository", async () => {
-      const postId = randomUUID();
-      const readModel = makeReadModel({ id: postId, body: "Get test post", title: "Get Test" });
-
-      (queryRepo.getById as any).mockImplementation(async () => ok(readModel));
-
-      const useCase = new GetPostUseCase(queryRepo);
-      const result = await useCase.execute({ postId, callerAccountId: TEST_ACCOUNT_ID });
-
-      expect(result.ok).toBeTruthy();
-      expect(result.value.id).toBe(postId);
-      expect(result.value.body).toBe("Get test post");
-      expect(result.value.title).toBe("Get Test");
-    });
-
-    it("should return NOT_FOUND for non-existent post", async () => {
-      const useCase = new GetPostUseCase(queryRepo);
-
-      const result = await useCase.execute({
-        postId: "a0000000-0000-4000-8000-000000000000",
-        callerAccountId: TEST_ACCOUNT_ID,
-      });
-
-      expect(result.ok).toBeFalsy();
-      expect(result.error.code).toBe(USE_CASE_ERRORS.NOT_FOUND);
-    });
-
-    it("should reject invalid post ID format", async () => {
-      const useCase = new GetPostUseCase(queryRepo);
-
-      const result = await useCase.execute({
-        postId: "invalid-id",
-        callerAccountId: TEST_ACCOUNT_ID,
-      });
-
-      expect(result.ok).toBeFalsy();
-      expect(result.error.code).toBe(USE_CASE_ERRORS.VALIDATION_FAILED);
     });
   });
 

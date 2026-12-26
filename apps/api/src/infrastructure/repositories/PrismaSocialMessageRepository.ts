@@ -181,33 +181,6 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
     }
   }
 
-  /**
-   * @method softDelete
-   * @description Soft-deletes a SocialMessage by setting isArchived=true and status=ARCHIVED.
-   * @param id - The SocialMessageId to archive
-   * @returns Result<void> on success, EntityNotFoundError if not found
-   */
-  async softDelete(id: SocialMessageId): Promise<Result<void, EntityNotFoundError>> {
-    const exists = await this.getClient().socialMessage.findUnique({
-      where: { id: id.value },
-      select: { id: true },
-    });
-
-    if (!exists) {
-      return err(new EntityNotFoundError("SocialMessage", id.value));
-    }
-
-    await this.getClient().socialMessage.update({
-      where: { id: id.value },
-      data: {
-        isArchived: true,
-        status: "ARCHIVED" as $Enums.SocialMessageStatus,
-      },
-    });
-
-    return ok(undefined);
-  }
-
   // ---------------------------------------------------------------------------
   // Private helpers
   // ---------------------------------------------------------------------------

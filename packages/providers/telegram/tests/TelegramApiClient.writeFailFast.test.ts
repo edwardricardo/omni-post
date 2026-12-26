@@ -1,15 +1,9 @@
 /**
  * @file TelegramApiClient.writeFailFast.test.ts
- * @description RED tests: verify that Telegram write methods (sendMessage, sendPhoto,
- *              sendPoll, sendDocument, sendAudio) reject on provider failure instead of
- *              resolving with a synthetic queued response. These tests drive the REAL
- *              TelegramApiClient through the circuit breaker, with fetch mocked to return
- *              a non-retryable error at the HTTP layer.
- *
- *              RED state (before PR2): fallbackEnabled:true + SOCIAL_POST_FALLBACK makes
- *              the breaker resolve with {data:{id:"queued",...}} — assert.rejects fails.
- *              GREEN state (after PR2): fallback opts removed, breaker rejects with the
- *              original error — assert.rejects passes.
+ * @description The write methods of the Telegram client (sendMessage, sendPhoto, sendPoll,
+ *              sendDocument) reject when the provider fails, and never resolve with a
+ *              synthetic queued response. The real TelegramApiClient runs through the circuit
+ *              breaker, with fetch mocked to return a non-retryable error at the HTTP layer.
  *
  * Tier 0: no external services needed. No Redis, no live Telegram API.
  * @layer infrastructure
@@ -159,36 +153,6 @@ describe("TelegramApiClient.sendDocument — write fail-fast (R2-E)", { concurre
 
     await assert.rejects(
       () => apiClient.sendDocument("https://example.com/doc.pdf"),
-      (thrown: unknown) => {
-        assert.ok(thrown instanceof Error, "must throw an Error");
-        return true;
-      }
-    );
-  });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// sendAudio — write must fail-fast
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe("TelegramApiClient.sendAudio — write fail-fast (R2-E)", { concurrent: false }, () => {
-  beforeAll(() => {
-    mockFetchReject();
-  });
-
-  afterAll(() => {
-    restoreFetch();
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("rejects when provider HTTP call fails", async () => {
-    const apiClient = new TelegramApiClient(CREDS);
-
-    await assert.rejects(
-      () => apiClient.sendAudio("https://example.com/audio.mp3"),
       (thrown: unknown) => {
         assert.ok(thrown instanceof Error, "must throw an Error");
         return true;

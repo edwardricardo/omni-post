@@ -8,7 +8,6 @@
  *   PATCH  /api/tasks/:id      -> UpdateTaskUseCase
  *   POST   /api/tasks/:id/complete -> CompleteTaskUseCase
  *   POST   /api/tasks/:id/cancel   -> CancelTaskUseCase
- *   DELETE /api/tasks/:id      -> soft delete
  *
  * @layer infrastructure
  */
@@ -26,7 +25,6 @@ import type { CompleteTaskUseCase } from "@core/tasks/CompleteTaskUseCase.js";
 import type { CancelTaskUseCase } from "@core/tasks/CancelTaskUseCase.js";
 import type { ListTasksQuery } from "@core/tasks/ListTasksQuery.js";
 import type { GetTaskQuery } from "@core/tasks/GetTaskQuery.js";
-import type { TaskRepository } from "@core/domain/repositories/TaskRepository.js";
 
 // ============================================================================
 // Schemas
@@ -82,8 +80,7 @@ class TaskRouteHandler extends BaseRouteHandler {
     private readonly completeUseCase: CompleteTaskUseCase,
     private readonly cancelUseCase: CancelTaskUseCase,
     private readonly listQuery: ListTasksQuery,
-    private readonly getQuery: GetTaskQuery,
-    private readonly taskRepository: TaskRepository
+    private readonly getQuery: GetTaskQuery
   ) {
     super();
   }
@@ -280,36 +277,6 @@ class TaskRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, { cancelled: true });
   }
 
-  /**
-   * @method deleteTask
-   * @description DELETE /tasks/:id -- Soft-deletes a task of the signed-in Member's Organization.
-   *   The request needs no body, and one it carries is not read
-   * @param request - The request, whose params name the task
-   * @param reply - The reply the outcome is sent on
-   */
-  async deleteTask(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const target = await this.taskTarget(ctx);
-    if (target === null) return;
-
-    // Verify ownership before soft-deleting
-    const findResult = await this.taskRepository.findById(target.taskId);
-    if (!findResult.ok) {
-      return this.sendError(ctx, 404, "Task not found");
-    }
-    if (findResult.value.accountId !== target.principal.accountId) {
-      return this.sendError(ctx, 404, "Task not found");
-    }
-
-    const result = await this.taskRepository.softDelete(target.taskId);
-    if (!result.ok) {
-      return this.sendError(ctx, 400, result.error.message);
-    }
-
-    this.sendSuccess(ctx, { deleted: true });
-  }
-
   /** The task the request names and the signed-in Member, or null once the failure is sent. */
   private async taskTarget(
     ctx: RouteContext
@@ -340,7 +307,7 @@ class TaskRouteHandler extends BaseRouteHandler {
 
 /**
  * @description Registers the task routes, each behind customer authentication, with the use cases
- *   and the repository resolved from the container.
+ *   resolved from the container.
  * @param app - The instance the routes are registered on
  */
 export const taskRoutes: FastifyPluginAsync = async (app) => {
@@ -350,8 +317,7 @@ export const taskRoutes: FastifyPluginAsync = async (app) => {
     app.container.resolve<CompleteTaskUseCase>(TOKENS.CompleteTaskUseCase),
     app.container.resolve<CancelTaskUseCase>(TOKENS.CancelTaskUseCase),
     app.container.resolve<ListTasksQuery>(TOKENS.ListTasksQuery),
-    app.container.resolve<GetTaskQuery>(TOKENS.GetTaskQuery),
-    app.container.resolve<TaskRepository>(TOKENS.TaskRepository)
+    app.container.resolve<GetTaskQuery>(TOKENS.GetTaskQuery)
   );
 
   app.get(
@@ -406,14 +372,5 @@ export const taskRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Tasks"], summary: "Cancel a task" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.cancelTask(request, reply)
-  );
-
-  app.delete(
-    "/tasks/:id",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Tasks"], summary: "Soft-delete a task" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.deleteTask(request, reply)
   );
 };

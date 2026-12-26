@@ -10,7 +10,7 @@
 
 import { describe, it, expect, vi } from "vitest";
 import pino from "pino";
-import { createLogger, createChildLogger } from "../../src/lib/logger.js";
+import { createLogger } from "../../src/lib/logger.js";
 
 describe("Logger Factory", () => {
   describe("createLogger", () => {
@@ -37,18 +37,6 @@ describe("Logger Factory", () => {
       // Default level should be 'info' or what's set in env
       const expectedLevel = process.env.LOG_LEVEL || "info";
       expect(testLogger.level).toBe(expectedLevel);
-    });
-  });
-
-  describe("createChildLogger", () => {
-    it("should create a child logger with additional context", () => {
-      const parent = createLogger("parent");
-      const child = createChildLogger(parent, { userId: "123", requestId: "abc" });
-
-      expect(child).toBeTruthy();
-      expect(typeof child.info).toBe("function");
-      // Child logger should be a valid pino logger
-      expect(child !== parent).toBeTruthy();
     });
   });
 });

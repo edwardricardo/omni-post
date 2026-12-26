@@ -163,18 +163,6 @@ export const mockTemplateService = {
       endDate: new Date(),
     },
   })),
-  getPlatformLimits: vi.fn(async (platform: string) => ({
-    ok: true,
-    value: {
-      platform,
-      maxChars: platform === "x" ? 280 : 2200,
-      maxMediaPerPost: platform === "x" ? 4 : 10,
-    },
-  })),
-  getSupportedPlatforms: vi.fn(async () => ({
-    ok: true,
-    value: ["x", "instagram", "facebook", "linkedin"],
-  })),
 };
 
 /**

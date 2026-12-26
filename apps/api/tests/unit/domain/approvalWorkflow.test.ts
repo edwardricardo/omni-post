@@ -44,6 +44,18 @@ function statusOf(value: string): ApprovalStatus {
   return parsed.value;
 }
 
+/** A post status under review, reached the way a submitted draft reaches it. */
+function pendingReviewStatus(): PublishStatus {
+  const moved = PublishStatus.draft().transitionTo(PUBLISH_STATUS.PENDING_REVIEW);
+  if (!moved.ok) throw moved.error;
+  return moved.value;
+}
+
+/** Every status the given one may still move to; none when the request is closed. */
+function reachableFrom(status: ApprovalStatus): string[] {
+  return Object.values(APPROVAL_STATUSES).filter((target) => status.canTransitionTo(target));
+}
+
 // ---------------------------------------------------------------------------
 // PublishStatus PENDING_REVIEW
 // ---------------------------------------------------------------------------
@@ -57,27 +69,27 @@ describe("PublishStatus PENDING_REVIEW", () => {
   });
 
   it("transitions from PENDING_REVIEW to SCHEDULED when approved", () => {
-    const pending = PublishStatus.pendingReview();
+    const pending = pendingReviewStatus();
     const result = pending.transitionTo(PUBLISH_STATUS.SCHEDULED);
     expect(result.ok).toBeTruthy();
     expect(result.value.value).toBe(PUBLISH_STATUS.SCHEDULED);
   });
 
   it("transitions from PENDING_REVIEW to DRAFT when rejected", () => {
-    const pending = PublishStatus.pendingReview();
+    const pending = pendingReviewStatus();
     const result = pending.transitionTo(PUBLISH_STATUS.DRAFT);
     expect(result.ok).toBeTruthy();
     expect(result.value.value).toBe(PUBLISH_STATUS.DRAFT);
   });
 
   it("rejects transition from PENDING_REVIEW to PUBLISHING directly", () => {
-    const pending = PublishStatus.pendingReview();
+    const pending = pendingReviewStatus();
     const result = pending.transitionTo(PUBLISH_STATUS.PUBLISHING);
     expect(result.ok).toBeFalsy();
   });
 
   it("returns false for isEditable when status is PENDING_REVIEW", () => {
-    const pending = PublishStatus.pendingReview();
+    const pending = pendingReviewStatus();
     expect(pending.isEditable()).toBeFalsy();
   });
 });
@@ -114,7 +126,7 @@ describe("ApprovalStatus", () => {
 
   it("rejects transition from APPROVED (terminal state)", () => {
     const approved = statusOf("APPROVED");
-    expect(approved.isTerminal()).toBeTruthy();
+    expect(reachableFrom(approved)).toEqual([]);
     const result = approved.transitionTo(APPROVAL_STATUSES.PENDING);
     expect(result.ok).toBeFalsy();
   });
@@ -122,15 +134,14 @@ describe("ApprovalStatus", () => {
   it("returns correct predicates for each status", () => {
     const pending = ApprovalStatus.pending();
     expect(pending.isPending()).toBeTruthy();
-    expect(pending.isApproved()).toBeFalsy();
-    expect(pending.isRejected()).toBeFalsy();
+    expect(pending.value).toBe(APPROVAL_STATUSES.PENDING);
 
     const approved = statusOf("APPROVED");
-    expect(approved.isApproved()).toBeTruthy();
+    expect(approved.value).toBe(APPROVAL_STATUSES.APPROVED);
     expect(approved.isPending()).toBeFalsy();
 
     const rejected = statusOf("REJECTED");
-    expect(rejected.isRejected()).toBeTruthy();
+    expect(rejected.value).toBe(APPROVAL_STATUSES.REJECTED);
     expect(rejected.isPending()).toBeFalsy();
   });
 });
@@ -164,7 +175,9 @@ describe("ReviewDecision", () => {
     expect(rejected.isRejection()).toBeTruthy();
     expect(rejected.isApproval()).toBeFalsy();
 
-    const changes = ReviewDecision.changesRequested();
+    const parsed = ReviewDecision.create("CHANGES_REQUESTED");
+    if (!parsed.ok) throw parsed.error;
+    const changes = parsed.value;
     expect(changes.isRejection()).toBeTruthy();
     expect(changes.isApproval()).toBeFalsy();
   });
@@ -186,7 +199,7 @@ describe("ApprovalRequestAggregate", () => {
     const aggregate = result.value;
     expect(aggregate.postId).toBe(VALID_UUID);
     expect(aggregate.submitterId).toBe(VALID_UUID);
-    expect(aggregate.isPending).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.PENDING);
     expect(aggregate.reviews.length).toBe(0);
 
     const events = aggregate.domainEvents;
@@ -217,7 +230,7 @@ describe("ApprovalRequestAggregate", () => {
     const result = aggregate.addReview(REVIEWER_UUID, ReviewDecision.approved(), "Looks good");
 
     expect(result.ok).toBeTruthy();
-    expect(aggregate.isApproved).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.APPROVED);
     expect(aggregate.reviews.length).toBe(1);
 
     const events = aggregate.domainEvents;
@@ -232,14 +245,14 @@ describe("ApprovalRequestAggregate", () => {
     const result = aggregate.addReview(REVIEWER_UUID, ReviewDecision.rejected(), "Needs rework");
 
     expect(result.ok).toBeTruthy();
-    expect(aggregate.isRejected).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.REJECTED);
   });
 
   it("rejects addReview when already resolved", () => {
     const aggregate = createPendingApprovalRequest();
     aggregate.addReview(REVIEWER_UUID, ReviewDecision.approved());
 
-    expect(aggregate.isTerminal).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.APPROVED);
 
     const result = aggregate.addReview(SECOND_REVIEWER_UUID, ReviewDecision.approved());
     expect(result.ok).toBeFalsy();
@@ -324,7 +337,7 @@ describe("ApprovalRequestAggregate", () => {
     expect(aggregate.id.value).toBe(id.value);
     expect(aggregate.postId).toBe(VALID_UUID);
     expect(aggregate.submitterId).toBe(VALID_UUID);
-    expect(aggregate.isApproved).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.APPROVED);
     expect(aggregate.reviews.length).toBe(1);
     expect(aggregate.version).toBe(3);
     expect(aggregate.domainEvents.length).toBe(0);
@@ -408,7 +421,6 @@ describe("ApprovalRequestAggregate multi-level", () => {
 
   it("creates multi-level request with correct state", () => {
     const aggregate = createMultiLevelRequest(3);
-    expect(aggregate.isMultiLevel).toBe(true);
     expect(aggregate.currentLevel).toBe(1);
     expect(aggregate.totalLevels).toBe(3);
     expect(aggregate.workflowId).toBe("wf-001");
@@ -421,9 +433,8 @@ describe("ApprovalRequestAggregate multi-level", () => {
     const result = aggregate.addReview(REVIEWER_UUID, ReviewDecision.approved());
 
     expect(result.ok).toBeTruthy();
-    expect(aggregate.isPending).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.PENDING);
     expect(aggregate.currentLevel).toBe(2);
-    expect(aggregate.isApproved).toBeFalsy();
 
     // Should emit ApprovalLevelAdvanced event
     const advancedEvent = aggregate.domainEvents.find((e) => e instanceof ApprovalLevelAdvanced);
@@ -442,12 +453,12 @@ describe("ApprovalRequestAggregate multi-level", () => {
     const result1 = aggregate.addReview(REVIEWER_UUID, ReviewDecision.approved());
     expect(result1.ok).toBeTruthy();
     expect(aggregate.currentLevel).toBe(2);
-    expect(aggregate.isPending).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.PENDING);
 
     // Level 2 approval -- final approval
     const result2 = aggregate.addReview(SECOND_REVIEWER_UUID, ReviewDecision.approved());
     expect(result2.ok).toBeTruthy();
-    expect(aggregate.isApproved).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.APPROVED);
 
     const resolvedEvent = aggregate.domainEvents.find((e) => e instanceof ApprovalRequestResolved);
     expect(resolvedEvent).toBeTruthy();
@@ -468,8 +479,8 @@ describe("ApprovalRequestAggregate multi-level", () => {
       "Bad content"
     );
     expect(result.ok).toBeTruthy();
-    expect(aggregate.isRejected).toBeTruthy();
-    expect(aggregate.isTerminal).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.REJECTED);
+    expect(aggregate.cancel().ok).toBe(false);
   });
 
   it("reviews include the correct level number", () => {
@@ -486,18 +497,17 @@ describe("ApprovalRequestAggregate multi-level", () => {
     // Level 3 review (final)
     aggregate.addReview(THIRD_REVIEWER_UUID, ReviewDecision.approved());
     expect(aggregate.reviews[2]?.level).toBe(3);
-    expect(aggregate.isApproved).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.APPROVED);
   });
 
   it("single-level request maintains backward compatibility", () => {
     const aggregate = createPendingApprovalRequest();
-    expect(aggregate.isMultiLevel).toBe(false);
     expect(aggregate.currentLevel).toBe(1);
     expect(aggregate.totalLevels).toBe(1);
 
     const result = aggregate.addReview(REVIEWER_UUID, ReviewDecision.approved());
     expect(result.ok).toBeTruthy();
-    expect(aggregate.isApproved).toBeTruthy();
+    expect(aggregate.toJSON().status).toBe(APPROVAL_STATUSES.APPROVED);
   });
 
   it("toJSON includes multi-level fields", () => {
@@ -538,7 +548,6 @@ describe("ApprovalRequestAggregate multi-level", () => {
     expect(aggregate.workflowId).toBe("wf-002");
     expect(aggregate.currentLevel).toBe(2);
     expect(aggregate.totalLevels).toBe(3);
-    expect(aggregate.isMultiLevel).toBe(true);
     expect(aggregate.reviews[0]?.level).toBe(1);
   });
 });

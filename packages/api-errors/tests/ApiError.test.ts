@@ -25,12 +25,11 @@ describe("ApiError class", () => {
     expect(error.details).toBeUndefined();
   });
 
-  it("exposes status predicates", () => {
-    expect(new ApiError(401, null, "x").isUnauthorized).toBe(true);
-    expect(new ApiError(403, null, "x").isPermissionDenied).toBe(true);
-    expect(new ApiError(404, null, "x").isNotFound).toBe(true);
-    expect(new ApiError(500, null, "x").isServerError).toBe(true);
-    expect(new ApiError(200, null, "x").isServerError).toBe(false);
+  it("reports a permission denial for a 403 and for no other status", () => {
+    const denied = [401, 403, 404, 500, 200].filter(
+      (status) => new ApiError(status, null, "x").isPermissionDenied
+    );
+    expect(denied).toEqual([403]);
   });
 });
 

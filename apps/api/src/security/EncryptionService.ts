@@ -33,14 +33,12 @@
  *
  * @layer infrastructure
  */
-import { randomBytes } from "node:crypto";
 import type {
   EncryptionPort,
   EncryptedValue as PortEncryptedValue,
   EncryptionContext as PortEncryptionContext,
 } from "@core/domain/repositories/EncryptionPort.js";
 import {
-  ENCRYPTION_KEY_LENGTH,
   createEncryptionKeyRing,
   decryptWithContext,
   encryptWithContext,
@@ -153,25 +151,6 @@ export class EncryptionService implements EncryptionPort {
       this.emitAudit(context, false, error instanceof Error ? error.message : String(error));
       throw error;
     }
-  }
-
-  /**
-   * @method getActiveKeyVersion
-   * @description The version stamped on every value this service encrypts.
-   * @returns The active key version.
-   */
-  getActiveKeyVersion(): number {
-    return this.ring.activeVersion;
-  }
-
-  /**
-   * @method generateKey
-   * @description Generates a new 32-byte random encryption key encoded as base64.
-   *   Used only during initial setup or rotation — never called in normal operation.
-   * @returns A fresh key, base64-encoded.
-   */
-  static generateKey(): string {
-    return randomBytes(ENCRYPTION_KEY_LENGTH).toString("base64");
   }
 
   /**

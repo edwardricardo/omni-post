@@ -204,7 +204,7 @@ describe("PrismaChannelRepository", () => {
 
       const found = await repo.findById(ChannelId.fromStringUnsafe(CHANNEL_ID));
       expect(found.ok && found.value.credentials).toEqual(stored);
-      expect(found.ok && found.value.areCredentialsExpired).toBe(true);
+      expect(found.ok && found.value.credentials.expiresAt).toBe(stored.expiresAt);
       if (!found.ok) return;
       await repo.save(found.value);
 

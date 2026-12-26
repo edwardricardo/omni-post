@@ -158,25 +158,6 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
   }
 
   /**
-   * @method findByAccountId
-   * @description Lists the account's projects with their channel and post IDs, newest first, excluding soft-deleted rows.
-   * @param accountId - Account whose projects are listed
-   * @returns The account's live projects, ordered by creation date descending
-   */
-  async findByAccountId(accountId: AccountId): Promise<Project[]> {
-    const rows = await this.prisma.project.findMany({
-      where: { accountId: accountId.value, deletedAt: null },
-      include: {
-        channels: { select: { id: true } },
-        posts: { select: { id: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
-
-    return rows.map(toDomain);
-  }
-
-  /**
    * Resolve the client the CURRENT call must run on: the Unit of Work's
    * transaction client when one is active in this async context, the injected
    * base client otherwise. Without this, a statement issued inside

@@ -51,10 +51,6 @@ class TestRouteHandler extends BaseRouteHandler {
     return this.logError(ctx, message, meta);
   }
 
-  public testGetUserContext(request: FastifyRequest) {
-    return this.getUserContext(request);
-  }
-
   public testSendError(ctx: RouteContext, statusCode: number, message: string, details?: unknown) {
     return this.sendError(ctx, statusCode, message, details);
   }
@@ -423,46 +419,6 @@ describe("BaseRouteHandler - formatPaginatedResponse", { concurrency: 1 }, () =>
     const result = handler.testFormatPaginatedResponse(["single"], 1, 1, 10);
     expect(result.pagination.totalPages).toBe(1);
     expect(result.pagination.hasMore).toBe(false);
-  });
-});
-
-// ============================================================================
-// getUserContext
-// ============================================================================
-
-describe("BaseRouteHandler - getUserContext", { concurrency: 1 }, () => {
-  let handler: TestRouteHandler;
-
-  beforeEach(() => {
-    handler = new TestRouteHandler();
-  });
-
-  it("extracts userId and tenantId from request.user", () => {
-    const request = {
-      user: { id: "user-123", tenantId: "tenant-456" },
-    } as unknown as FastifyRequest;
-
-    const result = handler.testGetUserContext(request);
-    expect(result.userId).toBe("user-123");
-    expect(result.tenantId).toBe("tenant-456");
-  });
-
-  it("returns undefined fields when request has no user", () => {
-    const request = {} as unknown as FastifyRequest;
-
-    const result = handler.testGetUserContext(request);
-    expect(result.userId).toBeUndefined();
-    expect(result.tenantId).toBeUndefined();
-  });
-
-  it("returns undefined tenantId when user has no tenantId", () => {
-    const request = {
-      user: { id: "user-789" },
-    } as unknown as FastifyRequest;
-
-    const result = handler.testGetUserContext(request);
-    expect(result.userId).toBe("user-789");
-    expect(result.tenantId).toBeUndefined();
   });
 });
 

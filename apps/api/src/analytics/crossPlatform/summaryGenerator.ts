@@ -11,11 +11,12 @@ import type { PostDataItem, ChannelDataItem } from "./types.js";
 import { AnalyticsAggregator } from "../analyticsUtils.js";
 
 /**
- * Generate overall analytics summary
- *
- * Calculates real metrics from analytics data. Cost, ROI, click,
- * and content type fields return zero/empty — they require real
- * provider API data or cost tracking to implement properly.
+ * @description Totals impressions and engagements across the analytics rows and names the
+ * provider with the highest engagement rate. Reach, clicks, cost, revenue, ROI, follower growth
+ * and content type have no data source and are returned as zero or empty.
+ * @param analyticsData - Analytics rows of the reported range
+ * @param _postsData - Not read
+ * @returns The overall summary
  */
 export async function generateSummary(
   analyticsData: DomainAnalytics[],
@@ -50,11 +51,13 @@ export async function generateSummary(
 }
 
 /**
- * Generate provider-specific metrics
- *
- * Calculates real engagement metrics per provider. Cost, ROI, click,
- * and optimal timing fields return zero/empty — they require real
- * provider API data to implement properly.
+ * @description Computes engagement metrics, post count and top hashtags for each provider
+ * present in the analytics rows. Figures with no data source are returned as zero, and the best
+ * posting time as a low-confidence placeholder.
+ * @param analyticsData - Analytics rows of the reported range
+ * @param postsData - Posts used for the counts and hashtags
+ * @param _channelsData - Not read
+ * @returns One entry per provider, highest engagement rate first
  */
 export async function generateProviderMetrics(
   analyticsData: DomainAnalytics[],
@@ -166,11 +169,6 @@ function findTopPerformingProvider(providerPerformance: Record<string, DomainAna
 // Determine optimal posting times by analyzing real engagement data grouped by
 // hour-of-day and day-of-week from provider analytics APIs, not random selection.
 // Requires: Sufficient historical analytics data with timestamp granularity.
-
-// Future: findTopPerformingContentType
-// Identify top content types by classifying posts (text, image, video, carousel)
-// and aggregating real engagement metrics per type, not random scores.
-// Requires: Content type classification on Post model.
 
 /**
  * Get top performing hashtags for a provider

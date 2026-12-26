@@ -24,7 +24,7 @@ describe("Domain Value Objects - MediaAttachment", () => {
     });
     expect(result.ok).toBeTruthy();
     if (result.ok) {
-      expect(result.value.isImage()).toBeTruthy();
+      expect(result.value.type).toBe("image");
       expect(result.value.width).toBe(1200);
       expect(result.value.altText).toBe("A test image");
     }
@@ -38,7 +38,7 @@ describe("Domain Value Objects - MediaAttachment", () => {
     });
     expect(result.ok).toBeTruthy();
     if (result.ok) {
-      expect(result.value.isVideo()).toBeTruthy();
+      expect(result.value.type).toBe("video");
       expect(result.value.durationMs).toBe(30000);
     }
   });
@@ -121,50 +121,6 @@ describe("Domain Value Objects - MediaAttachment", () => {
     expect(result.ok).toBeFalsy();
   });
 
-  it("isGif() should return true for gif type", () => {
-    const result = MediaAttachment.create({
-      type: "gif",
-      url: "https://example.com/anim.gif",
-    });
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isGif()).toBe(true);
-    }
-  });
-
-  it("isGif() should return false for image type", () => {
-    const result = MediaAttachment.create({
-      type: "image",
-      url: "https://example.com/img.jpg",
-    });
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isGif()).toBe(false);
-    }
-  });
-
-  it("isVideo() should return false for image type", () => {
-    const result = MediaAttachment.create({
-      type: "image",
-      url: "https://example.com/img.jpg",
-    });
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isVideo()).toBe(false);
-    }
-  });
-
-  it("isImage() should return false for video type", () => {
-    const result = MediaAttachment.create({
-      type: "video",
-      url: "https://example.com/vid.mp4",
-    });
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isImage()).toBe(false);
-    }
-  });
-
   it("should create media with custom MediaId (preserved)", () => {
     const customId = MediaId.generate();
     const result = MediaAttachment.create({
@@ -233,7 +189,7 @@ describe("Domain Value Objects - Provider", () => {
     const result = Provider.fromString("X");
     expect(result.ok).toBeTruthy();
     if (result.ok) {
-      expect(result.value.isX()).toBeTruthy();
+      expect(result.value.type).toBe("X");
       expect(result.value.displayName).toBe("X (Twitter)");
     }
   });
@@ -242,7 +198,7 @@ describe("Domain Value Objects - Provider", () => {
     const result = Provider.fromString("instagram");
     expect(result.ok).toBeTruthy();
     if (result.ok) {
-      expect(result.value.isInstagram()).toBeTruthy();
+      expect(result.value.type).toBe("INSTAGRAM");
     }
   });
 
@@ -255,124 +211,107 @@ describe("Domain Value Objects - Provider", () => {
     const result = Provider.fromString("threads");
     expect(result.ok).toBeTruthy();
     if (result.ok) {
-      expect(result.value.isThreads()).toBeTruthy();
+      expect(result.value.type).toBe("THREADS");
       expect(result.value.displayName).toBe("Threads");
-      expect(result.value.supportsCarousel()).toBeTruthy();
-      expect(result.value.supportsThreads()).toBeTruthy();
-      expect(result.value.maxCharacters).toBe(500);
+      expect(result.value.capabilities.supportsCarousel).toBe(true);
+      expect(result.value.capabilities.supportsThreads).toBe(true);
+      expect(result.value.capabilities.maxCharacters).toBe(500);
     }
   });
 
   it("should have complete capability matrix for X", () => {
     const x = providerOf("X");
-    expect(x.supportsImages()).toBeTruthy();
-    expect(x.supportsVideos()).toBeTruthy();
-    expect(x.supportsGifs()).toBeTruthy();
-    expect(x.supportsThreads()).toBeTruthy();
-    expect(x.supportsMentions()).toBeTruthy();
-    expect(x.supportsLinks()).toBeTruthy();
-    expect(x.supportsPolls()).toBeTruthy();
-    expect(x.supportsStories()).toBeFalsy();
-    expect(x.supportsReels()).toBeFalsy();
-    expect(x.supportsCarousel()).toBeFalsy();
-    expect(x.maxCharacters).toBe(280);
-    expect(x.maxVideoDurationSeconds).toBe(140);
+    expect(x.capabilities.supportsImages).toBe(true);
+    expect(x.capabilities.supportsVideos).toBe(true);
+    expect(x.capabilities.supportsGifs).toBe(true);
+    expect(x.capabilities.supportsThreads).toBe(true);
+    expect(x.capabilities.supportsMentions).toBe(true);
+    expect(x.capabilities.supportsLinks).toBe(true);
+    expect(x.capabilities.supportsPolls).toBe(true);
+    expect(x.capabilities.supportsStories).toBe(false);
+    expect(x.capabilities.supportsReels).toBe(false);
+    expect(x.capabilities.supportsCarousel).toBe(false);
+    expect(x.capabilities.maxCharacters).toBe(280);
+    expect(x.capabilities.maxVideoDurationSeconds).toBe(140);
     expect(x.displayName.length > 0).toBeTruthy();
     expect(x.icon.length > 0).toBeTruthy();
     expect(x.color.length > 0).toBeTruthy();
-    expect(x.isValidContentLength(0)).toBeTruthy();
-    expect(x.isValidContentLength(280)).toBeTruthy();
-    expect(x.isValidContentLength(281)).toBeFalsy();
   });
 
   it("should have complete capability matrix for Instagram", () => {
     const ig = providerOf("INSTAGRAM");
-    expect(ig.supportsImages()).toBeTruthy();
-    expect(ig.supportsVideos()).toBeTruthy();
-    expect(ig.supportsStories()).toBeTruthy();
-    expect(ig.supportsReels()).toBeTruthy();
-    expect(ig.supportsCarousel()).toBeTruthy();
-    expect(ig.supportsMentions()).toBeTruthy();
-    expect(ig.supportsGifs()).toBeFalsy();
-    expect(ig.supportsThreads()).toBeFalsy();
-    expect(ig.supportsLinks()).toBeFalsy();
-    expect(ig.supportsPolls()).toBeFalsy();
-    expect(ig.maxCharacters).toBe(2200);
-    expect(ig.maxVideoDurationSeconds).toBe(60);
+    expect(ig.capabilities.supportsImages).toBe(true);
+    expect(ig.capabilities.supportsVideos).toBe(true);
+    expect(ig.capabilities.supportsStories).toBe(true);
+    expect(ig.capabilities.supportsReels).toBe(true);
+    expect(ig.capabilities.supportsCarousel).toBe(true);
+    expect(ig.capabilities.supportsMentions).toBe(true);
+    expect(ig.capabilities.supportsGifs).toBe(false);
+    expect(ig.capabilities.supportsThreads).toBe(false);
+    expect(ig.capabilities.supportsLinks).toBe(false);
+    expect(ig.capabilities.supportsPolls).toBe(false);
+    expect(ig.capabilities.maxCharacters).toBe(2200);
+    expect(ig.capabilities.maxVideoDurationSeconds).toBe(60);
     expect(ig.displayName.length > 0).toBeTruthy();
     expect(ig.icon.length > 0).toBeTruthy();
     expect(ig.color.length > 0).toBeTruthy();
-    expect(ig.isValidContentLength(2200)).toBeTruthy();
-    expect(ig.isValidContentLength(2201)).toBeFalsy();
   });
 
   it("should have complete capability matrix for Facebook", () => {
     const fb = providerOf("FACEBOOK");
-    expect(fb.supportsImages()).toBeTruthy();
-    expect(fb.supportsVideos()).toBeTruthy();
-    expect(fb.supportsGifs()).toBeTruthy();
-    expect(fb.supportsStories()).toBeTruthy();
-    expect(fb.supportsReels()).toBeTruthy();
-    expect(fb.supportsCarousel()).toBeTruthy();
-    expect(fb.supportsMentions()).toBeTruthy();
-    expect(fb.supportsLinks()).toBeTruthy();
-    expect(fb.supportsPolls()).toBeTruthy();
-    expect(fb.supportsThreads()).toBeFalsy();
-    expect(fb.maxCharacters).toBe(63206);
-    expect(fb.maxVideoDurationSeconds).toBe(14400);
+    expect(fb.capabilities.supportsImages).toBe(true);
+    expect(fb.capabilities.supportsVideos).toBe(true);
+    expect(fb.capabilities.supportsGifs).toBe(true);
+    expect(fb.capabilities.supportsStories).toBe(true);
+    expect(fb.capabilities.supportsReels).toBe(true);
+    expect(fb.capabilities.supportsCarousel).toBe(true);
+    expect(fb.capabilities.supportsMentions).toBe(true);
+    expect(fb.capabilities.supportsLinks).toBe(true);
+    expect(fb.capabilities.supportsPolls).toBe(true);
+    expect(fb.capabilities.supportsThreads).toBe(false);
+    expect(fb.capabilities.maxCharacters).toBe(63206);
+    expect(fb.capabilities.maxVideoDurationSeconds).toBe(14400);
     expect(fb.displayName.length > 0).toBeTruthy();
     expect(fb.icon.length > 0).toBeTruthy();
     expect(fb.color.length > 0).toBeTruthy();
-    expect(fb.isValidContentLength(63206)).toBeTruthy();
-    expect(fb.isValidContentLength(63207)).toBeFalsy();
   });
 
   it("should have complete capability matrix for YouTube", () => {
     const yt = providerOf("YOUTUBE");
-    expect(yt.supportsVideos()).toBeTruthy();
-    expect(yt.supportsReels()).toBeTruthy();
-    expect(yt.supportsMentions()).toBeTruthy();
-    expect(yt.supportsLinks()).toBeTruthy();
-    expect(yt.supportsPolls()).toBeTruthy();
-    expect(yt.supportsImages()).toBeFalsy();
-    expect(yt.supportsGifs()).toBeFalsy();
-    expect(yt.supportsThreads()).toBeFalsy();
-    expect(yt.supportsStories()).toBeFalsy();
-    expect(yt.supportsCarousel()).toBeFalsy();
-    expect(yt.maxCharacters).toBe(5000);
-    expect(yt.maxVideoDurationSeconds).toBe(43200);
+    expect(yt.capabilities.supportsVideos).toBe(true);
+    expect(yt.capabilities.supportsReels).toBe(true);
+    expect(yt.capabilities.supportsMentions).toBe(true);
+    expect(yt.capabilities.supportsLinks).toBe(true);
+    expect(yt.capabilities.supportsPolls).toBe(true);
+    expect(yt.capabilities.supportsImages).toBe(false);
+    expect(yt.capabilities.supportsGifs).toBe(false);
+    expect(yt.capabilities.supportsThreads).toBe(false);
+    expect(yt.capabilities.supportsStories).toBe(false);
+    expect(yt.capabilities.supportsCarousel).toBe(false);
+    expect(yt.capabilities.maxCharacters).toBe(5000);
+    expect(yt.capabilities.maxVideoDurationSeconds).toBe(43200);
     expect(yt.displayName.length > 0).toBeTruthy();
     expect(yt.icon.length > 0).toBeTruthy();
     expect(yt.color.length > 0).toBeTruthy();
-    expect(yt.isValidContentLength(5000)).toBeTruthy();
-    expect(yt.isValidContentLength(5001)).toBeFalsy();
   });
 
   it("should have complete capability matrix for TikTok", () => {
     const tt = providerOf("TIKTOK");
-    expect(tt.supportsImages()).toBeTruthy();
-    expect(tt.supportsVideos()).toBeTruthy();
-    expect(tt.supportsCarousel()).toBeTruthy();
-    expect(tt.supportsMentions()).toBeTruthy();
-    expect(tt.supportsGifs()).toBeFalsy();
-    expect(tt.supportsThreads()).toBeFalsy();
-    expect(tt.supportsStories()).toBeFalsy();
-    expect(tt.supportsReels()).toBeFalsy();
-    expect(tt.supportsLinks()).toBeFalsy();
-    expect(tt.supportsPolls()).toBeFalsy();
-    expect(tt.maxCharacters).toBe(2200);
-    expect(tt.maxVideoDurationSeconds).toBe(600);
+    expect(tt.capabilities.supportsImages).toBe(true);
+    expect(tt.capabilities.supportsVideos).toBe(true);
+    expect(tt.capabilities.supportsCarousel).toBe(true);
+    expect(tt.capabilities.supportsMentions).toBe(true);
+    expect(tt.capabilities.supportsGifs).toBe(false);
+    expect(tt.capabilities.supportsThreads).toBe(false);
+    expect(tt.capabilities.supportsStories).toBe(false);
+    expect(tt.capabilities.supportsReels).toBe(false);
+    expect(tt.capabilities.supportsLinks).toBe(false);
+    expect(tt.capabilities.supportsPolls).toBe(false);
+    expect(tt.capabilities.maxCharacters).toBe(2200);
+    expect(tt.capabilities.maxVideoDurationSeconds).toBe(600);
     expect(tt.displayName.length > 0).toBeTruthy();
     expect(tt.icon.length > 0).toBeTruthy();
     expect(tt.color.length > 0).toBeTruthy();
-    expect(tt.isValidContentLength(2200)).toBeTruthy();
-    expect(tt.isValidContentLength(2201)).toBeFalsy();
-  });
-
-  it("should validate content length", () => {
-    const x = providerOf("X");
-    expect(x.isValidContentLength(280)).toBeTruthy();
-    expect(x.isValidContentLength(281)).toBeFalsy();
   });
 
   it("should check equality correctly", () => {

@@ -26,6 +26,13 @@ export class GatewayAdapterRegistry implements GatewayAdapterRegistryPort {
     this.config = config;
   }
 
+  /**
+   * @method getAdapter
+   * @description Returns the adapter of a gateway, built on first use and kept. Throws when that
+   *   gateway is not configured.
+   * @param provider - The gateway whose adapter is asked for
+   * @returns The gateway's payment adapter
+   */
   getAdapter(provider: GatewayProviderType): PaymentAdapter {
     if (provider === "stripe") {
       if (!this.stripeAdapter) {
@@ -51,30 +58,12 @@ export class GatewayAdapterRegistry implements GatewayAdapterRegistryPort {
   }
 }
 
-function buildPriceMap(
-  prefix: string
-): Record<"BASIC" | "PRO" | "ENTERPRISE", Record<"monthly" | "yearly", string>> {
-  return {
-    BASIC: {
-      monthly: process.env[`${prefix}_PRICE_BASIC_MONTHLY`] ?? "",
-      yearly: process.env[`${prefix}_PRICE_BASIC_YEARLY`] ?? "",
-    },
-    PRO: {
-      monthly: process.env[`${prefix}_PRICE_PRO_MONTHLY`] ?? "",
-      yearly: process.env[`${prefix}_PRICE_PRO_YEARLY`] ?? "",
-    },
-    ENTERPRISE: {
-      monthly: process.env[`${prefix}_PRICE_ENTERPRISE_MONTHLY`] ?? "",
-      yearly: process.env[`${prefix}_PRICE_ENTERPRISE_YEARLY`] ?? "",
-    },
-  };
-}
-
 /**
  * @function createGatewayRegistry
  * @description Factory that creates a registry with configs from environment variables.
  *              Each provider's secretKey/apiKey + webhookSecret pair must be set
  *              together — partial config throws at startup (not at first use).
+ * @returns The registry, holding only the gateways that are configured
  */
 export function createGatewayRegistry(): GatewayAdapterRegistry {
   const stripeConfigured = Boolean(env.STRIPE_SECRET_KEY) || Boolean(env.STRIPE_WEBHOOK_SECRET);
@@ -99,7 +88,6 @@ export function createGatewayRegistry(): GatewayAdapterRegistry {
         stripe: {
           secretKey: env.STRIPE_SECRET_KEY,
           webhookSecret: env.STRIPE_WEBHOOK_SECRET,
-          prices: buildPriceMap("STRIPE"),
         },
       }),
     ...(env.PADDLE_API_KEY &&
@@ -108,7 +96,6 @@ export function createGatewayRegistry(): GatewayAdapterRegistry {
           apiKey: env.PADDLE_API_KEY,
           webhookSecret: env.PADDLE_WEBHOOK_SECRET,
           sandbox: env.PADDLE_SANDBOX ?? false,
-          prices: buildPriceMap("PADDLE"),
         },
       }),
   });

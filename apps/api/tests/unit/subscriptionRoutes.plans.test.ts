@@ -108,7 +108,7 @@ prismaAny.providerBundle = {
 // Track known account IDs for subscription lookups
 const knownAccountIds = new Set<string>();
 
-// AccountSubscription mock for getProviderSubscription / listProviderSubscriptions
+// AccountSubscription mock for listProviderSubscriptions
 prismaAny.accountSubscription = {
   findUnique: vi.fn(async (args: Record<string, unknown>) => {
     const where = args.where as Record<string, unknown> | undefined;

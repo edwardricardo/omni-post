@@ -54,18 +54,4 @@ export interface FirstCommentRepository {
    * @returns Result<void> on success
    */
   delete(postId: string): Promise<Result<void, DomainError>>;
-
-  /**
-   * @method updateStatus
-   * @description Updates the publishing status of a first comment.
-   * @param postId - The post ID whose first comment status to update
-   * @param status - The new status value (e.g. "PUBLISHED", "FAILED")
-   * @param result - Optional result data from the publish attempt
-   * @returns Result<void> on success
-   */
-  updateStatus(
-    postId: string,
-    status: string,
-    result?: { providerCommentId?: string; error?: string }
-  ): Promise<Result<void, DomainError>>;
 }

@@ -153,7 +153,6 @@ describe("PinterestAdapter - Metadata", { concurrency: 1 }, () => {
     const { adapter } = makeAdapter();
     assert.deepStrictEqual(adapter.metadata.requiredScopes, [
       "boards:read",
-      "boards:write",
       "pins:read",
       "pins:write",
       "user_accounts:read",

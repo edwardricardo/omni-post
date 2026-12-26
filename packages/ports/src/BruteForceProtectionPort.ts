@@ -85,17 +85,6 @@ export interface RecordAttemptInput {
 }
 
 /**
- * Aggregated counts for ops introspection / dashboard. Per-process or
- * per-cluster depending on the adapter — see adapter docs for exact scope.
- */
-export interface BruteForceStats {
-  readonly lockedAccounts: number;
-  readonly blockedIps: number;
-  readonly recentFailures: number;
-  readonly suspiciousActivities: number;
-}
-
-/**
  * Port interface for brute-force protection. Canonical surface for both
  * customer (`LoginCustomerUseCase`) and admin (`AdminAuthService.login`)
  * login flows. The adapter encapsulates the storage backend (Redis for
@@ -141,10 +130,4 @@ export interface BruteForceProtectionPort {
    * event attributing the unblock to `byAdminId`.
    */
   unblockIp(ip: string, byAdminId: string): Promise<boolean>;
-
-  /**
-   * Aggregated counts for ops dashboards. Cost varies by adapter; the
-   * Redis adapter MUST NOT use `KEYS *` patterns (O(N)) — see adapter docs.
-   */
-  getStats(): Promise<BruteForceStats>;
 }

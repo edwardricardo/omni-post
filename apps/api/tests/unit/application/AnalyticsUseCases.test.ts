@@ -1,7 +1,7 @@
 /**
  * Application Layer - Analytics Use Cases Unit Tests
  *
- * Tests for GetCrossPlatformAnalytics, ComparePerformance, and CalculateROI use cases.
+ * Tests for GetCrossPlatformAnalytics and CalculateROI use cases.
  *
  * @file AnalyticsUseCases.test.ts
  * @description Tests for Analytics Use Cases (TDD)
@@ -13,10 +13,8 @@ import { randomUUID } from "crypto";
 
 import {
   GetCrossPlatformAnalyticsUseCase,
-  ComparePerformanceUseCase,
   CalculateROIUseCase,
   type GetAnalyticsInput,
-  type ComparePerformanceInput,
   type CalculateROIInput,
 } from "@core/analytics/index.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
@@ -40,20 +38,6 @@ function createMocks() {
     })),
   };
 
-  const mockPerformanceComparator = {
-    generatePerformanceComparison: vi.fn(async () => ({
-      currentPerformance: {
-        totalPosts: 50,
-        totalEngagements: 8000,
-        avgEngagementRate: 4.2,
-      },
-      industryBenchmarks: [],
-      historicalComparison: {},
-      keyInsights: [],
-      recommendations: [],
-    })),
-  };
-
   const mockROICalculator = {
     calculateROI: vi.fn(async () => ({
       totalInvestment: 5000,
@@ -71,7 +55,6 @@ function createMocks() {
 
   return {
     mockCrossPlatformEngine,
-    mockPerformanceComparator,
     mockROICalculator,
   };
 }
@@ -79,13 +62,11 @@ function createMocks() {
 describe("Analytics Use Cases (TDD)", () => {
   // Mock dependencies
   let mockCrossPlatformEngine: ReturnType<typeof createMocks>["mockCrossPlatformEngine"];
-  let mockPerformanceComparator: ReturnType<typeof createMocks>["mockPerformanceComparator"];
   let mockROICalculator: ReturnType<typeof createMocks>["mockROICalculator"];
 
   beforeEach(() => {
     const mocks = createMocks();
     mockCrossPlatformEngine = mocks.mockCrossPlatformEngine;
-    mockPerformanceComparator = mocks.mockPerformanceComparator;
     mockROICalculator = mocks.mockROICalculator;
   });
 
@@ -141,58 +122,6 @@ describe("Analytics Use Cases (TDD)", () => {
       const useCase = new GetCrossPlatformAnalyticsUseCase(mockCrossPlatformEngine);
 
       const input: GetAnalyticsInput = {
-        accountId: "",
-        timeRange: "30d",
-      };
-
-      const result = await useCase.execute(input);
-
-      expect(result.ok).toBeFalsy();
-      if (!result.ok) {
-        expect(result.error.code).toBe(USE_CASE_ERRORS.VALIDATION_FAILED);
-      }
-    });
-  });
-
-  describe("ComparePerformanceUseCase", () => {
-    it("should include industry benchmarks when requested", async () => {
-      const useCase = new ComparePerformanceUseCase(mockPerformanceComparator);
-
-      const input: ComparePerformanceInput = {
-        accountId: randomUUID(),
-        timeRange: "30d",
-        includeIndustryBenchmarks: true,
-      };
-
-      const result = await useCase.execute(input);
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.industryBenchmarks !== undefined).toBeTruthy();
-      }
-    });
-
-    it("should include historical comparison when requested", async () => {
-      const useCase = new ComparePerformanceUseCase(mockPerformanceComparator);
-
-      const input: ComparePerformanceInput = {
-        accountId: randomUUID(),
-        timeRange: "30d",
-        includeHistoricalComparison: true,
-      };
-
-      const result = await useCase.execute(input);
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.historicalComparison !== undefined).toBeTruthy();
-      }
-    });
-
-    it("should reject empty account ID", async () => {
-      const useCase = new ComparePerformanceUseCase(mockPerformanceComparator);
-
-      const input: ComparePerformanceInput = {
         accountId: "",
         timeRange: "30d",
       };

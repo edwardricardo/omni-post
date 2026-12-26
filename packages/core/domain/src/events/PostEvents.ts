@@ -287,17 +287,3 @@ export class PostMediaRemoved extends BaseDomainEvent {
     };
   }
 }
-
-/**
- * Union type of all post events
- */
-export type PostEvent =
-  | PostCreated
-  | PostContentUpdated
-  | PostScheduled
-  | PostUnscheduled
-  | PostPublishingStarted
-  | PostPublished
-  | PostPublishingFailed
-  | PostMediaAdded
-  | PostMediaRemoved;

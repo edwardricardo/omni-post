@@ -152,27 +152,6 @@ describe("RealtimeAnalyticsService - calculateEngagementRate", () => {
 });
 
 // ========================================
-// TESTS: generateConnectionId
-// ========================================
-
-describe("RealtimeAnalyticsService - generateConnectionId", () => {
-  it("generates ID with correct prefix", () => {
-    expect(realtimeService.generateConnectionId().startsWith("conn_")).toBeTruthy();
-  });
-
-  it("generates unique IDs", () => {
-    expect(realtimeService.generateConnectionId()).not.toBe(realtimeService.generateConnectionId());
-  });
-
-  it("ID contains a UUID after the prefix", () => {
-    const uuid = realtimeService.generateConnectionId().replace("conn_", "");
-    expect(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)
-    ).toBeTruthy();
-  });
-});
-
-// ========================================
 // TESTS: updateAllMetrics (30s poll — delta + broadcast)
 // ========================================
 

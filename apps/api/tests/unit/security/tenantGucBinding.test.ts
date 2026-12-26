@@ -132,7 +132,7 @@ describe("request-scoped GUC binding", () => {
   it("passes the operation through untouched while an ambient transaction owns adjudication", async () => {
     const { client, batches } = makeFakeClient();
 
-    const result = await runWithBoundGuc("account-1", () =>
+    const result = await runWithBoundGuc(() =>
       bindGucForOperation(
         { client, args: { take: 5 }, query: async (args) => ({ echoed: args }) },
         makeProvider({ accountId: "account-1" })
@@ -317,7 +317,7 @@ describe("the composed extension the composition root applies", () => {
   it("keeps an operation on the ambient transaction's connection when the marker is held", async () => {
     const { client, batches } = makeFakeClient();
 
-    const result = await runWithBoundGuc("account-1", () =>
+    const result = await runWithBoundGuc(() =>
       hookOf(
         client,
         makeProvider({ accountId: "account-1" })

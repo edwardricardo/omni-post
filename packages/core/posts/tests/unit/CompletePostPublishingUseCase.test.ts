@@ -444,7 +444,9 @@ describe("CompletePostPublishingUseCase", () => {
       // CANCELLED and PENDING_REVIEW together (§Residuals, W-C), and only one
       // of them was pinned: a test set of one cannot tell "the refusal set is
       // what the design says" from "CANCELLED happens to be refused".
-      const repo = makePostRepo({ post: makePost({ status: PublishStatus.pendingReview() }) });
+      const repo = makePostRepo({
+        post: makePost({ status: statusOf(PUBLISH_STATUS.PENDING_REVIEW) }),
+      });
       const useCase = new CompletePostPublishingUseCase(
         repo.port,
         makeChannelRepo(),

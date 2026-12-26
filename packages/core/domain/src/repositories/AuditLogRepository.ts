@@ -155,13 +155,4 @@ export interface AuditLogRepository {
    * @param input - Audit entry fields
    */
   create(input: AuditLogCreateInput): Promise<void>;
-
-  /**
-   * Detach a user from their audit entries by nulling the userId, preserving
-   * the entries for compliance after the user is deleted.
-   *
-   * @param userId - Acting user's ID to anonymize
-   * @returns Count of audit entries updated
-   */
-  anonymizeUser(userId: string): Promise<number>;
 }

@@ -28,13 +28,13 @@ describe("ApiMetrics - Initialization", () => {
     }).not.toThrow();
   });
 
-  it("should return registry for metrics endpoint", () => {
+  it("registers its families on the registry it is built with", () => {
     const registry = createTestRegistry();
     const apiMetrics = new ApiMetrics(registry);
 
-    const returnedRegistry = apiMetrics.getRegistry();
+    const registered = registry.getSingleMetric("api_http_requests_total");
 
-    expect(returnedRegistry).toBe(registry);
+    expect(registered).toBe(apiMetrics.metrics.httpRequests);
   });
 });
 
@@ -247,16 +247,5 @@ describe("ApiMetrics - Database Operation Metrics", () => {
 
       expect(count > 0).toBeTruthy();
     }
-  });
-
-  it("should update database connection count", async () => {
-    const pool = "main";
-    const count = 10;
-
-    apiMetrics.updateDbConnections(pool, count);
-
-    const gaugeValue = await getGaugeValue(apiMetrics.metrics.dbConnections, { pool });
-
-    expect(gaugeValue).toBe(count);
   });
 });

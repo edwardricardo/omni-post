@@ -24,7 +24,6 @@ const LENIENT = {
   halfOpenRetries: 100,
   resetTimeout: 60_000,
   fallbackEnabled: false,
-  deadLetterEnabled: false,
   maxRetries: 0,
 } as const;
 
@@ -36,11 +35,54 @@ const OPEN_FAST = {
   monitoringPeriod: 60_000,
   halfOpenRetries: 1,
   fallbackEnabled: false,
-  deadLetterEnabled: false,
   cacheEnabled: false,
 } as const;
 
 const SVC = "iso-svc";
+
+/** The resident breaker partitions of one operation, as the pool-size gauge reports them. */
+async function residentPartitions(registry: client.Registry, operation: string): Promise<number> {
+  const samples = await poolSamples(registry);
+  return samples.find(({ labels }) => labels.operation === operation)?.value ?? 0;
+}
+
+/** Every series of the pool-size gauge. */
+async function poolSamples(registry: client.Registry) {
+  const gauge = registry.getSingleMetric("circuit_breaker_pool_size");
+  assert.ok(gauge, "the breaker registers its pool-size gauge");
+  return (await gauge.get()).values;
+}
+
+/** Calls the operation with a succeeding function; false when the OPEN circuit refused to run it. */
+async function runsThroughCircuit(
+  cb: ExternalApiCircuitBreaker,
+  operation: string,
+  discriminant?: string
+): Promise<boolean> {
+  const probe = vi.fn(async (): Promise<string> => "ok");
+  await cb
+    .call(SVC, operation, probe, [], {
+      ...OPEN_FAST,
+      ...(discriminant !== undefined && { cacheKeyDiscriminant: discriminant }),
+    })
+    .catch((error: unknown) => {
+      if ((error as { code?: string }).code !== "EOPENBREAKER") throw error;
+    });
+  return probe.mock.calls.length > 0;
+}
+
+/** How many times an operation's circuit moved to a state. */
+async function movesTo(
+  registry: client.Registry,
+  operation: string,
+  state: "open" | "half-open" | "closed"
+): Promise<number> {
+  const counter = registry.getSingleMetric("circuit_breaker_state_changes_total");
+  assert.ok(counter, "the breaker registers its state-change counter");
+  return (await counter.get()).values
+    .filter(({ labels }) => labels.operation === operation && labels.to_state === state)
+    .reduce((total, { value }) => total + value, 0);
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -273,7 +315,8 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
   });
 
   it("does not evict an actively-touched breaker while idle breakers are evicted", async () => {
-    const cb = new ExternalApiCircuitBreaker(new client.Registry(), undefined, {
+    const registry = new client.Registry();
+    const cb = new ExternalApiCircuitBreaker(registry, undefined, {
       maxBreakerEntries: 3,
     });
     const ok = async (): Promise<string> => "ok";
@@ -287,18 +330,27 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
     // Overflow: creating op-3 must evict the LRU breaker (op-1), not op-0.
     await call("op-3");
 
-    assert.notStrictEqual(
-      cb.getStatus(SVC, "op-0"),
-      null,
+    assert.strictEqual(
+      await residentPartitions(registry, "op-0"),
+      1,
       "actively-touched op-0 breaker must survive"
     );
-    assert.strictEqual(cb.getStatus(SVC, "op-1"), null, "idle LRU op-1 breaker must be evicted");
-    assert.notStrictEqual(cb.getStatus(SVC, "op-2"), null, "op-2 breaker must survive");
-    assert.notStrictEqual(cb.getStatus(SVC, "op-3"), null, "newest op-3 breaker must survive");
+    assert.strictEqual(
+      await residentPartitions(registry, "op-1"),
+      0,
+      "idle LRU op-1 breaker must be evicted"
+    );
+    assert.strictEqual(await residentPartitions(registry, "op-2"), 1, "op-2 breaker must survive");
+    assert.strictEqual(
+      await residentPartitions(registry, "op-3"),
+      1,
+      "newest op-3 breaker must survive"
+    );
   });
 
   it("never evicts an OPEN breaker under pressure — a downed provider stays tripped", async () => {
-    const cb = new ExternalApiCircuitBreaker(new client.Registry(), undefined, {
+    const registry = new client.Registry();
+    const cb = new ExternalApiCircuitBreaker(registry, undefined, {
       maxBreakerEntries: 2,
     });
     const failing = async (): Promise<never> => {
@@ -309,8 +361,8 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
     // 1. Create the OLDEST breaker and trip it OPEN (one failure opens under OPEN_FAST).
     await assert.rejects(() => cb.call(SVC, "op-open", failing, [], { ...OPEN_FAST }));
     assert.strictEqual(
-      cb.getStatus(SVC, "op-open")?.state,
-      "OPEN",
+      await movesTo(registry, "op-open", "open"),
+      1,
       "precondition: op-open breaker is OPEN"
     );
 
@@ -324,26 +376,32 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
     // 3. The OPEN breaker MUST survive the eviction pressure and stay OPEN; a
     //    CLOSED breaker is evicted in its place.
     assert.strictEqual(
-      cb.getStatus(SVC, "op-open")?.state,
-      "OPEN",
-      "OPEN breaker must survive LRU pressure and remain OPEN (never evicted + re-probed)"
+      await residentPartitions(registry, "op-open"),
+      1,
+      "OPEN breaker must survive LRU pressure"
     );
     assert.strictEqual(
-      cb.getStatus(SVC, "op-closed-1"),
-      null,
+      await residentPartitions(registry, "op-closed-1"),
+      0,
       "the CLOSED LRU breaker must be evicted in place of the OPEN one"
     );
-    assert.notStrictEqual(
-      cb.getStatus(SVC, "op-closed-2"),
-      null,
+    assert.strictEqual(
+      await residentPartitions(registry, "op-closed-2"),
+      1,
       "the newest CLOSED breaker survives"
+    );
+    assert.strictEqual(
+      await runsThroughCircuit(cb, "op-open"),
+      false,
+      "OPEN breaker must remain OPEN (never evicted + re-probed)"
     );
   });
 
   it("evicts a HALF_OPEN breaker (Tier 2) when over cap and no CLOSED candidate remains", async () => {
     vi.useFakeTimers();
     try {
-      const cb = new ExternalApiCircuitBreaker(new client.Registry(), undefined, {
+      const registry = new client.Registry();
+      const cb = new ExternalApiCircuitBreaker(registry, undefined, {
         maxBreakerEntries: 1,
       });
       const op = "half-open-op";
@@ -358,12 +416,12 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
       await assert.rejects(() =>
         cb.call(SVC, op, failing, [], { ...OPEN_FAST, resetTimeout: 100 })
       );
-      assert.strictEqual(cb.getStatus(SVC, op)?.state, "OPEN", "precondition: breaker is OPEN");
+      assert.strictEqual(await movesTo(registry, op, "open"), 1, "precondition: breaker is OPEN");
 
       await vi.advanceTimersByTimeAsync(150);
       assert.strictEqual(
-        cb.getStatus(SVC, op)?.state,
-        "HALF_OPEN",
+        await movesTo(registry, op, "half-open"),
+        1,
         "precondition: idle breaker auto-transitioned to HALF_OPEN (no successful probe)"
       );
 
@@ -375,13 +433,13 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
       await cb.call(SVC, "fresh-op", ok, [], { ...LENIENT });
 
       assert.strictEqual(
-        cb.getStatus(SVC, op),
-        null,
+        await residentPartitions(registry, op),
+        0,
         "the idle HALF_OPEN breaker must be evicted (Tier 2) once no CLOSED candidate remains"
       );
-      assert.notStrictEqual(
-        cb.getStatus(SVC, "fresh-op"),
-        null,
+      assert.strictEqual(
+        await residentPartitions(registry, "fresh-op"),
+        1,
         "the just-inserted breaker (live call) must be retained"
       );
     } finally {
@@ -391,12 +449,16 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
 
   it("keeps the pool absolutely bounded even when every breaker is OPEN (Tier 3 last resort)", async () => {
     const cap = 2;
-    const cb = new ExternalApiCircuitBreaker(new client.Registry(), undefined, {
+    const registry = new client.Registry();
+    const cb = new ExternalApiCircuitBreaker(registry, undefined, {
       maxBreakerEntries: cap,
     });
     const failing = async (): Promise<never> => {
       throw new Error("provider down");
     };
+
+    const poolSize = async (): Promise<number> =>
+      (await poolSamples(registry)).reduce((total, { value }) => total + value, 0);
 
     // Fill well past the cap, tripping each distinct breaker OPEN. Under a policy that
     // permanently exempts non-CLOSED breakers the pool would grow unbounded; Tier 3 evicts
@@ -404,20 +466,24 @@ describe("LRU eviction bounds growth (timer-free)", { concurrent: false }, () =>
     for (let i = 0; i < cap + 5; i++) {
       await assert.rejects(() => cb.call(SVC, `open-op-${i}`, failing, [], { ...OPEN_FAST }));
       assert.ok(
-        Object.keys(cb.getAllStatuses()).length <= cap,
+        (await poolSize()) <= cap,
         `pool must never exceed cap=${cap} after inserting open-op-${i}`
       );
     }
 
     // Final state: exactly `cap` breakers resident, and they are the newest OPEN ones.
-    const statuses = cb.getAllStatuses();
     assert.strictEqual(
-      Object.keys(statuses).length,
+      await poolSize(),
       cap,
       "pool settles at exactly the cap under sustained OPEN pressure"
     );
-    for (const status of Object.values(statuses)) {
-      assert.strictEqual(status?.state, "OPEN", "the surviving breakers are the OPEN ones");
+    for (const op of [`open-op-${cap + 3}`, `open-op-${cap + 4}`]) {
+      assert.strictEqual(await residentPartitions(registry, op), 1, `${op} must be resident`);
+      assert.strictEqual(
+        await runsThroughCircuit(cb, op),
+        false,
+        "the surviving breakers are the OPEN ones"
+      );
     }
   });
 });

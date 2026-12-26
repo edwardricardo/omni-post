@@ -49,13 +49,10 @@ export interface WorkerMetricsCollector {
 }
 
 export class WorkerMetrics {
-  private registry: client.Registry;
   public metrics: WorkerMetricsCollector;
   private correlationIds = new Set<string>();
 
   constructor(registry: client.Registry) {
-    this.registry = registry;
-
     this.metrics = {
       // Core publishing metrics with enhanced labels
       publishOk: new client.Counter({
@@ -383,14 +380,5 @@ export class WorkerMetrics {
    */
   recordProviderPublishFailure(provider: string): void {
     this.metrics.providerPublishFailureTotal.inc({ provider });
-  }
-
-  /**
-   * @method getRegistry
-   * @description Expose the prom-client registry for the metrics HTTP endpoint.
-   * @returns The underlying prom-client Registry.
-   */
-  getRegistry(): client.Registry {
-    return this.registry;
   }
 }

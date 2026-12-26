@@ -13,7 +13,7 @@ import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { PrismaPostRepository, PostAggregateMapper } from "@adapters/db-prisma";
 import { ambientTenantContextProvider } from "../../../src/security/tenantContext.js";
-import { PostAggregate, PostId, ProjectId } from "@core/domain/index.js";
+import { PostAggregate, PostId, ProjectId, PUBLISH_STATUS } from "@core/domain/index.js";
 import { createSeedPrismaClient } from "../helpers/seedPrismaClient.js";
 
 /**
@@ -123,7 +123,7 @@ describe("PrismaPostRepository", () => {
         assert.equal(findResult.value.content.body, "Test post body");
         assert.equal(findResult.value.content.title, "Test Title");
         assert.deepEqual([...findResult.value.content.tags], ["test", "unit"]);
-        assert.ok(findResult.value.isDraft);
+        assert.equal(findResult.value.status.value, PUBLISH_STATUS.DRAFT);
       }
     });
 
@@ -250,7 +250,7 @@ describe("PostAggregateMapper", () => {
       assert.equal(aggregate.projectId.value, "project-123");
       assert.equal(aggregate.content.body, "Test body");
       assert.equal(aggregate.content.title, "Test Title");
-      assert.ok(aggregate.isDraft);
+      assert.equal(aggregate.status.value, PUBLISH_STATUS.DRAFT);
     });
 
     it("should map scheduled post with past date", () => {
@@ -285,7 +285,7 @@ describe("PostAggregateMapper", () => {
       const aggregate = PostAggregateMapper.toDomain(prismaPost);
 
       assert.equal(aggregate.id.value, "test-id-456");
-      assert.ok(aggregate.isScheduled);
+      assert.equal(aggregate.status.value, PUBLISH_STATUS.SCHEDULED);
       assert.ok(aggregate.scheduledAt);
     });
 
@@ -358,30 +358,6 @@ describe("PostAggregateMapper", () => {
       assert.equal(data.content.body, "Test content");
       assert.equal(data.content.title, "Test Title");
       assert.deepEqual(data.content.tags, ["tag1"]);
-    });
-  });
-
-  describe("toReadModel", () => {
-    it("should map aggregate to read model", () => {
-      const projectId = ProjectId.fromStringUnsafe(randomUUID());
-      const result = PostAggregate.create({
-        projectId,
-        body: "Read model test",
-        title: "Read Title",
-        tags: ["read", "model"],
-      });
-
-      assert.ok(result.ok);
-      if (!result.ok) return;
-
-      const readModel = PostAggregateMapper.toReadModel(result.value);
-
-      assert.equal(readModel.id, result.value.id.value);
-      assert.equal(readModel.projectId, projectId.value);
-      assert.equal(readModel.body, "Read model test");
-      assert.equal(readModel.title, "Read Title");
-      assert.equal(readModel.status, "DRAFT");
-      assert.equal(readModel.mediaCount, 0);
     });
   });
 });

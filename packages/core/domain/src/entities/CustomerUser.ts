@@ -32,7 +32,6 @@ export interface CustomerUserProps {
   readonly permissions: ReadonlySet<string>; // snapshot of CustomerRolePermission.permission for this roleId
   readonly isActive: boolean;
   readonly isEmailVerified: boolean;
-  readonly resetTokenExpiry?: Date;
   readonly mfaEnabled: boolean;
   readonly lastLoginAt?: Date;
   readonly invitedBy?: string;
@@ -106,7 +105,6 @@ export class CustomerUser {
   private _permissions: ReadonlySet<string>;
   private _isActive: boolean;
   private _isEmailVerified: boolean;
-  private _resetTokenExpiry: Date | undefined;
   private _mfaEnabled: boolean;
   private _lastLoginAt: Date | undefined;
   private _invitedBy: string | undefined;
@@ -129,7 +127,6 @@ export class CustomerUser {
     this._permissions = props.permissions;
     this._isActive = props.isActive;
     this._isEmailVerified = props.isEmailVerified;
-    this._resetTokenExpiry = props.resetTokenExpiry;
     this._mfaEnabled = props.mfaEnabled;
     this._lastLoginAt = props.lastLoginAt;
     this._invitedBy = props.invitedBy;
@@ -257,9 +254,6 @@ export class CustomerUser {
   }
   get isEmailVerified(): boolean {
     return this._isEmailVerified;
-  }
-  get resetTokenExpiry(): Date | undefined {
-    return this._resetTokenExpiry;
   }
   get mfaEnabled(): boolean {
     return this._mfaEnabled;
@@ -432,15 +426,6 @@ export class CustomerUser {
     this._isEmailVerified = true;
     this._updatedAt = new Date();
     return ok(undefined);
-  }
-
-  /**
-   * @method clearResetToken
-   * @description Clears the expiry of any active reset token.
-   */
-  clearResetToken(): void {
-    this._resetTokenExpiry = undefined;
-    this._updatedAt = new Date();
   }
 
   /**

@@ -83,11 +83,6 @@ export interface PinterestPinAnalyticsResponse {
   };
 }
 
-export interface PinterestBoardSectionResponse {
-  id: string;
-  name: string;
-}
-
 // ============================================================
 // Circuit Breaker Setup
 // ============================================================
@@ -249,18 +244,6 @@ export class PinterestApiClient {
   }
 
   /**
-   * @method getPin
-   * @description Retrieves a single pin by its ID.
-   * @param pinId - The Pinterest pin ID
-   * @returns Pin data
-   */
-  async getPin(pinId: string): Promise<PinterestPinResponse> {
-    return this.makeRequest<PinterestPinResponse>("get-pin", `${this.baseUrl}/pins/${pinId}`, {
-      method: "GET",
-    });
-  }
-
-  /**
    * @method getPinAnalytics
    * @description Fetches lifetime analytics for a pin.
    * @param pinId - The Pinterest pin ID
@@ -327,62 +310,7 @@ export class PinterestApiClient {
     return this.makeRequest<PinterestBoardsListResponse>("get-boards", url, { method: "GET" });
   }
 
-  /**
-   * @method createBoard
-   * @description Creates a new board for the authenticated user.
-   * @param params - Board creation payload (name, description, privacy)
-   * @returns The created board response
-   */
-  async createBoard(params: {
-    name: string;
-    description?: string;
-    privacy?: "PUBLIC" | "PROTECTED" | "SECRET";
-  }): Promise<PinterestBoardResponse> {
-    return this.makeRequest<PinterestBoardResponse>("create-board", `${this.baseUrl}/boards`, {
-      method: "POST",
-      body: JSON.stringify(params),
-    });
-  }
-
-  /**
-   * @method createBoardSection
-   * @description Creates a new section within an existing board.
-   * @param boardId - The board to add the section to
-   * @param name - Section name
-   * @returns The created board section response
-   */
-  async createBoardSection(boardId: string, name: string): Promise<PinterestBoardSectionResponse> {
-    return this.makeRequest<PinterestBoardSectionResponse>(
-      "create-board-section",
-      `${this.baseUrl}/boards/${boardId}/sections`,
-      {
-        method: "POST",
-        body: JSON.stringify({ name }),
-      }
-    );
-  }
-
   // ----------------------------------------------------------
   // Circuit breaker utilities
   // ----------------------------------------------------------
-
-  /**
-   * @method forceCircuitBreakerOpen
-   * @description Forces the circuit breaker open for a specific operation.
-   * @param operation - Operation name the breaker is registered under for `pinterest-api`.
-   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
-   */
-  forceCircuitBreakerOpen(operation: string): boolean {
-    return circuitBreaker.forceOpen("pinterest-api", operation);
-  }
-
-  /**
-   * @method forceCircuitBreakerClose
-   * @description Forces the circuit breaker closed for a specific operation.
-   * @param operation - Operation name the breaker is registered under for `pinterest-api`.
-   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
-   */
-  forceCircuitBreakerClose(operation: string): boolean {
-    return circuitBreaker.forceClose("pinterest-api", operation);
-  }
 }

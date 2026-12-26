@@ -109,7 +109,6 @@ const mockBroadcaster = {
   unsubscribe: vi.fn(),
   initialize: vi.fn(),
   shutdown: vi.fn().mockResolvedValue(undefined),
-  getActiveConnectionCount: vi.fn().mockReturnValue(0),
 };
 
 async function createTestApp() {

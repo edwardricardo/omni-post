@@ -64,20 +64,4 @@ export class BillingService {
 
     return nextBilling;
   }
-
-  /**
-   * @method calculateBillingAmount
-   * @description Returns the applicable billing amount based on the selected billing cycle.
-   * @param monthlyPrice - The plan's monthly price
-   * @param yearlyPrice - The plan's yearly price
-   * @param billingCycle - Whether billing is monthly or yearly
-   * @returns The billing amount for the selected cycle
-   */
-  calculateBillingAmount(
-    monthlyPrice: number,
-    yearlyPrice: number,
-    billingCycle: "monthly" | "yearly"
-  ): number {
-    return billingCycle === "yearly" ? yearlyPrice : monthlyPrice;
-  }
 }

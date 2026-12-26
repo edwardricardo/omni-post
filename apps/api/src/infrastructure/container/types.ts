@@ -114,12 +114,10 @@ export const TOKENS = {
 
   // Analytics Use Cases + Adapters (F26)
   GetCrossPlatformAnalyticsUseCase: Symbol.for("GetCrossPlatformAnalyticsUseCase"),
-  ComparePerformanceUseCase: Symbol.for("ComparePerformanceUseCase"),
   CalculateROIUseCase: Symbol.for("CalculateROIUseCase"),
 
   // Analytics Port Adapters (F26)
   CrossPlatformAnalyticsAdapter: Symbol.for("CrossPlatformAnalyticsAdapter"),
-  PerformanceComparatorAdapter: Symbol.for("PerformanceComparatorAdapter"),
   ROICalculatorAdapter: Symbol.for("ROICalculatorAdapter"),
 
   // Services (DI route migration)
@@ -148,7 +146,6 @@ export const TOKENS = {
   SubscriptionManagementService: Symbol.for("SubscriptionManagementService"),
   TrialManagementService: Symbol.for("TrialManagementService"),
   SubscriptionStatsService: Symbol.for("SubscriptionStatsService"),
-  AccountSubscriptionPort: Symbol.for("AccountSubscriptionPort"),
   AccountSubscriptionQueryRepository: Symbol.for("AccountSubscriptionQueryRepository"),
   SubscriptionStatsQueryRepository: Symbol.for("SubscriptionStatsQueryRepository"),
 
@@ -408,8 +405,6 @@ export const TOKENS = {
   // Queue (shared)
   // Multi-queue routing: the producer port of each queue, by name.
   QueuePortRegistry: Symbol.for("QueuePortRegistry"),
-  // Producer-side DLQ port (archive only).
-  DeadLetterQueuePort: Symbol.for("DeadLetterQueuePort"),
 
   // Redis connections (role-separated — BullMQ canon: dedicate connections per
   // role; worker/subscriber connections require maxRetriesPerRequest:null,

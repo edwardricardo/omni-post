@@ -10,7 +10,6 @@ import { Redis } from "ioredis";
 import {
   EventStoreEvent,
   EventHandler,
-  createEventStoreEvent,
   EVENT_TYPES,
   PostPublishedEvent as _PostPublishedEvent,
   UserActionEvent,
@@ -127,38 +126,6 @@ export class EventService extends BaseService {
   }
 
   /**
-   * @method publishEvent
-   * @description Publishes an event: appends it to its aggregate stream in the EventStore first,
-   *   then publishes it to subscribers.
-   * @param event - The event to store and publish
-   * @returns Result<void> that is ok once both steps finish, or the error message when the service
-   *   is not initialized or either step fails
-   */
-  async publishEvent(event: EventStoreEvent): Promise<Result<void, string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "publishEvent",
-        metadata: {
-          eventType: event.type,
-          aggregateType: event.aggregateType,
-          aggregateId: event.aggregateId,
-        },
-      },
-      async () => {
-        if (!this.isInitialized) {
-          throw new Error("Event Service not initialized");
-        }
-
-        // Store the event first
-        await this.eventStore.append(`${event.aggregateType}:${event.aggregateId}`, [event]);
-
-        // Then publish it
-        await this.publisher.publish(event);
-      }
-    );
-  }
-
-  /**
    * @method publishEvents
    * @description Publishes several events in a batch: groups them by aggregate stream, appends each
    *   group to the EventStore, then publishes all of them to subscribers in one batch. An empty list
@@ -222,52 +189,6 @@ export class EventService extends BaseService {
   }
 
   /**
-   * @method unregisterHandler
-   * @description Unregisters an event handler: removes it from the service's tracking (dropping the
-   *   event type once it has no handler left) and unsubscribes it from the publisher.
-   * @param eventType - The event type the handler was registered for
-   * @param handler - The handler to remove
-   * @returns Nothing
-   */
-  unregisterHandler<T extends EventStoreEvent>(eventType: string, handler: EventHandler<T>): void {
-    const handlers = this.handlers.get(eventType);
-    if (handlers) {
-      handlers.delete(handler);
-      if (handlers.size === 0) {
-        this.handlers.delete(eventType);
-      }
-    }
-
-    this.publisher.unsubscribe(eventType, handler);
-  }
-
-  /**
-   * @method getEventsByType
-   * @description Reads the stored events of one type, useful for analytics and monitoring.
-   * @param eventType - The event type to read
-   * @param fromTimestamp - Optional instant to start reading from
-   * @returns Result with the matching events, or the error message when the read fails
-   */
-  async getEventsByType(
-    eventType: string,
-    fromTimestamp?: Date
-  ): Promise<Result<EventStoreEvent[], string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "getEventsByType",
-        metadata: {
-          eventType,
-          ...(fromTimestamp && { fromTimestamp: fromTimestamp.toISOString() }),
-        },
-      },
-      async () => {
-        const envelopes = await this.eventStore.getEventsByType(eventType, fromTimestamp);
-        return envelopes.map((envelope) => envelope.event);
-      }
-    );
-  }
-
-  /**
    * @method shutdown
    * @description Shuts the service down gracefully: stops the publisher, clears the tracked
    *   handlers and marks the service as not initialized.
@@ -305,7 +226,6 @@ export class EventService extends BaseService {
       eventType: EVENT_TYPES.USER_ACTION,
       async handle(_event: UserActionEvent) {
         // Could integrate with audit logging
-        // await auditService.logUserAction(event.data);
       },
     });
 
@@ -321,37 +241,4 @@ export class EventService extends BaseService {
       },
     });
   }
-}
-
-// Helper functions for common event creation patterns
-
-/**
- * @method createChannelEvent
- * @description Creates a channel event on the `Channel` aggregate, with `channelId` and
- *   `projectId` placed ahead of the caller's data in the payload.
- * @param eventType - The channel event type
- * @param channelId - The channel id, used as the aggregate id and in the payload
- * @param projectId - The project the channel belongs to
- * @param data - Extra payload fields merged after `channelId` and `projectId`
- * @param metadata - The event metadata: the source and, optionally, the acting user
- * @returns The event ready to store or publish
- */
-export function createChannelEvent(
-  eventType: string,
-  channelId: string,
-  projectId: string,
-  data: Record<string, unknown>,
-  metadata: { userId?: string; source: string }
-): EventStoreEvent {
-  return createEventStoreEvent(
-    eventType,
-    channelId,
-    "Channel",
-    {
-      channelId,
-      projectId,
-      ...data,
-    },
-    metadata
-  );
 }

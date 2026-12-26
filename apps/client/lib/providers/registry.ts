@@ -109,7 +109,7 @@ class ProviderRegistry {
 
   /**
    * Convert centralized ProviderMetadata to legacy ProviderConfig format.
-   * @deprecated Use getProviderMetadata() and ProviderMetadata type instead.
+   * @deprecated Use getProviderConfig() and ProviderMetadata from @shared/types instead.
    */
   private convertToLegacyConfig(metadata: ProviderMetadata): ProviderConfig {
     return {
@@ -148,7 +148,7 @@ class ProviderRegistry {
    * @description Returns a provider's configuration in the legacy shape.
    * @param id - Provider identifier.
    * @returns The legacy configuration, or undefined for an unknown provider.
-   * @deprecated Use getProviderMetadata() instead.
+   * @deprecated Use getProviderConfig() from @shared/types instead.
    */
   getProvider(id: string): ProviderConfig | undefined {
     const metadata = getProviderConfig(id);
@@ -157,45 +157,15 @@ class ProviderRegistry {
   }
 
   /**
-   * @method getProviderMetadata
-   * @description Returns a provider's metadata from the centralized configuration, the preferred
-   *   way to read provider information.
-   * @param id - Provider identifier.
-   * @returns The metadata, or undefined for an unknown provider.
-   */
-  getProviderMetadata(id: string): ProviderMetadata | undefined {
-    return getProviderConfig(id);
-  }
-
-  /**
    * @method getAllProviders
    * @description Returns every active provider in the legacy shape.
    * @returns The legacy configurations of the active providers.
-   * @deprecated Use getAllProviderMetadata() instead.
+   * @deprecated Use PROVIDER_CONFIGS from @shared/types instead.
    */
   getAllProviders(): ProviderConfig[] {
     return Object.values(PROVIDER_CONFIGS)
       .filter((p) => p.status === "active")
       .map((p) => this.convertToLegacyConfig(p));
-  }
-
-  /**
-   * @method getAllProviderMetadata
-   * @description Returns the metadata of every active provider, the preferred way to list them.
-   * @returns The metadata of the active providers.
-   */
-  getAllProviderMetadata(): ProviderMetadata[] {
-    return Object.values(PROVIDER_CONFIGS).filter((p) => p.status === "active");
-  }
-
-  /**
-   * @method getProvidersByFeature
-   * @description Returns the active providers that support a feature.
-   * @param feature - Feature flag of the legacy configuration.
-   * @returns The legacy configurations of the providers that support it.
-   */
-  getProvidersByFeature(feature: keyof ProviderConfig["features"]): ProviderConfig[] {
-    return this.getAllProviders().filter((provider) => provider.features[feature]);
   }
 
   /**

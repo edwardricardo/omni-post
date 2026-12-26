@@ -39,7 +39,6 @@ function makeSecurityRepo(): SecuritySettingsRepository {
 function makeDsarRepo(): DsarRequestRepository {
   return {
     listWithAccount: vi.fn().mockResolvedValue({ ok: true, value: { requests: [], total: 0 } }),
-    findByIdWithAccount: vi.fn().mockResolvedValue({ ok: true, value: null }),
     findById: vi.fn().mockResolvedValue({ ok: true, value: null }),
     countPendingByEmail: vi.fn().mockResolvedValue({ ok: true, value: 0 }),
     create: vi.fn(),

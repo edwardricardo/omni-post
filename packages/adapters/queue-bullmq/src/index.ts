@@ -2,8 +2,7 @@
  * @file index.ts
  * @description Barrel exports for the `@adapters/queue-bullmq` package —
  *              parametrised producer adapter, parametrised consumer adapter,
- *              `QueuePortRegistry` and `DeadLetterQueuePort` adapters, and
- *              the canonical `QUEUE_NAMES` constants.
+ *              `QueuePortRegistry` adapter, and the canonical `QUEUE_NAMES` constants.
  * @layer infrastructure
  */
 export {
@@ -21,8 +20,4 @@ export {
   BullMQQueuePortRegistry,
   type BullMQQueuePortRegistryOptions,
 } from "./queue-port-registry.js";
-export {
-  BullMQDeadLetterQueueAdapter,
-  type BullMQDeadLetterQueueAdapterOptions,
-} from "./dead-letter-queue-adapter.js";
 export { QUEUE_NAMES, PUBLISH_PIPELINE_QUEUES, type QueueName } from "./constants.js";

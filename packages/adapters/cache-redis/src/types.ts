@@ -30,7 +30,6 @@ export interface CacheOptions {
   tags?: string[]; // Tags for cache invalidation
   version?: string; // Version for cache invalidation
   compress?: boolean; // Enable compression for large payloads
-  dependencies?: string[]; // Keys that this cache entry depends on
 }
 
 export interface CacheStats {

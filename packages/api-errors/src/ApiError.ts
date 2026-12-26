@@ -57,18 +57,6 @@ export class ApiError extends Error {
     return this.status === 403;
   }
 
-  get isNotFound(): boolean {
-    return this.status === 404;
-  }
-
-  get isUnauthorized(): boolean {
-    return this.status === 401;
-  }
-
-  get isServerError(): boolean {
-    return this.status >= 500;
-  }
-
   /**
    * @method fromResponse
    * @description Build an `ApiError` from an HTTP response status + raw body

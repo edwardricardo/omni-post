@@ -13,9 +13,8 @@ import type { BackgroundTaskScheduler } from "@observability/background-schedule
 
 const store = vi.hoisted(() => ({ append: vi.fn() }));
 const publisher = vi.hoisted(() => ({
-  publish: vi.fn(),
+  publishBatch: vi.fn(),
   subscribe: vi.fn(),
-  unsubscribe: vi.fn(),
   shutdown: vi.fn(),
 }));
 
@@ -27,9 +26,8 @@ vi.mock("../../src/events/EventStore.js", () => ({
 
 vi.mock("../../src/events/EventPublisher.js", () => ({
   RedisEventPublisher: class {
-    publish = publisher.publish;
+    publishBatch = publisher.publishBatch;
     subscribe = publisher.subscribe;
-    unsubscribe = publisher.unsubscribe;
     shutdown = publisher.shutdown;
   },
 }));
@@ -53,7 +51,7 @@ describe("EventService.initialize", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store.append.mockResolvedValue(undefined);
-    publisher.publish.mockResolvedValue(undefined);
+    publisher.publishBatch.mockResolvedValue(undefined);
   });
 
   it("returns ok and appends and publishes no event when the service initializes", async () => {
@@ -61,7 +59,7 @@ describe("EventService.initialize", () => {
 
     expect(result.ok).toBe(true);
     expect(store.append).not.toHaveBeenCalled();
-    expect(publisher.publish).not.toHaveBeenCalled();
+    expect(publisher.publishBatch).not.toHaveBeenCalled();
   });
 
   it("appends and publishes a caller's event once the service is initialized", async () => {
@@ -72,10 +70,10 @@ describe("EventService.initialize", () => {
       userId: "user-123",
     });
 
-    const result = await service.publishEvent(event);
+    const result = await service.publishEvents([event]);
 
     expect(result.ok).toBe(true);
     expect(store.append).toHaveBeenCalledExactlyOnceWith("User:user-123", [event]);
-    expect(publisher.publish).toHaveBeenCalledExactlyOnceWith(event);
+    expect(publisher.publishBatch).toHaveBeenCalledExactlyOnceWith([event]);
   });
 });

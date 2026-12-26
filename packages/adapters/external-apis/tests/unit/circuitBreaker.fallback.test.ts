@@ -4,8 +4,8 @@
  *              (R1-B), that a circuit-breaker call with no fallback opts rejects on failure
  *              without invoking FallbackManager.executeFallback (R1-A), that ANALYTICS_CB_OPTIONS
  *              and METADATA_CB_OPTIONS presets exist (R3-A/R3-C), that opted-in reads reject
- *              when Redis cache is empty (R3-B), and that DLQ still fires with fallback disabled
- *              (R7-A). The global FallbackManager singleton is reset in afterEach of every
+ *              when Redis cache is empty (R3-B), and that a call with fallback disabled rejects with
+ *              its own error (R7-B). The global FallbackManager singleton is reset in afterEach of every
  *              describe block (EC-2).
  *
  * Tier 0: no external services needed.
@@ -59,19 +59,6 @@ vi.mock("@adapters/fallback-strategies", () => ({
   },
 }));
 
-// ── Mock @adapters/dead-letter-queue ──────────────────────────────────────────
-
-const mockAddFailedOperation = vi.fn().mockResolvedValue({ ok: true, value: "dlq-job-1" });
-const mockDlqInstance = {
-  addFailedOperation: mockAddFailedOperation,
-};
-
-vi.mock("@adapters/dead-letter-queue", () => ({
-  DeadLetterQueueManager: class {},
-  createDeadLetterQueue: vi.fn(() => mockDlqInstance),
-  getDeadLetterQueue: vi.fn(() => mockDlqInstance),
-}));
-
 vi.mock("@observability/logger", () => ({
   createLogger: () => ({
     info: vi.fn(),
@@ -92,7 +79,6 @@ const NO_FALLBACK_FAST = {
   maxDelay: 5,
   jitterEnabled: false,
   fallbackEnabled: false,
-  deadLetterEnabled: false,
 } as const;
 
 /**
@@ -110,7 +96,6 @@ const DEFAULT_FAST = {
   baseDelay: 1,
   maxDelay: 5,
   jitterEnabled: false,
-  deadLetterEnabled: false,
 } as const;
 
 // ── Helper: fresh registry per test to avoid metric conflicts ─────────────────
@@ -256,7 +241,6 @@ describe(
           baseDelay: 1,
           maxDelay: 5,
           jitterEnabled: false,
-          deadLetterEnabled: false,
           errorThresholdPercentage: 100,
           monitoringPeriod: 60_000,
           halfOpenRetries: 100,
@@ -372,63 +356,33 @@ describe(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// R7-A: { fallbackEnabled: false, deadLetterEnabled: true } → rejects AND DLQ fires
+// R7-B: { fallbackEnabled: false } → rejects with the operation's own error
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe(
-  "ExternalApiCircuitBreaker.call() — DLQ still fires with fallback disabled (R7-A)",
+  "ExternalApiCircuitBreaker.call() — fallback disabled explicitly (R7-B)",
   { concurrent: false },
   () => {
     afterEach(() => {
       vi.clearAllMocks();
     });
 
-    it("rejects AND DLQ addFailedOperation is called when deadLetterEnabled:true (R7-A)", async () => {
-      const cb = new ExternalApiCircuitBreaker(freshRegistry(), "redis://localhost:6379");
-      const operation = async (): Promise<unknown> => {
-        const e = new Error("dlq test error");
-        (e as Record<string, unknown>).status = 500;
-        throw e;
-      };
-
-      await assert.rejects(() =>
-        cb.call("dlq-svc", "dlq-op", operation, [], {
-          ...NO_FALLBACK_FAST,
-          fallbackEnabled: false,
-          deadLetterEnabled: true,
-          deadLetterPriority: "normal",
-        })
-      );
-
-      // DLQ should have been called
-      assert.strictEqual(
-        mockAddFailedOperation.mock.calls.length,
-        1,
-        "addFailedOperation must be called once when deadLetterEnabled:true"
-      );
-      assert.strictEqual(
-        mockExecuteFallback.mock.calls.length,
-        0,
-        "executeFallback must NOT be called when fallbackEnabled:false"
-      );
-    });
-
-    it("DLQ and fallback are independent — both false → rejects, neither fires (R7-B)", async () => {
+    it("rejects with the operation's error and runs no fallback (R7-B)", async () => {
       const cb = new ExternalApiCircuitBreaker(freshRegistry());
       const operation = async (): Promise<unknown> => {
-        throw new Error("both disabled");
+        throw new Error("fallback disabled");
       };
 
-      await assert.rejects(() =>
-        cb.call("independent-svc", "both-off", operation, [], {
-          ...NO_FALLBACK_FAST,
-          fallbackEnabled: false,
-          deadLetterEnabled: false,
-        })
+      await assert.rejects(
+        () =>
+          cb.call("independent-svc", "fallback-off", operation, [], {
+            ...NO_FALLBACK_FAST,
+            fallbackEnabled: false,
+          }),
+        /fallback disabled/
       );
 
       assert.strictEqual(mockExecuteFallback.mock.calls.length, 0);
-      assert.strictEqual(mockAddFailedOperation.mock.calls.length, 0);
     });
   }
 );

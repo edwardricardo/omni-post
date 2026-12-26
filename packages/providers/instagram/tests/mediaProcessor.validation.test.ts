@@ -51,7 +51,6 @@ vi.mock("@adapters/external-apis", async (importOriginal) => {
     ...actual,
     createExternalApiCircuitBreaker: () => ({
       call: async (_svc: string, _op: string, fn: (...a: any[]) => Promise<any>) => fn(),
-      getAllStatuses: () => ({}),
     }),
     resetExternalApiCircuitBreaker: async () => undefined,
   };
@@ -124,7 +123,7 @@ describe("InstagramMediaProcessor (validation)", { concurrent: false }, () => {
   });
 
   beforeEach(() => {
-    mediaProcessor = new InstagramMediaProcessor("https://test-storage.com");
+    mediaProcessor = new InstagramMediaProcessor();
 
     // Reset probe data to default metadata
     probeDataRef.current = {

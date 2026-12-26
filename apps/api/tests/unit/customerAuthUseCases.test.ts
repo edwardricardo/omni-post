@@ -4,13 +4,16 @@
  * @layer infrastructure
  */
 
-import { describe, it, expect, expectTypeOf, vi, beforeEach } from "vitest";
+import { describe, it, expect, expectTypeOf, vi, beforeEach, type Mock } from "vitest";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { until } from "@packages/vitest-shared/determinism";
 import argon2 from "argon2";
 import { RegisterCustomerUseCase } from "@core/customer-auth/RegisterCustomerUseCase.js";
 import type { DeletedAccountNoticeMailer } from "@core/domain/repositories/DeletedAccountNoticeMailer.js";
+import type { PlatformCredentialReader } from "@core/domain/repositories/PlatformCredentialReader.js";
+import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
+import type { WelcomeMailer } from "@core/domain/repositories/WelcomeMailer.js";
 import { LoginCustomerUseCase } from "@core/customer-auth/LoginCustomerUseCase.js";
 import { RefreshCustomerTokenUseCase } from "@core/customer-auth/RefreshCustomerTokenUseCase.js";
 import { ResetPasswordUseCase } from "@core/customer-auth/ResetPasswordUseCase.js";
@@ -48,6 +51,7 @@ import { AccountId } from "@core/domain/value-objects/EntityId.js";
 import { AccountEmailTakenError } from "@core/domain/repositories/AccountRepository.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 import { Container } from "../../src/infrastructure/container/Container.js";
+import { createFakeLoggerPort, type FakeLoggerPort } from "./helpers/fakeLoggerPort.js";
 import { registerLiveSessions } from "./helpers/sessionStateDouble.js";
 
 // ---- Real adapters (stateless; sign/hash with the production implementations
@@ -93,6 +97,7 @@ function makeAccountRepo() {
     delete: vi.fn().mockResolvedValue(ok(undefined)),
     restore: vi.fn().mockResolvedValue(ok(undefined)),
     hardDelete: vi.fn().mockResolvedValue(ok(undefined)),
+    countHardDeleteImpact: vi.fn().mockResolvedValue({ posts: 0, childRows: 0 }),
   };
 }
 
@@ -101,19 +106,19 @@ function makeAccountRepo() {
  * Result-returning unit commits on `ok` and rolls back on `err`, so a test can pin
  * that a failure inside the unit is a rollback rather than a commit.
  */
-function makeUnitOfWork() {
+function makeUnitOfWork(): UnitOfWork & { outcomes: ("commit" | "rollback")[] } {
   const outcomes: ("commit" | "rollback")[] = [];
-  return {
-    outcomes,
-    executeInTransaction: vi.fn(async (fn: () => Promise<void>) => {
-      await fn();
-    }),
-    executeResultInTransaction: vi.fn(async (fn: () => Promise<{ readonly ok: boolean }>) => {
-      const result = await fn();
+  const unit: UnitOfWork = {
+    executeInTransaction: async (work) => work(),
+    executeResultInTransaction: async (work) => {
+      const result = await work();
       outcomes.push(result.ok ? "commit" : "rollback");
       return result;
-    }),
+    },
   };
+  vi.spyOn(unit, "executeInTransaction");
+  vi.spyOn(unit, "executeResultInTransaction");
+  return Object.assign(unit, { outcomes });
 }
 
 function makeExistingUser(overrides?: Record<string, unknown>) {
@@ -165,10 +170,16 @@ describe("RegisterCustomerUseCase", () => {
   let customerRoleRepo: ReturnType<typeof makeCustomerRoleRepo>;
   let accountRepo: ReturnType<typeof makeAccountRepo>;
   let unitOfWork: ReturnType<typeof makeUnitOfWork>;
-  let logger: { error: ReturnType<typeof vi.fn>; warn: ReturnType<typeof vi.fn> };
-  let welcomeMailer: { sendWelcome: ReturnType<typeof vi.fn> };
-  let noticeMailer: { notifyRegistrationAttemptOnDeletedAccount: ReturnType<typeof vi.fn> };
-  let platformLinks: { getPlatformCredentials: ReturnType<typeof vi.fn> };
+  let logger: FakeLoggerPort;
+  let welcomeMailer: { sendWelcome: Mock<WelcomeMailer["sendWelcome"]> };
+  let noticeMailer: {
+    notifyRegistrationAttemptOnDeletedAccount: Mock<
+      DeletedAccountNoticeMailer["notifyRegistrationAttemptOnDeletedAccount"]
+    >;
+  };
+  let platformLinks: {
+    getPlatformCredentials: Mock<PlatformCredentialReader["getPlatformCredentials"]>;
+  };
 
   /** The registration e-mails that have reached a mailer so far. */
   const mailsSent = () =>
@@ -228,7 +239,7 @@ describe("RegisterCustomerUseCase", () => {
     customerRoleRepo = makeCustomerRoleRepo();
     accountRepo = makeAccountRepo();
     unitOfWork = makeUnitOfWork();
-    logger = { error: vi.fn(), warn: vi.fn() };
+    logger = createFakeLoggerPort();
     welcomeMailer = { sendWelcome: vi.fn().mockResolvedValue(ok(undefined)) };
     noticeMailer = {
       notifyRegistrationAttemptOnDeletedAccount: vi.fn().mockResolvedValue(ok(undefined)),

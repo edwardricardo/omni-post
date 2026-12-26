@@ -21,6 +21,11 @@ export class CrisisModeEntered extends BaseDomainEvent {
     super(1);
   }
 
+  /**
+   * @method toPayload
+   * @description Serializes the crisis mode entry into primitive values.
+   * @returns The project id, the reason and the start time in ISO 8601
+   */
   toPayload(): Record<string, unknown> {
     return {
       projectId: this.aggregateId,
@@ -47,6 +52,12 @@ export class CrisisModeExited extends BaseDomainEvent {
     super(1);
   }
 
+  /**
+   * @method toPayload
+   * @description Serializes the crisis mode exit into primitive values.
+   * @returns The project id, the reason, the start and end times in ISO 8601 and the
+   * duration in milliseconds
+   */
   toPayload(): Record<string, unknown> {
     return {
       projectId: this.aggregateId,
@@ -57,8 +68,3 @@ export class CrisisModeExited extends BaseDomainEvent {
     };
   }
 }
-
-/**
- * Union type for all project events
- */
-export type ProjectEvent = CrisisModeEntered | CrisisModeExited;

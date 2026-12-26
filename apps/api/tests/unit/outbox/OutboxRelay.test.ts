@@ -7,7 +7,7 @@
  *   - a failure after dispatch releases for retry (redelivery, never loss),
  *   - full-jitter backoff via `OutboxBackoff`.
  *
- *   Lifecycle (start/stop/isRunning) and the dispatch happy path are covered
+ *   Lifecycle (start/stop) and the dispatch happy path are covered
  *   alongside the correctness invariants of the lease-based claim flow: DLQ
  *   atomicity, release-on-transient-failure, terminal DLQ on exhausted
  *   retries, and tolerance of a concurrent DLQ-race unique violation.
@@ -85,21 +85,28 @@ describe("OutboxRelay", () => {
 
   afterEach(() => {
     relay.stop();
+    vi.restoreAllMocks();
   });
 
   it("starts and stops correctly", () => {
-    expect(relay.isRunning).toBeFalsy();
+    const register = vi.spyOn(scheduler, "register");
+    const unregister = vi.spyOn(scheduler, "unregister");
+
     relay.start();
-    expect(relay.isRunning).toBeTruthy();
+    expect(register).toHaveBeenCalledExactlyOnceWith("outbox-relay", expect.any(Function), 100000);
+    expect(unregister).not.toHaveBeenCalled();
+
     relay.stop();
-    expect(relay.isRunning).toBeFalsy();
+    expect(unregister).toHaveBeenCalledExactlyOnceWith("outbox-relay");
   });
 
   it("does not start twice", () => {
+    const register = vi.spyOn(scheduler, "register");
+
     relay.start();
     relay.start();
-    expect(relay.isRunning).toBeTruthy();
-    relay.stop();
+
+    expect(register).toHaveBeenCalledTimes(1);
   });
 
   it("polls and dispatches claimed events, then marks published", async () => {

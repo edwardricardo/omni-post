@@ -1,9 +1,7 @@
 /**
  * @file ClientTemplateEngine.ts
- * @description Client-side template engine extending BaseTemplateEngine with API-based template
- *              loading, browser-only preview and documentation generation.
- *              All API calls route through the canonical proxy `request<T>` helper so the
- *              `/api/backend` prefix and httpOnly session cookie are applied consistently.
+ * @description Client-side template engine extending BaseTemplateEngine with the editor's
+ *              preview, variable extraction, validation and documentation generation.
  * @layer infrastructure
  */
 
@@ -14,17 +12,8 @@ import {
   TemplateContext,
   TemplateCompilationResult,
 } from "@shared/types";
-import { request, PROXY_BASE } from "@/lib/api/clients/request";
-import { ApiError } from "@packages/api-errors";
 
 export class ClientTemplateEngine extends BaseTemplateEngine {
-  private apiBaseUrl: string;
-
-  constructor(apiBaseUrl: string = PROXY_BASE) {
-    super();
-    this.apiBaseUrl = apiBaseUrl;
-  }
-
   /**
    * @method preview
    * @description Renders a template with sample data in the browser; the given values override
@@ -125,78 +114,7 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
     const content = typeof template === "string" ? template : template.content;
     return this.validate(content);
   }
-
-  // ===== Abstract Method Implementations (API-based) =====
-  // These methods satisfy the BaseTemplateEngine abstract contract. Production
-  // template list/CRUD is performed via the `useTemplates` hook (TanStack
-  // Query); these direct fetch paths exist only for non-React consumers.
-
-  /**
-   * @method loadTemplates
-   * @description Lists the templates through the proxy, filtered by category and tags.
-   * @param filter - The optional category and tags
-   * @returns The templates; an empty list when the body carries none
-   */
-  async loadTemplates(filter?: { category?: string; tags?: string[] }): Promise<Template[]> {
-    const params = new URLSearchParams();
-    if (filter?.category) {
-      params.append("category", filter.category);
-    }
-    if (filter?.tags && filter.tags.length > 0) {
-      filter.tags.forEach((tag) => params.append("tags", tag));
-    }
-    const qs = params.toString();
-    const path = qs ? `/templates?${qs}` : "/templates";
-    const data = await request<{ templates?: Template[] }>(this.apiBaseUrl, path);
-    return data.templates ?? [];
-  }
-
-  /**
-   * @method loadTemplate
-   * @description Reads one template through the proxy.
-   * @param id - The template's id
-   * @returns The template, or null when the API answers 404 or the body carries none
-   */
-  async loadTemplate(id: string): Promise<Template | null> {
-    try {
-      const data = await request<{ template?: Template }>(this.apiBaseUrl, `/templates/${id}`);
-      return data.template ?? null;
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 404) {
-        return null;
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * @method saveTemplate
-   * @description Saves a template through the proxy: updates it when it has an id, creates it
-   *   otherwise.
-   * @param template - The template to save
-   * @returns The saved template
-   */
-  async saveTemplate(template: Template): Promise<Template> {
-    const method = template.id ? "PUT" : "POST";
-    const path = template.id ? `/templates/${template.id}` : "/templates";
-    const data = await request<{ template: Template }>(this.apiBaseUrl, path, {
-      method,
-      body: JSON.stringify(template),
-    });
-    return data.template;
-  }
-
-  /**
-   * @method deleteTemplate
-   * @description Deletes a template through the proxy; a failed request throws.
-   * @param id - The template's id
-   * @returns True once the API accepts the deletion
-   */
-  async deleteTemplate(id: string): Promise<boolean> {
-    await request<void>(this.apiBaseUrl, `/templates/${id}`, { method: "DELETE" });
-    return true;
-  }
 }
 
-// Export singleton instance with default API base URL
+/** The engine instance the template screens share. */
 export const clientTemplateEngine = new ClientTemplateEngine();

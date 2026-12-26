@@ -354,17 +354,6 @@ export class ComplianceService {
   }
 
   /**
-   * @method getDsarById
-   * @description Retrieves a single DSAR request by its unique identifier.
-   * @param id - The request's id
-   * @returns The request, or null when none has the id or the store fails
-   */
-  async getDsarById(id: string): Promise<DsarRequestRowWithAccount | null> {
-    const result = await this.dsarRepo.findByIdWithAccount(id);
-    return result.ok ? result.value : null;
-  }
-
-  /**
    * @method acknowledgeDsar
    * @description Transitions a DSAR request to IN_PROGRESS status and records the acknowledgment timestamp.
    * @param id - The request's id

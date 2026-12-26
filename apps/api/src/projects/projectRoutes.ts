@@ -70,8 +70,6 @@ const HardDeleteProjectBodySchema = z.object({
   confirmName: z.string().min(1).max(200).optional(),
 });
 
-type _CreateProjectBody = z.infer<typeof CreateProjectBodySchema>;
-
 /**
  * Project Route Handler
  * Provides database-backed project management endpoints.

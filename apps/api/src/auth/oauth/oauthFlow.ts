@@ -17,19 +17,6 @@ import { createPkcePair } from "./pkce.js";
 export const OAUTH_FLOW_TTL_SECONDS = 600;
 
 /**
- * @function redirectsMatchExactly
- * @description OAuth 2.1 redirect-URI comparison: byte-for-byte string
- *   equality. No normalization (trailing slash, case, default port) — any
- *   normalization is exactly the loosening the spec forbids.
- * @param a - First URI.
- * @param b - Second URI.
- * @returns True only if the two strings are identical.
- */
-export function redirectsMatchExactly(a: string, b: string): boolean {
-  return a === b;
-}
-
-/**
  * @function assertRegisteredRedirect
  * @description Validates a configured redirect URI is a non-empty absolute
  *   http(s) URL usable for exact-match. Rejects empty/relative/malformed

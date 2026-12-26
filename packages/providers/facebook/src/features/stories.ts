@@ -282,26 +282,4 @@ export class FacebookStoriesApi {
 
     return now < expirationTime;
   }
-
-  /**
-   * @method getStoryLimits
-   * @description Returns the story limits this service assumes: 100 stories per day, videos up
-   *   to 120 seconds, files up to 100 MB, and four accepted MIME types. The values are
-   *   constants and no API call is made.
-   * @returns The daily story cap, the maximum video duration in seconds, the maximum file size
-   *   in bytes and the supported MIME types.
-   */
-  async getStoryLimits(): Promise<{
-    maxStoriesPerDay: number;
-    maxDuration: number; // in seconds for videos
-    maxFileSize: number; // in bytes
-    supportedFormats: string[];
-  }> {
-    return {
-      maxStoriesPerDay: 100, // Facebook's typical limit
-      maxDuration: 120, // 2 minutes for videos
-      maxFileSize: 100 * 1024 * 1024, // 100MB
-      supportedFormats: ["image/jpeg", "image/png", "video/mp4", "video/mov"],
-    };
-  }
 }

@@ -122,42 +122,6 @@ export const unwrap = <T, E>(result: Result<T, E>): T => {
   throw new Error("Attempted to unwrap Err result");
 };
 
-/**
- * @function unwrapOr
- * @description Reads the value of a Result, or a default when it is Err.
- * @param result - The result.
- * @param defaultValue - The value an Err yields.
- * @returns The Ok value, or the default.
- */
-export const unwrapOr = <T, E>(result: Result<T, E>, defaultValue: T): T => {
-  if (isOk(result)) return result.value;
-  return defaultValue;
-};
-
-/**
- * @function mapResult
- * @description Transforms the value of an Ok result and passes an Err through.
- * @param result - The result.
- * @param fn - The transformation of the value.
- * @returns The transformed Ok, or the same Err.
- */
-export const mapResult = <T, U, E>(result: Result<T, E>, fn: (value: T) => U): Result<U, E> => {
-  if (isOk(result)) return ok(fn(result.value));
-  return result;
-};
-
-/**
- * @function mapErr
- * @description Transforms the failure of an Err result and passes an Ok through.
- * @param result - The result.
- * @param fn - The transformation of the failure.
- * @returns The transformed Err, or the same Ok.
- */
-export const mapErr = <T, E, F>(result: Result<T, E>, fn: (error: E) => F): Result<T, F> => {
-  if (isErr(result)) return err(fn(result.error));
-  return result;
-};
-
 // Threading support types
 export type ThreadStrategy = "AUTO" | "MANUAL" | "SINGLE";
 export type TweetStatus = "PENDING" | "PUBLISHING" | "PUBLISHED" | "FAILED";
@@ -278,9 +242,6 @@ export function isProviderName(value: string): value is ProviderName {
 
 /** Admin user roles — now DB-driven via the Role table */
 export type AdminRole = string;
-
-/** Plan type derived from AccountSubscription shape */
-export type PlanType = "custom" | "bundle" | "none";
 
 /** Domain-level analytics record for cross-platform analysis */
 export interface DomainAnalytics {

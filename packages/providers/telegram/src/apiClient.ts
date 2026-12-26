@@ -46,29 +46,12 @@ export interface TelegramMessage {
   caption?: string;
 }
 
-export interface TelegramInlineKeyboard {
-  inline_keyboard: Array<
-    Array<{
-      text: string;
-      callback_data?: string;
-      url?: string;
-    }>
-  >;
-}
-
 export interface TelegramPollConfig {
   isAnonymous?: boolean;
   type?: "regular" | "quiz";
   allowsMultipleAnswers?: boolean;
   correctOptionId?: number;
   openPeriod?: number;
-}
-
-export interface TelegramAudioConfig {
-  caption?: string;
-  duration?: number;
-  performer?: string;
-  title?: string;
 }
 
 export interface TelegramMediaGroupMessage {
@@ -371,7 +354,7 @@ export class TelegramApiClient {
   }
 
   // ----------------------------------------------------------
-  // Poll, Document, Audio
+  // Poll, Document
   // ----------------------------------------------------------
 
   /**
@@ -452,116 +435,9 @@ export class TelegramApiClient {
     });
   }
 
-  /**
-   * @method sendAudio
-   * @description Send an audio file to the configured chat.
-   * @param audioUrl - URL of the audio file to send.
-   * @param config - Optional audio configuration (caption, duration, performer, title).
-   * @returns The sent message object.
-   */
-  async sendAudio(audioUrl: string, config?: TelegramAudioConfig): Promise<TelegramMessage> {
-    const apiCall = async (): Promise<TelegramMessage> => {
-      const body: Record<string, unknown> = {
-        chat_id: this.chatId,
-        audio: audioUrl,
-        parse_mode: "HTML",
-      };
-      if (config) {
-        if (config.caption) body.caption = config.caption;
-        if (config.duration !== undefined) body.duration = config.duration;
-        if (config.performer) body.performer = config.performer;
-        if (config.title) body.title = config.title;
-      }
-      return this.callApi<TelegramMessage>("sendAudio", body);
-    };
-
-    return circuitBreaker.call("telegram-api", "send-audio", apiCall, [], {
-      timeout: 30000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 60000,
-      maxRetries: 2,
-      baseDelay: 3000,
-      maxDelay: 15000,
-      jitterEnabled: true,
-      cacheEnabled: false,
-      // Write op (stays uncached): STATE-only partition (W-1/D2b).
-      cacheKeyDiscriminant: hashCallScope(this.botToken, this.chatId),
-    });
-  }
-
   // ----------------------------------------------------------
-  // Edit, Delete, Pin
+  // Pin
   // ----------------------------------------------------------
-
-  /**
-   * @method editMessageText
-   * @description Edit the text of an existing message.
-   * @param messageId - ID of the message to edit.
-   * @param text - New text content.
-   * @param replyMarkup - Optional inline keyboard markup.
-   * @returns The edited message object.
-   */
-  async editMessageText(
-    messageId: number,
-    text: string,
-    replyMarkup?: TelegramInlineKeyboard
-  ): Promise<TelegramMessage> {
-    const apiCall = async (): Promise<TelegramMessage> => {
-      const body: Record<string, unknown> = {
-        chat_id: this.chatId,
-        message_id: messageId,
-        text,
-        parse_mode: "HTML",
-      };
-      if (replyMarkup) {
-        body.reply_markup = replyMarkup;
-      }
-      return this.callApi<TelegramMessage>("editMessageText", body);
-    };
-
-    return circuitBreaker.call("telegram-api", "edit-message-text", apiCall, [], {
-      timeout: 15000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 60000,
-      maxRetries: 3,
-      baseDelay: 2000,
-      maxDelay: 30000,
-      jitterEnabled: true,
-      cacheEnabled: false,
-      fallbackEnabled: false,
-      // Write op (stays uncached): STATE-only partition (W-1/D2b).
-      cacheKeyDiscriminant: hashCallScope(this.botToken, this.chatId),
-    });
-  }
-
-  /**
-   * @method deleteMessage
-   * @description Delete a message from the chat.
-   * @param messageId - ID of the message to delete.
-   * @returns Boolean indicating success.
-   */
-  async deleteMessage(messageId: number): Promise<boolean> {
-    const apiCall = async (): Promise<boolean> => {
-      return this.callApi<boolean>("deleteMessage", {
-        chat_id: this.chatId,
-        message_id: messageId,
-      });
-    };
-
-    return circuitBreaker.call("telegram-api", "delete-message", apiCall, [], {
-      timeout: 15000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 60000,
-      maxRetries: 3,
-      baseDelay: 2000,
-      maxDelay: 30000,
-      jitterEnabled: true,
-      cacheEnabled: false,
-      fallbackEnabled: false,
-      // Write op (stays uncached): STATE-only partition (W-1/D2b).
-      cacheKeyDiscriminant: hashCallScope(this.botToken, this.chatId),
-    });
-  }
 
   /**
    * @method pinChatMessage
@@ -632,24 +508,4 @@ export class TelegramApiClient {
   // ----------------------------------------------------------
   // Monitoring helpers
   // ----------------------------------------------------------
-
-  /**
-   * @method forceCircuitBreakerOpen
-   * @description Force circuit breaker to OPEN state (for testing/emergency).
-   * @param operation - Operation name the breaker is registered under for `telegram-api`.
-   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
-   */
-  forceCircuitBreakerOpen(operation: string): boolean {
-    return circuitBreaker.forceOpen("telegram-api", operation);
-  }
-
-  /**
-   * @method forceCircuitBreakerClose
-   * @description Force circuit breaker to CLOSED state (for testing/emergency).
-   * @param operation - Operation name the breaker is registered under for `telegram-api`.
-   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
-   */
-  forceCircuitBreakerClose(operation: string): boolean {
-    return circuitBreaker.forceClose("telegram-api", operation);
-  }
 }

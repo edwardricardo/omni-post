@@ -5,18 +5,18 @@
  *              (via AnalyticsStreamBroadcaster), computes per-cycle deltas against a
  *              cross-pod keyed-state buffer (CachePort), and broadcasts metric events.
  *              Transport (SSE) lives in the analytics route + the broadcaster; this
- *              service is transport-agnostic. Replaces a never-wired WebSocket service.
+ *              service is transport-agnostic.
  * @layer infrastructure
  */
-import { randomUUID } from "node:crypto";
 import type { CachePort } from "@ports/core";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import { createLogger } from "../lib/logger.js";
 
-const analyticsLogger = createLogger("analytics");
 import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { AnalyticsStreamBroadcaster } from "../services/AnalyticsStreamBroadcaster.js";
 import { BaseService } from "../services/BaseService.js";
+
+const analyticsLogger = createLogger("analytics");
 
 /**
  * A single post's metrics for one provider at a point in time, with optional
@@ -73,15 +73,10 @@ export class RealtimeAnalyticsService extends BaseService {
   }
 
   /**
-   * Generate a unique SSE subscription id.
-   */
-  public generateConnectionId(): string {
-    return `conn_${randomUUID()}`;
-  }
-
-  /**
-   * Calculate engagement rate from analytics data: (likes + comments + shares)
-   * over views, as a percentage. Returns 0 when there are no views.
+   * @method calculateEngagementRate
+   * @description Computes likes, comments and shares as a percentage of views.
+   * @param analytics - Counters of one analytics record; a null counter counts as 0
+   * @returns The percentage, or 0 when there are no views
    */
   public calculateEngagementRate(analytics: {
     views: number | null;
@@ -98,8 +93,11 @@ export class RealtimeAnalyticsService extends BaseService {
   }
 
   /**
-   * Return the current (latest) metrics for a single post, or null if the post
-   * has no analytics yet. Used by the SSE route for the initial snapshot.
+   * @method getCurrentMetrics
+   * @description Reads the latest metrics of one post, which the SSE route sends as its initial
+   * snapshot.
+   * @param postId - Post to read
+   * @returns The metrics, or null when the post has no analytics or the read fails
    */
   public async getCurrentMetrics(postId: string): Promise<RealtimeMetrics | null> {
     try {
@@ -126,9 +124,10 @@ export class RealtimeAnalyticsService extends BaseService {
   }
 
   /**
-   * Cleanup on service shutdown — unregister the metrics poll. The previous-metrics
-   * buffer is cross-pod state in CachePort and is intentionally NOT cleared (that
-   * would wipe other pods' state); its 24h TTL handles orphan cleanup.
+   * @method shutdown
+   * @description Unregisters the metrics poll. The previous-metrics buffer is cross-pod state in
+   * CachePort and is kept, since clearing it would wipe the state of other pods; its 24h TTL
+   * removes orphans.
    */
   shutdown(): void {
     this.scheduler.unregister(this.metricsTaskId);

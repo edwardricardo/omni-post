@@ -1,36 +1,16 @@
 /**
  * @file ClientTemplateEngine.test.ts
- * @description Mutation-killing tests for ClientTemplateEngine — covers preview,
- * extractVariables, generateDocumentation, and API methods.
+ * @description Mutation-killing tests for ClientTemplateEngine: preview, extractVariables
+ *              and generateDocumentation.
  * @layer infrastructure
  */
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { ClientTemplateEngine } from "../ClientTemplateEngine";
-
-// ============================================================================
-// Mock fetch
-// ============================================================================
-
-const mockFetch = vi.fn();
-vi.stubGlobal("fetch", mockFetch);
-
-function mockJsonResponse(data: unknown, ok = true, status = 200) {
-  return {
-    ok,
-    status,
-    statusText: ok ? "OK" : "Error",
-    json: vi.fn().mockResolvedValue(data),
-  };
-}
 
 // ============================================================================
 // Helpers
 // ============================================================================
-
-function makeEngine(apiBaseUrl = "/api") {
-  return new ClientTemplateEngine(apiBaseUrl);
-}
 
 function makeTemplate(content: string, id = "tpl-1") {
   return {
@@ -53,8 +33,7 @@ describe("ClientTemplateEngine.preview", () => {
   let engine: ClientTemplateEngine;
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine();
+    engine = new ClientTemplateEngine();
   });
 
   it("renders template with default sample data", () => {
@@ -111,8 +90,7 @@ describe("ClientTemplateEngine.extractVariables", () => {
   let engine: ClientTemplateEngine;
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine();
+    engine = new ClientTemplateEngine();
   });
 
   it("extracts variable names from template", () => {
@@ -146,8 +124,7 @@ describe("ClientTemplateEngine.generateDocumentation", () => {
   let engine: ClientTemplateEngine;
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine();
+    engine = new ClientTemplateEngine();
   });
 
   it("generates example for each variable", () => {
@@ -166,219 +143,5 @@ describe("ClientTemplateEngine.generateDocumentation", () => {
     const template = makeTemplate("{{testVar}}");
     const doc = engine.generateDocumentation(template);
     expect(doc.examples[0]?.example).toContain("Example");
-  });
-});
-
-// ============================================================================
-// loadTemplates (API method)
-// ============================================================================
-
-describe("ClientTemplateEngine.loadTemplates", () => {
-  let engine: ClientTemplateEngine;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine("/api");
-  });
-
-  it("fetches templates from API", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ templates: [{ id: "t1", content: "test" }] }));
-
-    const result = await engine.loadTemplates();
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/templates"),
-      expect.any(Object)
-    );
-    expect(result).toHaveLength(1);
-  });
-
-  it("adds category filter to query params", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ templates: [] }));
-
-    await engine.loadTemplates({ category: "promotion" });
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("category=promotion"),
-      expect.any(Object)
-    );
-  });
-
-  it("adds tags filter to query params", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ templates: [] }));
-
-    await engine.loadTemplates({ tags: ["social", "marketing"] });
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("tags=social"),
-      expect.any(Object)
-    );
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("tags=marketing"),
-      expect.any(Object)
-    );
-  });
-
-  it("returns empty array when templates key missing", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}));
-
-    const result = await engine.loadTemplates();
-    expect(result).toEqual([]);
-  });
-
-  it("throws ApiError on non-ok response", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}, false, 500));
-
-    await expect(engine.loadTemplates()).rejects.toMatchObject({ status: 500 });
-  });
-});
-
-// ============================================================================
-// loadTemplate (single)
-// ============================================================================
-
-describe("ClientTemplateEngine.loadTemplate", () => {
-  let engine: ClientTemplateEngine;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine("/api");
-  });
-
-  it("fetches single template by ID", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ template: { id: "t1", content: "test" } }));
-
-    const result = await engine.loadTemplate("t1");
-    expect(mockFetch).toHaveBeenCalledWith("/api/templates/t1", expect.any(Object));
-    expect(result?.id).toBe("t1");
-  });
-
-  it("returns null on 404", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}, false, 404));
-
-    const result = await engine.loadTemplate("nonexistent");
-    expect(result).toBeNull();
-  });
-
-  it("throws ApiError on non-404 error", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}, false, 500));
-
-    await expect(engine.loadTemplate("t1")).rejects.toMatchObject({ status: 500 });
-  });
-
-  it("returns null when template key missing", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}));
-
-    const result = await engine.loadTemplate("t1");
-    expect(result).toBeNull();
-  });
-});
-
-// ============================================================================
-// saveTemplate
-// ============================================================================
-
-describe("ClientTemplateEngine.saveTemplate", () => {
-  let engine: ClientTemplateEngine;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine("/api");
-  });
-
-  it("uses PUT for existing template with ID", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ template: { id: "t1", content: "saved" } }));
-
-    const template = makeTemplate("content", "t1");
-    await engine.saveTemplate(template);
-
-    expect(mockFetch).toHaveBeenCalledWith(
-      "/api/templates/t1",
-      expect.objectContaining({ method: "PUT" })
-    );
-  });
-
-  it("uses POST for new template without ID", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ template: { id: "new-id", content: "saved" } }));
-
-    const template = { ...makeTemplate("content"), id: "" };
-    await engine.saveTemplate(template);
-
-    expect(mockFetch).toHaveBeenCalledWith(
-      "/api/templates",
-      expect.objectContaining({ method: "POST" })
-    );
-  });
-
-  it("sends template as JSON body", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ template: { id: "t1" } }));
-
-    const template = makeTemplate("my content", "t1");
-    await engine.saveTemplate(template);
-
-    const call = mockFetch.mock.calls[0];
-    const body = JSON.parse(call?.[1]?.body as string);
-    expect(body.content).toBe("my content");
-  });
-
-  it("throws ApiError on non-ok response", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}, false, 500));
-
-    await expect(engine.saveTemplate(makeTemplate("test"))).rejects.toMatchObject({
-      status: 500,
-    });
-  });
-});
-
-// ============================================================================
-// deleteTemplate
-// ============================================================================
-
-describe("ClientTemplateEngine.deleteTemplate", () => {
-  let engine: ClientTemplateEngine;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine("/api");
-  });
-
-  it("sends DELETE to correct URL", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}));
-
-    const result = await engine.deleteTemplate("t1");
-    expect(mockFetch).toHaveBeenCalledWith(
-      "/api/templates/t1",
-      expect.objectContaining({ method: "DELETE" })
-    );
-    expect(result).toBe(true);
-  });
-
-  it("throws ApiError on non-ok response", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}, false, 500));
-
-    await expect(engine.deleteTemplate("t1")).rejects.toMatchObject({ status: 500 });
-  });
-});
-
-// ============================================================================
-// constructor
-// ============================================================================
-
-describe("ClientTemplateEngine constructor", () => {
-  it("uses /api/backend as default base URL (canonical proxy)", () => {
-    const engine = new ClientTemplateEngine();
-    mockFetch.mockResolvedValue(mockJsonResponse({ templates: [] }));
-    engine.loadTemplates();
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/backend/templates"),
-      expect.any(Object)
-    );
-  });
-
-  it("uses custom base URL when provided", () => {
-    const engine = new ClientTemplateEngine("/custom-api");
-    mockFetch.mockResolvedValue(mockJsonResponse({ templates: [] }));
-    engine.loadTemplates();
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("/custom-api/templates"),
-      expect.any(Object)
-    );
   });
 });

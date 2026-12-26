@@ -30,6 +30,8 @@ export class PrismaExternalNotificationConfigRepository implements ExternalNotif
   /**
    * @method save
    * @description Creates or updates an external notification configuration.
+   * @param config - The configuration; its webhook URL is stored encrypted
+   * @returns The stored configuration, or the error of the write
    */
   async save(
     config: ExternalNotificationConfigData
@@ -81,6 +83,8 @@ export class PrismaExternalNotificationConfigRepository implements ExternalNotif
   /**
    * @method findById
    * @description Finds a config by its unique identifier.
+   * @param id - The config to read
+   * @returns The config, or EntityNotFoundError
    */
   async findById(id: string): Promise<Result<ExternalNotificationConfigData, DomainError>> {
     const record = await this.prisma.externalNotificationConfig.findUnique({
@@ -97,6 +101,8 @@ export class PrismaExternalNotificationConfigRepository implements ExternalNotif
   /**
    * @method findByProjectId
    * @description Finds all configs for a given project.
+   * @param projectId - The project whose configs are listed
+   * @returns The configs, newest first
    */
   async findByProjectId(
     projectId: string
@@ -112,6 +118,9 @@ export class PrismaExternalNotificationConfigRepository implements ExternalNotif
   /**
    * @method findActiveByProjectAndEvent
    * @description Finds active configs for a project that subscribe to a specific event.
+   * @param projectId - Project whose configs are searched
+   * @param event - Event a config must subscribe to
+   * @returns The matching configs, empty when none subscribes
    */
   async findActiveByProjectAndEvent(
     projectId: string,
@@ -131,6 +140,8 @@ export class PrismaExternalNotificationConfigRepository implements ExternalNotif
   /**
    * @method delete
    * @description Deletes a config by its ID.
+   * @param id - The config to delete
+   * @returns ok, or EntityNotFoundError when no row carries the id
    */
   async delete(id: string): Promise<Result<void, DomainError>> {
     const exists = await this.prisma.externalNotificationConfig.findUnique({

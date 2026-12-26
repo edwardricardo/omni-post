@@ -34,7 +34,6 @@ export interface UserPermissions {
   userId: string;
   role: string;
   permissions: Permission[];
-  canAccess: (permission: Permission) => boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -126,7 +125,7 @@ export class RbacService {
    *              to them.
    * @param userId - The user's id, echoed in the result
    * @param userRole - The user's role name
-   * @returns The user's id, role, permissions and a `canAccess` check over them
+   * @returns The user's id, role and permissions
    */
   async getUserPermissions(userId: string, userRole: string): Promise<UserPermissions> {
     const permissions = await this.loadRolePermissions(userRole);
@@ -135,7 +134,6 @@ export class RbacService {
       userId,
       role: userRole,
       permissions,
-      canAccess: (permission: Permission) => permissions.includes(permission),
     };
   }
 

@@ -1,41 +1,18 @@
 /**
  * @file SubscriptionManagementService.ts
- * @description Core subscription lifecycle: get, list, suspend, validate limits.
- *   Uses the AccountSubscription + ProviderBundle model for provider-based subscriptions.
+ * @description Lists the provider-based subscriptions and validates an account's subscription limits.
  * @layer application
  */
 import { ok, err, type Result } from "@shared/types";
-import type { AccountQueryRepositoryPort } from "@core/domain/repositories/AccountQueryRepository.js";
 import type { AccountSubscriptionQueryRepository } from "@core/domain/repositories/AccountSubscriptionQueryRepository.js";
-import type { AccountSubscriptionPort } from "@core/domain/repositories/AccountSubscriptionPort.js";
 import type { ProjectQueryRepositoryPort } from "@core/domain/repositories/ProjectQueryRepository.js";
-import type { AuditEmitterPort } from "@core/domain/repositories/AuditEmitterPort.js";
 import { UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
-import type { BillingService } from "./BillingService.js";
 
 export class SubscriptionManagementService {
   constructor(
-    private readonly accountQueryRepo: AccountQueryRepositoryPort,
     private readonly subscriptionQueryRepo: AccountSubscriptionQueryRepository,
-    private readonly subscriptionPort: AccountSubscriptionPort,
-    private readonly projectQueryRepo: ProjectQueryRepositoryPort,
-    private readonly billingService: BillingService,
-    private readonly auditEmitter: AuditEmitterPort
+    private readonly projectQueryRepo: ProjectQueryRepositoryPort
   ) {}
-
-  // ═══════════════════════════════════════════════════════════════
-  // New AccountSubscription-based methods
-  // ═══════════════════════════════════════════════════════════════
-
-  /**
-   * @method getProviderSubscription
-   * @description Retrieves the provider-based subscription for an account, including bundle and account details.
-   * @param accountId - The account ID to look up
-   * @returns The account subscription with bundle and account info, or null if not found
-   */
-  async getProviderSubscription(accountId: string) {
-    return this.subscriptionQueryRepo.getDetailByAccountId(accountId);
-  }
 
   /**
    * @method listProviderSubscriptions
@@ -123,64 +100,6 @@ export class SubscriptionManagementService {
       return err(
         new UseCaseError(
           "Failed to validate subscription limits",
-          USE_CASE_ERRORS.INTERNAL_ERROR,
-          error instanceof Error ? error : undefined
-        )
-      );
-    }
-  }
-
-  /**
-   * @method suspendSubscription
-   * @description Cancels an account's subscription, logs an audit trail, and records a billing suspension event.
-   * @param accountId - The account ID to suspend
-   * @param reason - Explanation for the suspension
-   * @param suspendedByUserId - Optional admin user ID who initiated the suspension
-   * @returns Result with void on success, or NOT_FOUND/DATABASE_ERROR on failure
-   */
-  async suspendSubscription(
-    accountId: string,
-    reason: string,
-    suspendedByUserId?: string
-  ): Promise<Result<void, UseCaseError>> {
-    try {
-      const accountResult = await this.accountQueryRepo.findById(accountId);
-      if (!accountResult.ok) {
-        return err(new UseCaseError(`Account not found: ${accountId}`, USE_CASE_ERRORS.NOT_FOUND));
-      }
-
-      const account = accountResult.value;
-
-      // Also update AccountSubscription status if it exists
-      await this.subscriptionPort.cancelByAccountId(accountId);
-
-      if (suspendedByUserId) {
-        await this.auditEmitter.emit({
-          action: "SUBSCRIPTION_SUSPEND",
-          category: "BILLING",
-          severity: "HIGH",
-          userId: suspendedByUserId,
-          accountId,
-          details: {
-            email: account.email,
-            reason,
-          },
-        });
-      }
-
-      await this.billingService.logBillingEvent({
-        accountId,
-        type: "SUSPENSION",
-        currency: "USD",
-        reason,
-        ...(suspendedByUserId && { processedBy: suspendedByUserId }),
-      });
-
-      return ok(undefined);
-    } catch (error) {
-      return err(
-        new UseCaseError(
-          "Failed to suspend subscription",
           USE_CASE_ERRORS.INTERNAL_ERROR,
           error instanceof Error ? error : undefined
         )

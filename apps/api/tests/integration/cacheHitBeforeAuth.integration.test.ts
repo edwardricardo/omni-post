@@ -159,7 +159,7 @@ describe("HTTP response cache versus the route auth gate (CWE-639, CWE-306)", ()
   const cacheWriteLanded = async (cacheKey: string): Promise<boolean> => {
     const cache = app.cache;
     assert.ok(cache, "the app decorates the cache port");
-    if (!(await cache.has(cacheKey))) {
+    if ((await cache.get(cacheKey)) === null) {
       return false;
     }
     for (const tag of writtenKeys.get(cacheKey) ?? []) {
@@ -363,7 +363,7 @@ describe("HTTP response cache versus the route auth gate (CWE-639, CWE-306)", ()
       ...(rule.tags !== undefined && { tags: rule.tags }),
     });
     writtenKeys.set(plantedKey, rule.tags ?? []);
-    assert.ok(await cache.has(plantedKey), "the planted entry is in the cache");
+    assert.deepEqual(await cache.get(plantedKey), ownerEntry, "the planted entry is in the cache");
 
     const res = await app.inject({
       method: "GET",

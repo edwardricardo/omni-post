@@ -123,12 +123,6 @@ export class SocialMessageAssigned extends BaseDomainEvent {
   }
 }
 
-/**
- * Union type of all SocialMessage domain events.
- */
-export type SocialMessageEvent =
-  SocialMessageReceived | SocialMessageReplied | SocialMessageAssigned;
-
 // ---------------------------------------------------------------------------
 // Interfaces
 // ---------------------------------------------------------------------------
@@ -358,11 +352,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
   // Getters
   // -------------------------------------------------------------------------
 
-  /** @method entityType @description Returns the aggregate type name for logging. */
-  get entityType(): string {
-    return "SocialMessageAggregate";
-  }
-
   /** @method accountId @description Returns the owning account identifier. */
   get accountId(): AccountId {
     return this._accountId;
@@ -470,11 +459,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
   /** @method isReplied @description Returns true if the message is in REPLIED status. */
   get isReplied(): boolean {
     return this._status.isReplied();
-  }
-
-  /** @method isAssigned @description Returns true if the message is assigned to someone. */
-  get isAssigned(): boolean {
-    return this._assigneeId !== null;
   }
 
   // -------------------------------------------------------------------------

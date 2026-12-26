@@ -13,7 +13,6 @@
   "scripts": {
     "test": "turbo run test --filter='[HEAD^1]' --concurrency=4",
     "test:all": "turbo run test --concurrency=4",
-    "test:branch": "turbo run test --affected --concurrency=4",
     "lint": "eslint . --ext .ts,.tsx --max-warnings 0",
     "lint:fix": "eslint . --ext .ts,.tsx --fix --max-warnings 0",
     "format": "prettier -w .",
@@ -40,7 +39,6 @@
     "perf:report": "tsx performance/scripts/generate-reports.ts",
     "quality:security": "pnpm audit --audit-level moderate && pnpm licenses list",
     "knip": "knip",
-    "knip:fix": "knip --fix",
     "check:dead-code": "node scripts/knip-ratchet.mjs",
     "check:duplicates": "node scripts/testing/jscpd-baseline-gate.mjs",
     "check:duplicates:update-baseline": "node scripts/testing/jscpd-baseline-gate.mjs --update",

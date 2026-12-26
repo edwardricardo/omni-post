@@ -102,7 +102,9 @@ describe("useAdminPasswordReset", () => {
 
     expect(result.current.error).toBeInstanceOf(ApiError);
     expect((result.current.error as ApiError).status).toBe(500);
-    expect((result.current.error as ApiError).isServerError).toBe(true);
+    expect((result.current.error as ApiError).message).toBe(
+      "An unexpected error occurred. Please try again."
+    );
   });
 
   it("returns the parsed JSON response on success", async () => {

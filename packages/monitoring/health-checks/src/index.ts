@@ -380,16 +380,6 @@ export class HealthCheckManager {
   }
 
   /**
-   * @method getAlerts
-   * @description Lists the alerts raised so far, acknowledged ones included.
-   * @param level - When given, only the alerts of that level.
-   * @returns A copy of the matching alerts.
-   */
-  getAlerts(level?: HealthAlert["level"]): HealthAlert[] {
-    return level ? this.alerts.filter((a) => a.level === level) : [...this.alerts];
-  }
-
-  /**
    * @method clearAcknowledgedAlerts
    * @description Drops every acknowledged alert.
    * @returns How many alerts were dropped.
@@ -604,9 +594,3 @@ export { StorageHealthChecker } from "./checkers/storage.js";
 export { ProviderHealthChecker } from "./checkers/provider.js";
 
 // Export tenant health monitoring
-export {
-  TenantHealthMonitor,
-  createTenantHealthMonitor,
-  type TenantHealthMetrics,
-  type TenantAlertThresholds,
-} from "./tenantHealth.js";

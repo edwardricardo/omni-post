@@ -24,7 +24,6 @@ import client from "prom-client";
 export type {
   FacebookCredentials,
   FacebookError,
-  FacebookRateLimitInfo,
   FacebookBusinessAccount,
   FacebookPagePostResponse,
   FacebookMediaUploadResponse,
@@ -35,7 +34,6 @@ export type {
 import type {
   FacebookCredentials,
   FacebookError,
-  FacebookRateLimitInfo,
   FacebookBusinessAccount,
   FacebookPagePostResponse,
   FacebookMediaUploadResponse,
@@ -50,30 +48,12 @@ const circuitBreaker = createExternalApiCircuitBreaker(registry, process.env.RED
 export class FacebookApiClient {
   readonly credentials: FacebookCredentials;
   private baseUrl = "https://graph.facebook.com/v23.0";
-  private rateLimitInfo: FacebookRateLimitInfo | null = null;
   private lastRequestTime = 0;
   private requestCount = 0;
   private readonly maxRequestsPerHour = 200;
 
   constructor(credentials: FacebookCredentials) {
     this.credentials = credentials;
-  }
-
-  private updateRateLimitInfo(headers: Headers): void {
-    const usage = headers.get("x-app-usage");
-    if (usage) {
-      try {
-        const usageData = JSON.parse(usage);
-        this.rateLimitInfo = {
-          callCount: usageData.call_count || 0,
-          totalTime: usageData.total_time || 0,
-          totalCpuTime: usageData.total_cputime || 0,
-          type: "application",
-        };
-      } catch (error) {
-        logger.warn({ err: error }, "Failed to parse rate limit headers");
-      }
-    }
   }
 
   private async checkRateLimit(): Promise<void> {
@@ -100,8 +80,8 @@ export class FacebookApiClient {
 
   /**
    * @method makeApiRequest
-   * @description Sends one Graph API request after the client-side rate limit allows it, records
-   *   the app usage headers, and turns a Graph API error into the matching `AppError`.
+   * @description Sends one Graph API request after the client-side rate limit allows it, and
+   *   turns a Graph API error into the matching `AppError`.
    * @param endpoint - The Graph API path, starting with `/`, query string included
    * @param options - The fetch options merged into the request
    * @param usePageToken - Whether to add the page access token when the path carries none
@@ -126,8 +106,6 @@ export class FacebookApiClient {
         ...options.headers,
       },
     });
-
-    this.updateRateLimitInfo(response.headers);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({
@@ -163,15 +141,6 @@ export class FacebookApiClient {
     }
 
     return response;
-  }
-
-  /**
-   * @method getRateLimitStatus
-   * @description Reads the app usage reported by the last Graph API response.
-   * @returns The last rate-limit usage, or null before any response carried it
-   */
-  getRateLimitStatus(): FacebookRateLimitInfo | null {
-    return this.rateLimitInfo;
   }
 
   /**
@@ -242,27 +211,6 @@ export class FacebookApiClient {
         `Failed to exchange token: ${response.statusText}`
       );
     return response.json();
-  }
-
-  /**
-   * @method getAppAccessToken
-   * @description Obtains an app access token through the client-credentials grant.
-   * @returns The app access token
-   */
-  async getAppAccessToken(): Promise<string> {
-    const url = new URL(`${this.baseUrl}/oauth/access_token`);
-    url.searchParams.set("client_id", this.credentials.appId);
-    url.searchParams.set("client_secret", this.credentials.appSecret);
-    url.searchParams.set("grant_type", "client_credentials");
-
-    const response = await guardedFetch(url.toString());
-    if (!response.ok)
-      throw AppError.externalService(
-        "facebook",
-        `Failed to get app access token: ${response.statusText}`
-      );
-    const data = await response.json();
-    return data.access_token;
   }
 
   /**
@@ -359,8 +307,6 @@ export class FacebookApiClient {
         }
       );
 
-      this.updateRateLimitInfo(response.headers);
-
       if (!response.ok) {
         const errorData = await response
           .json()
@@ -408,30 +354,6 @@ export class FacebookApiClient {
   ): Promise<{ id: string; media_key: string }> {
     const result = await this.uploadMedia(mediaUrl, mediaType, { published: false });
     return { id: result.id, media_key: result.media_key };
-  }
-
-  /**
-   * @method batchUploadMedia
-   * @description Uploads several media unpublished, one after the other; the first failure stops
-   *   the batch and is rethrown.
-   * @param mediaUrls - The media to upload, each with its URL and type
-   * @returns The uploaded media ids and keys, each with its source URL
-   */
-  async batchUploadMedia(
-    mediaUrls: Array<{ url: string; type: "photo" | "video"; caption?: string }>
-  ): Promise<Array<{ id: string; media_key: string; url: string }>> {
-    const results = [];
-    for (const media of mediaUrls) {
-      try {
-        const result = await this.uploadUnpublishedMedia(media.url, media.type);
-        results.push({ ...result, url: media.url });
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-      } catch (error) {
-        logger.error({ err: error, url: media.url }, "Failed to upload media");
-        throw error;
-      }
-    }
-    return results;
   }
 
   /**
@@ -675,58 +597,5 @@ export class FacebookApiClient {
       }).toString(),
     });
     return response.json();
-  }
-
-  /**
-   * @method postScheduled
-   * @description Creates a scheduled post on the page feed.
-   *              Scheduled time must be between 10 minutes and 6 months from now.
-   * @param message - Post text
-   * @param scheduledPublishTime - Unix timestamp for when to publish
-   * @param mediaIds - Optional array of unpublished media IDs to attach
-   * @returns The id of the scheduled post
-   */
-  async postScheduled(
-    message: string,
-    scheduledPublishTime: number,
-    mediaIds: string[] = []
-  ): Promise<{ id: string }> {
-    const postData: Record<string, string> = {
-      message,
-      published: "false",
-      scheduled_publish_time: scheduledPublishTime.toString(),
-      access_token: this.credentials.accessToken,
-    };
-
-    if (mediaIds.length > 0) {
-      postData.attached_media = JSON.stringify(mediaIds.map((id) => ({ media_fbid: id })));
-    }
-
-    const response = await this.makeApiRequest(`/${this.credentials.pageId}/feed`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(postData).toString(),
-    });
-    return response.json();
-  }
-
-  /**
-   * @method forceCircuitBreakerOpen
-   * @description Opens every circuit of one Facebook operation, across all its partitions.
-   * @param operation - The operation name, such as `post-to-page`
-   * @returns Whether any circuit of that operation existed and was opened
-   */
-  forceCircuitBreakerOpen(operation: string): boolean {
-    return circuitBreaker.forceOpen("facebook-api", operation);
-  }
-
-  /**
-   * @method forceCircuitBreakerClose
-   * @description Closes every circuit of one Facebook operation, across all its partitions.
-   * @param operation - The operation name, such as `post-to-page`
-   * @returns Whether any circuit of that operation existed and was closed
-   */
-  forceCircuitBreakerClose(operation: string): boolean {
-    return circuitBreaker.forceClose("facebook-api", operation);
   }
 }

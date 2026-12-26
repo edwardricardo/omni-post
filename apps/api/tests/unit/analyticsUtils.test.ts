@@ -8,9 +8,9 @@
  * KEY BUSINESS CAPABILITIES TESTED:
  * - Engagement metrics calculation (views, likes, comments, shares)
  * - Time series data grouping (hourly, daily, monthly)
- * - Performance analytics (top/poor performing content)
+ * - Performance analytics (poor performing content)
  * - Growth rate calculations across time periods
- * - Statistical analysis (percentiles, moving averages)
+ * - Statistical analysis (moving averages)
  * - Group comparisons for A/B testing and optimization
  *
  * ANALYTICS BUSINESS RULES:
@@ -260,24 +260,10 @@ describe("AnalyticsAggregator - Group By Period", () => {
 });
 
 // ========================================
-// TEST SUITE: Top and Poor Performing
+// TEST SUITE: Poor Performing
 // ========================================
 
-describe("AnalyticsAggregator - Top and Poor Performing", () => {
-  it("should find top performing posts", () => {
-    const analytics = [
-      createAnalytics({ id: "1", views: 1000, likes: 100, comments: 50, shares: 25 }), // 17.5% rate
-      createAnalytics({ id: "2", views: 1000, likes: 200, comments: 100, shares: 50 }), // 35% rate
-      createAnalytics({ id: "3", views: 1000, likes: 50, comments: 25, shares: 10 }), // 8.5% rate
-    ];
-
-    const topPerforming = AnalyticsAggregator.findTopPerforming(analytics, 2);
-
-    expect(topPerforming.length).toBe(2);
-    expect(topPerforming[0]!.id).toBe("2");
-    expect(topPerforming[1]!.id).toBe("1");
-  });
-
+describe("AnalyticsAggregator - Poor Performing", () => {
   it("should find poor performing posts", () => {
     const analytics = [
       createAnalytics({ id: "1", views: 1000, likes: 100, comments: 50, shares: 25 }), // 17.5% rate
@@ -373,34 +359,6 @@ describe("AnalyticsAggregator - Growth Rate Calculation", () => {
     const growth = AnalyticsAggregator.calculateGrowthRate(current, previous);
 
     expect(growth.viewsGrowth).toBe(100);
-  });
-});
-
-// ========================================
-// TEST SUITE: Percentile Calculation
-// ========================================
-
-describe("AnalyticsAggregator - Percentile Calculation", () => {
-  it("should calculate percentile correctly", () => {
-    const analytics = [
-      createAnalytics({ views: 100 }),
-      createAnalytics({ views: 200 }),
-      createAnalytics({ views: 300 }),
-      createAnalytics({ views: 400 }),
-      createAnalytics({ views: 500 }),
-    ];
-
-    const percentile = AnalyticsAggregator.calculatePercentile(analytics, "views", 300);
-
-    expect(percentile).toBe(40);
-  });
-
-  it("should return 100 for value above all", () => {
-    const analytics = [createAnalytics({ views: 100 }), createAnalytics({ views: 200 })];
-
-    const percentile = AnalyticsAggregator.calculatePercentile(analytics, "views", 300);
-
-    expect(percentile).toBe(100);
   });
 });
 

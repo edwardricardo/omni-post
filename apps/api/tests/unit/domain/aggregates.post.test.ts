@@ -57,7 +57,6 @@ describe("PostAggregate", () => {
       expect(result.value.content.body).toBe("Hello world — test post content");
       expect(result.value.projectId.equals(projectId)).toBe(true);
       expect(result.value.id).toBeTruthy();
-      expect(result.value.isDraft).toBe(true);
     });
 
     it("creates with optional title, summary, tags, locale", () => {
@@ -83,7 +82,6 @@ describe("PostAggregate", () => {
       if (!result.ok) return;
       expect(result.value.status.value).toBe(PUBLISH_STATUS.SCHEDULED);
       expect(result.value.scheduledAt).toBeDefined();
-      expect(result.value.isScheduled).toBe(true);
     });
 
     it("raises PostCreated event on creation", () => {
@@ -160,7 +158,6 @@ describe("PostAggregate", () => {
       const result = post.schedule(futureDate());
       expect(result.ok).toBe(true);
       expect(post.status.value).toBe(PUBLISH_STATUS.SCHEDULED);
-      expect(post.isScheduled).toBe(true);
       expect(post.scheduledAt).toBeDefined();
     });
 
@@ -203,7 +200,6 @@ describe("PostAggregate", () => {
       const result = post.unschedule();
       expect(result.ok).toBe(true);
       expect(post.status.value).toBe(PUBLISH_STATUS.DRAFT);
-      expect(post.isDraft).toBe(true);
       expect(post.scheduledAt).toBeUndefined();
     });
 
@@ -428,10 +424,6 @@ describe("PostAggregate", () => {
   });
 
   describe("status predicates", () => {
-    it("isDraft is true for new posts", () => {
-      expect(createDraft().isDraft).toBe(true);
-    });
-
     it("isEditable is true for DRAFT", () => {
       expect(createDraft().isEditable).toBe(true);
     });

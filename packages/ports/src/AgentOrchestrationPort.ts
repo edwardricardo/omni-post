@@ -113,19 +113,4 @@ export interface AgentOrchestrationPort {
     initialState: TState,
     options: AgentRunOptions
   ): Promise<Result<AgentRunOutcome<TState>, AgentOrchestrationError>>;
-
-  /**
-   * Resume a previously interrupted run from its durable checkpoint with the
-   * human decision applied.
-   *
-   * @param resumeToken - Token from a prior `AgentInterrupt`.
-   * @param decision - The human decision merged into state before resuming.
-   * @param options - Same recursion guard / determinism semantics as `run`.
-   * @returns Result of the run outcome, or an AgentOrchestrationError.
-   */
-  resume<TState>(
-    resumeToken: string,
-    decision: Readonly<Record<string, unknown>>,
-    options: AgentRunOptions
-  ): Promise<Result<AgentRunOutcome<TState>, AgentOrchestrationError>>;
 }

@@ -477,7 +477,7 @@ export const oauthProviders: OAuthProviderMap = {
     ...credentialsFromEnv("PINTEREST"),
     config: {
       redirectUri: env.PINTEREST_REDIRECT_URI ?? "http://localhost:3000/auth/callback/pinterest",
-      scopes: ["boards:read", "boards:write", "pins:read", "pins:write"],
+      scopes: ["boards:read", "pins:read", "pins:write"],
       authUrl: "https://www.pinterest.com/oauth/",
       tokenUrl: "https://api.pinterest.com/v5/oauth/token",
     },

@@ -18,7 +18,6 @@ vi.mock("next/navigation", () => ({
 vi.mock("../../lib/auth/authApi", () => ({
   authApi: {
     getCurrentUser: vi.fn(),
-    completeMfaLogin: vi.fn(),
     logout: vi.fn(),
     refreshToken: vi.fn(),
   },
@@ -90,29 +89,6 @@ describe("AuthProvider + useAuthContext", () => {
 
       expect(result.current.isAuthenticated).toBe(false);
       expect(result.current.user).toBeNull();
-    });
-  });
-
-  describeIf("MFA challenge", () => {
-    it("completeMfaLogin sets the user on success", async () => {
-      vi.mocked(authApi.completeMfaLogin).mockResolvedValueOnce({
-        user: { id: "u1", email: "mfa@test.com", name: "MFA User", createdAt: "", updatedAt: "" },
-        expiresAt: "2025-12-31",
-      });
-
-      const { result } = renderHook(() => useAuthContext(), { wrapper: createWrapper() });
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        await result.current.completeMfaLogin({
-          challengeToken: "challenge-jwt-abc",
-          code: "123456",
-        });
-      });
-
-      expect(result.current.isAuthenticated).toBe(true);
-      expect(result.current.user?.email).toBe("mfa@test.com");
     });
   });
 
@@ -195,7 +171,7 @@ describe("AuthProvider + useAuthContext", () => {
         .filter(([, value]) => typeof value === "function")
         .map(([name]) => name)
         .sort();
-      expect(functionNames).toEqual(["completeMfaLogin", "logout"]);
+      expect(functionNames).toEqual(["logout"]);
     });
   });
 });

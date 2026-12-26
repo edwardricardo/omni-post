@@ -134,25 +134,6 @@ describe("PrismaProjectRepository", () => {
     });
   });
 
-  describe("findByAccountId", () => {
-    it("returns array of projects", async () => {
-      const accountId = AccountId.fromStringUnsafe("a0000000-0000-4000-8000-000000000001");
-      const projects = await repo.findByAccountId(accountId);
-
-      expect(projects.length).toBe(1);
-      expect(projects[0]?.name).toBe("My Project");
-      expect(prisma.project.findMany.mock.calls.length).toBe(1);
-    });
-
-    it("returns empty array when no projects exist", async () => {
-      prisma.project.findMany.mockImplementation(async () => []);
-      const accountId = AccountId.fromStringUnsafe("a0000000-0000-4000-8000-000000000001");
-      const projects = await repo.findByAccountId(accountId);
-
-      expect(projects.length).toBe(0);
-    });
-  });
-
   describe("delete (soft delete)", () => {
     it("calls update with deletedAt and returns ok when project exists", async () => {
       const id = ProjectId.fromStringUnsafe("b0000000-0000-4000-8000-000000000001");

@@ -17,19 +17,7 @@ import type {
   StructuredOutputSpec,
 } from "../ai/AiServiceContract.js";
 
-export interface GenerateContentResult {
-  success: boolean;
-  content?: unknown;
-  metadata?: Record<string, unknown>;
-}
-
 export interface AIServicePort {
-  generateContent(
-    messages: AIMessage[],
-    options?: GenerationOptions,
-    accountId?: string
-  ): Promise<GenerateContentResult>;
-
   /**
    * Schema-validated structured generation. Returns a `Result` of the
    * validated `T`: the provider's native structured-output capability plus

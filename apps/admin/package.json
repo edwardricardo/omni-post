@@ -11,7 +11,6 @@
     "build": "next build",
     "start": "next start -p 3100",
     "test": "vitest run",
-    "test:watch": "vitest",
     "test:coverage": "vitest --coverage",
     "test:stories": "vitest run --config vitest.stories.config.ts",
     "test:first-administrator": "playwright test --config e2e/first-administrator/playwright.config.ts",

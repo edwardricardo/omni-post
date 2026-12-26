@@ -8,14 +8,12 @@ import type {
   CanonicalPost,
   Media,
   Result,
-  ThreadPlan,
   ThreadPublishInput,
   ThreadReceipt,
   RenderedContent,
   RenderedPost,
   RenderError,
   PublishError,
-  ThreadError,
 } from "@shared/types";
 
 export type ProviderId =
@@ -137,12 +135,6 @@ export interface ProviderAdapter {
   publish(input: PublishInput, credentials: unknown): Promise<Result<PublishReceipt, PublishError>>;
 
   // Threading-specific methods
-  /**
-   * Plan a thread split for a canonical post (e.g. X chunking by `maxChars`,
-   * Bluesky reply chains). Pure transformation, no I/O. Optional — only
-   * providers with `capabilities.threading === true` implement it.
-   */
-  planThread?(canonical: CanonicalPost): Result<ThreadPlan, ThreadError>;
   /**
    * Publish a multi-post thread atomically (best effort). Caller passes
    * resolved credentials; adapter does NOT fetch credentials internally.

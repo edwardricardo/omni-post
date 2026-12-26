@@ -1,9 +1,4 @@
 /**
- * Unit Tests - OutboxCleaner
- *
- * Part of P2-1: Transactional Outbox Implementation
- * Tier-0 tests with mocked Prisma.
- *
  * @file OutboxCleaner.test.ts
  * @description Tests for OutboxCleaner
  * @layer infrastructure
@@ -30,14 +25,23 @@ describe("OutboxCleaner", () => {
 
   afterEach(() => {
     cleaner.stop();
+    vi.restoreAllMocks();
   });
 
   it("should start and stop correctly", () => {
-    expect(cleaner.isRunning).toBeFalsy();
+    const register = vi.spyOn(scheduler, "register");
+    const unregister = vi.spyOn(scheduler, "unregister");
+
     cleaner.start();
-    expect(cleaner.isRunning).toBeTruthy();
+    expect(register).toHaveBeenCalledExactlyOnceWith(
+      "outbox-cleaner",
+      expect.any(Function),
+      60 * 60 * 1000
+    );
+    expect(unregister).not.toHaveBeenCalled();
+
     cleaner.stop();
-    expect(cleaner.isRunning).toBeFalsy();
+    expect(unregister).toHaveBeenCalledExactlyOnceWith("outbox-cleaner");
   });
 
   it("should delete published events older than retention period", async () => {

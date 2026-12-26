@@ -31,18 +31,6 @@ function isMissingOrBlank(value: unknown): boolean {
 }
 
 /**
- * Reads a credential expiry held as a `Date` (a connect flow sets one in memory) or as an
- * ISO-8601 string (how the persisted JSON carries it). Any other value is no expiry; a string
- * that does not parse yields an invalid Date, which never compares as past.
- */
-function readExpiry(value: unknown): Date | undefined {
-  if (value instanceof Date) {
-    return value;
-  }
-  return typeof value === "string" ? new Date(value) : undefined;
-}
-
-/**
  * Connection status for a channel
  */
 export const CONNECTION_STATUS = {
@@ -290,10 +278,6 @@ export class Channel extends Entity<ChannelId> {
 
   // Getters
 
-  get entityType(): string {
-    return "Channel";
-  }
-
   get projectId(): ProjectId {
     return this._projectId;
   }
@@ -386,26 +370,6 @@ export class Channel extends Entity<ChannelId> {
     return this._status === CONNECTION_STATUS.CONNECTED;
   }
 
-  get hasError(): boolean {
-    return this._status === CONNECTION_STATUS.ERROR;
-  }
-
-  get isExpired(): boolean {
-    return this._status === CONNECTION_STATUS.EXPIRED;
-  }
-
-  get isPending(): boolean {
-    return this._status === CONNECTION_STATUS.PENDING;
-  }
-
-  /**
-   * Check if credentials are expired: true only when they carry an `expiresAt` in the past
-   */
-  get areCredentialsExpired(): boolean {
-    const expiresAt = readExpiry(this._credentials.expiresAt);
-    return expiresAt !== undefined && expiresAt.getTime() < Date.now();
-  }
-
   // Domain behavior
 
   /**
@@ -445,32 +409,6 @@ export class Channel extends Entity<ChannelId> {
     this.markUpdated();
 
     return ok(undefined);
-  }
-
-  /**
-   * @method markAsConnected
-   * @description Marks the channel CONNECTED after a successful health check, stamps
-   *   lastHealthCheck and clears the error count and last error.
-   */
-  markAsConnected(): void {
-    this._status = CONNECTION_STATUS.CONNECTED;
-    this._lastHealthCheck = new Date();
-    this._errorCount = 0;
-    this._lastError = undefined;
-    this.markUpdated();
-  }
-
-  /**
-   * @method markAsError
-   * @description Marks the channel ERROR, increments the error count and keeps the message as the
-   *   last error.
-   * @param errorMessage - Message describing the failure
-   */
-  markAsError(errorMessage: string): void {
-    this._status = CONNECTION_STATUS.ERROR;
-    this._errorCount += 1;
-    this._lastError = errorMessage;
-    this.markUpdated();
   }
 
   /**
@@ -538,52 +476,6 @@ export class Channel extends Entity<ChannelId> {
     if (touched) {
       this.markUpdated();
     }
-  }
-
-  /**
-   * @method recordHealthCheck
-   * @description Stamps lastHealthCheck; a channel in ERROR or PENDING returns to CONNECTED with
-   *   its error count and last error cleared.
-   */
-  recordHealthCheck(): void {
-    this._lastHealthCheck = new Date();
-    if (this._status === CONNECTION_STATUS.ERROR || this._status === CONNECTION_STATUS.PENDING) {
-      this._status = CONNECTION_STATUS.CONNECTED;
-      this._errorCount = 0;
-      this._lastError = undefined;
-    }
-    this.markUpdated();
-  }
-
-  /**
-   * @method recordError
-   * @description Record a failed operation (increments error count); the third error marks the
-   *   channel ERROR.
-   * @param errorMessage - Message describing the failure
-   */
-  recordError(errorMessage: string): void {
-    this._errorCount += 1;
-    this._lastError = errorMessage;
-
-    // If too many errors, mark as error status
-    if (this._errorCount >= 3) {
-      this._status = CONNECTION_STATUS.ERROR;
-    }
-    this.markUpdated();
-  }
-
-  /**
-   * @method resetErrors
-   * @description Clears the error count and last error after a successful operation, and returns
-   *   a channel in ERROR to CONNECTED.
-   */
-  resetErrors(): void {
-    this._errorCount = 0;
-    this._lastError = undefined;
-    if (this._status === CONNECTION_STATUS.ERROR) {
-      this._status = CONNECTION_STATUS.CONNECTED;
-    }
-    this.markUpdated();
   }
 
   /**

@@ -20,7 +20,6 @@ export interface SocialConversationDTO {
   channelId: string;
   provider: string;
   subject: string | null;
-  participantCount: number;
   messageCount: number;
   lastMessageAt: Date;
   isResolved: boolean;

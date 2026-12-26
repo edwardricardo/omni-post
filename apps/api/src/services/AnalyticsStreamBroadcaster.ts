@@ -165,15 +165,6 @@ export class AnalyticsStreamBroadcaster {
   }
 
   /**
-   * @method getActiveConnectionCount
-   * @description Returns the total number of active SSE subscriptions.
-   * @returns The number of local subscriptions.
-   */
-  getActiveConnectionCount(): number {
-    return this.subscriptions.size;
-  }
-
-  /**
    * @method shutdown
    * @description Cleans up all subscriptions, heartbeat, and the Redis subscriber.
    */

@@ -4,7 +4,7 @@
  * No real Redis connection required. Tier 0.
  *
  * @file invalidation.test.ts
- * @description Tests for CacheInvalidationManager — dependency graph
+ * @description Tests for CacheInvalidationManager: invalidation by tag and by pattern
  * @layer infrastructure
  */
 
@@ -12,7 +12,6 @@ import { describe, it, afterAll, expect, vi } from "vitest";
 import { CacheInvalidationManager } from "../src/invalidation.js";
 import { L1CacheManager } from "../src/l1-cache.js";
 import type { InternalCacheStats, CacheItem } from "../src/types.js";
-import type { Result } from "@shared/types";
 
 // ── In-memory Redis mock ──────────────────────────────────────────────────────
 
@@ -88,18 +87,12 @@ function makeItem<T>(data: T, tags: string[] = []): CacheItem<T> {
   };
 }
 
-function makeDependencyTest() {
+function makeManager() {
   const redis = new FakeRedis();
   const l1 = new L1CacheManager(makeStats());
   const manager = new CacheInvalidationManager(redis as any, l1, "cache:");
   return { redis, l1, manager };
 }
-
-// A simple delFn that always succeeds, mirroring what RedisCacheManager.del() does
-const successDelFn = async (_key: string): Promise<Result<boolean, "CACHE_ERROR">> => ({
-  ok: true,
-  value: true,
-});
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -107,94 +100,9 @@ afterAll(() => {
   vi.restoreAllMocks();
 });
 
-describe("CacheInvalidationManager — dependency graph", { concurrency: 1 }, () => {
-  it("updateDependencyGraph() registers key→dependency mapping", async () => {
-    const { manager } = makeDependencyTest();
-    manager.updateDependencyGraph("post:1", ["project:42"]);
-
-    // Invalidating project:42 should cascade to post:1
-    let deletedKey: string | undefined;
-    const captureDelFn = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      deletedKey = key;
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidateByDependencies(["project:42"], captureDelFn);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(1);
-    expect(deletedKey).toBe("post:1");
-  });
-
-  it("invalidateByDependencies() returns ok(0) when no keys depend on the target", async () => {
-    const { manager } = makeDependencyTest();
-    const result = await manager.invalidateByDependencies(["nonexistent"], successDelFn);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(0);
-  });
-
-  it("invalidateByDependencies() handles multiple dependents", async () => {
-    const { manager } = makeDependencyTest();
-    manager.updateDependencyGraph("post:1", ["project:1"]);
-    manager.updateDependencyGraph("post:2", ["project:1"]);
-    manager.updateDependencyGraph("post:3", ["project:1"]);
-
-    const deletedKeys: string[] = [];
-    const captureDel = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      deletedKeys.push(key);
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidateByDependencies(["project:1"], captureDel);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(3);
-    expect(deletedKeys.includes("post:1")).toBe(true);
-    expect(deletedKeys.includes("post:2")).toBe(true);
-    expect(deletedKeys.includes("post:3")).toBe(true);
-  });
-
-  it("removeDependency() removes key from all dependency sets", () => {
-    const { manager } = makeDependencyTest();
-    manager.updateDependencyGraph("post:1", ["proj:1", "user:1"]);
-
-    // After removing "post:1", it should no longer be found via dependencies
-    manager.removeDependency("post:1");
-
-    let seen = false;
-    const trackDel = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      if (key === "post:1") seen = true;
-      return { ok: true, value: true };
-    };
-
-    // Cascading from "proj:1" should NOT find "post:1" anymore
-    // (removeDependency removes from sets, so the set should be empty)
-    manager.invalidateByDependencies(["proj:1"], trackDel);
-    // Note: this is synchronous setup — the dependency was removed before invalidation
-    // The assert verifies it was removed during setup
-    expect(seen).toBe(false);
-  });
-
-  it("clearDependencies() empties the entire graph", async () => {
-    const { manager } = makeDependencyTest();
-    manager.updateDependencyGraph("k1", ["dep:1"]);
-    manager.updateDependencyGraph("k2", ["dep:1"]);
-    manager.clearDependencies();
-
-    const deletedKeys: string[] = [];
-    const captureDel = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      deletedKeys.push(key);
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidateByDependencies(["dep:1"], captureDel);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(0);
-    expect(deletedKeys).toEqual([]);
-  });
-});
-
 describe("CacheInvalidationManager — invalidateByTag", { concurrency: 1 }, () => {
   it("invalidates L1 entries by tag", async () => {
-    const { manager, l1 } = makeDependencyTest();
+    const { manager, l1 } = makeManager();
 
     // Populate L1 with tagged entries
     l1.set("post:1", makeItem("data1", ["posts"]));
@@ -209,7 +117,7 @@ describe("CacheInvalidationManager — invalidateByTag", { concurrency: 1 }, () 
   });
 
   it("includes Redis tag members in deletion", async () => {
-    const { manager, redis } = makeDependencyTest();
+    const { manager, redis } = makeManager();
 
     // Put a key in Redis's tag set (simulating another process's cache entry)
     await redis.sadd("tag:posts", "post:99");
@@ -226,7 +134,7 @@ describe("CacheInvalidationManager — invalidateByTag", { concurrency: 1 }, () 
   });
 
   it("returns ok(0) when tag has no associated keys", async () => {
-    const { manager } = makeDependencyTest();
+    const { manager } = makeManager();
     const result = await manager.invalidateByTag("empty-tag");
     expect(result.ok).toBe(true);
   });
@@ -249,7 +157,7 @@ describe("CacheInvalidationManager — invalidateByTag", { concurrency: 1 }, () 
 
 describe("CacheInvalidationManager — invalidateByPattern", { concurrency: 1 }, () => {
   it("deletes all Redis keys matching the pattern", async () => {
-    const { manager, redis } = makeDependencyTest();
+    const { manager, redis } = makeManager();
     await redis.set("post:1", "v1");
     await redis.set("post:2", "v2");
     await redis.set("user:1", "u1");
@@ -266,7 +174,7 @@ describe("CacheInvalidationManager — invalidateByPattern", { concurrency: 1 },
   });
 
   it("removes corresponding L1 entries for matched keys", async () => {
-    const { manager, redis, l1 } = makeDependencyTest();
+    const { manager, redis, l1 } = makeManager();
 
     const prefixedKey = "cache:post:1";
     await redis.set(prefixedKey, "v");
@@ -280,7 +188,7 @@ describe("CacheInvalidationManager — invalidateByPattern", { concurrency: 1 },
   });
 
   it("returns ok(0) when no keys match pattern", async () => {
-    const { manager } = makeDependencyTest();
+    const { manager } = makeManager();
     const result = await manager.invalidateByPattern("nonexistent:*");
     expect(result.ok).toBe(true);
     expect((result as any).value).toBe(0);

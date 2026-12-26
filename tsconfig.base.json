@@ -115,7 +115,6 @@
       "@adapters/storage-do-spaces": ["./packages/adapters/storage-do-spaces/src/index.ts"],
       "@adapters/external-apis": ["./packages/adapters/external-apis/src/index.ts"],
       "@adapters/fallback-strategies": ["./packages/adapters/fallback-strategies/src/index.ts"],
-      "@adapters/dead-letter-queue": ["./packages/adapters/dead-letter-queue/src/index.ts"],
       "@monitoring/health-checks": ["./packages/monitoring/health-checks/src/index.ts"],
       "@packages/api-errors": ["./packages/api-errors/src/index.ts"],
       "@observability/logger": ["./packages/observability/logger/src/index.ts"],

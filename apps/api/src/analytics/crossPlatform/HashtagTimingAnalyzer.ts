@@ -32,11 +32,13 @@ interface HashtagPerformanceData {
  */
 export class HashtagTimingAnalyzer {
   /**
-   * Analyze hashtag performance
-   *
+   * @method analyzeHashtagPerformance
+   * @description Collects the hashtags written in the first content of each post, ignoring case,
+   * and aggregates the analytics of the posts that use them. A hashtag used by a single post is
+   * left out.
    * @param postsData - Post data with content and tags
    * @param analyticsData - Raw analytics data from database
-   * @returns Array of hashtag analytics sorted by engagement rate
+   * @returns Up to 20 hashtags, highest engagement rate first; empty when the analysis fails
    */
   async analyzeHashtagPerformance(
     postsData: PostDataItem[],
@@ -130,11 +132,13 @@ export class HashtagTimingAnalyzer {
   }
 
   /**
-   * Calculate optimal timing for posting
-   *
+   * @method calculateOptimalTiming
+   * @description Finds the day of week and hour of capture with the highest engagement rate.
+   * The confidence follows the number of analytics rows.
    * @param analyticsData - Raw analytics data from database
-   * @param provider - Optional specific provider to analyze
-   * @returns Optimal timing information with best day, hour, and confidence
+   * @param provider - Restricts the analysis to one provider when given
+   * @returns The best slot, or a default of Tuesday at 10 with low confidence when there
+   * is no data or the analysis fails
    */
   async calculateOptimalTiming(
     analyticsData: DomainAnalytics[],
@@ -234,60 +238,6 @@ export class HashtagTimingAnalyzer {
     } catch (error) {
       analyticsLogger.error({ err: error }, "Error calculating optimal timing");
       return this.getDefaultTiming();
-    }
-  }
-
-  /**
-   * Get top hashtags for a specific provider
-   *
-   * @param posts - Post data with content and tags
-   * @param analytics - Analytics data for the posts
-   * @returns Array of top 5 hashtags by average engagement
-   */
-  async getTopHashtagsForProvider(
-    posts: PostDataItem[],
-    analytics: DomainAnalytics[]
-  ): Promise<string[]> {
-    try {
-      // Extract hashtags from posts and calculate their performance
-      const hashtagPerformance: Record<string, { count: number; totalEngagement: number }> = {};
-
-      posts.forEach((post) => {
-        const firstContent = post.contents?.[0];
-        if (firstContent?.tags) {
-          const postAnalytics = analytics.filter((a) => a.postId && a.postId === post.id);
-          const totalEngagement = postAnalytics.reduce(
-            (sum, a) => sum + (a.likes ?? 0) + (a.comments ?? 0) + (a.shares ?? 0),
-            0
-          );
-
-          firstContent.tags.forEach((tag: string) => {
-            if (!hashtagPerformance[tag]) {
-              hashtagPerformance[tag] = { count: 0, totalEngagement: 0 };
-            }
-            const tagData = hashtagPerformance[tag];
-            if (tagData) {
-              tagData.count++;
-              tagData.totalEngagement += totalEngagement;
-            }
-          });
-        }
-      });
-
-      // Sort by average engagement
-      const sortedHashtags = Object.entries(hashtagPerformance)
-        .map(([hashtag, data]) => ({
-          hashtag,
-          avgEngagement: data.count > 0 ? data.totalEngagement / data.count : 0,
-        }))
-        .sort((a, b) => b.avgEngagement - a.avgEngagement)
-        .slice(0, 5)
-        .map((item) => item.hashtag);
-
-      return sortedHashtags;
-    } catch (error) {
-      analyticsLogger.error({ err: error }, "Error getting top hashtags for provider");
-      return [];
     }
   }
 

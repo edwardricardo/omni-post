@@ -117,14 +117,16 @@ describe("NotificationBroadcaster", () => {
   });
 
   it("auto-removes a subscription whose callback throws", async () => {
-    broadcaster.subscribe("sub-bad", "recipient-1", () => {
+    const callback = vi.fn(() => {
       throw new Error("dead connection");
     });
-    expect(broadcaster.getActiveConnectionCount()).toBe(1);
+    broadcaster.subscribe("sub-bad", "recipient-1", callback);
 
     await broadcaster.broadcast(makeNotification("n-1"), "recipient-1");
+    expect(callback).toHaveBeenCalledTimes(1);
+    await broadcaster.broadcast(makeNotification("n-2"), "recipient-1");
 
-    expect(broadcaster.getActiveConnectionCount()).toBe(0);
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 
   it("publishes to the recipient's Redis channel on broadcast (cross-pod fan-out)", async () => {

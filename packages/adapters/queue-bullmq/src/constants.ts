@@ -9,15 +9,6 @@ export const QUEUE_NAMES = {
   /** Main content publishing queue (producer + worker) */
   PUBLISH: "publish",
 
-  /** General-purpose dead-letter queue for failed operations */
-  DEAD_LETTER_QUEUE: "dead-letter-queue",
-
-  /**
-   * Dead-letter queue for failed external API calls behind a circuit breaker. Nothing
-   * produces to it.
-   */
-  FAILED_OPERATIONS_DLQ: "failed-operations-dlq",
-
   /** Analytics aggregation queue (daily/monthly rollup + raw data purge) */
   ANALYTICS_AGGREGATION: "analytics-aggregation",
 

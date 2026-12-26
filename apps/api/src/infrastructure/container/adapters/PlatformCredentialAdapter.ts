@@ -17,6 +17,15 @@ import type { PlatformCredentialService } from "@core/security/PlatformCredentia
 export class PlatformCredentialAdapter implements PlatformCredentialPort {
   constructor(private readonly service: PlatformCredentialService) {}
 
+  /**
+   * @method setCredential
+   * @description Stores a system-wide credential through the service.
+   * @param group - The credential group
+   * @param key - The key inside the group
+   * @param value - The plaintext the service encrypts
+   * @param updatedBy - The administrator the audit trail names
+   * @returns ok, or the error of the service
+   */
   setCredential(
     group: CredentialGroup,
     key: string,
@@ -26,26 +35,45 @@ export class PlatformCredentialAdapter implements PlatformCredentialPort {
     return this.service.setCredential(group, key, value, updatedBy);
   }
 
+  /**
+   * @method getCredential
+   * @description Reads a system-wide credential.
+   * @param group - The credential group
+   * @param key - The key inside the group
+   * @returns The plaintext, or ok(null) when absent
+   */
   getCredential(group: CredentialGroup, key: string): Promise<Result<string | null, UseCaseError>> {
     return this.service.getCredential(group, key);
   }
 
-  deleteCredential(
-    group: CredentialGroup,
-    key: string,
-    deletedBy: string
-  ): Promise<Result<void, UseCaseError>> {
-    return this.service.deleteCredential(group, key, deletedBy);
-  }
-
+  /**
+   * @method getGroup
+   * @description Reads every key of a system-wide group.
+   * @param group - The credential group
+   * @returns The values by key
+   */
   getGroup(group: CredentialGroup): Promise<Result<Record<string, string>, UseCaseError>> {
     return this.service.getGroup(group);
   }
 
+  /**
+   * @method listConfiguredGroups
+   * @description Lists the groups that hold at least one key.
+   * @returns The configured groups
+   */
   listConfiguredGroups(): Promise<Result<CredentialGroup[], UseCaseError>> {
     return this.service.listConfiguredGroups();
   }
 
+  /**
+   * @method setAccountCredential
+   * @description Stores a credential of one account.
+   * @param accountId - The account that owns the credential
+   * @param group - The credential group
+   * @param key - The key inside the group
+   * @param value - The plaintext the service encrypts
+   * @returns ok, or the error of the service
+   */
   setAccountCredential(
     accountId: string,
     group: AccountCredentialGroup,
@@ -55,6 +83,14 @@ export class PlatformCredentialAdapter implements PlatformCredentialPort {
     return this.service.setAccountCredential(accountId, group, key, value);
   }
 
+  /**
+   * @method getAccountCredential
+   * @description Reads a credential of one account.
+   * @param accountId - The account that owns the credential
+   * @param group - The credential group
+   * @param key - The key inside the group
+   * @returns The plaintext, or ok(null) when the account has none
+   */
   getAccountCredential(
     accountId: string,
     group: AccountCredentialGroup,
@@ -63,6 +99,14 @@ export class PlatformCredentialAdapter implements PlatformCredentialPort {
     return this.service.getAccountCredential(accountId, group, key);
   }
 
+  /**
+   * @method deleteAccountCredential
+   * @description Deletes a credential of one account.
+   * @param accountId - The account that owns the credential
+   * @param group - The credential group
+   * @param key - The key inside the group
+   * @returns ok, also when the key was missing
+   */
   deleteAccountCredential(
     accountId: string,
     group: AccountCredentialGroup,

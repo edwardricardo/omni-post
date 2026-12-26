@@ -28,7 +28,6 @@
   "dependencies": {
     "@adapters/cache-redis": "workspace:*",
     "@adapters/db-prisma": "workspace:*",
-    "@adapters/dead-letter-queue": "workspace:*",
     "@adapters/queue-bullmq": "workspace:*",
     "@adapters/storage-do-spaces": "workspace:*",
     "@adapters/storage-s3": "workspace:*",
@@ -110,7 +109,6 @@
     "fastify-type-provider-zod": "7.0.0",
     "ioredis": "catalog:",
     "ipaddr.js": "2.5.0",
-    "isomorphic-dompurify": "4.10.0",
     "jsonwebtoken": "9.0.3",
     "openai": "7.71.0",
     "openid-client": "6.9.1",

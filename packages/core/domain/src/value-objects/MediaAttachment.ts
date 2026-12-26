@@ -190,33 +190,6 @@ export class MediaAttachment {
   }
 
   /**
-   * @method isVideo
-   * @description Check if this is a video
-   * @returns Whether the type is video
-   */
-  isVideo(): boolean {
-    return this._type === "video";
-  }
-
-  /**
-   * @method isImage
-   * @description Check if this is an image
-   * @returns Whether the type is image
-   */
-  isImage(): boolean {
-    return this._type === "image";
-  }
-
-  /**
-   * @method isGif
-   * @description Check if this is a GIF
-   * @returns Whether the type is gif
-   */
-  isGif(): boolean {
-    return this._type === "gif";
-  }
-
-  /**
    * @method withAltText
    * @description Create a new MediaAttachment with updated alt text (immutable update)
    * @param altText - The new alt text

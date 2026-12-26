@@ -1,5 +1,4 @@
 [
-  "/",
   "/accounts/{accountId}",
   "/accounts/{accountId}/hard",
   "/accounts/{accountId}/projects",
@@ -29,7 +28,6 @@
   "/admin/auth/password/reset",
   "/admin/auth/password/reset/confirm",
   "/admin/auth/refresh",
-  "/admin/billing/accounts/{accountId}/suspend",
   "/admin/billing/accounts/{accountId}/trial/convert",
   "/admin/billing/accounts/{accountId}/trial/end",
   "/admin/billing/accounts/{accountId}/trial/start",
@@ -232,8 +230,6 @@
   "/onboarding",
   "/onboarding/dismiss",
   "/onboarding/step/{stepKey}/complete",
-  "/platforms",
-  "/platforms/{platform}/limits",
   "/posts",
   "/posts/batch",
   "/posts/batch/archive",

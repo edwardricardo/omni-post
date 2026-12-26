@@ -1,7 +1,7 @@
 /**
  * @file circuitBreaker.ts
- * @description External API circuit breaker wrapping opossum with fallback strategies, dead
- *              letter queue integration, and Prometheus metric emission.
+ * @description External API circuit breaker wrapping opossum with fallback strategies and
+ *              Prometheus metric emission.
  * @layer infrastructure
  */
 import { createHash } from "node:crypto";
@@ -17,22 +17,6 @@ import {
   type FallbackContext,
   CommonFallbackStrategies,
 } from "@adapters/fallback-strategies";
-import { getDeadLetterQueue } from "@adapters/dead-letter-queue";
-
-/**
- * @interface CircuitBreakerStatus
- * @description Public status snapshot of a single circuit breaker. Returned
- *              by `getStatus(service, operation)` and as the value type of
- *              `getAllStatuses()`. Used by adapter and provider modules to
- *              expose breaker health to observability dashboards.
- */
-export interface CircuitBreakerStatus {
-  state: "CLOSED" | "OPEN" | "HALF_OPEN";
-  failures: number;
-  successes: number;
-  /** Epoch ms — only present while the breaker is OPEN. */
-  nextAttempt?: number;
-}
 
 /**
  * Maximum number of L1 cache entries retained by the in-process circuit-breaker
@@ -82,8 +66,6 @@ export interface ExternalApiOptions {
   cacheTtl?: number;
   fallbackConfig?: FallbackConfig;
   fallbackEnabled?: boolean;
-  deadLetterEnabled?: boolean;
-  deadLetterPriority?: "critical" | "high" | "normal" | "low";
 }
 
 export const DEFAULT_EXTERNAL_API_OPTIONS: ExternalApiOptions = {
@@ -102,8 +84,6 @@ export const DEFAULT_EXTERNAL_API_OPTIONS: ExternalApiOptions = {
   // never resolve with a synthetic cached/static value. Genuinely-degradable
   // reads opt in explicitly via ANALYTICS_CB_OPTIONS or METADATA_CB_OPTIONS.
   fallbackEnabled: false,
-  deadLetterEnabled: true,
-  deadLetterPriority: "normal",
 };
 
 /**
@@ -214,13 +194,9 @@ export class ExternalApiCircuitBreaker {
    *
    *   Every provider `apiClient` calls the shared factory at module scope, so anything this
    *   constructor opens is opened by the mere act of importing a provider — including inside a
-   *   unit test that only wanted a pure helper. Constructing a dead-letter queue here did exactly
-   *   that: BullMQ's `RedisConnection` calls `connect()` from its own constructor, which defeats
-   *   `lazyConnect` and opens a real socket.
-   *
-   *   Creating the dead-letter queue belongs to a composition root, which knows the deployment's
-   *   Redis and owns the process lifecycle. The breaker only READS the queue a root created, via
-   *   `getDeadLetterQueue()` on the failure path, and does nothing when there is none.
+   *   unit test that only wants a pure helper. A BullMQ queue is the case to keep out: its
+   *   `RedisConnection` calls `connect()` from its own constructor, which defeats `lazyConnect`
+   *   and opens a real socket.
    *
    *   `redisUrl` remains load-bearing: the fallback manager caches degraded-mode responses in
    *   Redis. That client is built with `lazyConnect` and issues no command here, so it stays
@@ -531,8 +507,7 @@ export class ExternalApiCircuitBreaker {
    *   Each eviction `shutdown()`s the breaker (clears its rolling-stats timers), increments
    *   the eviction Counter, and refreshes the pool-size Gauge — all under
    *   {service, operation}-only labels (never the per-tenant discriminant). Timer-free by
-   *   design (Fitness #11 forbids raw `setInterval` in packages). The `opened` / `halfOpen`
-   *   booleans are the same opossum API used by {@link breakerStatus}.
+   *   design (Fitness #11 forbids raw `setInterval` in packages).
    * @param protectedKey - The just-inserted breaker key; never evicted by this pass.
    */
   private evictBreakersIfNeeded(protectedKey: string): void {
@@ -689,8 +664,7 @@ export class ExternalApiCircuitBreaker {
   /**
    * @method call
    * @description Runs one external API call through the circuit breaker of its
-   *   (service, operation, tenant) partition, with caching, retries, fallbacks and
-   *   dead-lettering.
+   *   (service, operation, tenant) partition, with caching, retries and fallbacks.
    *
    *   A `cacheEnabled` call that carries a non-blank `cacheKeyDiscriminant` is served from
    *   the L1 cache while a fresh entry exists. Otherwise the caller's own `apiCall` is fired
@@ -698,15 +672,13 @@ export class ExternalApiCircuitBreaker {
    *   exponential backoff (plus jitter when enabled); an OPEN circuit or a non-retryable
    *   error ends the retries at once. A success is written to the L1 cache when caching
    *   applies and, when `fallbackEnabled`, to the tenant-scoped L2 fallback store. Once the
-   *   retries are exhausted, the configured fallback strategies run, and then, when
-   *   `deadLetterEnabled`, the failed operation goes to the dead-letter queue a composition
-   *   root created; with no queue the loss is logged. Metrics record in-flight requests,
-   *   retries, fallbacks and duration.
+   *   retries are exhausted, the configured fallback strategies run, and when none
+   *   answers the call rejects. Metrics record in-flight requests, retries, fallbacks and
+   *   duration.
    * @param service - Provider/service name; the first segment of the cache and breaker keys.
    * @param operation - Operation name; the second segment of the cache and breaker keys.
    * @param apiCall - The caller's own function; the breaker's generic dispatcher runs it.
-   * @param args - Arguments for `apiCall`, also passed to `options.fallback` and recorded
-   *   in the dead-letter entry.
+   * @param args - Arguments for `apiCall`, also passed to `options.fallback`.
    * @param options - Overrides of `DEFAULT_EXTERNAL_API_OPTIONS`, plus `cacheEnabled`,
    *   `cacheKeyDiscriminant` (the tenant scope) and an optional per-call `fallback` that the
    *   breaker runs when the call fails or the circuit is open.
@@ -915,57 +887,6 @@ export class ExternalApiCircuitBreaker {
         }
       }
 
-      // Try dead letter queue if enabled before final failure
-      if (opts.deadLetterEnabled) {
-        try {
-          const deadLetterQueue = getDeadLetterQueue();
-          if (deadLetterQueue) {
-            logger.warn({ service, operation }, "Adding to dead letter queue");
-
-            const result = await deadLetterQueue.addFailedOperation(
-              service,
-              operation,
-              args,
-              lastError,
-              {
-                retryCount: attempt,
-                firstAttempt: new Date(startTime),
-                fallbackAttempted: !!opts.fallbackEnabled,
-                ...(opts.fallbackEnabled && lastError ? { fallbackError: lastError } : {}),
-                metadata: {
-                  priority: opts.deadLetterPriority || "normal",
-                  source: "circuit-breaker",
-                },
-              }
-            );
-
-            if (result.ok) {
-              logger.info(
-                { service, operation, jobId: result.value },
-                "Operation queued for later retry"
-              );
-            } else {
-              logger.error(
-                { service, operation },
-                "Failed to queue operation for dead letter processing"
-              );
-            }
-          } else {
-            // No composition root in this process created a dead-letter queue, so the caller
-            // opted into dead-lettering and gets none. Without this branch the write is dropped
-            // in complete silence. Fires once per failed operation (retries are already
-            // exhausted here), not once per call, so it needs no rate limiting.
-            logger.warn(
-              { service, operation },
-              "dead-letter queue not configured in this process; failed operation not recorded"
-            );
-          }
-        } catch (deadLetterError) {
-          logger.error({ err: deadLetterError, service, operation }, "Dead letter queue error");
-          // Don't fail the original operation because of dead letter queue issues
-        }
-      }
-
       // Record failure metrics
       this.metrics.apiRequestDuration.observe({ service, operation, status: "failure" }, duration);
 
@@ -1014,42 +935,13 @@ export class ExternalApiCircuitBreaker {
   }
 
   /**
-   * @method breakerStatus
-   * @description Builds a public status snapshot from an opossum breaker. Shared
-   *   by `getStatus` and `getAllStatuses` so a STATE-partitioned breaker (keyed
-   *   `service:operation:<discriminant>`) reports correctly under its own key
-   *   instead of resolving to null via a legacy two-segment lookup.
-   * @param breaker - The opossum breaker to snapshot.
-   * @returns The public status.
-   */
-  private breakerStatus(breaker: StoredBreaker): CircuitBreakerStatus {
-    return {
-      state: breaker.opened ? "OPEN" : breaker.halfOpen ? "HALF_OPEN" : "CLOSED",
-      failures: breaker.stats.failures,
-      successes: breaker.stats.successes,
-      ...(breaker.opened && {
-        nextAttempt:
-          Date.now() +
-          ("options" in breaker &&
-          breaker.options &&
-          typeof breaker.options === "object" &&
-          "resetTimeout" in breaker.options
-            ? Number(breaker.options.resetTimeout)
-            : 30000),
-      }),
-    };
-  }
-
-  /**
    * @method matchingBreakers
    * @description Returns every breaker whose key addresses `service:operation` —
    *   the exact legacy (shared-STATE) key AND every per-tenant partition
    *   `service:operation:<discriminant>`. The trailing colon on the partition
    *   prefix prevents a sibling op (`get-post`) from matching a longer name
    *   (`get-post-comments`). This is the W-2 partition-aware address resolution
-   *   shared by `getStatus`, `forceOpen`, and `forceClose` so an admin control
-   *   addressed by the generic operation reaches the partitioned breakers instead
-   *   of silently no-op'ing.
+   *   read by the pool-size gauge, which reports one operation's partitions together.
    * @param service - Provider/service name.
    * @param operation - Operation name.
    * @returns The breakers addressed by that service/operation, across all partitions.
@@ -1064,103 +956,6 @@ export class ExternalApiCircuitBreaker {
       }
     }
     return matches;
-  }
-
-  /**
-   * @method getStatus
-   * @description Gets the circuit breaker status for a specific service/operation,
-   *   aggregated across ALL partitions (W-2). Returns the worst-of state (OPEN ≻
-   *   HALF_OPEN ≻ CLOSED) with failure/success counters summed across the exact
-   *   `service:operation` breaker and every `service:operation:<discriminant>`
-   *   partition, so an operator polling the generic operation sees "is ANY tenant's
-   *   circuit for this op open?" instead of null. Per-partition detail remains
-   *   available via `getAllStatuses`.
-   * @param service - Provider/service name.
-   * @param operation - Operation name.
-   * @returns The worst-of status with summed counters, or `null` only when no partition
-   *   exists yet.
-   */
-  getStatus(service: string, operation: string): CircuitBreakerStatus | null {
-    const matches = this.matchingBreakers(service, operation);
-    if (matches.length === 0) {
-      return null;
-    }
-
-    const rank = { CLOSED: 0, HALF_OPEN: 1, OPEN: 2 } as const;
-    let worst: CircuitBreakerStatus | null = null;
-    let failures = 0;
-    let successes = 0;
-    for (const breaker of matches) {
-      const snapshot = this.breakerStatus(breaker);
-      failures += snapshot.failures;
-      successes += snapshot.successes;
-      if (worst === null || rank[snapshot.state] > rank[worst.state]) {
-        worst = snapshot;
-      }
-    }
-
-    if (worst === null) {
-      return null;
-    }
-
-    return {
-      state: worst.state,
-      failures,
-      successes,
-      ...(worst.nextAttempt !== undefined && { nextAttempt: worst.nextAttempt }),
-    };
-  }
-
-  /**
-   * @method getAllStatuses
-   * @description Gets every circuit breaker's status, each under its actual, possibly
-   *   tenant-partitioned, key.
-   * @returns A map from breaker key (`service:operation` or
-   *   `service:operation:<discriminant>`) to that breaker's status snapshot.
-   */
-  getAllStatuses(): Record<string, CircuitBreakerStatus | null> {
-    const statuses: Record<string, CircuitBreakerStatus | null> = {};
-
-    for (const [key, breaker] of this.breakers) {
-      statuses[key] = this.breakerStatus(breaker);
-    }
-
-    return statuses;
-  }
-
-  /**
-   * @method forceOpen
-   * @description Manually opens the circuit breaker across ALL partitions addressed by
-   *   `service:operation` (W-2): the exact legacy key and every per-tenant
-   *   `service:operation:<discriminant>` partition, so a control addressed by the
-   *   generic operation is not a silent no-op against partitioned breakers.
-   * @param service - Provider/service name.
-   * @param operation - Operation name.
-   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
-   */
-  forceOpen(service: string, operation: string): boolean {
-    const matches = this.matchingBreakers(service, operation);
-    for (const breaker of matches) {
-      breaker.open();
-    }
-    return matches.length > 0;
-  }
-
-  /**
-   * @method forceClose
-   * @description Manually closes the circuit breaker across ALL partitions addressed by
-   *   `service:operation` (W-2). Mirrors {@link forceOpen}: applies to the exact key and
-   *   every per-tenant partition.
-   * @param service - Provider/service name.
-   * @param operation - Operation name.
-   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
-   */
-  forceClose(service: string, operation: string): boolean {
-    const matches = this.matchingBreakers(service, operation);
-    for (const breaker of matches) {
-      breaker.close();
-    }
-    return matches.length > 0;
   }
 
   /**
@@ -1190,7 +985,7 @@ export class ExternalApiCircuitBreaker {
  * @description Folds a caller's credential and any public request parameters into
  *   a short, opaque, deterministic discriminant for the circuit-breaker cache and
  *   STATE keys. The raw credential is NEVER used directly as a key — it is hashed
- *   through SHA-256 so enumerable keys (`getAllStatuses`) can never expose a
+ *   through SHA-256 so a breaker or cache key can never expose a
  *   secret. Call sites compute this from `this.credentials` (plus any public
  *   resource id) and pass it as `cacheKeyDiscriminant`.
  * @param credential - The caller's credential (opaque; hashed, never stored raw).

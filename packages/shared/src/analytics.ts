@@ -483,33 +483,3 @@ export interface LivePerformanceComparison {
   vsLastMonth: { change: number; changePercentage: number };
   vsBenchmark: { difference: number; percentageDifference: number };
 }
-
-// Export Data Types
-export interface AnalyticsExportRequest {
-  accountId: string;
-  projectId?: string;
-  timeRange: TimeRange;
-  startDate?: Date;
-  endDate?: Date;
-  metrics: MetricType[];
-  providers: ProviderType[];
-  format: "json" | "csv" | "excel" | "pdf";
-  includeRawData: boolean;
-  includeVisualizations: boolean;
-  includeRecommendations: boolean;
-}
-
-export interface AnalyticsExportResult {
-  exportId: string;
-  status: "processing" | "completed" | "failed";
-  downloadUrl?: string;
-  fileSize?: number;
-  createdAt: Date;
-  expiresAt: Date;
-  metadata: {
-    recordCount: number;
-    timeRange: string;
-    providers: ProviderType[];
-    metrics: MetricType[];
-  };
-}

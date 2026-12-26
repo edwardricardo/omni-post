@@ -11,8 +11,11 @@ import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
 import { InMemoryCacheAdapter } from "../src/in-memory-cache-adapter.js";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 
+/** The scheduler double, which also lists the tasks it holds. */
+type FakeScheduler = BackgroundTaskScheduler & { getActiveTasks: () => string[] };
+
 function makeFakeScheduler(): {
-  scheduler: BackgroundTaskScheduler;
+  scheduler: FakeScheduler;
   callbacks: Map<string, () => void | Promise<void>>;
   triggerTask: (taskId: string) => void;
   unregister: ReturnType<typeof vi.fn>;
@@ -21,7 +24,7 @@ function makeFakeScheduler(): {
   const unregister = vi.fn((taskId: string) => {
     callbacks.delete(taskId);
   });
-  const scheduler: BackgroundTaskScheduler = {
+  const scheduler: FakeScheduler = {
     register: (taskId, callback) => {
       callbacks.set(taskId, callback);
     },

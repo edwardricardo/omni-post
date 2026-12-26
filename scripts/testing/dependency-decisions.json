@@ -498,7 +498,7 @@
     "handlebars": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "BaseTemplateEngine compiles every template through a Handlebars instance (30 uses); extended by the API's ServerTemplateEngine and the client's ClientTemplateEngine.",
+      "utility": "BaseTemplateEngine compiles every template through a Handlebars instance (30 uses); extended by the API's EmailTemplateEngine and the client's ClientTemplateEngine.",
       "replacement": "None: the template engine templates are authored in (CVE floor 4.7.10).",
       "decidedOn": "2026-10-25",
       "note": "Declared in packages/shared (dependencies)."
@@ -510,14 +510,6 @@
       "replacement": "None weighed: it reads the header dimensions of JPEG, PNG, GIF and WebP for the aspect ratio Bluesky requires; a hand-written header parser would re-implement it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in packages/providers/bluesky (dependencies)."
-    },
-    "isomorphic-dompurify": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "ServerTemplateEngine.sanitize runs DOMPurify over the platform-adapted output of a server-side template compile. Its only route, POST /projects/:projectId/templates/:templateId/compile, has no portal, worker or scheduled caller today.",
-      "replacement": "None: Node has no built-in HTML sanitizer; whether compiled post text needs HTML sanitizing at all is an open product question.",
-      "decidedOn": "2026-11-13",
-      "note": "Plan row C-03 (docs/product/plan/areas.md, BACKEND-ONLY) describes its feature; no open row gives the compile route a caller. Kept as planned with no date by the Maintainer's decision of 2026-11-13: its exit is decided with its feature (a row that connects a caller, or the feature retired with its code), not by the package. Declared in apps/api (dependencies)."
     },
     "openai": {
       "status": "kept",

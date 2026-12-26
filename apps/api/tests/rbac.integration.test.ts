@@ -59,46 +59,46 @@ describe("RBAC System", () => {
     });
 
     it("should grant Super Admin all permissions", async () => {
-      const permissions = await rbacService.getUserPermissions(superAdminId, "SUPER_ADMIN");
+      const { permissions } = await rbacService.getUserPermissions(superAdminId, "SUPER_ADMIN");
 
       assert.ok(
-        permissions.canAccess(Permission.USER_MANAGE),
+        permissions.includes(Permission.USER_MANAGE),
         "Super Admin should have USER_DELETE"
       );
       assert.ok(
-        permissions.canAccess(Permission.SYSTEM_CONFIGURE),
+        permissions.includes(Permission.SYSTEM_CONFIGURE),
         "Super Admin should have SYSTEM_CONFIGURE"
       );
       assert.ok(
-        permissions.canAccess(Permission.BILLING_MANAGE),
+        permissions.includes(Permission.BILLING_MANAGE),
         "Super Admin should have BILLING_MANAGE"
       );
     });
 
     it("should grant Admin appropriate permissions", async () => {
-      const permissions = await rbacService.getUserPermissions(adminId, "ADMIN");
+      const { permissions } = await rbacService.getUserPermissions(adminId, "ADMIN");
 
-      assert.ok(permissions.canAccess(Permission.USER_MANAGE), "Admin should have USER_CREATE");
-      assert.ok(permissions.canAccess(Permission.POST_MANAGE), "Admin should have CONTENT_PUBLISH");
+      assert.ok(permissions.includes(Permission.USER_MANAGE), "Admin should have USER_CREATE");
+      assert.ok(permissions.includes(Permission.POST_MANAGE), "Admin should have CONTENT_PUBLISH");
       assert.ok(
-        !permissions.canAccess(Permission.SYSTEM_CONFIGURE),
+        !permissions.includes(Permission.SYSTEM_CONFIGURE),
         "Admin should NOT have SYSTEM_CONFIGURE"
       );
     });
 
     it("should grant Support limited permissions", async () => {
-      const permissions = await rbacService.getUserPermissions(supportId, "SUPPORT");
+      const { permissions } = await rbacService.getUserPermissions(supportId, "SUPPORT");
 
       assert.ok(
-        permissions.canAccess(Permission.DASHBOARD_VIEW),
+        permissions.includes(Permission.DASHBOARD_VIEW),
         "Support should have SUPPORT_RESPOND"
       );
       assert.ok(
-        !permissions.canAccess(Permission.USER_MANAGE),
+        !permissions.includes(Permission.USER_MANAGE),
         "Support should NOT have USER_DELETE"
       );
       assert.ok(
-        !permissions.canAccess(Permission.BILLING_MANAGE),
+        !permissions.includes(Permission.BILLING_MANAGE),
         "Support should NOT have BILLING_MANAGE"
       );
     });
@@ -436,7 +436,7 @@ describe("RBAC System", () => {
 
       // Verify initial permissions
       const initialPerms = await rbacService.getUserPermissions(userId, "SUPPORT");
-      assert.ok(!initialPerms.canAccess(Permission.USER_MANAGE));
+      assert.ok(!initialPerms.permissions.includes(Permission.USER_MANAGE));
 
       // Super Admin upgrades to Admin role (only SUPER_ADMIN can modify roles)
       const upgradeResult = await rbacService.updateUserRole(
@@ -449,7 +449,7 @@ describe("RBAC System", () => {
 
       // Verify new permissions
       const upgradedPerms = await rbacService.getUserPermissions(userId, "ADMIN");
-      assert.ok(upgradedPerms.canAccess(Permission.USER_MANAGE));
+      assert.ok(upgradedPerms.permissions.includes(Permission.USER_MANAGE));
     });
 
     it("should prevent privilege escalation", async () => {

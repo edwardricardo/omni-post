@@ -9,7 +9,7 @@ export {
   type CreatePostInput,
   type CreatePostOutput,
 } from "./CreatePostUseCase.js";
-export { GetPostUseCase, type GetPostInput, type PostDTO } from "./GetPostUseCase.js";
+export { type PostDTO } from "./PostDTO.js";
 export { UpdatePostUseCase, type UpdatePostInput } from "./UpdatePostUseCase.js";
 export { ListPostsUseCase, type ListPostsInput, type ListPostsOutput } from "./ListPostsUseCase.js";
 export { DeletePostUseCase, type DeletePostInput } from "./DeletePostUseCase.js";

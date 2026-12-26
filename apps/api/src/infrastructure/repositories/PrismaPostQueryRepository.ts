@@ -94,42 +94,6 @@ export class PrismaPostQueryRepository implements PostQueryRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * @method getById
-   * @description Gets a post read model by ID, scoped to the caller's account (CWE-639).
-   * Returns EntityNotFoundError when the post does not exist, is soft-deleted, or
-   * belongs to another account — the account scope lives inside the query, so a
-   * foreign-owned post is indistinguishable from a nonexistent one.
-   *
-   * The scope is written relationally (`project.accountId`). `Post` carries its
-   * own `accountId` too, and the composite foreign key keeps the two from ever
-   * disagreeing, so which one this query names is a shape decision rather than a
-   * semantic one. This point read keeps the relational form: it is a single-row
-   * lookup led by the primary key, and the account-wide feed — not this — is the
-   * shape whose cost was measured.
-   * @param id - Post to read
-   * @param accountId - Account the caller belongs to
-   * @returns Result with the read model, or EntityNotFoundError when the post is missing, deleted or foreign
-   */
-  async getById(
-    id: PostId,
-    accountId: AccountId
-  ): Promise<Result<PostReadModel, EntityNotFoundError>> {
-    const post = await this.prisma.post.findFirst({
-      where: { id: id.value, deletedAt: null, project: { accountId: accountId.value } },
-      include: {
-        contents: { take: 1 },
-        _count: { select: { media: true } },
-      },
-    });
-
-    if (!post) {
-      return err(new EntityNotFoundError("Post", id.value));
-    }
-
-    return ok(this.toReadModel(post as PostQueryRow));
-  }
-
-  /**
    * @method listByProject
    * @description Lists posts for a project with optional pagination, sorting, and filters.
    * Defaults: page 1, limit 20, ordered by createdAt descending.
@@ -266,8 +230,8 @@ export class PrismaPostQueryRepository implements PostQueryRepository {
   /**
    * @method getByIdWithThread
    * @description Gets a post by ID enriched with thread data (tweets ordered by sequence),
-   * scoped to the caller's account (CWE-639). Same NOT_FOUND semantics as
-   * {@link getById}. Returns the standard PostReadModel plus an optional
+   * scoped to the caller's account (CWE-639): a post of another account is NOT_FOUND, as a
+   * nonexistent one is. Returns the standard PostReadModel plus an optional
    * `thread` property.
    * @param id - Post to read
    * @param accountId - Account the caller belongs to

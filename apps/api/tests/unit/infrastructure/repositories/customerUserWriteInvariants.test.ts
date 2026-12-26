@@ -460,7 +460,6 @@ describe("Customer-user write API — each command writes exactly the columns it
       const entity = makeEntity({
         passwordHash: "$argon2id$v=19$entity-hash-that-must-not-win",
         mfaEnabled: true,
-        resetTokenExpiry: TOKEN_EXPIRY,
         lastLoginAt: LOGIN_AT,
       });
 

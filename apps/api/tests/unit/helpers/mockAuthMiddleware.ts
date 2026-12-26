@@ -148,7 +148,7 @@ export function createCustomerAuthMock() {
         permissions: decoded.permissions ?? [],
       };
       (request as Record<string, unknown>).customerUser = userPayload;
-      // Also set request.user for routes that read it via BaseRouteHandler.getUserContext
+      // Also set request.user, which customReportRoutes and autoCacheMiddleware read.
       (request as Record<string, unknown>).user = {
         ...userPayload,
         email: decoded.email || "",

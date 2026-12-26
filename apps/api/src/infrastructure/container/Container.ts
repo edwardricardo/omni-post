@@ -1,7 +1,7 @@
 /**
  * @file Container.ts
- * @description Lightweight dependency injection container with symbol-based tokens,
- *              singleton/transient lifetimes, and child container support.
+ * @description Lightweight dependency injection container with symbol-based tokens
+ *              and singleton/transient lifetimes.
  * @layer infrastructure
  */
 
@@ -14,7 +14,6 @@ import type { Token, ServiceFactory, ServiceRegistration, ContainerOptions } fro
  * - Symbol-based service tokens for type safety
  * - Singleton and transient service lifetimes
  * - Factory-based service creation
- * - Child container support for scoped dependencies
  *
  * @example
  * const container = new Container();
@@ -24,14 +23,12 @@ import type { Token, ServiceFactory, ServiceRegistration, ContainerOptions } fro
  */
 export class Container {
   private readonly services = new Map<symbol, ServiceRegistration<unknown>>();
-  private readonly parent: Container | undefined;
   private readonly options: Required<ContainerOptions>;
 
-  constructor(options: ContainerOptions = {}, parent?: Container) {
+  constructor(options: ContainerOptions = {}) {
     this.options = {
       defaultSingleton: options.defaultSingleton ?? true,
     };
-    this.parent = parent ?? undefined;
   }
 
   /**
@@ -76,8 +73,7 @@ export class Container {
 
   /**
    * @method resolve
-   * @description Resolve a service by its token, consulting the parent container when
-   *   the token is not registered here.
+   * @description Resolve a service by its token.
    * @param token - Service identifier token
    * @returns The service instance
    * @throws Error if service is not registered
@@ -86,10 +82,6 @@ export class Container {
     const registration = this.services.get(token);
 
     if (!registration) {
-      // Check parent container
-      if (this.parent) {
-        return this.parent.resolve<T>(token);
-      }
       throw new Error(`Service not registered: ${token.toString()}`);
     }
 
@@ -142,41 +134,10 @@ export class Container {
    */
   peekInstance<T>(token: Token): T | undefined {
     const registration = this.services.get(token);
-    if (registration) {
-      if (registration.singleton && registration.instance !== undefined) {
-        return registration.instance as T;
-      }
-      return undefined;
+    if (registration?.singleton && registration.instance !== undefined) {
+      return registration.instance as T;
     }
-    return this.parent?.peekInstance<T>(token);
-  }
-
-  /**
-   * @method createChild
-   * @description Create a child container with its own registrations. Child
-   *   containers can override parent registrations.
-   * @returns A new child container
-   */
-  createChild(): Container {
-    return new Container(this.options, this);
-  }
-
-  /**
-   * @method getRegisteredTokens
-   * @description Get all registered tokens, parent tokens included.
-   * @returns Every registered token, without duplicates
-   */
-  getRegisteredTokens(): symbol[] {
-    const tokens = [...this.services.keys()];
-    if (this.parent) {
-      const parentTokens = this.parent.getRegisteredTokens();
-      for (const token of parentTokens) {
-        if (!tokens.includes(token)) {
-          tokens.push(token);
-        }
-      }
-    }
-    return tokens;
+    return undefined;
   }
 }
 

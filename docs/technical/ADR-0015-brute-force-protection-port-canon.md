@@ -14,6 +14,7 @@
   `packages/core/customer-auth/tests/unit/`, `bfStub` in
   `apps/api/tests/unit/admin/adminAuthService.test.ts`), and the Redis adapter's own suite runs it
   on an in-file `FakeRedis` (`apps/api/tests/unit/infrastructure/adapters/RedisBruteForceAdapter.test.ts`).
+- **Amended**: 2026-12-26 — `getStats`, named in §Decision and §Consequences, left the port and the adapter with its counters in #1187.
 
 ## Context
 

@@ -54,22 +54,6 @@ export interface User {
   updatedAt: string;
 }
 
-/**
- * Successful auth response from the proxy.
- * Note: accessToken is stripped by the proxy and stored as httpOnly cookie.
- * The client only sees the user data and expiration.
- */
-export interface AuthResponse {
-  user: User;
-  expiresAt: string;
-}
-
-export interface CompleteMfaLoginParams {
-  challengeToken: string;
-  code: string;
-  rememberMe?: boolean;
-}
-
 export interface RefreshResponse {
   expiresAt: string;
 }
@@ -95,39 +79,6 @@ class AuthAPI {
     }
 
     return response.json();
-  }
-
-  /**
-   * @method completeMfaLogin
-   * @description Complete a customer login that required MFA (step 2). POSTs the opaque
-   *   challenge token plus the user's TOTP or backup code to the proxy. On success the proxy
-   *   strips the tokens into httpOnly cookies and returns user data only — the browser never
-   *   sees the JWTs.
-   * @param params - The challenge token, the code and whether to remember the session.
-   * @returns The user and the session's expiry.
-   */
-  async completeMfaLogin(params: CompleteMfaLoginParams): Promise<AuthResponse> {
-    const response = await fetch(`${PROXY_BASE}/login/mfa`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(params),
-      credentials: "include",
-    });
-
-    if (!response.ok) {
-      const body = await readErrorBody(response);
-      throw buildApiError(response.status, body, "MFA verification failed");
-    }
-
-    const result = await response.json();
-    const data = result.data ?? result;
-
-    return {
-      user: data.user,
-      expiresAt: data.expiresAt,
-    };
   }
 
   /**

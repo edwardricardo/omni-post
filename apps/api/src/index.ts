@@ -71,7 +71,6 @@ import {
 } from "./lib/errors/errorHandler.js";
 import { createCorrelationId } from "./lib/errors/correlationId.js";
 import { registerApiReference } from "./lib/apiReference.js";
-import { getRedisUrl } from "./lib/redis.js";
 import type { Redis } from "ioredis";
 import {
   createAdminPublishQueue,
@@ -83,7 +82,6 @@ import { ApiMetrics } from "./metrics/apiMetrics.js";
 import { setPublishQueueHealthProvider } from "./metrics/sagaRecoveryMetrics.js";
 import { setDeletionRecordOverdueProvider } from "./metrics/deletionMetrics.js";
 import { metricsPlugin } from "./middleware/metricsMiddleware.js";
-import { createDeadLetterQueue } from "@adapters/dead-letter-queue";
 import { QUEUE_NAMES, createBullMQConsumerAdapter } from "@adapters/queue-bullmq";
 import type { CachePort, AgentOrchestrationPort } from "@ports/core";
 import { processRepurposeGenerateJob } from "./ai/consumers/repurposeGenerateHandler.js";
@@ -402,13 +400,6 @@ async function createApp(): Promise<FastifyInstance> {
     })
   );
 
-  // Initialize dead letter queue
-  const _deadLetterQueue = createDeadLetterQueue({
-    redisUrl: getRedisUrl(),
-    queueName: QUEUE_NAMES.DEAD_LETTER_QUEUE,
-    maxRetentionDays: 30,
-  });
-
   // Initialize security manager
   const securityManager = new SecurityManager({
     contentSecurityPolicy: {
@@ -725,16 +716,6 @@ async function createApp(): Promise<FastifyInstance> {
   typedApp.get("/metrics", async (_request: FastifyRequest, reply: FastifyReply) => {
     reply.header("Content-Type", client.register.contentType);
     return reply.send(await client.register.metrics());
-  });
-
-  // Root endpoint
-  typedApp.get("/", async (_request: FastifyRequest, reply: FastifyReply) => {
-    return reply.send({
-      name: "OmniPost API",
-      version: "3.1.0",
-      status: "running",
-      timestamp: new Date().toISOString(),
-    });
   });
 
   return typedApp;

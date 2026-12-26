@@ -56,8 +56,6 @@ const HardDeleteAccountBodySchema = z.object({
   reason: z.string().min(8).max(500),
 });
 
-type _UpdateAccountBody = z.infer<typeof UpdateAccountBodySchema>;
-
 /**
  * Account Route Handler
  * Provides database-backed account management endpoints.

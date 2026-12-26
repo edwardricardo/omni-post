@@ -68,7 +68,6 @@ function makeRepo(overrides: RepoOptions = {}): MockedRepo {
     findByIdIncludingDeleted: vi.fn(async () =>
       subject === null ? err(new EntityNotFoundError("Project", PROJECT_ID)) : ok(subject)
     ),
-    findByAccountId: vi.fn(async () => []),
     delete: vi.fn(async () => ok(undefined)),
     restore: vi.fn(async () => ok(undefined)),
     hardDelete: vi.fn(async () => ok(undefined)),

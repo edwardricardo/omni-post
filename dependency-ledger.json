@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 146,
-    "production": 88,
+    "names": 145,
+    "production": 87,
     "devOnly": 58,
     "types": 6,
     "aboveFloor": 44,
-    "underFloor": 102,
+    "underFloor": 101,
     "atZero": 12,
-    "underFloorWithSites": 90,
-    "kept": 101,
+    "underFloorWithSites": 89,
+    "kept": 100,
     "remove": 0,
     "pending": 1
   },
@@ -1571,11 +1571,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/dead-letter-queue/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/external-apis/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -2363,11 +2358,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/dead-letter-queue/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/queue-bullmq/package.json",
           "block": "dependencies",
           "specifier": "catalog"
@@ -2888,11 +2878,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/dead-letter-queue/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/fallback-strategies/package.json",
           "block": "dependencies",
           "specifier": "catalog"
@@ -2925,27 +2910,6 @@
       "real": null,
       "decision": null,
       "sites": null
-    },
-    {
-      "name": "isomorphic-dompurify",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "apps/api/package.json",
-          "block": "dependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "production": ["apps/api/src/lib/templates/ServerTemplateEngine.ts"]
-        }
-      }
     },
     {
       "name": "jiti",
@@ -3592,11 +3556,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/providers/_template/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/providers/facebook/package.json",
           "block": "dependencies",
           "specifier": "catalog"
@@ -4179,11 +4138,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/dead-letter-queue/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/external-apis/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4693,11 +4647,6 @@
         },
         {
           "manifest": "packages/adapters/db-prisma/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/dead-letter-queue/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },

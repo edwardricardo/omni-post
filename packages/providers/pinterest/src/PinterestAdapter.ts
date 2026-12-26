@@ -62,7 +62,7 @@ const PINTEREST_METADATA: ProviderMetadata = {
   color: "#BD081C",
   website: "https://pinterest.com",
   authType: "oauth",
-  requiredScopes: ["boards:read", "boards:write", "pins:read", "pins:write", "user_accounts:read"],
+  requiredScopes: ["boards:read", "pins:read", "pins:write", "user_accounts:read"],
   status: "active",
 };
 

@@ -503,19 +503,4 @@ describe("EmailTemplateEngine", () => {
       assert.deepStrictEqual(engine.validate(template.content).errors, [], template.id);
     }
   });
-
-  it("serves the catalogue read-only", async () => {
-    const [first] = EMAIL_TEMPLATES;
-    assert.ok(first);
-
-    assert.strictEqual(
-      (await engine.loadTemplates({ category: "email" })).length,
-      EMAIL_TEMPLATES.length
-    );
-    assert.deepStrictEqual(await engine.loadTemplates({ category: "post" }), []);
-    assert.strictEqual(await engine.loadTemplate(first.id), first);
-    assert.strictEqual(await engine.loadTemplate("email.unknown"), null);
-    await expect(engine.saveTemplate(first)).rejects.toThrow(/read-only/);
-    await expect(engine.deleteTemplate(first.id)).rejects.toThrow(/read-only/);
-  });
 });

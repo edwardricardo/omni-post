@@ -139,7 +139,6 @@ const { createTestApp, createTestUsers, cleanupTestUsers, prisma } =
 const timestamp = Date.now();
 let app: FastifyInstance;
 let adminToken: string;
-let supportToken: string;
 let testAccountId: string;
 
 describe("subscriptionRoutes - Account Operations and Billing Analytics", () => {
@@ -147,7 +146,6 @@ describe("subscriptionRoutes - Account Operations and Billing Analytics", () => 
     app = await createTestApp();
     const users = await createTestUsers(timestamp);
     adminToken = users.adminToken;
-    supportToken = users.supportToken;
     testAccountId = users.testAccountId;
   });
 
@@ -247,62 +245,6 @@ describe("subscriptionRoutes - Account Operations and Billing Analytics", () => 
       });
 
       expect(response.statusCode).toBe(401);
-    });
-  });
-
-  describe("POST /admin/billing/accounts/:accountId/suspend", () => {
-    it("should suspend account subscription", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/billing/accounts/${testAccountId}/suspend`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reason: "Payment failure - account suspended pending resolution",
-        },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-    });
-
-    it("should reject empty reason", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/billing/accounts/${testAccountId}/suspend`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reason: "",
-        },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
-
-    it("should reject without authentication", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/billing/accounts/${testAccountId}/suspend`,
-        payload: {
-          reason: "Valid reason for suspension",
-        },
-      });
-
-      expect(response.statusCode).toBe(401);
-    });
-
-    it("answers 403 to an administrator without billing:manage", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/billing/accounts/${testAccountId}/suspend`,
-        headers: { authorization: `Bearer ${supportToken}` },
-        payload: {
-          reason: "Valid reason for suspension",
-        },
-      });
-
-      expect(response.statusCode).toBe(403);
     });
   });
 });

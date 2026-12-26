@@ -43,22 +43,7 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
     const registry = new ProviderRegistryService();
 
     expect(registry.getAdapter("tiktok")).toBeUndefined();
-    expect(registry.getProvider("tiktok")?.id).toBe("tiktok");
-  });
-
-  it("should get specific provider by ID", () => {
-    const registry = new ProviderRegistryService();
-    const xProvider = registry.getProvider("x");
-
-    expect(xProvider !== undefined).toBeTruthy();
-    expect(xProvider.id).toBe("x");
-  });
-
-  it("should return undefined for unknown provider ID", () => {
-    const registry = new ProviderRegistryService();
-    const unknown = registry.getProvider("unknown-provider-xyz");
-
-    expect(unknown).toBe(undefined);
+    expect(registry.getAllProviders().map((p) => p.id)).toContain("tiktok");
   });
 });
 
@@ -116,23 +101,10 @@ describe("Provider Registry - Filtering & Queries", () => {
   it("keeps TikTok in the catalog as coming soon, beside the active X", () => {
     const registry = new ProviderRegistryService();
 
-    expect(registry.getProvider("tiktok")?.status).toBe("coming_soon");
-    expect(registry.getProvider("x")?.status).toBe("active");
-    expect(registry.getAllProviders().map((p) => p.id)).toContain("tiktok");
-  });
+    const statusOf = new Map(registry.getAllProviders().map((p) => [p.id, p.status]));
 
-  it("should check if individual provider supports capability", () => {
-    const registry = new ProviderRegistryService();
-    const xThreading = registry.supportsCapability("x", "threading");
-
-    expect(xThreading).toBe(true);
-  });
-
-  it("should return false for capability check on unknown provider", () => {
-    const registry = new ProviderRegistryService();
-    const result = registry.supportsCapability("unknown-provider-xyz", "threading");
-
-    expect(result).toBe(false);
+    expect(statusOf.get("tiktok")).toBe("coming_soon");
+    expect(statusOf.get("x")).toBe("active");
   });
 });
 

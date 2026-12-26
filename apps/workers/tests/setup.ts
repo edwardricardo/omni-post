@@ -257,10 +257,10 @@ export function createSilentLogger(): pino.Logger {
 /**
  * @description Creates a fresh WorkerMetrics instance with an isolated registry.
  *              Each test gets its own registry to avoid metric name collisions.
- * @returns The metrics, over a registry of their own.
+ * @param registry - The registry the metrics are recorded in, passed by a test that reads it
+ * @returns The metrics, over that registry
  */
-export function createTestWorkerMetrics(): WorkerMetrics {
-  const registry = new client.Registry();
+export function createTestWorkerMetrics(registry = new client.Registry()): WorkerMetrics {
   return new WorkerMetrics(registry);
 }
 

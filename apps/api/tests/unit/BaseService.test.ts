@@ -27,10 +27,6 @@ class TestService extends BaseService {
   ) {
     return this.executeWithErrorHandling(context, operation);
   }
-
-  public testValidateRequired(values: Record<string, unknown>, errorMessage?: string) {
-    return this.validateRequired(values, errorMessage);
-  }
 }
 
 describe("BaseService", () => {
@@ -67,34 +63,6 @@ describe("BaseService", () => {
       if (isErr(result)) {
         expect(result.error).toMatch(/Test error/);
       }
-    });
-  });
-
-  describe("validateRequired", () => {
-    it("should not throw when all values are present", () => {
-      expect(() => {
-        service.testValidateRequired({
-          userId: "user123",
-          accountId: "account456",
-          operation: "test",
-        });
-      }).not.toThrow();
-    });
-
-    it("should throw when values are null or undefined", () => {
-      expect(() => {
-        service.testValidateRequired({
-          userId: "user123",
-          accountId: null,
-          operation: undefined,
-        });
-      }).toThrow(/accountId/);
-    });
-
-    it("should include custom error message", () => {
-      expect(() => {
-        service.testValidateRequired({ field: null }, "Custom validation error");
-      }).toThrow(/Custom validation error/);
     });
   });
 });

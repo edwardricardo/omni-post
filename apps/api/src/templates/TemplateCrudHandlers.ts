@@ -1,7 +1,7 @@
 /**
  * @file TemplateCrudHandlers.ts
  * @description Route handlers for template CRUD operations including create, read,
- *              update, delete, duplicate, and compile endpoints.
+ *              update, delete, and duplicate endpoints.
  * @layer infrastructure
  */
 import { FastifyRequest, FastifyReply } from "fastify";
@@ -13,7 +13,6 @@ import { signedInMemberId } from "./signedInMemberId.js";
 import {
   ProjectIdParamsSchema,
   TemplateIdParamsSchema,
-  PlatformParamsSchema,
   GetTemplatesQuerySchema,
   CreateTemplateBodySchema,
   UpdateTemplateBodySchema,
@@ -22,7 +21,7 @@ import {
 
 /**
  * Template CRUD Route Handler
- * Handles template listing, creation, update, deletion, duplication, compilation, and validation
+ * Handles template listing, creation, update, deletion, and duplication
  */
 export class TemplateCrudHandler extends BaseRouteHandler {
   protected routeName = "template-crud";
@@ -211,42 +210,5 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     if (!result.ok) return this.sendError(ctx, 500, result.error);
     if (!result.value) return this.sendError(ctx, 404, "Template not found");
     this.sendSuccess(ctx, result.value, 201);
-  }
-
-  /**
-   * @method getPlatformLimits
-   * @description Returns the content limits of the platform in the path. Answers 400 for invalid parameters, 404
-   *              when the platform is not supported and 500 when the service returns an error.
-   * @param request - Fastify request carrying the route parameters
-   * @param reply - Fastify reply the response is written to
-   */
-  async getPlatformLimits(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const validation = await this.validateParams<z.infer<typeof PlatformParamsSchema>>(
-      ctx,
-      PlatformParamsSchema
-    );
-    if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
-
-    const { platform } = validation.value;
-    this.logInfo(ctx, "Fetching platform limits", { platform });
-    const result = await this.templateService.getPlatformLimits(platform);
-    if (!result.ok) return this.sendError(ctx, 500, result.error);
-    if (!result.value) return this.sendError(ctx, 404, "Platform not supported");
-    this.sendSuccess(ctx, result.value);
-  }
-
-  /**
-   * @method getSupportedPlatforms
-   * @description Returns the names of the supported platforms. Answers 500 when the service returns an error.
-   * @param request - Fastify request
-   * @param reply - Fastify reply the response is written to
-   */
-  async getSupportedPlatforms(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    this.logInfo(ctx, "Fetching supported platforms");
-    const result = await this.templateService.getSupportedPlatforms();
-    if (!result.ok) return this.sendError(ctx, 500, result.error);
-    this.sendSuccess(ctx, result.value);
   }
 }

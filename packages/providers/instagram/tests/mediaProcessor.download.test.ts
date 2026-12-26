@@ -66,7 +66,7 @@ describe("InstagramMediaProcessor, the video its programs read", () => {
   /** The program that fails, if any. */
   let failing: string | null;
   let mediaAnswer: () => Response;
-  const processor = new InstagramMediaProcessor("https://storage.example.com");
+  const processor = new InstagramMediaProcessor();
 
   /** The file a program opens: ffmpeg takes it after `-i`, ffprobe last. */
   function inputOf(program: string, args: string[]): string {

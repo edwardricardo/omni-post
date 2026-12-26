@@ -1,6 +1,6 @@
 /**
  * @file templateEngine.property.test.ts
- * @description Property suite for template rendering through `ServerTemplateEngine` (its
+ * @description Property suite for template rendering through `EmailTemplateEngine` (its
  *   BaseTemplateEngine `compile` and `render`): rendering is deterministic for templates built
  *   from variables, sections and the pure helpers; `{{v}}` escapes every character Handlebars
  *   treats as dangerous and loses nothing, while `{{{v}}}` returns the value verbatim; `render`
@@ -13,17 +13,13 @@
 import { beforeEach, describe, it } from "vitest";
 import assert from "node:assert/strict";
 import fc from "fast-check";
-import type { PrismaClient } from "@infra/prisma";
-import { ServerTemplateEngine } from "../../src/lib/templates/ServerTemplateEngine.js";
+import { EmailTemplateEngine } from "../../src/infrastructure/email/EmailTemplateEngine.js";
 
 /**
  * One fixed seed for every property of this file, so CI reproduces a failure byte for byte; 100
  * runs is fast-check's own default, and one render costs well under a millisecond.
  */
 const PROPERTY_RUN = { seed: 20_261_018, numRuns: 100 } as const;
-
-// The rendering methods exercised here never reach the database.
-const stubPrisma = {} as unknown as PrismaClient;
 
 /** Handlebars's escape table: the characters `{{v}}` must never emit raw. */
 const ESCAPES: Readonly<Record<string, string>> = {
@@ -90,15 +86,15 @@ const anyTemplate = fc.oneof(
     .map((parts) => parts.join(""))
 );
 
-describe("ServerTemplateEngine rendering (property)", () => {
-  let engine: ServerTemplateEngine;
+describe("EmailTemplateEngine rendering (property)", () => {
+  let engine: EmailTemplateEngine;
 
   beforeEach(() => {
-    engine = new ServerTemplateEngine(stubPrisma);
+    engine = new EmailTemplateEngine([], "");
   });
 
   it("renders the same template and context to the same output every time", () => {
-    const other = new ServerTemplateEngine(stubPrisma);
+    const other = new EmailTemplateEngine([], "");
     fc.assert(
       fc.property(template, context, (source, values) => {
         const first = engine.render(source, values);

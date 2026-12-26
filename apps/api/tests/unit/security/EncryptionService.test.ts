@@ -134,8 +134,8 @@ describe("EncryptionService", () => {
 
     it("initializes successfully with valid 32-byte base64 key", () => {
       const svc = createService();
-      expect(svc).toBeDefined();
-      expect(svc.getActiveKeyVersion()).toBe(1);
+      const sealed = svc.encrypt("value", { fieldName: "Test.field", recordId: "rec-1" });
+      expect(sealed.keyVersion).toBe(1);
     });
 
     it("rejects a prior key with wrong length", () => {
@@ -475,20 +475,6 @@ describe("EncryptionService", () => {
       });
 
       expect(() => v2Svc.decrypt(oldCipher, CTX)).toThrow(/keyVersion 1 is not configured/);
-    });
-  });
-
-  describe("generateKey (static)", () => {
-    it("returns a 44-character base64 string (32 bytes)", () => {
-      const key = EncryptionService.generateKey();
-      expect(key.length).toBe(44);
-      expect(Buffer.from(key, "base64").length).toBe(32);
-    });
-
-    it("returns different keys on each call", () => {
-      const a = EncryptionService.generateKey();
-      const b = EncryptionService.generateKey();
-      expect(a).not.toBe(b);
     });
   });
 });

@@ -1,12 +1,11 @@
 /**
  * @file templateService.ts
- * @description Core template service providing CRUD operations, duplication, and compilation
+ * @description Core template service providing CRUD operations and duplication,
  *              with delegated version management and A/B testing via sub-services.
  * @layer infrastructure
  */
 import { type Prisma, type PrismaClient } from "@infra/prisma";
 import { BaseService } from "../services/BaseService.js";
-import { ServerTemplateEngine } from "../lib/templates/ServerTemplateEngine.js";
 import { AppError } from "../lib/errors/AppError.js";
 import { Result } from "@shared/types";
 import type {
@@ -27,13 +26,11 @@ import { TemplateABTestService } from "./TemplateABTestService.js";
 export class TemplateService extends BaseService {
   private readonly versionService: TemplateVersionService;
   private readonly abTestService: TemplateABTestService;
-  private readonly templateEngine: ServerTemplateEngine;
 
   constructor(private readonly prisma: PrismaClient) {
     super("TemplateService");
     this.versionService = new TemplateVersionService(this.prisma);
     this.abTestService = new TemplateABTestService(this.prisma);
-    this.templateEngine = new ServerTemplateEngine(this.prisma);
   }
 
   // ---------------------------------------------------------------------------
@@ -374,100 +371,6 @@ export class TemplateService extends BaseService {
         }
 
         return duplicatedResult.value;
-      }
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Compilation
-  // ---------------------------------------------------------------------------
-
-  /**
-   * @method compileTemplateWithComponents
-   * @description Loads the template and compiles it, with its components, for each of its platforms. The project id
-   *              and name are added to the context under `project`; keys of a `project` object already in the context win.
-   * @param projectId - Project that owns the template
-   * @param templateId - Template to compile
-   * @param context - Variables available to the template
-   * @returns A Result carrying one compilation result per platform, null when the project has no such template, or
-   *          the error message when the project is missing or the compilation threw
-   */
-  async compileTemplateWithComponents(
-    projectId: string,
-    templateId: string,
-    context: Record<string, unknown>
-  ): Promise<Result<any, string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "compileTemplateWithComponents",
-        metadata: { projectId, templateId },
-      },
-      async () => {
-        const templateResult = await this.getTemplate(projectId, templateId);
-
-        if (!templateResult.ok) {
-          throw AppError.internal(`Failed to get template: ${templateResult.error}`);
-        }
-
-        if (!templateResult.value) {
-          return null;
-        }
-
-        const template = templateResult.value;
-
-        const project = await this.prisma.project.findFirst({
-          where: { id: projectId, deletedAt: null },
-          select: { id: true, name: true },
-        });
-
-        if (!project) {
-          throw AppError.notFound("Project");
-        }
-
-        const enhancedContext = {
-          ...context,
-          project: {
-            id: project.id,
-            name: project.name,
-            ...((context.project as object) || {}),
-          },
-        };
-
-        return await this.templateEngine.compileTemplateWithComponents(template, enhancedContext);
-      }
-    );
-  }
-
-  /**
-   * @method getPlatformLimits
-   * @description Reads the content limits of a platform from the template engine.
-   * @param platform - Platform name
-   * @returns A Result carrying the platform limits, null when the platform is not configured, or the error message on failure
-   */
-  async getPlatformLimits(platform: string): Promise<Result<any, string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "getPlatformLimits",
-        metadata: { platform },
-      },
-      async () => {
-        return this.templateEngine.getPlatformLimits(platform);
-      }
-    );
-  }
-
-  /**
-   * @method getSupportedPlatforms
-   * @description Lists the platforms the template engine has limits for.
-   * @returns A Result carrying the platform names, or the error message on failure
-   */
-  async getSupportedPlatforms(): Promise<Result<string[], string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "getSupportedPlatforms",
-      },
-      async () => {
-        return this.templateEngine.getSupportedPlatforms();
       }
     );
   }

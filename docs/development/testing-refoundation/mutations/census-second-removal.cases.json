@@ -1,0 +1,408 @@
+[
+  {
+    "id": "census-second-removal-01-orchestrator-cache-key",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.cache.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should cache successful results",
+      "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should respect cache TTL",
+      "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should skip cache when disabled"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "      data: task.data,\n      promptTemplate: PROMPT_TEMPLATE_VERSION,\n",
+    "replace": "      data: task.data,\n      promptTemplate: PROMPT_TEMPLATE_VERSION,\n      requestedAt: performance.now(),\n",
+    "note": "The three base bodies called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so each fails on the new code; the head bodies send the same generate task through `executeTask` and keep every assertion on the hit, the TTL and the disabled cache, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation adds the time of the request to the cache key, so no second request finds the first one's entry and all three head bodies fail under it; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-02-orchestrator-rate-limiter",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.cache.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should enforce request rate limits",
+      "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should skip providers the injected rate limiter denies",
+      "apps/api/tests/unit/aiOrchestrator.cache.test.ts::consults the injected rate limiter before calling a provider"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "      // unit tests that don't exercise throttling omit it).\n      if (this.rateLimiter) {",
+    "replace": "      // unit tests that don't exercise throttling omit it).\n      if (!this.rateLimiter) {",
+    "note": "The three base bodies called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so each fails on the new code; the head bodies send the same task through `executeTask` with the same assertions, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation turns the guard of the optional limiter around: an injected limiter is never asked, and a request without one fails on the missing object. The three head bodies fail under it; the clean runs decide the case, so its mutated runs are not read. The first block asserts that one of sixty concurrent requests succeeds, on both sides, and pins no limit."
+  },
+  {
+    "id": "census-second-removal-03-orchestrator-latency",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.cache.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.cache.test.ts::returns the provider's latency in the response metadata"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "          const latency = Date.now() - taskStartTime;\n          const estimatedTokens = typeof",
+    "replace": "          const latency = (Date.now() - taskStartTime) / 1000;\n          const estimatedTokens = typeof",
+    "note": "The base body called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so it fails on the new code; the head body sends the same task through `executeTask` and asserts the same 50 milliseconds, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation reports the latency in seconds, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-04-orchestrator-content-availability",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should generate text content",
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should pass generation options to provider",
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should handle provider timeout gracefully"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "      // Check provider availability\n      if (!(await provider.isAvailable())) {",
+    "replace": "      // Check provider availability\n      if (await provider.isAvailable()) {",
+    "note": "The three base bodies called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so each fails on the new code; the head bodies send the same messages, and the same options, through `executeTask` with the same assertions, and the head file is green: the old test fails on the new code, measured on the clean runs. The base body of the slow-provider block passed `cacheResults` in the place of the generation options, where it disabled nothing; the head body passes it as task config. The mutation skips every provider that is available, so no provider answers and the three head bodies fail under it; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-05-orchestrator-error-code",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should provide detailed error information"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "        code: \"ALL_PROVIDERS_FAILED\",",
+    "replace": "        code: \"\",",
+    "note": "The base body called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so it fails on the new code; the head body sends the same task through `executeTask` and keeps every assertion on the error, and the head file is green: the old test fails on the new code, measured on the clean runs. The base body passed `retryAttempts` in the place of the generation options, where it set no retry count; the head body passes it as task config. The mutation empties the code of the all-failed error, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-06-orchestrator-provider-order",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.providers.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should select preferred provider for generate tasks",
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should fallback to next provider on failure",
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should prefer faster providers over time"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "    const preferredOrder = [\"openai\", \"gemini\", \"perplexity\"] as const;",
+    "replace": "    const preferredOrder = [\"gemini\", \"openai\", \"perplexity\"] as const;",
+    "note": "The three base bodies called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so each fails on the new code; the head bodies send the same task through `executeTask` with the same assertions, and the head file is green: the old test fails on the new code, measured on the clean runs. The base bodies of the last two passed `retryAttempts` and `cacheResults` in the place of the generation options, where they changed nothing; the head bodies pass them as task config. The mutation puts gemini ahead of openai, so openai is never called and the three head bodies fail under it; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-07-orchestrator-provider-availability",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.providers.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should skip unavailable providers",
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should distribute load across healthy providers"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "      // Check provider availability\n      if (!(await provider.isAvailable())) {",
+    "replace": "      // Check provider availability\n      if (await provider.isAvailable()) {",
+    "note": "The two base bodies called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so each fails on the new code; the head bodies send the same task through `executeTask` with the same assertions, and the head file is green: the old test fails on the new code, measured on the clean runs. The base body of the load block passed `cacheResults` in the place of the generation options, where it disabled nothing; the head body passes it as task config. The mutation turns the availability check around, so the unavailable provider is the one called and healthy ones are skipped; both head bodies fail under it; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-08-orchestrator-retry-count",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.providers.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should retry failed provider with exponential backoff"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "      for (let attempt = 0; attempt < maxRetries; attempt++) {\n        try {\n          const taskStartTime = Date.now();\n          const result =",
+    "replace": "      for (let attempt = 0; attempt < 1; attempt++) {\n        try {\n          const taskStartTime = Date.now();\n          const result =",
+    "note": "The base body called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so it fails on the new code; the head body sends the same task through `executeTask` with the same assertions, and the head file is green: the old test fails on the new code, measured on the clean runs. The base body passed `retryAttempts` in the place of the generation options, where it set no retry count; the head body passes it as task config. The mutation gives each provider one attempt whatever the config asks, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-09-orchestrator-all-providers-failed",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.providers.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should try all providers before failing"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "        provider: \"none\",\n        retryable: true,",
+    "replace": "        provider: \"none\",\n        retryable: false,",
+    "note": "The base body called `AIOrchestrator.generateContent`, a method the orchestrator does not have, so it fails on the new code; the head body sends the same task through `executeTask` and keeps the assertions on the `ALL_PROVIDERS_FAILED` code and on `retryable`, and the head file is green: the old test fails on the new code, measured on the clean runs. The base body passed `retryAttempts` in the place of the generation options, where it set no retry count; the head body passes it as task config. The mutation marks the all-failed error as one not worth a retry, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-10-media-attachment-type",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create image attachment",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create video attachment"
+    ],
+    "subject": "packages/core/domain/src/value-objects/MediaAttachment.ts",
+    "search": "    this._type = props.type;",
+    "replace": "    this._type = \"gif\";",
+    "note": "The base bodies read the type through `isImage()` and `isVideo()`, methods the attachment does not have, so each fails on the new code; the head bodies compare `type` with the exact value and keep the other assertions, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation gives every attachment the type gif, which both head bodies catch; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-11-media-attachment-type-predicates",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isGif() should return true for gif type",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isGif() should return false for image type",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isVideo() should return false for image type",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::isImage() should return false for video type"
+    ],
+    "subject": "packages/core/domain/src/value-objects/MediaAttachment.ts",
+    "search": "    this._type = props.type;",
+    "replace": "    this._type = \"image\";",
+    "note": "The four blocks call `isGif()`, `isVideo()` and `isImage()`, methods the attachment does not have, so each base body fails on the new code, and the head file, which holds none of them, is green: the old test fails on the new code, measured on the clean runs. The type an attachment keeps stays pinned by the blocks that create an image and a video. The mutation gives every attachment the type image; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-12-provider-from-string",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create provider from string",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should accept lowercase provider string",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::creates a Threads provider from string with correct capabilities"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    return ok(new Provider(upperValue as ProviderType));",
+    "replace": "    return ok(new Provider(PROVIDERS.FACEBOOK));",
+    "note": "The base bodies read the provider through `isX()`, `isInstagram()`, `isThreads()` and the `supports…()` and `maxCharacters` readers, members the provider does not have, so each fails on the new code; the head bodies compare `type` and the members of `capabilities` with the exact values, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation makes `fromString` answer Facebook for every valid name, which the three head bodies catch; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-13-provider-matrix-x",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for X"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    maxCharacters: 280,",
+    "replace": "    maxCharacters: 4000,",
+    "note": "The base body reads the matrix through the `supports…()` methods, the `maxCharacters` and `maxVideoDurationSeconds` getters and `isValidContentLength`, members the provider does not have, so it fails on the new code; the head body asserts the same ten flags and two limits on `capabilities`, each by its exact value, and the head file is green: the old test fails on the new code, measured on the clean runs. The length check itself left with its method; the character limit it compared with stays asserted. The mutation raises the character limit of X from 280 to 4000, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-14-provider-matrix-instagram",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Instagram"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    supportsLinks: false, // Only in bio",
+    "replace": "    supportsLinks: true, // Only in bio",
+    "note": "The base body reads the matrix through the `supports…()` methods, the `maxCharacters` and `maxVideoDurationSeconds` getters and `isValidContentLength`, members the provider does not have, so it fails on the new code; the head body asserts the same ten flags and two limits on `capabilities`, each by its exact value, and the head file is green: the old test fails on the new code, measured on the clean runs. The length check itself left with its method; the character limit it compared with stays asserted. The mutation lets Instagram posts carry links, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-15-provider-matrix-facebook",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Facebook"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    maxCharacters: 63206,",
+    "replace": "    maxCharacters: 5000,",
+    "note": "The base body reads the matrix through the `supports…()` methods, the `maxCharacters` and `maxVideoDurationSeconds` getters and `isValidContentLength`, members the provider does not have, so it fails on the new code; the head body asserts the same ten flags and two limits on `capabilities`, each by its exact value, and the head file is green: the old test fails on the new code, measured on the clean runs. The length check itself left with its method; the character limit it compared with stays asserted. The mutation lowers the character limit of Facebook from 63206 to 5000, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-16-provider-matrix-youtube",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for YouTube"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    supportsImages: false, // Thumbnails only",
+    "replace": "    supportsImages: true, // Thumbnails only",
+    "note": "The base body reads the matrix through the `supports…()` methods, the `maxCharacters` and `maxVideoDurationSeconds` getters and `isValidContentLength`, members the provider does not have, so it fails on the new code; the head body asserts the same ten flags and two limits on `capabilities`, each by its exact value, and the head file is green: the old test fails on the new code, measured on the clean runs. The length check itself left with its method; the character limit it compared with stays asserted. The mutation lets YouTube take images, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-17-provider-matrix-tiktok",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for TikTok"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    supportsCarousel: true, // Photo carousels",
+    "replace": "    supportsCarousel: false, // Photo carousels",
+    "note": "The base body reads the matrix through the `supports…()` methods, the `maxCharacters` and `maxVideoDurationSeconds` getters and `isValidContentLength`, members the provider does not have, so it fails on the new code; the head body asserts the same ten flags and two limits on `capabilities`, each by its exact value, and the head file is green: the old test fails on the new code, measured on the clean runs. The length check itself left with its method; the character limit it compared with stays asserted. The mutation takes the photo carousel from TikTok, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-18-provider-content-length",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should validate content length"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    maxCharacters: 280,",
+    "replace": "    maxCharacters: 281,",
+    "note": "The block calls `Provider.isValidContentLength`, a method the provider does not have, so its base body fails on the new code, and the head file, which does not hold it, is green: the old test fails on the new code, measured on the clean runs. The limit it probed at 280 and 281 stays pinned by the capability matrix of X. The mutation moves that limit by one; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-19-publish-status-draft",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create a draft status",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should transition to valid status"
+    ],
+    "subject": "packages/core/domain/src/value-objects/PublishStatus.ts",
+    "search": "    return new PublishStatus(PUBLISH_STATUS.DRAFT);",
+    "replace": "    return new PublishStatus(PUBLISH_STATUS.SCHEDULED);",
+    "note": "The base bodies call `isDraft()` and `isScheduled()`, methods the status does not have, so each fails on the new code; the head bodies compare `value` with the exact status, the one the predicate stood for, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation makes the draft factory answer SCHEDULED, which both head bodies catch, the second because SCHEDULED does not move to itself; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-20-publish-status-from-string",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create from string"
+    ],
+    "subject": "packages/core/domain/src/value-objects/PublishStatus.ts",
+    "search": "    return ok(new PublishStatus(upperValue as PublishStatusValue));",
+    "replace": "    return ok(new PublishStatus(PUBLISH_STATUS.DRAFT));",
+    "note": "The base body calls `isScheduled()`, a method the status does not have, so it fails on the new code; the head body compares `value` with SCHEDULED, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation makes `fromString` answer DRAFT for every valid name, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-21-publish-status-terminal",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject invalid state transitions"
+    ],
+    "subject": "packages/core/domain/src/value-objects/PublishStatus.ts",
+    "search": "  [PUBLISH_STATUS.PUBLISHED]: [], // Terminal state",
+    "replace": "  [PUBLISH_STATUS.PUBLISHED]: [PUBLISH_STATUS.FAILED], // Terminal state",
+    "note": "The base body calls `isTerminal()`, a method the status does not have, so it fails on the new code; the head body asks `canTransitionTo` for every status and expects none, the fact the method stated, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation lets a published post move to FAILED, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-22-channel-provider",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/entities.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/entities.test.ts::should create a new channel",
+      "apps/api/tests/unit/domain/entities.test.ts::should accept Provider object"
+    ],
+    "subject": "packages/core/domain/src/entities/Channel.ts",
+    "search": "    if (input.provider instanceof Provider) {",
+    "replace": "    if (!(input.provider instanceof Provider)) {",
+    "note": "The base bodies call `isX()` and `isInstagram()` on the channel's provider, methods the provider does not have, so each fails on the new code; the head bodies compare the provider's `type` with the exact value and keep the other assertions, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation turns around the choice between a provider object and a provider name in `Channel.create`, which both head bodies catch; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-23-channel-error-count",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/entities.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/entities.test.ts::should track error count",
+      "apps/api/tests/unit/domain/entities.test.ts::should reset errors"
+    ],
+    "subject": "packages/core/domain/src/entities/Channel.ts",
+    "search": "        status: CONNECTION_STATUS.CONNECTED,",
+    "replace": "        status: CONNECTION_STATUS.ERROR,",
+    "note": "The two blocks call `recordError` and `resetErrors` and read `hasError`, members the channel does not have, so each base body fails on the new code, and the head file, which holds neither, is green: the old test fails on the new code, measured on the clean runs. The CONNECTED status of a new channel stays pinned by `should create a new channel`. The mutation creates the channel in ERROR; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-24-channel-credentials-expiry",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/entities.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/entities.test.ts::returns true when a persisted expiresAt is an ISO string in the past",
+      "apps/api/tests/unit/domain/entities.test.ts::returns false when expiresAt is a Date in the future",
+      "apps/api/tests/unit/domain/entities.test.ts::returns false when the credentials store no expiresAt",
+      "apps/api/tests/unit/domain/entities.test.ts::returns false when a persisted expiresAt does not parse as a date"
+    ],
+    "subject": "packages/core/domain/src/entities/Channel.ts",
+    "search": "    this._credentials = { ...props.credentials };",
+    "replace": "    this._credentials = {};",
+    "note": "The four blocks read `areCredentialsExpired`, a getter the channel does not have: it reads undefined, which is neither the true nor the false they expect, so each base body fails on the new code, and the head file, which holds none of them, is green: the old test fails on the new code, measured on the clean runs. The mutation makes a channel drop the credentials it is given, the object the getter read its expiry from; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-25-account-extend-trial",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/entities.test.ts",
+    "blocks": ["apps/api/tests/unit/domain/entities.test.ts::should extend trial"],
+    "subject": "packages/core/domain/src/entities/Account.ts",
+    "search": "    const trialDays = input.trialDays ?? 14;",
+    "replace": "    const trialDays = 7;",
+    "note": "The block calls `Account.extendTrial`, a method the account does not have, so its base body fails on the new code, and the head file, which does not hold it, is green: the old test fails on the new code, measured on the clean runs. The length of the trial an account starts with stays pinned by the block that reads `trialDaysRemaining`. The mutation gives every account a trial of seven days; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-26-account-project-count",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/entities.test.ts",
+    "blocks": ["apps/api/tests/unit/domain/entities.test.ts::should not decrement below zero"],
+    "subject": "packages/core/domain/src/entities/Account.ts",
+    "search": "    this._projectCount = 0;",
+    "replace": "    this._projectCount = 1;",
+    "note": "The block calls `Account.decrementProjectCount`, a method the account does not have, so its base body fails on the new code, and the head file, which does not hold it, is green: the old test fails on the new code, measured on the clean runs. The mutation starts the project count of an account at one, the zero the block read before its call; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-27-route-handler-user-context",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::extracts userId and tenantId from request.user",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns undefined fields when request has no user",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns undefined tenantId when user has no tenantId"
+    ],
+    "subject": "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
+    "search": "    const totalPages = Math.ceil(total / limit);",
+    "replace": "    const totalPages = Math.floor(total / limit);",
+    "note": "The three blocks call `getUserContext` through the test's own subclass, a method the base handler does not have, so each base body fails on the new code, and the head file, which holds none of them, is green: the old test fails on the new code, measured on the clean runs. The mutation rounds the page count of `formatPaginatedResponse` down, in the same class; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-28-subscription-suspend-route",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should suspend account subscription",
+      "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject empty reason",
+      "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject without authentication #3",
+      "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::answers 403 to an administrator without billing:manage"
+    ],
+    "subject": "apps/api/src/billing/subscriptionRoutes.ts",
+    "search": "    \"/admin/billing/accounts/:accountId/validate-limits\",",
+    "replace": "    \"/admin/billing/accounts/:accountId/limits\",",
+    "note": "The four blocks post to `/admin/billing/accounts/:accountId/suspend`, a route the plugin does not register: the answer is 404 and not the 200, 400, 401 and 403 they expect, so each base body fails on the new code, and the head file, which holds none of them, is green: the old test fails on the new code, measured on the clean runs. The mutation renames the neighbouring route `validate-limits`; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-29-api-error-status-predicates",
+    "kind": "deletion",
+    "test": "packages/api-errors/tests/ApiError.test.ts",
+    "blocks": ["packages/api-errors/tests/ApiError.test.ts::exposes status predicates"],
+    "subject": "packages/api-errors/src/ApiError.ts",
+    "search": "    return this.status === 403;",
+    "replace": "    return this.status === 401 || this.status === 403;",
+    "note": "The block reads `isUnauthorized`, `isNotFound` and `isServerError`, getters the error does not have, so its base body fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. The predicate that stays, `isPermissionDenied`, which the block asserted for a 403 alone, is pinned by `reports a permission denial for a 403 and for no other status`, over the same five statuses. The mutation reports a 401 as a permission denial; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-30-api-error-server-message",
+    "kind": "rewrite",
+    "test": "apps/admin/tests/unit/hooks/useAdminPasswordReset.test.tsx",
+    "blocks": [
+      "apps/admin/tests/unit/hooks/useAdminPasswordReset.test.tsx::propagates a generic ApiError on 500 with non-JSON body"
+    ],
+    "subject": "packages/api-errors/src/ApiError.ts",
+    "search": "  if (status >= 500) {",
+    "replace": "  if (status > 500) {",
+    "note": "The base body reads `isServerError`, a getter the error does not have, so it fails on the new code; the head body keeps the status of 500 and asserts the message a server error carries, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation leaves a 500 out of the server errors, so its message is the one of an unknown status, which the head body catches; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-31-post-mapper-status",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should create a new post and retrieve it",
+      "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map Prisma post to domain aggregate",
+      "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map scheduled post with past date"
+    ],
+    "subject": "packages/adapters/db-prisma/src/post/PostAggregateMapper.ts",
+    "search": "    const statusResult = PublishStatus.fromString(prismaPost.status);",
+    "replace": "    const statusResult = PublishStatus.fromString(\"CANCELLED\");",
+    "note": "The base bodies read `isDraft` and `isScheduled`, getters the post aggregate does not have, so each fails on the new code; the head bodies compare the value of `status` with DRAFT and SCHEDULED and keep the other assertions, and the head file is green: the old test fails on the new code, measured on the clean runs, against PostgreSQL. The mutation reads every stored post as CANCELLED, which the three head bodies catch; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "census-second-removal-32-post-mapper-read-model",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map aggregate to read model"
+    ],
+    "subject": "packages/adapters/db-prisma/src/post/PostAggregateMapper.ts",
+    "search": "      ...(scheduledAt && { scheduledAt }),",
+    "replace": "",
+    "note": "The block calls `PostAggregateMapper.toReadModel`, a method the mapper does not have, so its base body fails on the new code, and the head file, which does not hold it, is green: the old test fails on the new code, measured on the clean runs, against PostgreSQL. The mutation drops the scheduled time of a post read from the database, a field the read model carried; the clean runs decide the case, so its mutated runs are not read."
+  }
+]

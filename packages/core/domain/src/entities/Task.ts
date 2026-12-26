@@ -216,21 +216,6 @@ export class Task {
   }
 
   /**
-   * @method updatePriority
-   * @description Updates the task priority.
-   * @param priority - The new priority value
-   * @returns Result<void, Error>
-   */
-  updatePriority(priority: TaskPriorityValue): Result<void, Error> {
-    this.props = {
-      ...this.props,
-      priority,
-      updatedAt: new Date(),
-    };
-    return ok(undefined);
-  }
-
-  /**
    * @method update
    * @description Updates mutable task fields (title, description, dueDate, priority, assigneeId).
    * @param data - Fields to update

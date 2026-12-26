@@ -22,17 +22,11 @@ const { StripePaymentAdapter } =
 const { PaddlePaymentAdapter } =
   await import("../../../../src/infrastructure/billing/PaddlePaymentAdapter.js");
 
-const PRICES = {
-  BASIC: { monthly: "price_1", yearly: "price_2" },
-  PRO: { monthly: "price_3", yearly: "price_4" },
-  ENTERPRISE: { monthly: "price_5", yearly: "price_6" },
-};
-const STRIPE = { secretKey: "sk_test_1", webhookSecret: "whsec_1", prices: PRICES };
+const STRIPE = { secretKey: "sk_test_1", webhookSecret: "whsec_1" };
 const PADDLE = {
   apiKey: "pdl_test_1",
   webhookSecret: "pdl_whsec_1",
   sandbox: true,
-  prices: PRICES,
 };
 
 const useEnv = (values: Record<string, unknown>): void => {

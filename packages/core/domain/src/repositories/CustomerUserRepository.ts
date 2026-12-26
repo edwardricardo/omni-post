@@ -54,14 +54,6 @@ export interface CustomerUserRepository {
   findByAccountId(accountId: string): Promise<CustomerUser[]>;
 
   /**
-   * @method findByProjectId
-   * @description Lists customer users assigned to a given project via the
-   *   ProjectMember table. Tenant-scoped: the guarded client restricts results
-   *   to the bound tenant context; a foreign projectId yields an empty list.
-   */
-  findByProjectId(projectId: string): Promise<CustomerUser[]>;
-
-  /**
    * @method claimPasswordReset
    * @description Consumes a live password-reset token and stores the new hash in
    *   ONE conditional write. The predicate names the token, an expiry strictly in

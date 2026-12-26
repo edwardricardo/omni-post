@@ -23,14 +23,4 @@ describe("CacheTTL", { concurrency: 1 }, () => {
   it("LONG is 3600 seconds (1 hour)", () => {
     expect(CacheTTL.LONG).toBe(3600);
   });
-
-  it("WEEK is 604800 seconds (7 days)", () => {
-    expect(CacheTTL.WEEK).toBe(604800);
-  });
-
-  it("TTL values are ordered SHORT < MEDIUM < LONG < WEEK", () => {
-    expect(CacheTTL.SHORT).toBeLessThan(CacheTTL.MEDIUM);
-    expect(CacheTTL.MEDIUM).toBeLessThan(CacheTTL.LONG);
-    expect(CacheTTL.LONG).toBeLessThan(CacheTTL.WEEK);
-  });
 });

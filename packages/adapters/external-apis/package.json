@@ -23,7 +23,6 @@
     }
   },
   "dependencies": {
-    "@adapters/dead-letter-queue": "workspace:*",
     "@adapters/fallback-strategies": "workspace:*",
     "@observability/logger": "workspace:*",
     "opossum": "catalog:",

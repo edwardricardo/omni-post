@@ -93,30 +93,6 @@ describe("ApprovalStatus", () => {
     it("isPending returns false for APPROVED", () => {
       assert.equal(statusOf("APPROVED").isPending(), false);
     });
-    it("isApproved returns true for APPROVED", () => {
-      assert.equal(statusOf("APPROVED").isApproved(), true);
-    });
-    it("isRejected returns true for REJECTED", () => {
-      assert.equal(statusOf("REJECTED").isRejected(), true);
-    });
-    it("isCancelled returns true for CANCELLED", () => {
-      assert.equal(ApprovalStatus.cancelled().isCancelled(), true);
-    });
-  });
-
-  describe("isTerminal", () => {
-    it("PENDING is not terminal", () => {
-      assert.equal(ApprovalStatus.pending().isTerminal(), false);
-    });
-    it("APPROVED is terminal", () => {
-      assert.equal(statusOf("APPROVED").isTerminal(), true);
-    });
-    it("REJECTED is terminal", () => {
-      assert.equal(statusOf("REJECTED").isTerminal(), true);
-    });
-    it("CANCELLED is terminal", () => {
-      assert.equal(ApprovalStatus.cancelled().isTerminal(), true);
-    });
   });
 
   describe("equals", () => {

@@ -97,13 +97,11 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | bullmq  | 6.7.13  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
 | ioredis | 6.1.1   | Redis client | Required by BullMQ                                      |
 
-**13 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
+**11 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 
 | Queue                     | Purpose                                        |
 | ------------------------- | ---------------------------------------------- |
 | PUBLISH                   | Post delivery to provider APIs                 |
-| DEAD_LETTER_QUEUE         | General failed operations                      |
-| FAILED_OPERATIONS_DLQ     | Circuit breaker failures (no producer)         |
 | ANALYTICS_AGGREGATION     | Analytics data ingestion (every 6h)            |
 | INBOX_SYNC                | Message polling from providers (every 30min)   |
 | MENTION_INGEST            | Brand-listening search polling                 |
@@ -152,10 +150,9 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 ### Validation
 
-| Package              | Version | Purpose                                           |
-| -------------------- | ------- | ------------------------------------------------- |
-| zod                  | 4.6.5   | Schema validation — TypeScript-native, composable |
-| isomorphic-dompurify | 4.10.0  | HTML sanitization                                 |
+| Package | Version | Purpose                                           |
+| ------- | ------- | ------------------------------------------------- |
+| zod     | 4.6.5   | Schema validation — TypeScript-native, composable |
 
 ### Observability
 

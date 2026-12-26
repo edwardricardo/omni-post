@@ -12,7 +12,6 @@
 
 import {
   MemorySaver,
-  Command,
   GraphRecursionError,
   isGraphInterrupt,
   type BaseCheckpointSaver,
@@ -85,45 +84,6 @@ export class LangGraphAgentOrchestrationAdapter implements AgentOrchestrationPor
         builder as { compile(opts: { checkpointer: BaseCheckpointSaver }): CompiledLike }
       ).compile({ checkpointer: this.checkpointer });
       await compiled.invoke(initialState, config);
-      return ok(await this.outcomeFrom<TState>(compiled, config, recorder));
-    } catch (error: unknown) {
-      return this.handleExecutionError<TState>(error, compiled, config, recorder);
-    }
-  }
-
-  /**
-   * @method resume
-   * @description Resumes a HITL-interrupted run from its checkpoint thread
-   *   with the human decision applied.
-   * @param resumeToken - The threadId of the paused run.
-   * @param decision - Human decision merged into state on resume.
-   * @param options - Same recursion/determinism semantics as `run`.
-   * @returns Result of the run outcome or an AgentOrchestrationError.
-   */
-  async resume<TState>(
-    resumeToken: string,
-    decision: Readonly<Record<string, unknown>>,
-    options: AgentRunOptions
-  ): Promise<Result<AgentRunOutcome<TState>, AgentOrchestrationError>> {
-    // A single graph is registered, so resume targets it directly. When more
-    // graphs are registered, the resume token must carry/resolve the graph id.
-    const factory = this.factories.get("repurpose");
-    if (!factory) return err("GRAPH_NOT_FOUND");
-
-    const recorder = new TrajectoryRecorder();
-    const config: InvokeConfig = {
-      recursionLimit: options.maxSteps,
-      configurable: { thread_id: resumeToken },
-    };
-    let compiled: CompiledLike | undefined;
-    try {
-      const builder = factory(recorder, Math.max(1, options.maxSteps - 1));
-      compiled = (
-        builder as { compile(opts: { checkpointer: BaseCheckpointSaver }): CompiledLike }
-      ).compile({ checkpointer: this.checkpointer });
-      const snapshot = await compiled.getState(config);
-      if (!snapshot || snapshot.next.length === 0) return err("RESUME_TOKEN_INVALID");
-      await compiled.invoke(new Command({ resume: decision }), config);
       return ok(await this.outcomeFrom<TState>(compiled, config, recorder));
     } catch (error: unknown) {
       return this.handleExecutionError<TState>(error, compiled, config, recorder);

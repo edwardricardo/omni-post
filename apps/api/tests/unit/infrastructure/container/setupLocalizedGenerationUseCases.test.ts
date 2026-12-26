@@ -19,7 +19,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Container } from "../../../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../../../src/infrastructure/container/types.js";
 import { setupLocalizedGenerationUseCases } from "../../../../src/infrastructure/container/setupLocalizedGenerationUseCases.js";
@@ -49,8 +49,13 @@ describe("setupLocalizedGenerationUseCases", () => {
   });
 
   it("registers all 11 localized-generation tokens", () => {
+    const register = vi.spyOn(container, "register");
+    const registerInstance = vi.spyOn(container, "registerInstance");
+
     setupLocalizedGenerationUseCases(container);
-    const registered = container.getRegisteredTokens();
+    const registered = [...register.mock.calls, ...registerInstance.mock.calls].map(
+      ([token]) => token
+    );
 
     expect(registered).toContain(TOKENS.GlossaryRepository);
     expect(registered).toContain(TOKENS.StyleGuideRuleRepository);

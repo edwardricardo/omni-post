@@ -83,26 +83,6 @@ export class TemplateRouteHandler extends BaseRouteHandler {
   async duplicateTemplate(req: FastifyRequest, rep: FastifyReply): Promise<void> {
     return this.crudHandler.duplicateTemplate(req, rep);
   }
-  /**
-   * @method getPlatformLimits
-   * @description Returns the configured per-platform template limits.
-   * @param req - Fastify request
-   * @param rep - Fastify reply
-   * @returns Resolves when the reply is sent
-   */
-  async getPlatformLimits(req: FastifyRequest, rep: FastifyReply): Promise<void> {
-    return this.crudHandler.getPlatformLimits(req, rep);
-  }
-  /**
-   * @method getSupportedPlatforms
-   * @description Lists platforms supported by the template engine.
-   * @param req - Fastify request
-   * @param rep - Fastify reply
-   * @returns Resolves when the reply is sent
-   */
-  async getSupportedPlatforms(req: FastifyRequest, rep: FastifyReply): Promise<void> {
-    return this.crudHandler.getSupportedPlatforms(req, rep);
-  }
 
   // Version and analytics operations
   /**
