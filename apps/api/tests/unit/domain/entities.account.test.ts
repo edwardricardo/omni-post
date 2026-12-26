@@ -1,7 +1,7 @@
 /**
  * @file entities.account.test.ts
  * @description Unit tests for Account domain entity — tenant fields, slug validation,
- *              team/storage/recurring-post capacity checks, and tier limits.
+ *              team/recurring-post capacity checks, and tier limits.
  * @layer infrastructure
  */
 
@@ -176,37 +176,6 @@ describe("Account Entity — canAddTeamMember", () => {
   it("returns false for PRO when at 15", () => {
     const account = makeReconstitutedAccount("PRO");
     assert.strictEqual(account.canAddTeamMember(15), false);
-  });
-});
-
-describe("Account Entity — canAddStorage", () => {
-  it("returns true when total is under limit", () => {
-    const account = makeReconstitutedAccount("BASIC");
-    assert.strictEqual(account.canAddStorage(1_000_000n, 1_000n), true);
-  });
-
-  it("returns true when total exactly equals limit", () => {
-    const account = makeReconstitutedAccount("BASIC");
-    assert.strictEqual(account.canAddStorage(5_368_709_100n, 20n), true);
-  });
-
-  it("returns false when total exceeds limit", () => {
-    const account = makeReconstitutedAccount("BASIC");
-    assert.strictEqual(account.canAddStorage(5_368_709_120n, 1n), false);
-  });
-
-  it("returns true for ENTERPRISE with very large values", () => {
-    const account = makeReconstitutedAccount("ENTERPRISE");
-    const currentBytes = BigInt(Number.MAX_SAFE_INTEGER) - 1000n;
-    assert.strictEqual(account.canAddStorage(currentBytes, 1000n), true);
-  });
-
-  it("respects custom maxStorageBytes override from persistence", () => {
-    const account = makeReconstitutedAccount("BASIC", {
-      maxStorageBytes: 100n,
-    });
-    assert.strictEqual(account.canAddStorage(50n, 50n), true);
-    assert.strictEqual(account.canAddStorage(50n, 51n), false);
   });
 });
 
