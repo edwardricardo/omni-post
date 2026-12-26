@@ -325,9 +325,9 @@ export default defineConfig([
     },
   },
   // A test block must be able to fail. The classifier of @packages/eslint-plugin-testing names
-  // three classes of block that cannot, in vitest and node:test alike: no assertion runs in it,
-  // its every assertion is true by construction, or its every assertion only checks that a value
-  // exists. The blocks the tree held when these rules landed are listed in
+  // the blocks that cannot, in vitest and node:test alike: no assertion runs in it, its every
+  // assertion is true by construction, its every assertion only checks that a value exists, or
+  // nothing it runs reaches code outside its own file. The blocks the tree held when these rules landed are listed in
   // eslint-suppressions.json, which may only shrink: the pull request that deletes one prunes its
   // entry (`eslint . --prune-suppressions`); an entry left behind fails lint while its file is still
   // linted, and a deleted file's entries stay unreported until the prune runs.
@@ -338,6 +338,16 @@ export default defineConfig([
       "testing/no-empty-test": "error",
       "testing/no-existence-only-test": "error",
       "testing/no-tautological-assertion": "error",
+    },
+  },
+  // The files of run-tests-gate are what the suite of the node:test runner feeds it, and no runner
+  // collects them: their blocks reach nothing because the runner is what they are for.
+  {
+    files: testFiles,
+    ignores: ["apps/api/tests/fixtures/run-tests-gate/**"],
+    plugins: { testing: testingPlugin },
+    rules: {
+      "testing/no-unreached-test": "error",
     },
   },
   // Test code may unref only the handles it creates: a vitest fork also holds the IPC channel to

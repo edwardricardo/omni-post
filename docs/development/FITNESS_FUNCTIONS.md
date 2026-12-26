@@ -1831,9 +1831,9 @@ pnpm check:patched-deps   # expect exit 0 and, with no patch, this one line:
 # each rule is an error. At `warn` or `off` every entry of the rule goes unused, a prune deletes
 # them, and the class grows back with nothing counting it; an inline `eslint-disable` takes one
 # block out of the count without pruning anything.
-# WHAT IT READS. Part A: eslint.config.ts, as text. Each of the twelve rules keeps its `error` line
+# WHAT IT READS. Part A: eslint.config.ts, as text. Each of the thirteen rules keeps its `error` line
 # exactly as prettier writes it: the eight `vitest/*` rules of the block over the files Vitest
-# collects (expect-expect's `"error",` on the line after its key), the three `testing/*` rules of
+# collects (expect-expect's `"error",` on the line after its key), the four `testing/*` rules of
 # the block over every test file, and `"no-console": ["error", { allow: ["warn", "error"] }]` as
 # the first rule of the block that opens with `files: testFiles,`, so `console.log` and the other
 # stdout writers stay errors in test code. It holds the count of lines that turn `no-console` off,
@@ -1842,10 +1842,10 @@ pnpm check:patched-deps   # expect exit 0 and, with no patch, this one line:
 # browser-logger console adapter and the scripts, stories and seeds block, and prints the lines it
 # counted on a mismatch, so an exemption in any of those spellings and any layout, a single-line
 # block, a multi-line one or a one-line object, is a visible edit of this pin: the runner's three
-# entry points, the files of a third block, left with WU-2.7 on 2026-10-29. No line of the file sets one of the eleven
+# entry points, the files of a third block, left with WU-2.7 on 2026-10-29. No line of the file sets one of the twelve
 # test-block rules to `off` or `warn`, by name or by number, alone or at the head of an array;
 # `no-console` is left out of that scan, because its `off` lines are the two pinned blocks. Part
-# B: no tracked .ts or .tsx file holds an `eslint-disable` directive that names one of the twelve
+# B: no tracked .ts or .tsx file holds an `eslint-disable` directive that names one of the thirteen
 # rules (0 on 2026-10-24); eslint.config.ts is out of that scan, since it names the rules by
 # design.
 # FAIL-CLOSED: a missing eslint.config.ts and a git grep that cannot read the tree each exit 1; a
@@ -1867,14 +1867,14 @@ CONFIG=eslint.config.ts
 for rule in vitest/no-conditional-expect vitest/valid-expect vitest/no-standalone-expect \
     vitest/no-identical-title vitest/no-commented-out-tests vitest/no-disabled-tests \
     vitest/no-focused-tests testing/no-empty-test testing/no-existence-only-test \
-    testing/no-tautological-assertion; do
+    testing/no-tautological-assertion testing/no-unreached-test; do
   grep -cxF "      \"$rule\": \"error\"," "$CONFIG"   # expect >= 1 for each rule
 done
 grep -A1 -xF '      "vitest/expect-expect": [' "$CONFIG" | grep -cxF '        "error",'   # expect >= 1
 grep -A2 -xF '    files: testFiles,' "$CONFIG" | \
   grep -cxF '      "no-console": ["error", { allow: ["warn", "error"] }],'   # expect >= 1
 sed -E 's://.*$::' "$CONFIG" | grep -cE '"no-console": *("off"|0\b|\[ *("off"|0\b))'   # expect 2 (the console adapter and the scripts block)
-RULES_RE='vitest/(expect-expect|no-conditional-expect|valid-expect|no-standalone-expect|no-identical-title|no-commented-out-tests|no-disabled-tests|no-focused-tests)|testing/(no-empty-test|no-existence-only-test|no-tautological-assertion)'
+RULES_RE='vitest/(expect-expect|no-conditional-expect|valid-expect|no-standalone-expect|no-identical-title|no-commented-out-tests|no-disabled-tests|no-focused-tests)|testing/(no-empty-test|no-existence-only-test|no-tautological-assertion|no-unreached-test)'
 grep -cE "\"($RULES_RE)\": *(\"(off|warn)\"|[01]\b|\[ *(\"(off|warn)\"|[01]\b))" "$CONFIG"   # expect 0
 git grep -nE "eslint-disable[^*]*($RULES_RE|no-console)" -- '*.ts' '*.tsx' ':!eslint.config.ts' | wc -l   # expect 0
 
