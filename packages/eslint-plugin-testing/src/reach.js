@@ -55,7 +55,7 @@ import { expectPath } from "./assertions.js";
  */
 
 /** Modules through which a test reaches nothing: the runners, the asserts and pure Node modules. */
-export const INERT_MODULES = Object.freeze(
+const INERT_MODULES = Object.freeze(
   new Set(
     [
       "vitest",
