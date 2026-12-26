@@ -201,6 +201,32 @@ describe("Publish Flow", { concurrency: 1 }, () => {
     channelId = channel.id;
   }, TIMING);
 
+  it(
+    "reads the post to publish back from the database with its project and its text",
+    TIMING,
+    async () => {
+      ctx = await setupTest();
+      const postId = await seedPost("Read back before it is published");
+      postIds.push(postId);
+
+      const post = await ctx.repo.getPostById(postId);
+
+      assert.ok(post.ok, `Failed to read the post: ${post.ok ? "" : post.error}`);
+      assert.deepStrictEqual(
+        { id: post.value.id, projectId: post.value.projectId, body: post.value.body },
+        { id: postId, projectId, body: "Read back before it is published" }
+      );
+    }
+  );
+
+  it("answers NOT_FOUND for a post the database does not hold", TIMING, async () => {
+    ctx = await setupTest();
+
+    const post = await ctx.repo.getPostById("non-existent-post-id");
+
+    assert.deepStrictEqual(post, { ok: false, error: "NOT_FOUND" });
+  });
+
   it("happy path: publish single post and verify PublishLog OK", TIMING, async () => {
     ctx = await setupTest();
 

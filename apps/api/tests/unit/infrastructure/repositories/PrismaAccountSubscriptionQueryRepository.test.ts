@@ -101,6 +101,23 @@ describe("PrismaAccountSubscriptionQueryRepository", () => {
     expect(where.status).toBe("ACTIVE");
   });
 
+  it.each([
+    ["bundle", { not: null }],
+    ["custom", null],
+  ] as const)(
+    "list reads the subscriptions of a %s plan by their bundle",
+    async (planType, bundleId) => {
+      prisma.accountSubscription.findMany.mockResolvedValue([]);
+      prisma.accountSubscription.count.mockResolvedValue(0);
+
+      await repo.list({ planType }, 1, 50);
+
+      const { findMany, count } = prisma.accountSubscription;
+      expect(findMany.mock.lastCall?.[0].where).toEqual({ bundleId });
+      expect(count.mock.lastCall?.[0].where).toEqual({ bundleId });
+    }
+  );
+
   it("listBundles maps active bundles coercing the Decimal price", async () => {
     prisma.providerBundle.findMany.mockResolvedValue([makeSubRow().bundle]);
     const bundles = await repo.listBundles();

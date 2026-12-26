@@ -63,6 +63,21 @@ describe("PrismaSubscriptionStatsQueryRepository", () => {
     });
   });
 
+  it("counts no deleted account", async () => {
+    const [from, to] = [new Date("2026-01-01"), new Date("2026-02-01")];
+    prisma.account.count.mockResolvedValue(0);
+
+    await repo.countAccounts();
+    await repo.countAccountsCreatedSince(from);
+    await repo.countAccountsCreatedBetween(from, to);
+
+    expect(prisma.account.count.mock.calls.map(([query]) => query.where)).toEqual([
+      { deletedAt: null },
+      { deletedAt: null, createdAt: { gte: from } },
+      { deletedAt: null, createdAt: { gte: from, lt: to } },
+    ]);
+  });
+
   it("getChurnActivityWindows returns distinct account ids per window", async () => {
     prisma.post.findMany
       .mockResolvedValueOnce([{ project: { accountId: "a1" } }, { project: { accountId: "a2" } }])
@@ -81,5 +96,14 @@ describe("PrismaSubscriptionStatsQueryRepository", () => {
     expect(count).toBe(2);
     const where = prisma.auditLog.count.mock.calls[0]?.[0]?.where;
     expect(where.action).toEqual({ contains: "CANCEL" });
+  });
+
+  it("countCancellationsSince counts no cancellation before the date", async () => {
+    const since = new Date("2026-04-01");
+    prisma.auditLog.count.mockResolvedValue(0);
+
+    await repo.countCancellationsSince(since);
+
+    expect(prisma.auditLog.count.mock.lastCall?.[0].where.createdAt).toEqual({ gte: since });
   });
 });
