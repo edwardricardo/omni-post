@@ -1,9 +1,8 @@
 /**
  * @file setup.ts
- * @description Shared setup of the `*.flow.integration.test.ts` suites, which run under node:test:
- *   one repository adapter and one `publish` queue adapter per process, a seeded live post,
- *   and the per-test cleanup.
- *   Its progress lines go to stderr, never stdout (DEF-83).
+ * @description Setup of `publish.flow.integration.test.ts`, which runs under node:test: one
+ *   repository adapter and one `publish` queue adapter per process, both answering before a test
+ *   starts. Its progress lines go to stderr, never stdout (DEF-83).
  * @layer infrastructure
  */
 import { existsSync } from "fs";
@@ -13,20 +12,11 @@ import { createPrismaRepoAdapter } from "@adapters/db-prisma";
 import { createBullMQQueueAdapter } from "@adapters/queue-bullmq";
 import { createRedisConnection } from "../src/lib/redis.js";
 import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.js";
-import {
-  insertAccount,
-  insertPost,
-  insertPostContent,
-  insertProject,
-  readTrioTenantColumns,
-} from "./integration/helpers/postTrioFixtures.js";
 import { findMonorepoRoot } from "@packages/vitest-shared";
 
 /**
- * Fixture AND subject channel for the shared publish-flow setup: it plants the account,
- * project and channel a suite starts from, and it is also the client behind the repository
- * adapter the flow then drives. The flow suites prove the publish path's behaviour, not the
- * role it runs as; the role is proved on the application channel by the
+ * The client behind the repository adapter the publish flow drives. The flow proves the publish
+ * path's behaviour, not the role it runs as; the role is proved on the application channel by the
  * `integration:tenant-isolation` batch, `publishWorkerTenantIsolation.integration.test.ts` included.
  */
 const prisma = createSeedPrismaClient();
@@ -56,7 +46,7 @@ export interface TestContext {
 }
 
 /**
- * @description Returns the adapters the flow suites share, creating them on the first call of the
+ * @description Returns the adapters the flow's tests share, creating them on the first call of the
  *   process: a Prisma repository adapter over the seed client, and a BullMQ adapter for the
  *   `publish` queue on a Redis connection created here. Every call then waits, for at most
  *   `TEST_CONFIG.dbTimeout`, on the queue's `health()` and the repository's `ping()`. A ping that
@@ -143,87 +133,4 @@ export async function setupTest(): Promise<TestContext> {
     globalQueue = null;
     throw error;
   }
-}
-
-/**
- * @description Plants a live post, with one content row, in a project and an account of its own,
- *   through the seed client.
- * @param tag - Names the account and the project.
- * @param body - The body of the post's content.
- * @returns The ids of the account, the project and the post, for the assertions and the cleanup.
- */
-export async function seedLivePost(
-  tag: string,
-  body: string
-): Promise<{ accountId: string; projectId: string; postId: string }> {
-  const columns = await readTrioTenantColumns(prisma);
-  const accountId = await insertAccount(prisma, { tag });
-  const projectId = await insertProject(prisma, { accountId, name: `${tag}-project` });
-  const postId = await insertPost(prisma, columns, { projectId, accountId });
-  await insertPostContent(prisma, columns, { postId, accountId, body, locale: "es" });
-  return { accountId, projectId, postId };
-}
-
-/**
- * @description Per-test teardown, which releases nothing: the shared adapters stay open until
- *   the process ends, and the call only logs to stderr.
- */
-export async function teardownTest(): Promise<void> {
-  try {
-    // Only do light cleanup between tests - don't reset global variables
-    console.error("✓ Test cleanup completed");
-  } catch (error) {
-    console.warn("Test cleanup warning:", error);
-  }
-}
-
-/**
- * @description Builds the `afterEach` callback of a flow suite. When `getCtx` returns a context,
- *   the callback deletes every recorded project, whose posts the database deletes with it, and
- *   then every account through the seed client, ignoring a deletion that throws, empties the two
- *   lists, and calls `teardownTest`. With no context it does nothing and leaves the lists as
- *   they are.
- *
- * Usage:
- * ```ts
- * afterEach(makeFlowCleanup(
- *   () => ctx,
- *   createdProjects, createdAccounts,
- * ));
- * ```
- * @param getCtx - Reads the suite's current context; `undefined` before its setup ran.
- * @param createdProjects - Ids of the projects the test created; the callback empties it.
- * @param createdAccounts - Ids of the accounts the test created; the callback empties it.
- * @returns The callback to pass to `afterEach`.
- */
-export function makeFlowCleanup(
-  getCtx: () => TestContext | undefined,
-  createdProjects: string[],
-  createdAccounts: string[]
-): () => Promise<void> {
-  return async () => {
-    const ctx = getCtx();
-
-    if (ctx) {
-      for (const projectId of createdProjects) {
-        try {
-          await prisma.project.delete({ where: { id: projectId } });
-        } catch {
-          // Ignore cleanup errors
-        }
-      }
-      createdProjects.length = 0;
-
-      for (const accountId of createdAccounts) {
-        try {
-          await prisma.account.delete({ where: { id: accountId } });
-        } catch {
-          // Ignore cleanup errors
-        }
-      }
-      createdAccounts.length = 0;
-
-      await teardownTest();
-    }
-  };
 }
