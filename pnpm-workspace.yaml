@@ -135,7 +135,7 @@ catalog:
   # (packages/observability/opentelemetry/src/sentryDataCollection.ts), and the API keeps its
   # db.user-stripping beforeSendSpan (DEPENDENCY_AUDIT_RECORD.md, row `@sentry/node` +
   # `@sentry/nextjs`). Was 10.78.0 (2026-12-16), 10.76.2 (2026-10-22), and 10.48.0 before it.
-  "@sentry/node": 11.25.0
+  "@sentry/node": 11.27.0
   "@sentry/nextjs": 11.25.0
   "@t3-oss/env-core": 0.13.11
   "@t3-oss/env-nextjs": 0.13.11
