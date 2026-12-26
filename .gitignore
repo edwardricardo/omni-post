@@ -31,6 +31,8 @@ test-results/
 **/test-results/
 
 **/reports/mutation/
+# Stryker's sandbox: a copy of the tree, deleted when a mutation run ends
+.stryker-tmp/
 
 # Environment variables — local/secret. Only *.example templates are committed.
 # Covers root and per-app (.env, .env.test, .env.<anything>) at any depth.

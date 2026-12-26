@@ -806,6 +806,22 @@
       "replacement": "None while opossum stays; it leaves with it.",
       "decidedOn": "2026-12-23",
       "note": "Follows opossum. Declared in packages/adapters/external-apis and packages/adapters/queue-bullmq (devDependencies)."
+    },
+    "@stryker-mutator/core": {
+      "status": "kept",
+      "grounds": "tool",
+      "utility": "The mutation engine scripts/testing/mutation.mjs runs (pnpm mutation) with the root stryker.config.mjs.",
+      "replacement": "None: the one maintained mutation engine for TypeScript with a vitest runner (plan row 7.1).",
+      "decidedOn": "2026-12-15",
+      "note": "Declared in the root manifest (devDependencies) from the catalog, where it moves with @stryker-mutator/vitest-runner."
+    },
+    "@stryker-mutator/vitest-runner": {
+      "status": "kept",
+      "grounds": "plugin",
+      "utility": "The test runner Stryker loads by the name stryker.config.mjs gives in plugins; without it no vitest suite runs against a mutant.",
+      "replacement": "None while the unit tier runs on vitest; it leaves with @stryker-mutator/core.",
+      "decidedOn": "2026-12-15",
+      "note": "Declared in the root manifest (devDependencies) from the catalog; it peers the core at its own exact version."
     }
   }
 }

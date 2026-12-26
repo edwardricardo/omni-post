@@ -215,6 +215,10 @@ catalog:
   "@storybook/react": 11.0.3
   "@types/opossum": 8.1.9
 
+  # ── StrykerJS (mutation testing; the two move together, the runner peers the core exactly) ──
+  "@stryker-mutator/core": 10.2.0
+  "@stryker-mutator/vitest-runner": 10.2.0
+
 catalogs:
   # OTel set: a named catalog documents the independent release train (the 0.NNN
   # instrumentation line vs the 2.x core/SDK line) and that they bump together.
@@ -321,6 +325,17 @@ overrides:
   # 7.1.1 through an exclusion or fails, where without the band nothing holds it on 7.1.1.
   # Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `cross-spawn`.
   "cross-spawn@<7.1.1": 7.1.1
+  # CVE floor for GHSA-g3hv-75wg-m249 (moderate, >=7.0.0 <11.0.1) and GHSA-c859-jr93-m5j4
+  # (moderate, >=7.4.0 <=11.0.7). One consumer needs it: @stryker-mutator/core 10.2.0 (`~10.2.4`), a
+  # range with no release outside both. The band starts at 9.0.0 because the 3.1.5 copy of the lint
+  # toolchain, outside both ranges, cannot take 11. Development only. Measured, with the remove-when, in
+  # DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `minimatch`.
+  "minimatch@>=9.0.0 <11.0.13": 11.0.13
+  # CVE floor for the four advisories that reach qs 6.15.1 (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx,
+  # GHSA-4mjr-xmp4-gh2g and GHSA-6pq8-jhm2-2vcw, all moderate). One consumer needs it:
+  # typed-rest-client 2.3.1, under @stryker-mutator/core, pins 6.15.1 exactly; 6.17.1 is the copy
+  # googleapis-common already resolves. Development only. Same section, row `qs`.
+  "qs@<6.17.1": 6.17.1
 
 # Audited audit-ignores: GHSAs accepted as non-exploitable in our context, each with
 # a documented remove-when (DEPENDENCY_AUDIT_RECORD §Audited-audit-ignores). pnpm audit still

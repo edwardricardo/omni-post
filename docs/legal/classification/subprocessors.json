@@ -235,6 +235,14 @@
       "status": "library",
       "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
     },
+    "@stryker-mutator/core": {
+      "status": "library",
+      "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
+    },
+    "@stryker-mutator/vitest-runner": {
+      "status": "library",
+      "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
+    },
     "@t3-oss/env-core": {
       "status": "library",
       "note": "Runs inside the API, the workers or a shared package; no third-party endpoint of its own."
