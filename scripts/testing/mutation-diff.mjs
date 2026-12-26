@@ -16,7 +16,9 @@
  *   and the record are `lib/mutation-diff-core.mjs`'s. A rewrite counts (GAIN) only when no scope
  *   test is red at the base under the mutation and every listed block is red at the head; a
  *   deletion counts (SAFE) only when the deleted block is red at the base and a kept test is red at
- *   the head. Either kind is BEHAVIOUR-CHANGED when the head clean run is green and the base clean
+ *   the head, or (UNREACHED) when the deleted block is green at the base, a kept test is red at the
+ *   head, and nothing the block runs can depend on code outside its file, as `reach.js` of
+ *   `packages/eslint-plugin-testing` reads it. Either kind is BEHAVIOUR-CHANGED when the head clean run is green and the base clean
  *   run is red on listed blocks alone, at least one of them the case's own, a block that another
  *   case of the case file over the same test lists counting as listed (`--only` narrows the cases
  *   that run, never these blocks): the old test fails on the new code, measured. A scope
@@ -1087,6 +1089,7 @@ async function decideCase(context, spec, cases) {
     runs,
     files,
     peers,
+    unreached: (blocks.base ?? []).filter((block) => !block.reached).map((block) => block.id),
   });
   const ownBase = spec.base === undefined ? null : baseRef;
   return {

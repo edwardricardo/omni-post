@@ -555,6 +555,55 @@ describe("decide", () => {
         red: { base: [`${O}::o > other`], head: [`${T}::s > kept`] },
       },
     ],
+    [
+      "UNREACHED when that green block reaches nothing and a head test is red",
+      { ...deletion(greenRun(), headWithout(FAIL, PASS)), unreached: [`${T}::target`] },
+      { verdict: "UNREACHED", reason: null, red: { base: [], head: [`${T}::s > kept`] } },
+    ],
+    [
+      "VACUOUS when that green block reaches nothing and no head test is red",
+      { ...deletion(greenRun(), headWithout(PASS, PASS)), unreached: [`${T}::target`] },
+      { verdict: "VACUOUS", reason: null, red: { base: [], head: [] } },
+    ],
+    [
+      "VACUOUS when one of two blocks that reach nothing is red",
+      {
+        ...deletion(states(FAIL), headWithout(FAIL, PASS)),
+        blocks: [`${T}::target`, `${T}::second`],
+        unreached: [`${T}::target`, `${T}::second`],
+        resolutions: {
+          [`${T}::target`]: { base: found(["s"], "target"), head: MISSING },
+          [`${T}::second`]: { base: found(["s"], "kept"), head: MISSING },
+        },
+      },
+      {
+        verdict: "VACUOUS",
+        reason: null,
+        red: { base: [`${T}::s > target`], head: [`${T}::s > kept`] },
+      },
+    ],
+    [
+      "VACUOUS when one of two green blocks reaches the code",
+      {
+        ...deletion(greenRun(), headWithout(FAIL, PASS)),
+        blocks: [`${T}::target`, `${T}::second`],
+        unreached: [`${T}::target`],
+        resolutions: {
+          [`${T}::target`]: { base: found(["s"], "target"), head: MISSING },
+          [`${T}::second`]: { base: found(["s"], "kept"), head: MISSING },
+        },
+      },
+      { verdict: "VACUOUS", reason: null, red: { base: [], head: [`${T}::s > kept`] } },
+    ],
+    [
+      "SAFE when the block is red, whatever the read says of it",
+      { ...deletion(states(FAIL), headWithout(PASS, FAIL)), unreached: [`${T}::target`] },
+      {
+        verdict: "SAFE",
+        reason: null,
+        red: { base: [`${T}::s > target`], head: [`${O}::o > other`] },
+      },
+    ],
   ] as const)("deletion: %s", (_name, overrides, expected) => {
     expect(core.decide(input(overrides))).toEqual(expected);
   });

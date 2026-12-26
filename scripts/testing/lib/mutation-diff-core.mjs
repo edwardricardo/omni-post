@@ -28,7 +28,11 @@
  *   old version alone; BROKEN when a listed block is green at the head under its own mutation. A
  *   deletion is SAFE when the deleted block is red at the base and a scope test is red at the head,
  *   LOST when no scope test is red at the head, VACUOUS when the deleted block is green at the base
- *   under the mutation. A listed block with no passed or failed result is `block-missing`, so it is
+ *   under the mutation. A VACUOUS deletion is UNREACHED, which counts as SAFE does, when two
+ *   measures agree on every listed block: each is green at the base under the mutation, and
+ *   nothing it runs can depend on code outside its file, as the classifier's `reached` reads its
+ *   base text; and a test the head keeps is red, so the mutation is one the tree notices. A listed
+ *   block with no passed or failed result is `block-missing`, so it is
  *   never GAIN or SAFE. Either kind is BEHAVIOUR-CHANGED, ahead of `base-red-clean`, when its head
  *   clean run is green and its base clean run is red on listed blocks alone, at least one of them
  *   the case's own: a block counts as listed when this case lists it or another case of the same
@@ -148,6 +152,7 @@ const MESSAGE_LIMIT = 200;
  * @property {string[]} describe
  * @property {string} title
  * @property {string} bodyHash The classifier's hash, the one `ledger.json` holds.
+ * @property {boolean} reached Whether anything it runs can depend on code outside its file.
  */
 
 /** @typedef {{ base: string | null, head: string | null }} Hashes */
@@ -171,6 +176,8 @@ const MESSAGE_LIMIT = 200;
  * @property {readonly Resolution[]} [peers] The base-side resolutions of the blocks that the other
  *   cases of the same case file over the same test list, those `--only` leaves out included; a
  *   red block among them does not keep a behaviour change undecided. None when left out.
+ * @property {readonly string[]} [unreached] The listed blocks that, read at the base, reach
+ *   nothing outside their file. None when left out.
  */
 
 /**
@@ -271,7 +278,8 @@ export function scopeOf({ test, scope, subject, candidates }) {
 
 /**
  * @description The blocks of a test file under their ledger ids, as the classifier reads them and
- *   `blockRows` names them, each with the titles around it and the classifier's `bodyHash`.
+ *   `blockRows` names them, each with the titles around it and the classifier's `bodyHash` and
+ *   `reached`.
  * @param {string} file Repository-relative.
  * @param {string} text
  * @returns {Block[]}
@@ -282,7 +290,13 @@ export function blocksOf(file, text) {
     const block = classification.blocks[index];
     if (block === undefined) return [];
     return [
-      { id: row.id, describe: [...block.describe], title: block.title, bodyHash: row.bodyHash },
+      {
+        id: row.id,
+        describe: [...block.describe],
+        title: block.title,
+        bodyHash: row.bodyHash,
+        reached: block.reached,
+      },
     ];
   });
 }
@@ -499,7 +513,17 @@ function onlyListedRed(run, files, test, listed) {
  * @param {DecideInput} input
  * @returns {Decided}
  */
-export function decide({ kind, test, blocks, searchFound, resolutions, runs, files, peers = [] }) {
+export function decide({
+  kind,
+  test,
+  blocks,
+  searchFound,
+  resolutions,
+  runs,
+  files,
+  peers = [],
+  unreached = [],
+}) {
   /** @type {(reason: string, red?: { base: string[], head: string[] }) => Decided} */
   const undecided = (reason, red = { base: [], head: [] }) => ({
     verdict: "UNDECIDED",
@@ -567,7 +591,13 @@ export function decide({ kind, test, blocks, searchFound, resolutions, runs, fil
     if (states.includes("green")) return { verdict: "BROKEN", reason: null, red };
     return { verdict: red.base.length > 0 ? "NO-GAIN" : "GAIN", reason: null, red };
   }
-  if (states.includes("green")) return { verdict: "VACUOUS", reason: null, red };
+  if (states.includes("green")) {
+    const proven =
+      states.every((state) => state === "green") &&
+      blocks.every((id) => unreached.includes(id)) &&
+      red.head.length > 0;
+    return { verdict: proven ? "UNREACHED" : "VACUOUS", reason: null, red };
+  }
   return { verdict: red.head.length > 0 ? "SAFE" : "LOST", reason: null, red };
 }
 

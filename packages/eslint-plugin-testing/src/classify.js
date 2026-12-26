@@ -44,6 +44,7 @@
 import ts from "typescript";
 import { ASSERTION_CLASS, expectPath, readAssertion, readFact } from "./assertions.js";
 import { discoverBlocks } from "./blocks.js";
+import { reachOf } from "./reach.js";
 
 /** The class of a reported block. */
 export const BLOCK_CLASS = Object.freeze(
@@ -112,6 +113,8 @@ export const CRITERIA = Object.freeze({
  * @property {string | null} contradiction Why a TITLE-CONTRADICTION block is one.
  * @property {boolean} opaque Whether an assertion is a helper the classifier cannot see.
  * @property {number[]} successPrints The lines of its success prints.
+ * @property {boolean} reached Whether anything it runs can depend on code outside its file, as
+ *   `reach.js` reads it; `true` for a block that asserts nothing itself, whose class says so.
  *
  * @typedef {object} FileClassification
  * @property {string} path
@@ -753,9 +756,10 @@ function countsAssertions(body) {
 /**
  * @param {LeafBlock} block
  * @param {FileContext} context
+ * @param {boolean} reached What `reachOf` says of the block.
  * @returns {BlockFinding}
  */
-function classifyBlock(block, context) {
+function classifyBlock(block, context, reached) {
   const { sourceFile } = context;
   const { callback, external } = block;
   const collected =
@@ -800,6 +804,7 @@ function classifyBlock(block, context) {
     contradiction: blockClass === BLOCK_CLASS.TITLE_CONTRADICTION ? contradiction : null,
     opaque: assertions.some((assertion) => assertion.assertionClass === ASSERTION_CLASS.OPAQUE),
     successPrints: prints.map((print) => sourceFile.getLineAndCharacterOfPosition(print).line + 1),
+    reached: reached || assertions.length === 0,
   };
 }
 
@@ -811,7 +816,10 @@ function classifyBlock(block, context) {
 function classifyReadable(text, fileName) {
   const file = discoverBlocks(text, fileName);
   const context = contextOf(file.sourceFile, file.bindings);
-  const blocks = file.blocks.map((block) => classifyBlock(block, context));
+  const reach = reachOf(file);
+  const blocks = file.blocks.map((block) =>
+    classifyBlock(block, context, reach.get(block) ?? true)
+  );
   const opaqueHelpers = [
     ...new Set(
       blocks.flatMap((block) =>

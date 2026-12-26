@@ -17,11 +17,10 @@
  *   specifier or a bare one the root's mappings or its own portal's alias `@/*` map, or through one
  *   changed row of shape `helper` of the base ledger that itself imports a changed source directly, a test under
  *   `apps/api/tests/unit/scripts/` names a changed `scripts/testing/` file in a string literal or a `path.join` run of literals, or its record says BEHAVIOUR-CHANGED),
- *   covered (a record case lists it with both hashes equal to the ledgers and SAFE for a deletion
- *   or GAIN for a rewrite), self-contained (a deletion no earlier class takes and no record names,
- *   whose test, read at the base, reaches nothing outside itself as `isSelfContained` reads it),
+ *   covered (a record case lists it with both hashes equal to the ledgers and SAFE or UNREACHED for
+ *   a deletion or GAIN for a rewrite),
  *   and refused, named by its reason: `no-record`, `stale-record`, `wrong-kind` or
- *   `failing-verdict: <verdict>`. The four counted classes retire themselves:
+ *   `failing-verdict: <verdict>`. The three counted classes retire themselves:
  *   `retiredClassesOf` names each one no row of the head ledger matches any more.
  * @layer infrastructure
  */
@@ -48,7 +47,7 @@ const RESOLVED_EXTENSIONS = Object.freeze([".ts", ".tsx", ".mts", ".cts", ".js",
 
 /** The verdicts that cover each kind of bound block. */
 const ACCEPTED = Object.freeze({
-  deletion: Object.freeze(["SAFE", "BEHAVIOUR-CHANGED"]),
+  deletion: Object.freeze(["SAFE", "UNREACHED", "BEHAVIOUR-CHANGED"]),
   rewrite: Object.freeze(["GAIN", "BEHAVIOUR-CHANGED"]),
 });
 
@@ -59,7 +58,6 @@ const CLASS_ORDER = Object.freeze([
   "live",
   "no-collector",
   "playwright",
-  "self-contained",
   "moved",
 ]);
 
@@ -70,94 +68,19 @@ const LIVE_TIER = /^node:.*#live$/;
 const PLAYWRIGHT = /^playwright:/;
 
 /**
- * The modules through which a test reaches nothing outside its own file: the test frameworks and
- * Node's event emitter. A test whose every specifier is one of them exercises no source of the
- * repository, so no mutation of a source can turn it red.
- */
-const SELF_CONTAINED_MODULES = Object.freeze([
-  "vitest",
-  "node:test",
-  "node:assert",
-  "node:assert/strict",
-  "assert",
-  "assert/strict",
-  "events",
-  "node:events",
-]);
-
-/**
- * The names through which a test reaches a file, a process, the network or a module loader
- * wherever they stand: a word of the text that is one of them, in a comment and a string too,
- * keeps the test out of the self-contained class, and so does a word that begins `__vite`.
- */
-const WAY_OUT_NAMES = Object.freeze([
-  "eval",
-  "Function",
-  "Reflect",
-  "globalThis",
-  "getBuiltinModule",
-  "XMLHttpRequest",
-  "EventSource",
-  "importScripts",
-  "require",
-  "__dirname",
-  "__filename",
-]);
-
-/** The globals that reach a process or the network once a member, an index or a call follows. */
-const REACHING_GLOBALS = Object.freeze(["process", "fetch"]);
-
-/** The constructors that open a process or a connection when `new` reaches them. */
-const CONSTRUCTED = Object.freeze(["WebSocket", "Worker"]);
-
-/** The test frameworks' objects whose members load modules: vitest's `vi`, its alias `vitest`, and `jest`. */
-const LOADER_OBJECTS = Object.freeze(["vi", "vitest", "jest"]);
-
-/** The members of those objects that load or mock a module named by their first argument. */
-const LOADERS = Object.freeze([
-  "mock",
-  "doMock",
-  "unmock",
-  "doUnmock",
-  "importActual",
-  "importMock",
-]);
-
-/** A word of the text: a run of identifier characters that no identifier character precedes. */
-const WORD =
-  /(?<![\p{ID_Continue}$\p{Join_Control}])[\p{ID_Start}$_][\p{ID_Continue}$\p{Join_Control}]*/gu;
-
-/**
- * What a static import's clause, a loader's member and a constructor's name are read with, where
- * each starts: a run of identifier characters, wider than `WORD` on purpose. It takes a digit
- * first and a backslash anywhere, so a name written with an escape is read whole, as one name no
- * list holds, instead of ending at the backslash as a shorter name a list might hold.
- */
-const IDENTIFIER = /[\p{ID_Continue}\p{Join_Control}$\\]+/uy;
-
-/**
- * A Unicode escape: it can spell any name of the lists, so one that spells an ASCII letter, a
- * digit, `_` or `$` keeps the test out.
- */
-const UNICODE_ESCAPE = /\\u(?:\{([0-9a-fA-F]+)\}|([0-9a-fA-F]{4}))/g;
-
-/**
  * @typedef {"deletion" | "rewrite"} Kind
  * @typedef {{ pattern: string, targets: string[], scope: string }} Alias `scope` is the
  *   repository-relative directory of the config that declares the mapping, `""` for the root: the
  *   mapping resolves a specifier of a module under that directory only.
  * @typedef {{ base: string | null, head: string | null }} Hashes
  * @typedef {{ id: string, path: string, framework: string, collectors: readonly string[] | null, bodyHash: string }} LedgerBlock
- * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, helpers: Set<string>, tests: Set<string>, tiers: { live: number, noCollector: number, playwright: number } }} LedgerIndex
- *   `tests` holds the path of every row that holds a block.
+ * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, helpers: Set<string>, tiers: { live: number, noCollector: number, playwright: number } }} LedgerIndex
  * @typedef {{ helper: string, sources: string[] }} Hop A changed test helper a test imports, with
  *   the changed sources the helper imports.
  * @typedef {{ id: string, path: string, headPath: string, framework: string, collectors: readonly string[] | null, kind: Kind, hashes: Hashes, movedTo: string | null }} Bound
  * @typedef {{ cls: string, id: string, kind: Kind, detail: string }} Entry
  * @typedef {{ id: string, kind: string, verdict: string, blocks: { id: string, bodyHash: Hashes }[] }} RecordCase
  * @typedef {{ file: string, cases: RecordCase[] }} CommittedRecord
- * @typedef {{ specifier: string, end: number }} Reach A form that names a module: its specifier and
- *   the index its form ends at.
  * @typedef {{ imports: ReadonlyMap<string, readonly string[]>, hops?: ReadonlyMap<string, readonly Hop[]>, literals?: ReadonlyMap<string, readonly string[]> }} Reads
  *   Per block id, the changed sources its test imports directly, the changed test helpers through
  *   which it reaches one, and the changed scripts it names in a string literal.
@@ -552,230 +475,6 @@ export function changedLiterals(file, text, sources) {
 }
 
 /**
- * @description The index after the whitespace and comments that start at `at`; an unclosed block
- *   comment runs to the text's end.
- * @param {string} text
- * @param {number} at
- * @returns {number}
- */
-function skipGap(text, at) {
-  let index = at;
-  while (index < text.length) {
-    const comment = commentEndAt(text, index);
-    if (comment > index) index = comment;
-    else if (/\s/.test(text[index] ?? "")) index += 1;
-    else break;
-  }
-  return index;
-}
-
-/**
- * @description The quoted literal that starts at `at` and closes on its line: its raw text between
- *   the quotes, escapes left as written, so a literal holding an escape never equals an allowlisted
- *   name; `null` when no such literal starts there (a template, an unclosed quote, anything else).
- * @param {string} text
- * @param {number} at
- * @returns {{ value: string, end: number } | null} Its raw value and the index after its quote.
- */
-function quotedAt(text, at) {
-  const quote = text[at];
-  if (quote !== '"' && quote !== "'") return null;
-  const end = stringEndAt(text, at);
-  return text[end] === quote ? { value: text.slice(at + 1, end), end: end + 1 } : null;
-}
-
-/**
- * @description What the call whose `(` is at `open` names: a first argument that is one quoted
- *   literal followed by `)` or `,`; `null` for any other first argument, which the read cannot follow.
- * @param {string} text
- * @param {number} open
- * @returns {Reach | null}
- */
-function callAt(text, open) {
-  const literal = quotedAt(text, skipGap(text, open + 1));
-  if (literal === null) return null;
-  const after = skipGap(text, literal.end);
-  return text[after] === ")" || text[after] === ","
-    ? { specifier: literal.value, end: after }
-    : null;
-}
-
-/**
- * @description The static import's or re-export's clause that starts at `at`, read through
- *   identifiers, `{`, `}`, `,`, `*`, string names, whitespace and comments, the only text such a
- *   clause holds, up to `from` and a quote: the form it opens, `"out"` when the read cannot follow
- *   that form to its specifier or the clause renames a loader object (`vi as v`), and `null` when
- *   other text comes first, so the words open no form.
- * @param {string} text
- * @param {number} at
- * @returns {Reach | "out" | null}
- */
-function clauseAt(text, at) {
-  let index = skipGap(text, at);
-  let previous = "";
-  while (index < text.length) {
-    const char = text[index] ?? "";
-    if (char === '"' || char === "'") {
-      const name = quotedAt(text, index);
-      if (name === null) return null;
-      previous = name.value;
-      index = name.end;
-    } else if ("{},*".includes(char)) {
-      previous = "";
-      index += 1;
-    } else {
-      IDENTIFIER.lastIndex = index;
-      const word = IDENTIFIER.exec(text)?.[0];
-      if (word === undefined) return null;
-      if (word === "as" && LOADER_OBJECTS.includes(previous)) return "out";
-      index += word.length;
-      const quote = skipGap(text, index);
-      if (word === "from" && (text[quote] === '"' || text[quote] === "'")) {
-        const literal = quotedAt(text, quote);
-        return literal === null ? "out" : { specifier: literal.value, end: literal.end };
-      }
-      previous = word;
-    }
-    index = skipGap(text, index);
-  }
-  return null;
-}
-
-/**
- * @description Says whether the text after a `new` reaches a constructor of `CONSTRUCTED`, read
- *   through parentheses, whitespace, comments and the members of a qualified name.
- * @param {string} text
- * @param {number} at The index after the `new` and its gap.
- * @returns {boolean}
- */
-function constructsAWayOut(text, at) {
-  let index = at;
-  while (text[index] === "(") index = skipGap(text, index + 1);
-  while (index < text.length) {
-    IDENTIFIER.lastIndex = index;
-    const name = IDENTIFIER.exec(text)?.[0];
-    if (name === undefined) return false;
-    if (CONSTRUCTED.includes(name)) return true;
-    index = skipGap(text, index + name.length);
-    if (text.startsWith("?.", index)) index = skipGap(text, index + 2);
-    else if (text[index] === ".") index = skipGap(text, index + 1);
-    else return false;
-  }
-  return false;
-}
-
-/**
- * @description What a loader object (`vi`, `vitest`, `jest`) at hand reaches: a member of
- *   `LOADERS`, named or under a quoted key, called at once with a readable specifier is a form; any
- *   other member loads nothing; the object named any other way (a value, a destructuring, an
- *   argument), a computed key the read cannot follow and a loader not called at once are `"out"`.
- * @param {string} text
- * @param {number} at The index after the object's name and its gap.
- * @returns {Reach | "out" | null}
- */
-function loaderAt(text, at) {
-  let index = at;
-  if (text.startsWith("?.", index)) index = skipGap(text, index + 2);
-  else if (text[index] === ".") index = skipGap(text, index + 1);
-  else if (text[index] !== "[") return "out";
-  let member = "";
-  if (text[index] === "[") {
-    const key = quotedAt(text, skipGap(text, index + 1));
-    const close = key === null ? index : skipGap(text, key.end);
-    if (key === null || text[close] !== "]") return "out";
-    member = key.value;
-    index = close + 1;
-  } else {
-    IDENTIFIER.lastIndex = index;
-    member = IDENTIFIER.exec(text)?.[0] ?? "";
-    index += member.length;
-  }
-  if (!LOADERS.includes(member)) return null;
-  let open = skipGap(text, index);
-  if (text.startsWith("?.", open)) open = skipGap(text, open + 2);
-  return (text[open] === "(" ? callAt(text, open) : null) ?? "out";
-}
-
-/**
- * @description What one word of a test reaches: `"out"` for a way out, or for a form that names a
- *   module the read cannot follow to its specifier; the form and its specifier; or `null`.
- * @param {string} text
- * @param {string} word
- * @param {number} end The index after the word.
- * @returns {Reach | "out" | null}
- */
-function reachOf(text, word, end) {
-  if (WAY_OUT_NAMES.includes(word) || word.startsWith("__vite")) return "out";
-  const next = skipGap(text, end);
-  const char = text[next] ?? "";
-  if (REACHING_GLOBALS.includes(word)) {
-    const reaches = char === "." || char === "[" || char === "(" || char === "`";
-    return reaches || text.startsWith("?.", next) ? "out" : null;
-  }
-  if (word === "new") return constructsAWayOut(text, next) ? "out" : null;
-  if (LOADER_OBJECTS.includes(word)) return loaderAt(text, next);
-  if (word === "import" && char === ".") return "out";
-  if (word === "import" && (char === '"' || char === "'")) {
-    const literal = quotedAt(text, next);
-    return literal === null ? "out" : { specifier: literal.value, end: literal.end };
-  }
-  if (word === "import" && char === "(") return callAt(text, next) ?? "out";
-  if (word !== "import" && word !== "export") return null;
-  const opensAlways = (word === "import" && char === "{") || char === "*";
-  return clauseAt(text, next) ?? (opensAlways ? "out" : null);
-}
-
-/**
- * @description Says whether a test reaches nothing outside its own file, read on its raw text,
- *   comments and strings included, so a name written only in a comment counts and the read errs
- *   toward `false`. It holds when every condition holds:
- *
- *   - every module specifier the text names is one of `SELF_CONTAINED_MODULES` and no mapping of
- *     `aliases` that governs the test maps it, since a mapped name loads a file of the repository;
- *   - every form that names a module is read to its specifier: a static `import … from` or
- *     `export … from` (opened by `import {`, `import *` and `export *` always, by any other
- *     `import` or `export` once its clause reaches `from` and a quote), a bare `import "…"`, a
- *     dynamic `import(…)`, and a member of `LOADERS` on `vi`, `vitest` or `jest`, named or under a
- *     quoted key, called at once; a form whose specifier is not one quoted literal closed on its
- *     line (a variable, a template, a concatenation, a type argument), whose clause cannot be read,
- *     or that renames a loader object, and a loader object named other than through a member, make
- *     it false;
- *   - the text names no way out: no word of `WAY_OUT_NAMES` and none that begins `__vite`; no
- *     `import.meta`; no `process` or `fetch` with a member, an index, a call, a tagged template or
- *     `?.` after it; no `new` that reaches `WebSocket` or `Worker`, bare, parenthesised or
- *     qualified; and no Unicode escape that spells an ASCII letter, a digit, `_` or `$`, which
- *     could spell any of them.
- *
- *   Whitespace and comments between the tokens of a form are read through, so a comment hides
- *   neither a specifier nor a way out.
- * @param {string} file The test, repository-relative: the mappings that govern it depend on it.
- * @param {string} text The test's text.
- * @param {readonly Alias[]} [aliases] The mappings of the side the text is read at.
- * @returns {boolean}
- */
-export function isSelfContained(file, text, aliases = []) {
-  for (const escape of text.matchAll(UNICODE_ESCAPE)) {
-    const point = Number.parseInt(escape[1] ?? escape[2] ?? "", 16);
-    if (point < 0x80 && /[\w$]/.test(String.fromCharCode(point))) return false;
-  }
-  const governing = aliases.filter((alias) => governs(alias, file));
-  let skipUntil = 0;
-  for (const match of text.matchAll(WORD)) {
-    const at = match.index ?? 0;
-    if (at < skipUntil) continue;
-    const reach = reachOf(text, match[0], at + match[0].length);
-    if (reach === "out") return false;
-    if (reach === null) continue;
-    const allowed =
-      SELF_CONTAINED_MODULES.includes(reach.specifier) &&
-      aliasTargets(reach.specifier, governing).length === 0;
-    if (!allowed) return false;
-    skipUntil = reach.end;
-  }
-  return true;
-}
-
-/**
  * @description Says whether Playwright runs a row and no other collector does: a row a second
  *   runner also collects is one mutation-diff can measure through that runner.
  * @param {readonly string[] | null} collectors
@@ -805,7 +504,6 @@ export function ledgerIndexOf(ledger) {
     blocks: new Map(),
     paths: new Set(),
     helpers: new Set(),
-    tests: new Set(),
     tiers: { live: 0, noCollector: 0, playwright: 0 },
   };
   for (const row of files.filter(isObject)) {
@@ -822,7 +520,6 @@ export function ledgerIndexOf(ledger) {
     for (const block of blocks.filter(isObject)) {
       const { id, bodyHash } = block;
       if (typeof id !== "string" || typeof bodyHash !== "string") continue;
-      index.tests.add(file);
       index.blocks.set(id, {
         id,
         path: file,
@@ -1067,11 +764,11 @@ function casesByBlock(records) {
 
 /**
  * @description The class the committed records that name a block give it: covered, a behaviour
- *   change or refused by the strongest of their reasons; a rewrite no record names is refused with
- *   `no-record`, and a deletion no record names is `null`, which only its test's text decides.
+ *   change or refused by the strongest of their reasons; a block no record names is refused with
+ *   `no-record`.
  * @param {Bound} block
  * @param {readonly { file: string, kase: RecordCase, hashes: Hashes }[]} candidates
- * @returns {Entry | null}
+ * @returns {Entry}
  */
 function recordEntryOf(block, candidates) {
   /** @type {(cls: string, detail: string) => Entry} */
@@ -1100,7 +797,6 @@ function recordEntryOf(block, candidates) {
     }
   }
   if (changedBehaviour !== null) return changedBehaviour;
-  if (candidates.length === 0 && block.kind === "deletion") return null;
   return entry("refused", refusal.detail);
 }
 
@@ -1108,46 +804,21 @@ function recordEntryOf(block, candidates) {
  * @description Gives each bound block its class, in the order the header states, reading its
  *   early class and its records once; `imports` holds, per block id, the changed sources its test
  *   names directly, and `hops` the changed test helpers through which it reaches a changed source.
- *   A deletion that no class before covered takes and no record names is left to its test's
- *   text, read at the base through `selfContainedAt`, which is asked of no other block.
  * @param {readonly Bound[]} bound
  * @param {Reads & { records: readonly CommittedRecord[] }} input
- * @param {(block: Bound) => boolean} selfContainedAt What `isSelfContained` says of the block's
- *   test as the base holds it.
  * @returns {Entry[]}
  */
-export function classify(bound, { records, ...reads }, selfContainedAt) {
+export function classify(bound, { records, ...reads }) {
   const listed = casesByBlock(records);
   return bound.map(
-    (block) =>
-      earlyEntryOf(block, reads) ??
-      recordEntryOf(block, listed.get(block.id) ?? []) ??
-      settledEntryOf(block, selfContainedAt(block))
+    (block) => earlyEntryOf(block, reads) ?? recordEntryOf(block, listed.get(block.id) ?? [])
   );
-}
-
-/**
- * @description The class of a deletion left to its test's text: self-contained when that text,
- *   read at the base, reaches nothing outside itself, else refused with `no-record`.
- * @param {Bound} block
- * @param {boolean} selfContained What `isSelfContained` says of its test at the base.
- * @returns {Entry}
- */
-function settledEntryOf(block, selfContained) {
-  return selfContained
-    ? {
-        cls: "self-contained",
-        id: block.id,
-        kind: block.kind,
-        detail: `counted, not refused: ${block.path}, read at the base, reaches nothing outside itself, so no mutation of a source can turn it red`,
-      }
-    : { cls: "refused", id: block.id, kind: block.kind, detail: "no-record" };
 }
 
 /**
  * @description Counts the entries of each class.
  * @param {readonly Entry[]} entries
- * @returns {{ covered: number, moved: number, live: number, noCollector: number, playwright: number, behaviour: number, selfContained: number, refused: number }}
+ * @returns {{ covered: number, moved: number, live: number, noCollector: number, playwright: number, behaviour: number, refused: number }}
  */
 export function countsOf(entries) {
   /** @type {(cls: string) => number} */
@@ -1159,7 +830,6 @@ export function countsOf(entries) {
     noCollector: count("no-collector"),
     playwright: count("playwright"),
     behaviour: count("behaviour change"),
-    selfContained: count("self-contained"),
     refused: count("refused"),
   };
 }
@@ -1168,18 +838,9 @@ export function countsOf(entries) {
  * @description The counted classes the head ledger no longer needs, each as the problem the gate
  *   fails on: a class that matches no row is deleted, never kept as an exemption of nothing.
  * @param {LedgerIndex} head
- * @param {number} selfContainedTests How many test files of the head ledger, rows that hold a
- *   block, reach nothing outside themselves as `isSelfContained` reads their working-tree text.
  * @returns {string[]}
- * @throws {TypeError} When the count is no whole number from zero up: a count left out would read
- *   as a class that still has its rows.
  */
-export function retiredClassesOf(head, selfContainedTests) {
-  if (!Number.isInteger(selfContainedTests) || selfContainedTests < 0) {
-    throw new TypeError(
-      `retiredClassesOf needs the count of self-contained test files, a whole number from zero up, and got ${String(selfContainedTests)}`
-    );
-  }
+export function retiredClassesOf(head) {
   return [
     ...(head.tiers.live === 0
       ? ["the live class matches no ledger row: delete it (its tier left the tree)"]
@@ -1190,11 +851,6 @@ export function retiredClassesOf(head, selfContainedTests) {
     ...(head.tiers.playwright === 0
       ? [
           "the playwright class matches no ledger row: delete it (no test of the ledger runs under Playwright alone)",
-        ]
-      : []),
-    ...(selfContainedTests === 0
-      ? [
-          "the self-contained class matches no ledger row: delete it (every test file of the ledger reaches something outside itself)",
         ]
       : []),
   ];
