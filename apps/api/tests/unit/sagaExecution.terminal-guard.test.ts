@@ -182,10 +182,13 @@ async function publishDraftTo(channelIds: string[]): Promise<QueueJob[]> {
     channelIds,
   };
 
-  await start(request, passthroughReply);
-  await awaitEverySagaParked(mockRedis);
-  await integration.shutdown();
-  return queueOf(integration).enqueuedJobs;
+  try {
+    await start(request, passthroughReply);
+    await awaitEverySagaParked(mockRedis);
+    return queueOf(integration).enqueuedJobs;
+  } finally {
+    await integration.shutdown();
+  }
 }
 
 describe("V4: Deterministic dedupeKey", () => {
