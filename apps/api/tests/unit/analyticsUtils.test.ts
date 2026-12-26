@@ -148,51 +148,6 @@ describe("AnalyticsAggregator - Calculate Engagement Metrics", () => {
 });
 
 // ========================================
-// TEST SUITE: Calculate Engagement Rate
-// ========================================
-
-describe("AnalyticsAggregator - Calculate Engagement Rate", () => {
-  it("should calculate engagement rate correctly", () => {
-    const analytics = createAnalytics({
-      views: 1000,
-      likes: 100,
-      comments: 50,
-      shares: 25,
-    });
-
-    const rate = AnalyticsAggregator.calculateEngagementRate(analytics);
-
-    expect(rate).toBe(17.5);
-  });
-
-  it("should return zero rate when views is zero", () => {
-    const analytics = createAnalytics({
-      views: 0,
-      likes: 100,
-      comments: 50,
-      shares: 25,
-    });
-
-    const rate = AnalyticsAggregator.calculateEngagementRate(analytics);
-
-    expect(rate).toBe(0);
-  });
-
-  it("should handle null engagement metrics", () => {
-    const analytics = createAnalytics({
-      views: 1000,
-      likes: null,
-      comments: null,
-      shares: null,
-    });
-
-    const rate = AnalyticsAggregator.calculateEngagementRate(analytics);
-
-    expect(rate).toBe(0);
-  });
-});
-
-// ========================================
 // TEST SUITE: Group By Period
 // ========================================
 
@@ -256,38 +211,6 @@ describe("AnalyticsAggregator - Group By Period", () => {
 
     expect(grouped[0]!.date < grouped[1]!.date).toBeTruthy();
     expect(grouped[1]!.date < grouped[2]!.date).toBeTruthy();
-  });
-});
-
-// ========================================
-// TEST SUITE: Poor Performing
-// ========================================
-
-describe("AnalyticsAggregator - Poor Performing", () => {
-  it("should find poor performing posts", () => {
-    const analytics = [
-      createAnalytics({ id: "1", views: 1000, likes: 100, comments: 50, shares: 25 }), // 17.5% rate
-      createAnalytics({ id: "2", views: 1000, likes: 200, comments: 100, shares: 50 }), // 35% rate
-      createAnalytics({ id: "3", views: 1000, likes: 50, comments: 25, shares: 10 }), // 8.5% rate
-    ];
-
-    const poorPerforming = AnalyticsAggregator.findPoorPerforming(analytics, 2);
-
-    expect(poorPerforming.length).toBe(2);
-    expect(poorPerforming[0]!.id).toBe("3");
-    expect(poorPerforming[1]!.id).toBe("1");
-  });
-
-  it("should filter out low view posts from poor performing", () => {
-    const analytics = [
-      createAnalytics({ id: "1", views: 50, likes: 1, comments: 0, shares: 0 }), // Low views
-      createAnalytics({ id: "2", views: 1000, likes: 10, comments: 5, shares: 2 }), // 1.7% rate
-    ];
-
-    const poorPerforming = AnalyticsAggregator.findPoorPerforming(analytics, 10);
-
-    expect(poorPerforming.length).toBe(1);
-    expect(poorPerforming[0]!.id).toBe("2");
   });
 });
 

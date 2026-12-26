@@ -92,21 +92,6 @@ export class AnalyticsAggregator {
   }
 
   /**
-   * @method calculateEngagementRate
-   * @description Computes likes, comments and shares of one row as a percentage of its views.
-   * @param analytics - Analytics row to rate
-   * @returns The percentage, or 0 when the row has no views
-   */
-  static calculateEngagementRate(analytics: Analytics): number {
-    const views = analytics.views || 0;
-    if (views === 0) return 0;
-
-    const engagement = (analytics.likes || 0) + (analytics.comments || 0) + (analytics.shares || 0);
-
-    return (engagement / views) * 100;
-  }
-
-  /**
    * @method groupByPeriod
    * @description Buckets the rows by their capture time, read in the local time zone, and
    * aggregates each bucket.
@@ -191,24 +176,6 @@ export class AnalyticsAggregator {
     d.setUTCDate(d.getUTCDate() + 4 - dayNum);
     const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
     return Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  }
-
-  /**
-   * @method findPoorPerforming
-   * @description Ranks the rows that have more than 100 views from the lowest engagement rate up.
-   * @param analytics - Analytics rows to rank
-   * @param limit - Maximum number of rows to return
-   * @returns The rows with the lowest engagement rate
-   */
-  static findPoorPerforming(analytics: Analytics[], limit = 10): Analytics[] {
-    return [...analytics]
-      .filter((a) => (a.views || 0) > 100) // Only include posts with meaningful views
-      .sort((a, b) => {
-        const rateA = this.calculateEngagementRate(a);
-        const rateB = this.calculateEngagementRate(b);
-        return rateA - rateB;
-      })
-      .slice(0, limit);
   }
 
   /**
