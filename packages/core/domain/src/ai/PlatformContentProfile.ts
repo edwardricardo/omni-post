@@ -1,7 +1,7 @@
 /**
  * @file PlatformContentProfile.ts
- * @description Content strategy profiles for each social platform.
- *              Used by AI to generate platform-native content variants.
+ * @description Content strategy profiles for each social platform: length, style, hashtags,
+ *              tone, structure and what to avoid.
  * @layer domain
  */
 
