@@ -39,7 +39,6 @@ export interface WorkerMetricsCollector {
   // Error classification
   errorsByType: client.Counter<string>;
   retryAttempts: client.Counter<string>;
-  circuitBreakerTrips: client.Counter<string>;
 
   // Business SLO metrics (same Prometheus names as apps/api businessMetrics)
   postsPublishedTotal: client.Counter<string>;
@@ -203,13 +202,6 @@ export class WorkerMetrics {
         registers: [registry],
       }),
 
-      circuitBreakerTrips: new client.Counter({
-        name: "worker_circuit_breaker_trips_total",
-        help: "Circuit breaker activations",
-        labelNames: ["component", "breaker_name"],
-        registers: [registry],
-      }),
-
       // Business SLO metrics — same Prometheus counter names used by
       // apps/api/src/metrics/businessMetrics.ts so dashboards can aggregate
       // across both processes using a single PromQL query.
@@ -322,16 +314,6 @@ export class WorkerMetrics {
    */
   recordRetry(component: string, reason: string): void {
     this.metrics.retryAttempts.inc({ component, retry_reason: reason });
-  }
-
-  /**
-   * @method recordCircuitBreakerTrip
-   * @description Increment the circuit-breaker trip counter for a component.
-   * @param component - Component owning the breaker.
-   * @param breakerName - Identifier of the tripped breaker.
-   */
-  recordCircuitBreakerTrip(component: string, breakerName: string): void {
-    this.metrics.circuitBreakerTrips.inc({ component, breaker_name: breakerName });
   }
 
   /**
