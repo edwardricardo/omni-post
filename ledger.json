@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1225,
+      "total": 1209,
       "byShape": {
-        "test": 977,
-        "integration-test": 95,
+        "test": 963,
+        "integration-test": 92,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 120,
+        "helper": 121,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 36,
-        "KEEP": 1080,
-        "ADJUDICATE": 87,
+        "KEEP": 1078,
+        "ADJUDICATE": 73,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1217,
+      "machine": 1201,
       "confirmed": 8,
-      "total": 1225
+      "total": 1209
     },
     "blocks": {
-      "total": 12904,
+      "total": 12757,
       "decorative": 193,
       "byClass": {
         "EMPTY": 5,
@@ -37,12 +37,12 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12706
+        "BEHAVIOURAL": 12559
       }
     },
     "deleted": {
-      "files": 37,
-      "blocks": 785
+      "files": 41,
+      "blocks": 815
     }
   },
   "slices": {
@@ -247,8 +247,8 @@
         "apps/api/tests/unit/domain/value-objects.scheduled-time.test.ts"
       ],
       "deleted": {
-        "files": 1,
-        "blocks": 48
+        "files": 2,
+        "blocks": 50
       },
       "floors": {}
     },
@@ -290,8 +290,8 @@
         "apps/api/tests/unit/security/EncryptionService.test.ts"
       ],
       "deleted": {
-        "files": 0,
-        "blocks": 26
+        "files": 1,
+        "blocks": 41
       },
       "floors": {
         "functions": {
@@ -322,8 +322,8 @@
         "apps/api/tests/threading.xprovider.integration.test.ts"
       ],
       "deleted": {
-        "files": 1,
-        "blocks": 59
+        "files": 3,
+        "blocks": 72
       },
       "floors": {}
     },
@@ -3772,76 +3772,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/analytics.flow.integration.test.ts",
-      "shape": "integration-test",
-      "framework": "node",
-      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "apps/api/tests/analytics.flow.integration.test.ts::should verify post exists for analytics tracking",
-          "line": 29,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2a570b827a4698f0d4c1b2440e8a1e0166b4a5068fa34540b93ecce51712a7c3"
-        },
-        {
-          "id": "apps/api/tests/analytics.flow.integration.test.ts::should validate analytics metrics types",
-          "line": 48,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "05cd9c6212322804d34466bd3f4599414baf55844026f56b048c7d1383e3a0d5"
-        },
-        {
-          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics for multiple providers",
-          "line": 78,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ead207c18336b3a01227005bdf72159b18aefbcc8cf573b0e44652fa204972ad"
-        },
-        {
-          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle zero analytics metrics",
-          "line": 100,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "15eb1fd70df8303c61ad92d8a8d140eaf9f8d183342109f8e02407610ebbd3ab"
-        },
-        {
-          "id": "apps/api/tests/analytics.flow.integration.test.ts::should complete full analytics workflow",
-          "line": 120,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ddfda407aa323100bd844b4ba13f4516054acda0300fa91fefcd8e58d57821bc"
-        },
-        {
-          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics retrieval errors gracefully",
-          "line": 151,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8ce442cb86493c7816c243501300672a91f383bb54feb3ec5e198c97c89fdb0b"
-        },
-        {
-          "id": "apps/api/tests/analytics.flow.integration.test.ts::should validate engagement rate calculations",
-          "line": 161,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4d2c8add963737d0956e74b6c33fca0c40085d5cd9da976bec8edef549a62cfd"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": "2.8.5",
-      "subject": {
-        "stem": "analytics",
-        "module": "packages/shared/src/analytics.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/audit.integration.test.ts",
       "shape": "integration-test",
       "framework": "node",
@@ -6865,7 +6795,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 4
+      "importers": 3
     },
     {
       "path": "apps/api/tests/integration/helpers/publishNowPromotionDoubles.ts",
@@ -10889,44 +10819,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/media.flow.integration.test.ts",
-      "shape": "integration-test",
-      "framework": "node",
-      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
-      "quarantined": null,
-      "blockCount": 3,
-      "blocks": [
-        {
-          "id": "apps/api/tests/media.flow.integration.test.ts::should retrieve post after media operations",
-          "line": 29,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "776b7e76973e0de82064a865892a77226ab25fd0dd080a185b92477820c08407"
-        },
-        {
-          "id": "apps/api/tests/media.flow.integration.test.ts::should handle invalid media metadata gracefully",
-          "line": 49,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d2cb9d1f89d52a1d51c5ec380a586ec2af2a336db995c945b0a4e1fa42e2f259"
-        },
-        {
-          "id": "apps/api/tests/media.flow.integration.test.ts::should complete full media workflow",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "385ee77d38cc8d09574e656fc88d34379516750f87d157077dbce9600ab62171"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/mfa.integration.test.ts",
       "shape": "integration-test",
       "framework": "node",
@@ -11483,32 +11375,46 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 6,
       "blocks": [
         {
-          "id": "apps/api/tests/publish.flow.integration.test.ts::happy path: publish single post and verify PublishLog OK",
+          "id": "apps/api/tests/publish.flow.integration.test.ts::reads the post to publish back from the database with its project and its text",
           "line": 204,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4d7db14aa546a970dda16f53331bda9725f1f1317d97de73ccb2d4b86b490f0b"
+        },
+        {
+          "id": "apps/api/tests/publish.flow.integration.test.ts::answers NOT_FOUND for a post the database does not hold",
+          "line": 222,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a3cd9e6656670585dc55dee33e72f7da51754148baf27287ff1425bdc9374332"
+        },
+        {
+          "id": "apps/api/tests/publish.flow.integration.test.ts::happy path: publish single post and verify PublishLog OK",
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6309222a2bacf86212dc6ffe692006f99ec54e19066739128900050ff8fdeddd"
         },
         {
           "id": "apps/api/tests/publish.flow.integration.test.ts::provider failure: verify PublishLog has ERR status",
-          "line": 232,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10c7224bcc6d7aff872cdfef1971587a184d309149cf98af9b2960a1b1368407"
         },
         {
           "id": "apps/api/tests/publish.flow.integration.test.ts::idempotency: skip publish when PublishLog already has OK",
-          "line": 271,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b0132fa3e4721b5c0a1f0fab6af8ce233ed518037479dc5ebbdc55b95027b248"
         },
         {
           "id": "apps/api/tests/publish.flow.integration.test.ts::queue round-trip: enqueue and verify queue health",
-          "line": 315,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35848446253a999f8b2df5b5741c60681f4c40d7b42d7a70a9b43056e6db8942"
@@ -11675,65 +11581,6 @@
       "basis": "behavioural",
       "status": "machine",
       "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/schedule.flow.integration.test.ts",
-      "shape": "integration-test",
-      "framework": "node",
-      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
-      "quarantined": null,
-      "blockCount": 6,
-      "blocks": [
-        {
-          "id": "apps/api/tests/schedule.flow.integration.test.ts::should prepare post for scheduling",
-          "line": 29,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a6e0d3dbec43091b909384ec05c07f8ad8175d2e3cd63cd9602c9808f25f6f9e"
-        },
-        {
-          "id": "apps/api/tests/schedule.flow.integration.test.ts::should handle scheduling errors gracefully",
-          "line": 48,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8ce442cb86493c7816c243501300672a91f383bb54feb3ec5e198c97c89fdb0b"
-        },
-        {
-          "id": "apps/api/tests/schedule.flow.integration.test.ts::should validate past schedule times are rejected",
-          "line": 58,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f03bea2826fa877582161c44b08bbeea31b8b726bc00215509c4404c88d727f4"
-        },
-        {
-          "id": "apps/api/tests/schedule.flow.integration.test.ts::should validate future schedule times are accepted",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d0710553dacaead99b5cbbc6cee360fedfbf2feab8ce815ca2377b2655cff9be"
-        },
-        {
-          "id": "apps/api/tests/schedule.flow.integration.test.ts::should complete full scheduling workflow",
-          "line": 81,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ed0bfa1221a2e2d7d96d6548ad2030469b5b7843cd524dd880554eaf4fc9bda4"
-        },
-        {
-          "id": "apps/api/tests/schedule.flow.integration.test.ts::should handle concurrent scheduling requests",
-          "line": 109,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "81af701fd56d4ad3f8ca90b8df5ff15ff690341985c00282486337042d2310c4"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.5",
       "subject": null,
       "duplicate": null,
       "importers": null
@@ -11911,7 +11758,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 4
+      "importers": 1
     },
     {
       "path": "apps/api/tests/testUtils.ts",
@@ -17332,128 +17179,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/ai/types.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 15,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with system role",
-          "line": 19,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e2c95f8cc2b7b8329770d30e7800e549783bf6fc2fb1da5dfa71685737fe7617"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with user role",
-          "line": 29,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5fbcc19d9a54b427f35bfff829ac8cd202bf5d0eed3b97519ff29c18f3cf2c86"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with assistant role",
-          "line": 39,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "02f231b93a4434cd86aa3f62df042cec4f1e22e530bdc7d18f2d1f6d2f39ba89"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with all fields",
-          "line": 51,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f280536b7892f783d405604c24539e6f84b80fbb4963f9dfd1e9c3b8ea7cd983"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with minimal fields",
-          "line": 73,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c7ef67f23e0a25cea9f53e7a6256ce4ef462ea793ca06fdd6662cd404b1aa492"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should allow empty GenerationOptions",
-          "line": 81,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8417e59a7b0bcb4d600ddfa90b1f7a572810cc266ac318d5e2eb3fca1d718e51"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate complete AIProviderConfig",
-          "line": 88,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4960068d43b727d3eacd9f62bd164bd7a6b45445a413bc558f31ff0517b958d4"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate RateLimitConfig structure",
-          "line": 111,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2616841b68de3f800edb07304e0b352a6fd548e528bc51d213714709a7241915"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate AITaskConfig with all providers",
-          "line": 127,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "16767326395a30e72b82aa4a28adda919c56ab9163932ae10a10d8c4cb06ec5b"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate provider names",
-          "line": 143,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "44ee837437ee202675f0f9e50a6b8cf52f3ea4dc96a05a340b5e654a7cf4c16d"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate generate task",
-          "line": 155,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bc16df95211fbebdbf7cb7bfc16e8999f7ba3eb0ffd490e0a12992bd206cead4"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate successful AIResponse",
-          "line": 170,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8a9fcd67b104236d08eefd72dc4e50de4f0b3acddf2c4fa7c7fe199d3ee01a62"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate failed AIResponse with error",
-          "line": 189,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6877b771b7a7684dca5cb5e6384e728aae7b90d5be520c69e05399cefb015222"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate cached response",
-          "line": 212,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "41807ecbb017c4393497775b704d33beffb56f534afe30e8e47ddacc0c8506d6"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate non-retryable error",
-          "line": 230,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e50220016599073f6457490cf2f3c9f033fccac3220ad01590e5a3026eea3d90"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.4",
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/aiOrchestrator.cache.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -22662,51 +22387,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f998cabcee77837f9caf6428af9d7cd0662aa9e9126b134ff94741b6342ae7eb"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/application/integrationRegistry.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::has no duplicate IDs",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bc0b2710ce6b00ba9b070c189f1f550a7cb63de0571bd651235c45056bddc61e"
-        },
-        {
-          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::all non-coming-soon entries have valid settingsPath",
-          "line": 73,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "75b3036236deedda15e2563855cde43d5e462028cffc88f2f809324a6553078c"
-        },
-        {
-          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::all entries have name, category, and features",
-          "line": 79,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "42c8682acf42fb0a16add85635cd800e49ecac39e676416af182619452c0590f"
-        },
-        {
-          "id": "apps/api/tests/unit/application/integrationRegistry.test.ts::has 4 live and 2 coming soon",
-          "line": 87,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fe8d2101d04f0e95b1262f1a7c89119f2c79a73263d68cef9d67f0bac7c1c78f"
         }
       ],
       "verdict": "KEEP",
@@ -37762,55 +37442,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::returns subscription detail by account id, or null",
-          "line": 79,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fa23d83829e2fea42096c78cfae589b55c5828fd8b8ef5313b8b878180cf4f42"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::returns maxProjects or null",
-          "line": 84,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e3303b8052c86ecd98aef660508f665a5c2aadb29f72c13502322557b56e0ee2"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::filters list by status and paginates with a total",
-          "line": 89,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fcbfa6524cddc218a8f595c558c7c62472107a31f2e598da81b0791070ce1558"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/AccountSubscriptionQueryRepository.test.ts::filters list by custom plan type (no bundle)",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b0f4f2fc45f1209e936e83d300b2102b130477551ca037e21d33e76681268f65"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "AccountSubscriptionQueryRepository",
-        "module": "packages/core/domain/src/repositories/AccountSubscriptionQueryRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/domain/repositories/AuditLogRepository.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -37953,678 +37584,6 @@
         "stem": "AuditLogRepository",
         "module": "packages/core/domain/src/repositories/AuditLogRepository.ts",
         "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 6,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::persists the batch and all its items on createBatch",
-          "line": 102,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8e58fbfad0a8f6f9d16d312afa21c3b9deca666e7705ea6df8531d1f49df387a"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::returns null from findItem for an unknown id",
-          "line": 109,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f80c503d74d99f356918ceecbed7dbf6cbb2272e1efd5f0d5a862bae90b07b18"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::records the post id without leaving PENDING (reuse on retry)",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ea35fbb6346c183d528f52cd61c7422f2a8f69897cc35d5d647d59ddabcb8973"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::does not settle the batch while an item is still PENDING",
-          "line": 122,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "be670d30bdddf3ad7a1e32cc87e208cb6d1bb79cb0b79df30827d2aaaead83c2"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::settles the batch once every item is terminal",
-          "line": 128,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e6fc35673ab5fe2f6f888e3e0059ffc65f9a273d5367ae6c29a75678f70b7d0a"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleBatchRepository.test.ts::marks an item FAILED with its reason",
-          "line": 135,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5754f1740de18d31eadd27cd8190f4c0770cb47dc7c84bfbd3357de97d85e49a"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "BulkScheduleBatchRepository",
-        "module": "packages/core/domain/src/repositories/BulkScheduleBatchRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns null for an unknown batch id",
-          "line": 59,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6f1075cae6686e6e93c15dfd1ce92efb9dd2e3aa4d548a34c94a4ba2333318be"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns null when the batch belongs to another account (tenant isolation)",
-          "line": 63,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "aae21977d41b6ed50c94e0f732ce45d8b842d9285f88a38127973099c7d45561"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::returns items ordered by rowNumber",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2889a02979bef85d5d337f489157c2089037cd43d1197cc0f8f9a103c2cbd2df"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::derives COMPLETED when all items are terminal but the batch is still PROCESSING",
-          "line": 75,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2b2c8482be7d15c006e9dbad00c8bd3165c598121ff8720b0d07781d398224f3"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/BulkScheduleQueryRepository.test.ts::keeps PROCESSING while any item is still PENDING",
-          "line": 80,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0dc82869f929ccaee6a046bc50cf17b78befb58c10adaa01681a32f88e2220c8"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "BulkScheduleQueryRepository",
-        "module": "packages/core/domain/src/repositories/BulkScheduleQueryRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::persists a recorded conversion and returns it within the window",
-          "line": 80,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9e6df61ca222a0c123e5edac346ea5822ec6bb1a6d9d87cd97931916cc0f6dac"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::treats a re-report of the same logical event as a no-op (idempotent)",
-          "line": 91,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "686ab763b386c1dfb499bb4563823b208c4afef98ef7fb668ad397b4f4710ea7"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::records distinct events that differ only by occurredAt",
-          "line": 102,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "db5d641f481bbdde88ce1fedb99b8f24c761afc5f0b364a669369d2a16fe8ac7"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::never returns another account's conversions (tenancy)",
-          "line": 112,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "49a9dafc69fb39704b80ecde8fc0d8f64f66e8224f7ffca02199c178dbf8180d"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::excludes conversions outside the date window",
-          "line": 123,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "21dbdbcbb60cf7e622f2c84b38159649e563bbab095b939fecdfdae067c36384"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::filters by source provider when supplied",
-          "line": 136,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "60e3aae9466642685956334925f04784afd94eea73ece9e65090b8ec56e654d5"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ConversionRepository.test.ts::returns conversions ordered by occurredAt ascending",
-          "line": 148,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ef3caea32b09954aa5bff1e73e6725035921cce2e13f59032276f0ccee8a3f47"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "ConversionRepository",
-        "module": "packages/core/domain/src/repositories/ConversionRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::upsert creates a new entry when the (accountId, locale, term) is fresh",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5f0ba46e88a6149c5f49a3945093ab40581f0561c265bdd2fb15d0bdcd798e42"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::upsert replaces the definition when the (accountId, locale, term) already exists",
-          "line": 107,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c4cdeede20820c6eaced7ba06d3fbb11fff6c0127f8c135ccca155412fe08a37"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::delete returns NOT_FOUND for unknown ids",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b552025649c8df981b8b065a5d81d96938035e236d219570d60fd245f0a14edd"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts::updateEmbedding stores the vector + model on an existing row",
-          "line": 131,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dfdeec113913ab62087901fbc15be33434704204612c67d7de96876bfce9e75c"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "GlossaryRepository",
-        "module": "packages/core/domain/src/repositories/GlossaryRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::exposes a readonly `name` on the implementation",
-          "line": 26,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dd10ca65419dcb6c8a7a3b06067fccd4a0520582639b9e37743742b5af6034c2"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::returns an allow decision with a single discriminator",
-          "line": 31,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "10f952f6c1d09074a9ef3328d8f831f7678c9530bd0076698d9db5ea2763c666"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::returns a block decision with guardrailName, reason, and severity",
-          "line": 41,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4171b1f0371e4d69785ed4f6094959f140f7edcc501ed3cf2466d6ab4e193650"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::accepts the canonical action literals and arbitrary action strings",
-          "line": 60,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c4b9ec68bbc9ce5a19573c01b98e4c9aeb5e583826add5b76f0e7a2e0a5f7423"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts::accepts an optional accountId and context on the input",
-          "line": 70,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "75fbc5224775d2eb12503eafa8e87f535e2972ae38bac634c7913165e95800aa"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "GuardrailPort",
-        "module": "packages/core/domain/src/repositories/GuardrailPort.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 3,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::ShareOfVoiceDTO exposes raw counts so consumers can derive any ratio",
-          "line": 32,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "42a11eef7a31f82b40dc0ad2a945304a81f436bf0449079af86c93fd60057a93"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::MentionFilter is account-scoped with optional listening filters",
-          "line": 44,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7bf7d33b183f99aa47844c0a96513938fd6a9d41240511ed0d595c5800a32555"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/MentionQueryRepository.test.ts::is satisfiable by a conforming implementation",
-          "line": 56,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ba80da1968bb43a582bc5263f4c0c298a67e93ffbfc1526f0b079903e4cfbce5"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "MentionQueryRepository",
-        "module": "packages/core/domain/src/repositories/MentionQueryRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findByName returns the role DTO",
-          "line": 104,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bbba132485aea2ec42c85416359fb1daf4d420040675a708879d9fe0cbf6dbae"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findByName returns null for an unknown role",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "69278e5a2ab00c6295bca7b2057685dfa495f4e1459fb26e1653c37eb0e521fd"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findPermissionNamesByName returns the permission names",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "765d03a9252d10e7ac044dc769abd33ee8e1cdb381623ee622c2b6452c6d3bbe"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findPermissionNamesByName returns [] when the role is absent",
-          "line": 119,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1e29551b520ee447c932915b44884714c4ca0d3c5a0013b07f559298ac2f92f6"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/RoleRepository.test.ts::findAllActiveInfo excludes inactive roles and orders by level descending",
-          "line": 123,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3656e043e93afae4d6adad242afa1d5421cd77dbfb5dd8bae49b6254e882ae67"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "RoleRepository",
-        "module": "packages/core/domain/src/repositories/RoleRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary returns hits sorted by ascending distance",
-          "line": 77,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d7135541d365e58050bab189fc663d300cc01ad4d57457c61a0381b5273dc06e"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary honours topK truncation",
-          "line": 120,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6f469666d7f4db519509884beb52c57d7aadd0ca677836a1ecfacc0b45fc8904"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchGlossary filters by (accountId, locale) — no cross-tenant or cross-locale leak",
-          "line": 144,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c5a461551cf46216155cb04c60989335460badcfa4fcfc6ecc82c60d7d971be5"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SemanticRetrievalPort.test.ts::searchStyleGuide preserves rule/example/category fields",
-          "line": 188,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3211decf64bfbc498a5be9b4a25cb00ccc629a6024494e519cd8fc2394635b4f"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "SemanticRetrievalPort",
-        "module": "packages/core/domain/src/repositories/SemanticRetrievalPort.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::upsert creates a new rule when no id is supplied",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "62867d412e85e8358ab8b90c7b6520641c93b5605e1f1c9fe900d09ff0f84f4a"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::upsert updates the existing rule when the caller-supplied id is known",
-          "line": 111,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5a274d956dd57b279cb2a29df40e9442de7f8d657fbd529b0472f67b94e573a7"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::delete returns NOT_FOUND for unknown ids",
-          "line": 135,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "de67cbb939deb992f9aa716c84d45d8f5cbe3ea0ad92eb25ea6a319c18e42d14"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts::updateEmbedding stores the vector + model on an existing row",
-          "line": 142,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d15166c2a904b97fe9fadacfa894590ee67647d8552972d149280b8f9b478289"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "StyleGuideRuleRepository",
-        "module": "packages/core/domain/src/repositories/StyleGuideRuleRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::groups subscriptions by status with count and summed price",
-          "line": 59,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "553d396817bf859d0a369d305ad4f3891be39b42706817ff65b47170446d3344"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::exposes account and bundle counts",
-          "line": 66,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3dde5844246e04708f3dac18bff0e5a270c2490b8e8b960fa5ff95d03136bb9f"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::returns churn activity windows as distinct account ids",
-          "line": 73,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "219ce0953c031455ee65dc9c125663ed142d6dd983058e6e1301cddcf44c69b8"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/SubscriptionStatsQueryRepository.test.ts::counts cancellations since a date",
-          "line": 79,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "02aa85b8a1772621f59567bbd6f9264498113486ba7a10ec3fc7b108b3cca5ee"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "SubscriptionStatsQueryRepository",
-        "module": "packages/core/domain/src/repositories/SubscriptionStatsQueryRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns a thread with post and project when found by id",
-          "line": 107,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "88d8fa8c4dc892394954a52d84eddc4c14d78f553ede9994a58b5dd8f3baabca"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns null when the thread does not exist",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1a3f1bd0773c20f06637b0f8ac6920c8cab504ce2ddce5e0b954de6b3890e0e1"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns multiple threads by ids in a single batch",
-          "line": 118,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9abcf9694a360bbed8b5b982195ec1872f77eb6f1c93cfc9811c579090cae17f"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns project threads with tweets and no post join",
-          "line": 123,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b311817efe183563f2321daf92888c850bc851d793f1865e20b2867446ca2613"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/ThreadReadRepository.test.ts::returns account threads with tweets and no post join",
-          "line": 130,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fa072c07109a59b24accb509d9d3648d53844b4b50f9654516136756a5ed5204"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "ThreadReadRepository",
-        "module": "packages/core/domain/src/repositories/ThreadReadRepository.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 3,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::exposes the fields the dispatch loop reads on a tracked term",
-          "line": 18,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b04dc12ac59bb076eed805dfb720e43f6abd17a3ba6a862c14bb46911ff464b5"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::allows both Share-of-Voice term kinds",
-          "line": 36,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2e2b783d9ed156c1bc68253109db59a6b137ef8bc23d41fd4f95ed01b0833d4b"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/TrackedTermQuery.test.ts::is satisfiable by a conforming implementation, optionally scoped by account",
-          "line": 43,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "47aeb8367480d30168fa0d4a83565e31b97838246b77543541cfe1e6396132da"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "TrackedTermQuery",
-        "module": "packages/core/domain/src/repositories/TrackedTermQuery.ts",
-        "imported": false
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 2,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts::accepts the three canonical urgency literals",
-          "line": 20,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9627a69ea9fe6fb4ef3e6707317c6af39530878649cfdf5911231c9448b21aed"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/repositories/TrendRadarQueryRepository.test.ts::returns a `{ scored, total }` page from findByAccountId",
-          "line": 27,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fd0702b39b128bba299fcb173bc9caf3e334c49e834b8070eaa5ca67938dbdd5"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
-      "status": "machine",
-      "sliceId": "2.8.3a",
-      "subject": {
-        "stem": "TrendRadarQueryRepository",
-        "module": "packages/core/domain/src/repositories/TrendRadarQueryRepository.ts",
-        "imported": false
       },
       "duplicate": null,
       "importers": null
@@ -41315,6 +40274,22 @@
       "subject": null,
       "duplicate": null,
       "importers": 8
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/whereOf.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 3
     },
     {
       "path": "apps/api/tests/unit/inbox/handlers/triageDispatchEventHandler.test.ts",
@@ -45679,7 +44654,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts::getDetailByAccountId maps the row, coercing money Decimals to numbers",
@@ -45710,8 +44685,15 @@
           "bodyHash": "ccea30cf029477b76f8e282951a122a1b5392108a28b880f2328a6ed0d39640e"
         },
         {
-          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts::listBundles maps active bundles coercing the Decimal price",
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts::list reads the subscriptions of a %s plan by their bundle",
           "line": 104,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "11d71163970b817ee77ea5e755795d764111f00699a10c66bb5a8df08a00078b"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAccountSubscriptionQueryRepository.test.ts::listBundles maps active bundles coercing the Decimal price",
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "766c660790c89e8bc3ae245238b26d9505d00362f4e87dc72bf2c81dd3a3c125"
@@ -46134,67 +45116,88 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::upsert returns the persisted entry with embedding=null on first write",
-          "line": 65,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d12fe31855887c0011ebea775da3e7b02c870f4b1a0233a470a20e193a25ccf5"
         },
         {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::upsert finds the stored entry by its account, its locale and its term",
+          "line": 92,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e5844d014d530fd260bee1ad9925ce7b201deabcd051879eecb5920e30049ce7"
+        },
+        {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::upsert returns PERSISTENCE_ERROR when Prisma throws",
-          "line": 91,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8d5d4a353b0ee9b52f25d7e3d4033786c4e14656ee852947b938e47ccdb080a"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::listByAccountLocale parses the pgvector text representation into number[]",
-          "line": 103,
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13e19508648fc635b78f62176af20723a86233082116fa6c58d8cfb3d2938851"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::delete maps P2025 (record not found) to NOT_FOUND",
-          "line": 126,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "71a741938156f1e113875213d15d0ca83cb72c5e1451be27c3adf6b3fe4b663d"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::delete returns PERSISTENCE_ERROR on any other Prisma error",
-          "line": 138,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "baaaab6e7cdd2325a5e2715ee1391b002624a4f651cc0ac9bf05e02bf70a1032"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::listByAccountLocale maps rows preserving null embeddings",
-          "line": 145,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1cdc1dc42e274f51dc4a4791e4eeeee78266e1342ec15c9f1b33b4099ffed32"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::updateEmbedding returns NOT_FOUND when no rows are affected",
-          "line": 168,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "805556ab709317ffdc014ff387ec3c756c750a45326edd3e25ffafdd429855fc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::updateEmbedding succeeds when the row is updated",
-          "line": 177,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30e43615e0d51421f4ac24aca8df40750189fefbd2d4e1aae200efc3fd03bd96"
         },
         {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::listByAccountLocale reads only the rows of the account and the locale",
+          "line": 196,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "678fe7266e932049c998989ae26995a42b3122956bbe7486166bac8a06d146fe"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::updateEmbedding writes only a row of the account the context is bound to",
+          "line": 206,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "55aa94d689dc7db02d4af34f27a42b2a0935950c67267d3c16364e572e7dd790"
+        },
+        {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts::updateEmbedding throws when no TenantContext is bound (S2.1d guard)",
-          "line": 185,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e8f22a44f9a069ff479a9abaec0ec66a4fe84a61c1f86a3442ce4840bcced78"
@@ -46463,32 +45466,39 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts::searchGlossary returns the rows mapped to hits",
-          "line": 34,
+          "line": 36,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13f2eeb038c7229b94149bfd91ad8ff200ecdf1ad52f7167e69e1fef18481f76"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts::searchStyleGuide returns the rows mapped to hits",
-          "line": 54,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f2bfbb37dddf40d5945b610ae11c48ba24344259ebfdd062ac300db596f2fd1"
         },
         {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts::%s searches only the rows of the account and the locale, nearest first",
+          "line": 86,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6c518bf3de0043b3ed04dc60b9f8d0c9740773e894796516b785622db199f545"
+        },
+        {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts::searchGlossary returns an empty array when the query yields no rows",
-          "line": 84,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8f96d1ea070ec9a89b6a87928fafc30978d88c63e7f62f54c30219cfdada298"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts::propagates the underlying Prisma error (caller decides how to react)",
-          "line": 95,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c67863b1034d043d30697e486f4ed01fc6d80fce1bcb68ea08dc0bfab4c67bd"
@@ -46540,60 +45550,74 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::upsert routes to `create` when no id is supplied",
-          "line": 66,
+          "line": 67,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c000cfe8ccff3a038d48dd06f4dac6c953b86239d5c3cfc3ffaa4f02185713ed"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::upsert routes to `upsert` when an id is supplied",
-          "line": 91,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "57000592a4761451891005e42db935c10ae366928d605777ce2dc84db4895c68"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::upsert returns PERSISTENCE_ERROR when Prisma throws",
-          "line": 116,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d56d8c163dab1248ad12ba4ac6da4f9546b41a099cc05030673e214948e404a9"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::listByAccountLocale parses the pgvector text representation into number[]",
-          "line": 127,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2eeea7f538e7f42a78351517273b961f8fe1659c19f251d6958bfe40515cfb04"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::delete maps P2025 to NOT_FOUND",
-          "line": 151,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5628e5140f22398f85e260e88e3a133e9ae956ce0ed1b4cd15abe5f7f1ee9c97"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::updateEmbedding returns NOT_FOUND when no rows are affected",
-          "line": 163,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a9c23e241c415beb9105644145370b41308b75df32059039a6cd7435e152fa1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::updateEmbedding succeeds when the row is updated",
-          "line": 172,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "37fdcf4c2157ee010b99fbd140c4c470ce3e7b8d01b829e21fa6a22703e2b1bb"
         },
         {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::listByAccountLocale reads only the rows of the account and the locale",
+          "line": 181,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "21acfdbfd1f8de5af70cade411fc5b48a562177f31a0aed5a9c032b1880e3e9a"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::updateEmbedding writes only a row of the account the context is bound to",
+          "line": 191,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2297de5cc029322c2641160cb8f460527411e1288a142b45e5623c43dc2cd6a9"
+        },
+        {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts::updateEmbedding throws when no TenantContext is bound (S2.1d guard)",
-          "line": 180,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4b24bb497c87948c3b2ce0f59c2af075a76ceae864906cacc33b6289578988df"
@@ -46617,7 +45641,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts::groupByStatus maps count and coerces the summed Decimal price",
@@ -46634,18 +45658,32 @@
           "bodyHash": "83f3b911c4230cdc53982f8efd3ef714038412e7dc1e4b4736c73f274880c83e"
         },
         {
-          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts::getChurnActivityWindows returns distinct account ids per window",
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts::counts no deleted account",
           "line": 66,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e61aba32a469bd36d4ae63b70ed16303119c697bb8d839cfec50b83590423a5c"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts::getChurnActivityWindows returns distinct account ids per window",
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "391d032372083e36423385af462215e89ec1fa13dd7a41f06fd435ad60bbe00c"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts::countCancellationsSince filters audit logs by CANCEL action",
-          "line": 78,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fba9d803cdce3dd252a0fa50eefc2c9588c3ce9620b564edcfc2198c2c27a7e2"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts::countCancellationsSince counts no cancellation before the date",
+          "line": 101,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d7b1ceaf20c47dfbd642383361a69a5c41e1181f39657ff652d56218557cc448"
         }
       ],
       "verdict": "KEEP",
@@ -58595,7 +57633,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 49,
+      "blockCount": 47,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN with no reasons when every planned step exits 0 over clean logs",
@@ -58787,155 +57825,141 @@
           "bodyHash": "9adcf4ac154e4331bd009516bde06d3e212c9f40bcbda527194b030354da0bb1"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::reads a self-contained line without its block title",
-          "line": 662,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c56710cf871fe9e62deb91cf6812fb8dd622237919adb2abd21649018bba1b1c"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over a warning word in the path of a self-contained line",
-          "line": 673,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d0c0657b401df36f53d94e92910b9e60ee312ec33dffc74b6fb4f4534e768f9e"
-        },
-        {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::reads a title holding %s as the title",
-          "line": 683,
+          "line": 658,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9adcf4ac154e4331bd009516bde06d3e212c9f40bcbda527194b030354da0bb1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over a warning word %s of a block line",
-          "line": 709,
+          "line": 684,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb6ce3ca623a7ae20cd0b703b722b7b9c526e6f1e21e8795d122ed0e72695100"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s on the gate's log",
-          "line": 731,
+          "line": 706,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb6ce3ca623a7ae20cd0b703b722b7b9c526e6f1e21e8795d122ed0e72695100"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s on the gate's log, read whole",
-          "line": 758,
+          "line": 733,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb6ce3ca623a7ae20cd0b703b722b7b9c526e6f1e21e8795d122ed0e72695100"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over the measured line in a log whose name differs from the gate's in case",
-          "line": 792,
+          "line": 767,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "024b3e58a398862003b4ec65ff4f9230c62d53b2c7871b7c14caf972257e84d3"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over the measured line in another step's log",
-          "line": 803,
+          "line": 778,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e6c86788eefe7e8613be6938a699ff6cc834aa2d84be026256a79f622f30467"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when fewer steps were recorded than planned",
-          "line": 816,
+          "line": 791,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68c086bbb50d733f9664098714ac53a899a29565a1b3f465d74cc9455065ebd7"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when steps.tsv is missing",
-          "line": 827,
+          "line": 802,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0de6923731efaf3d60b5bce70c5b2cf32173e7defa4dee5521c72cb7e552045b"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when the log directory does not exist at all",
-          "line": 836,
+          "line": 811,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e55771a7ce5aa5b7847d80175e9e2b3e34bf78bac0c51532a3586b1a55a3b1c1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when a steps.tsv row is not a name and an exit code",
-          "line": 843,
+          "line": 818,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c59407f8491e281fbb89781d031ad2dfc3f5ee273acebf4c20ba66225a561068"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED with one reason naming a step recorded twice, keeping its first record",
-          "line": 853,
+          "line": 828,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15d5644f2c9f2e464046dc569d12ca2a20fe619ae5d0e4d6e64bfb0a693f7d09"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns one reason for a step recorded three times",
-          "line": 867,
+          "line": 842,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e7e2e7b37b0090214758d4fcefd9d918bc0f9e63d64e8f93ee17ccdcc289441"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when a recorded step left no log",
-          "line": 880,
+          "line": 855,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dee7bcfce7b9bf54c913034a895254644fa26a489baa3a7ebcae50917b6aa9ca"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api run left no JSON report",
-          "line": 890,
+          "line": 865,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf8cb00ff3a70b493eb627181113f8f3be478b01e9367ab45ec28f5907c8aa00"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api report is valid JSON but not a vitest report",
-          "line": 900,
+          "line": 875,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb11cb38f092b79cef32e9619a5c5256239f7ea489d9d173610a6090f804edcd"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api log carries Unhandled Error",
-          "line": 912,
+          "line": 887,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c7b5ba0ab409b411fbb8e725c49370f4bc74e5c9513fc721357d0e481fa4b87"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api log carries Worker exited",
-          "line": 924,
+          "line": 899,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "26b0c025ee53428bf353d5a502b8d0503b3aac4a764945e22e99e4061c38b1fe"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::counts no unhandled line for a slow test whose name holds the phrase",
-          "line": 935,
+          "line": 910,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9622956f8cc073cbfbc29d08d56b6bf39303a5cf4a2af3af2371f5f9c0c69b86"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api report counts a failed test",
-          "line": 954,
+          "line": 929,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "755b94f2dd8e9a7ae3b73b3a26c6beec90711973c4d9536ad550b3434d2088b1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when the tree changed during the battery",
-          "line": 967,
+          "line": 942,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4bd6ec6cbc4b93a55d69d4c2cb64350e4f92aea890b138d22ca007b5968516ca"
@@ -68118,357 +67142,357 @@
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::UNDECIDED on %s",
-          "line": 563,
+          "line": 612,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a72ca94e9bb3661dc16ade7ecce12185c23099b04edd010939a76dd3d3c10a1"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives a rewrite BEHAVIOUR-CHANGED when only its listed block is red at the base and the head is green",
-          "line": 750,
+          "line": 799,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ca8d2ae3096b5e0e3a56c8b4faac0d41d5a621a529334bb3d5d975aa0dc22e7"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives a deletion BEHAVIOUR-CHANGED when only its deleted block is red at the base and the head is green",
-          "line": 766,
+          "line": 815,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a97d4406bd26424ba7f155c688c8c82da78f91be7624fd102b0a6965158f126"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps UNDECIDED base-red-clean when a scope test besides the listed block is red at the base",
-          "line": 784,
+          "line": 833,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b3d34e06fddb687fa28a202fda027831f5698c1832330728f6b881b18de93f5"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps UNDECIDED base-red-clean when the head clean run is red too",
-          "line": 800,
+          "line": 849,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e95c6593ddfae99feb4309cfe329b00b6cdeac620c74a42871b829d0cd2f2b78"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps UNDECIDED base-red-clean when a base file failed with none of its tests failed",
-          "line": 816,
+          "line": 865,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f2cf2b2a11a825428f673415388fe5a2b69dd5c530eca6080a8a604905769cd"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives a deletion BEHAVIOUR-CHANGED when the base is red on its block and on a rewrite case's block of the same file",
-          "line": 892,
+          "line": 941,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45d23a35590f2098b648098e77e374086085f282cd94e4fa5d048586df6b9d48"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives a rewrite BEHAVIOUR-CHANGED when the base is red on its block and on a deletion case's block of the same file",
-          "line": 902,
+          "line": 951,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8171cb3c081cf93766b294529fa692b1045cafa59c61a498ded23a2cf3d90203"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps UNDECIDED base-red-clean when the base is also red on a block no case of the file lists",
-          "line": 912,
+          "line": 961,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a89cb41e6e1c5144f7d857fa2ff8b70e7fca6b6d1947696ff6c57f54f4b68b5f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps UNDECIDED base-red-clean when the base is red only on another case's block, none of its own",
-          "line": 922,
+          "line": 971,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b38f90bf9c5b60160e3b33cd6fd1a8b8066b690e3916b7712f91f05fce3d96b"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::does not count a peer block that the base does not hold",
-          "line": 932,
+          "line": 981,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89fca983f817db02b31ef35f4a869925cb4e50c1090fa034732c94ad9a6329b8"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::renders the same record whatever order its cases and scope arrive in",
-          "line": 950,
+          "line": 999,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "20ed8f1626b23b50f09d1a88ecdd544506a52c3431b8a272b2cc6fc011fcd88d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits %#: %j under --require %s",
-          "line": 1027,
+          "line": 1076,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e82f307d785563dd4709693c41ddcbf6e85315e3d47438909bd2e5c0dba6cf6e"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::is a pre plugin named mutation-diff",
-          "line": 1061,
+          "line": 1110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89ec343327b3a6c4099f99df72f7c1faf70efce797ec736b17e36697a6b2b67f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::mutates the subject at the first occurrence of the search, literally, and marks it",
-          "line": 1067,
+          "line": 1116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "237d613fb6b40b3394b24e8dc4e75f7253892bca434679a02d90e780d937da82"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::throws when the search is absent from the subject",
-          "line": 1078,
+          "line": 1127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6009607417b18f84c7dcdb57c05fc6941fc02703df43f8cd1a6979b579d285aa"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::serves the base content for a test file id and logs it",
-          "line": 1086,
+          "line": 1135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5fe2d51c9f8176f3be6f76108fab895869244e51a860fc6a46791deb569a8b0d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::resolves an aliased test file's imports from the file's own path, any other's not at all",
-          "line": 1098,
+          "line": 1147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8280aa5c0c896ee065cbc43cf64c2056768ad3b2743e76971f655ad85db8932f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::passes any other module through, and the subject too on a clean run",
-          "line": 1116,
+          "line": 1165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84890a74113f46d393b5a91dcf026d03071dddbab3fc4c28bd66c7a4fb0c86d5"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::refuses %j as a usage error",
-          "line": 1356,
+          "line": 1405,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42f030f9800543bab960fe6917e311dba7211835f2f3169eea4246dabf8d4c14"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives GAIN and exit 0, with the base content served at the base",
-          "line": 1369,
+          "line": 1418,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "17d79d31b4c870a8ed0eb276742b1bbcfab555cca6c16e03f2bee7f442e74ede"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::computes the default scope on each side from that side's tree",
-          "line": 1413,
+          "line": 1462,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c119e0caf75ee2d647d9e361d59a1ec7e1a1328c24f1f410a0c5fec4ad32823"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives NO-GAIN naming the red base tests, exit 0, and exit 1 under --require gain",
-          "line": 1431,
+          "line": 1480,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "52ecaf8dc77ad21fc9f22bac48b7f6331a65c23e025f488f50c9c906a574a42d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives BROKEN and exit 1 when the head block is green under its own mutation",
-          "line": 1456,
+          "line": 1505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db5a6cd0e67b0ca09192402e7313c53425cf0f23a9ca858fb4243512ec3dfd5c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED base-empty, running nothing, for a rewrite of a test the base does not hold",
-          "line": 1466,
+          "line": 1515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "147d35ccbc543e6b28b9aadb8fd4e9b2eabfd49a8773ccc7cfaa4ed1c4b5d2d9"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED block-missing for a rewrite of a block the base does not hold",
-          "line": 1488,
+          "line": 1537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dbb643e10a471b1c2a9024a07ca62bf66f4758691aebd752887c9432527efc1b"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives LOST for a deletion, exit 0, and exit 1 under --require safe",
-          "line": 1507,
+          "line": 1556,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2adf9cbd0c45f0aed7c20f987e1b6addf26b9ac5960f38086f131e27a6caf65d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::runs a whole-file deletion: the base runs the deleted file from a copy, the head runs without it",
-          "line": 1536,
+          "line": 1585,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb1e81685a83abe154483946aa68156a2db65f9db5c4d4a49049fd9b06c50552"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED block-present-at-head for a deletion whose block the head still holds",
-          "line": 1584,
+          "line": 1633,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb9d0812b5249ea4aabc353b12733c2f4547f854a9e9cb9d9e9444694cacb127"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED search-absent and exit 1 without running anything",
-          "line": 1601,
+          "line": 1650,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1baa8fce9a989400ebc124a953797716cd614ceb7555181d8379784b04cf1662"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED not-applied and exit 1 when a mutated run leaves no marker",
-          "line": 1618,
+          "line": 1667,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7a4c286f9676e92551e1bed59cd6f3c3255eaef5aaadf87ab2329b105164c9c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives UNDECIDED not-served and exit 1 when a base file never reaches the plugin",
-          "line": 1628,
+          "line": 1677,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "723c2c9c0846bd78d9c8b7142e6d8a2c92cd6801d9e925da8fbd8f2748c4c829"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::returns UNDECIDED both-unreadable with each side's unloaded file and its message's first line when the test module throws at import without the variable the fixture names",
-          "line": 1641,
+          "line": 1690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ed0a2e687ec2547c7c588989a777b3642d4e7f3ec9667844154705160223450"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::shares the clean runs between cases and keeps only the cases --only names",
-          "line": 1665,
+          "line": 1714,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eff51ea87343f595bed1fed650b6516019094e5be802584c3c0cf035e511c13d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::serves the head content from --head and records the head's sha",
-          "line": 1685,
+          "line": 1734,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0fe0d974fb4e864083cad50ef7362b0b3254cd9a1ee25afe7a652295272d098"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::writes the same bytes for the same input",
-          "line": 1703,
+          "line": 1752,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e12e13a4a79d3b28e3db9069d5476c5337e415ef4f6941b2e97469eed9909b9"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 2 on %s and writes no record",
-          "line": 1714,
+          "line": 1763,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a054a1e4625c7978c55cb7448074a7516f402e8ef5b68cfc6a8ead581da0e11"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 3 when the case file cannot be read",
-          "line": 1737,
+          "line": 1786,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7dd058f19e9fa33a020965130d1a8a8a507e38f3ca6321a39b8f221f7c76ea48"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 3 when git cannot resolve the base",
-          "line": 1754,
+          "line": 1803,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7029360b69b6651bab5b2d7c1c811029bf8216a188c43d92611ad8ab0b89e24d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::exits 3 when the runner does not start",
-          "line": 1763,
+          "line": 1812,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecb61d27d51099d3848157ceea6e4fc271ad2d2f2908db212dd8bf324fa60c16"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::gives the deletion and the rewrite BEHAVIOUR-CHANGED when the base is red on both cases' blocks alone",
-          "line": 1792,
+          "line": 1841,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd7abd1fcc951812fc6a51ae09054bd096c40eaf06fca58805c3111830d055ae"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::reads the other case's blocks from the whole case file when --only names one case",
-          "line": 1811,
+          "line": 1860,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d35abfbb9310b8b7bd53697fcbf356dad45704930411482e43790bfa69c0f299"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps the case whose own block is green at the base UNDECIDED, while the case whose block is red changed",
-          "line": 1833,
+          "line": 1882,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67d8e61b640ad121934be6e5a98cba84069f436e4f08b6ef4be98a0d15befc38"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps both cases UNDECIDED when the base is also red on a test no case of the file lists",
-          "line": 1852,
+          "line": 1901,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90d6c7ec6537079c3e0984127207b00e9951194aeb2a3841fb0ca82ef7eff8f8"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::runs the twin under its own config, rooted at its package, in a run of its own per side and state, and merges its red into the case",
-          "line": 1940,
+          "line": 1989,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "409f9ce1000a753a546ce6264b20b921ad6dcf38d8adc74845b09f8405b14050"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::refuses a scope entry %s with exit 2, naming the case, and runs nothing",
-          "line": 1986,
+          "line": 2035,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c1ddfbe7e46324b5ed92609f1456c2bad36105e5f25787f4671508f3afb14a4"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::shares the twin's clean runs between two cases whose own runs differ, and spawns every other run",
-          "line": 2015,
+          "line": 2064,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c18d90e2f261c3e3ec4b0d31964bdc29b21e421c10cc0b9bf7768872a54510ba"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::keeps a case with no scope entry of another project to one run per side and state, from its own package",
-          "line": 2048,
+          "line": 2097,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d737b284a5eacf08a7537120efe7522298be33f799eae4be90ed88f0cd92e310"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::refuses a scope entry a runner of another kind collects with exit 2, naming the case and the runner, and runs nothing",
-          "line": 2116,
+          "line": 2165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d58dbae7749b0b35aadc8fe13b5f2d6f80b71ee01fe1045d7b73ba1d1b91745c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::spawns nothing for a side whose scope is empty and reads the deletion LOST",
-          "line": 2135,
+          "line": 2184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f26b617c88339927bc64aee2ef9ba39a1dd08d95100b488ce1074a61ad77867c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiff.test.ts::reads a mutated side whose one run serves nothing and leaves no marker as UNDECIDED not-applied, the base tool's order",
-          "line": 2168,
+          "line": 2217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13cade870ca64e09e908b0242bb2346c0e8d291435fcaebec52b8cf79688f527"
@@ -73113,578 +72137,480 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 82,
+      "blockCount": 68,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::passes a pull request that deletes and rewrites no block",
-          "line": 236,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "400cb1220b55c3a90649f490d52d4c83bf1a5e57b54004db7403e58691025f93"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::covers a deleted block with a SAFE record whose hashes equal the ledgers",
-          "line": 241,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae153db53641dbc0bc29a29b9369689c357d7521735ebb770efc8abf6bd38181"
         },
         {
+          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::covers a deleted block with an UNREACHED record whose hashes equal the ledgers",
+          "line": 226,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ccceedd95bda209044c32cacffbe801a8cfde0aa81abbb2005f445c5e302d1d"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::covers a rewritten block with a GAIN record whose hashes equal the ledgers",
-          "line": 252,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f0375b458cc42eefd8ed91279a38b0b5a5b92408227122d4793be8305f2c508"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists a %s block with a BEHAVIOUR-CHANGED record as a behaviour change, exit 0",
-          "line": 263,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05c2929aacf1c41e4be0390fb4ea0986aaae81912b6fb65a3bc84484ac194ad2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a deleted block with no record, exit 1, though no mutations directory exists",
-          "line": 285,
+          "line": 270,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bcc5c357d2e7820ddb22bf431c003f4b27c93c64d26777a987f82c55a16e7b1"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a stale record when %s",
-          "line": 293,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "659b1fe031de72b3f542de330db9210341e4c393447cc7b00b27eb26fe014b62"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a record of the wrong kind",
-          "line": 311,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c921b3dd3425400f786b5bfcb302d05c5693b2cdd33f7d1cf74b31bd8e6a5681"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a %s whose record says %s",
-          "line": 325,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8c400553fce001c83852e2e08075892e18bc6e4d98fb8dedea3fe643b97e011"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 1 on a record that %s, naming it",
-          "line": 347,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8057b65e386ecd931b2001e1491bc31c78d1e6ba94533fe988bb69455f3b0df3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists a deleted block whose bodyHash reappears under another id as moved",
-          "line": 369,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4298fe6a9a8a331c900c753089ad17f16ae1015d267a31c5c5eb4e3bfe880092"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a deleted block whose bodyHash the head holds only under an id the base held too",
-          "line": 382,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "69229796900f0d3e1adf01896b209c3b8e0304dc3ebae6d6f78960488b521d42"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a node:test integration block with no record, exit 1",
-          "line": 393,
+          "line": 379,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "24ce94ecf74be21d0d43c5c27163834c95ef4da0352823547d1522c55b80ce03"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists a %s block, counted, never refused",
-          "line": 405,
+          "line": 391,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5363cd6a594a3a1416f82d34fce7fa2741cfae709d082cf14326dc6e71d659cf"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a rewritten block that Playwright runs with no record, exit 1",
-          "line": 436,
+          "line": 422,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73bed2d50cbbf5a1eeeacb24c3de6f24ebbddf50cd80750ca1135b81d8474160"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a deleted block with no record when another runner beside Playwright runs its file",
-          "line": 448,
+          "line": 434,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e34838afe607929d440c58e0103f0a2f4e08b94ada55e753a08415d432c8344"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::fails under --retire-check, exit 1, once the head ledger holds no row of the %s class",
-          "line": 461,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2dd08c46cdbebf3447e761b37542ecc3143e04c73a34b5905325b44829c8ee93"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::passes under --retire-check a head ledger that holds a live-tier row, a row no collector runs and a row Playwright runs",
-          "line": 488,
+          "line": 474,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48eea20cba448916f768594aa73ed3098a9fa2369db4ecedb97b69524a70b404"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::skips the class check without --retire-check, so a head ledger with neither row passes",
-          "line": 498,
+          "line": 484,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bcc23ae487b8e7711aa57cbee611715dd4b453631953dd4ff4bc652432c71f0e"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted file whose base text imports a changed source by a relative specifier",
-          "line": 506,
+          "line": 492,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a66c5ca46e8654ffae2138e92956f64763729fbd612ad2934ee6699fb499ac7"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a rewrite whose head text imports a changed source by a path-mapped specifier",
-          "line": 522,
+          "line": 508,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af1a896c6798e16d13d241f186e4b71f5104c49f9ce77982790f22a7fc719300"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a rewrite whose head text names a changed source only in a string literal",
-          "line": 545,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e03e57bd0d5a614720eb06174db49c3d247177ce3462007a6967157efeded37"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose scripts suite names a changed script in a string literal",
-          "line": 560,
+          "line": 546,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3aebe92c89fa376da801341de8946c6d0ac0af7a8f17c08ede6fb325eefb2e2a"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a deleted block whose scripts suite names the changed script only in its comments",
-          "line": 581,
+          "line": 567,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a053b90c3137bfb1377e339e26c576b0b869325f547eeb7b014fe6c2b508f0b"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::keeps a literal that holds a comment marker, so a file URL to the changed script still counts",
-          "line": 599,
+          "line": 585,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d34dbb43b1c9b65adb2aae288bc612669475a524a21556afd40d97fd2d99cce1"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the script its scripts suite names is unchanged",
-          "line": 620,
+          "line": 606,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5920cfa3a2e1aab92ac1454286f3ac634e7887bcf0b89eaea26bb264d28b5591"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose scripts suite names a changed script only through the literal arguments of path.join",
-          "line": 648,
+          "line": 634,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a022441d72f9ea6724c9c2177f228b8f2f6e80824af8988ebafef16a17aa22f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when a non-literal argument of path.join breaks the run",
-          "line": 663,
+          "line": 649,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f564e666181be8d94c60752e7690cdef43fff6ba0aa0234e3b7a2ded3d48da67"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the path.join call sits only in a comment",
-          "line": 673,
+          "line": 659,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1e8cf765f240dcff5154adaea03029d2e8bc4de9ce4d6e29e13e3ac25742bca"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the path.join text sits only inside a single-quoted string literal",
-          "line": 683,
+          "line": 669,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86d364eaac7247f3bfdce76e60d9909b1789f744adf4f73ae28af753faa783c2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the path.join text sits only inside a template literal",
-          "line": 693,
+          "line": 679,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e00b424f7db04ba953f83560e7ba4f7c332636d0cec1c94b69d8d2696f1fa6f5"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the literal run of path.join names no changed source",
-          "line": 703,
+          "line": 689,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7a5c2d42836b807ea1555b8d9cfe698f93532586950171856197e376b16dd4d"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the callee only ends with the name path.join",
-          "line": 713,
+          "line": 699,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da154d568f3bcab01f6d87f2a459b4c8ff7c13dea27ac0b7bd4818e290fc002b"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::reads a rewrite's imports at the head, so an import only the base held excludes nothing",
-          "line": 723,
+          "line": 709,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "abbf8fa15d994aab78a9c7ec3ae15a21ecb93ac622a5dec1c8f4086086e40ccc"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block of a portal test that imports by @/ a source the change deletes",
-          "line": 777,
+          "line": 763,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8871bb6b06e5bb6b87ea815621e6b9affb8985b74e8f092927570554c9c6cd3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block of a portal test whose @/ imports name only sources the change does not touch",
-          "line": 790,
+          "line": 776,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a0999d3d96aff0bb0b4627200b9031c6627a74582122b4fb3b9acf7ce7e11af3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record %s that imports by @/ the path of the administrator portal's deleted source",
-          "line": 798,
+          "line": 784,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67607800910e7623896344e0abef0b379341d353ccb98196a0a5b1b4c0cbc1d9"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a portal test that imports by @/ a deleted source when the portal has no tsconfig.json",
-          "line": 813,
+          "line": 799,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a97b894a1c51c8e5b5a1c7c8a064e3a3684c9fa7578319b75ec1f09ee0228cc"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block of a client test that %s a source the change modifies, through a mapping of the client's config other than @/*",
-          "line": 821,
+          "line": 807,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c996d87778d2a0e863628a616d033f168c19f28716f07cc224dd0c4db464fd6"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose test imports a deleted helper row that imports a deleted source",
-          "line": 889,
+          "line": 875,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f18387d4017260ea1ac8e1ce158ef6cdedcd68e9ed4759cf418163ed7dcc4d8"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a rewrite whose test imports a helper row the head changes, which imports a changed source at the head",
-          "line": 907,
+          "line": 893,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30450b99dbffbf307ff9d7c701100e8ff867b14629c7d0bded742da9a306e119"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a rewrite whose test reaches the changed source only through a helper row the change adds",
-          "line": 933,
+          "line": 919,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96eb4f12ab19daa15cfbc2e144b6b67e3b0b9c28974dec9fe13d73f1b81da998"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a helper row the change does not touch",
-          "line": 949,
+          "line": 935,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb20b777167410f27e0f664ebb3f6feb71f080a5c39b4c76bfb44635ed62a554"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a deleted helper row that imports no changed source",
-          "line": 962,
+          "line": 948,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98538a4250b7f3b5ef26cab3571a0e5c3aa86ac8c6abd8ecbe1846a39964ba83"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test reaches the deleted source only through a second deleted helper row",
-          "line": 978,
+          "line": 964,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "afb486ef2efc1a3d40f73dfebed91def263095ee619e0244f654e75e1aa7af02"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a deleted test-shaped row that imports the deleted source",
-          "line": 991,
+          "line": 977,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f55a05841242828755c9ccfaccb5ec3d66b8c7631af4ccc1072377243b9bdd3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when %s is not JSON",
-          "line": 1009,
+          "line": 995,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a77a7faee8084016c62978a98b376ad460cb4195611a94b28e25c685d383569f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when the base does not resolve to a commit",
-          "line": 1020,
+          "line": 1006,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe0f9b2c074f810fb2146c32045cff7f9f66fab6a469fb5656c4925445a42db3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when %s",
-          "line": 1028,
+          "line": 1014,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1cef25642feb396314652684e948a6486c8a2bc983f472d683d014cde29f9fa2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 2 on the usage error %j",
-          "line": 1043,
+          "line": 1029,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98f0b6b40830583e6292bc554360950e3970a95b42b41f33e49267529bfc797a"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::prints the lines and writes them to --summary as a Markdown table",
-          "line": 1055,
+          "line": 1041,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "428a212a7e232615d388497ca8a8a5b2c786053084c50d4907548537eb9c4062"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose test imported a deleted source through a mapping the pull request removes from tsconfig.base.json",
-          "line": 1108,
+          "line": 1094,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73031707e1a8eedc1a69c1e39e11587681c84871eeede6c6ac30a5c302b28513"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block of a portal test that imported a deleted source by @/ when the pull request %s",
-          "line": 1125,
+          "line": 1111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "acf8a7ee14777f26a6ddbbefc7fb339be9d068695b31acdfdb85c9798e710e4f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a changed source only through %s the pull request adds",
-          "line": 1144,
+          "line": 1130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15c95bee6ad3ed929306f3e31a7ac72237bba10839a4f41c8afe9e7b3f4ce535"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a rewrite whose head text imports a changed source through a mapping only the head holds",
-          "line": 1162,
+          "line": 1148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0f3b48090c798c65fc93e2e841aad4abff6ac2ef1a27220c2334c1c69d0b7ca"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a rewrite whose head text imports a changed source through a mapping only the base holds",
-          "line": 1175,
+          "line": 1161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c3b76c67ff2c1813090a332791820e157468166d35b3284c0d30b6e01549f56"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose test imports a deleted helper that imported a deleted source through a mapping the pull request removes",
-          "line": 1183,
+          "line": 1169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e94a3baa122ab9c5b69e4eef32179f10f6645620416aabc14f0624bd148dc515"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when %s is not JSON at the base, naming the base",
-          "line": 1201,
+          "line": 1187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ac7034142df98fb5ba90dce5497b54586ee436b023d05aade9231177e0fb5e4"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::maps nothing at the base for a directory in tsconfig.base.json's place, so the deleted block is refused with no-record",
-          "line": 1215,
+          "line": 1201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18fab159ead1187fcf447ec777f4f1d58e38f65a1679200cd019f7161a2af5d2"
         },
         {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists in the self-contained class, exit 0, a deleted block whose test imports only %s",
-          "line": 1354,
+          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists every class in its order",
+          "line": 1230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0b54d50a4b8263efd2427107749bc148c325480ae1d7df170c2a4f86a88b2c29"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test %s",
-          "line": 1424,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "41b23bba32341ba29e90e89b959f8cbf46da8d54413404a5dd51c06e58301ce7"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a rewritten block whose test reaches nothing outside itself",
-          "line": 1555,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "60bb6f51623761eeaae8291b111ff9da03301e47ba31b82343dc1b6a1bfc403b"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::keeps a deleted block of a test that reaches nothing outside itself %s",
-          "line": 1563,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "428a6dc307f77c930fd75eb891fb82d29cda7215577c3e8001b1128d515090c4"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::prints no text of the test it reads, so a gate's line held in a string is never printed",
-          "line": 1574,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6baeab54522c9997f2d5900c8ba27a51c1e0a3f26d1d0e7bf113117995993bfc"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::prints a self-contained block and writes it to --summary as a row of the Markdown table",
-          "line": 1587,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "97587642c8cd865b12d4ea5742b2581df1ae0db68436c2d27a0f93dcd069d21a"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a deleted block's test, which the self-contained class reads at the base, is missing at the base",
-          "line": 1610,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "edabec77692274f5a39fc9cd31ca067f8546d41a5eb08b4ed61808f889c7669b"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3, with what git said, when a deleted block's test, which the self-contained class reads at the base, climbs out of the repository root",
-          "line": 1623,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fe05c88cfb4f81bb961200033a2e6520bb128641f6363afb8eac45a52a3cda8e"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses %j as the count of self-contained test files, where a count left out would read as a class still in use",
-          "line": 1641,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "654132f379dd4abd4b6a3c9769340b02194e6a92e0d10bdcef8d13c5cf208798"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::passes under --retire-check while a test file of the head ledger reaches nothing outside itself",
-          "line": 1654,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7aed98842f0e652dc5d8ab312a3441fea00891b633fc60f329de6d38d1a99db2"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::fails under --retire-check, exit 1, once every test file of the head ledger reaches something outside itself",
-          "line": 1665,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0e244154cd0915c01437ab21cac23534e453cdec23eb5680684e913e84fc98ac"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 under --retire-check when a test file of the head ledger is missing from the tree",
-          "line": 1678,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "650ea8d1d52edec557e90d0b689e53eb9b4828e625c0e997c6a0860b19976dac"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 under --retire-check when a test file of the head ledger climbs out of the repository root",
-          "line": 1690,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "174be50c8371ae5c739e54402468ba1ecca18d472968f8e41fdadd8e1b9219e8"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 under --retire-check when a test file of the head ledger is a link that points out of the repository root",
-          "line": 1703,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b3cbf6e740fdd190b696517998484ff0c5de492ff2416a1237603e847e2126e3"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports an allowlisted name that a mapping of the base maps",
-          "line": 1715,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "669ace636fbda0c646a31eaba541a65313f1459cb652109dd450f8b728e6b36f"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists every class in its order, the self-contained class between no-collector and moved",
-          "line": 1727,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ea8bae5c3fa5d27ec62c7e94eaac57aa9964f3212a11f3e5bee1196f23184e72"
+          "bodyHash": "3e549bd6477ee19ef424eb1bb92355cfbb7326668d76b0987076fdcab98c5c77"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a deleted block's test is a symbolic link at the base",
-          "line": 1823,
+          "line": 1324,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f17a44e556fd2d40b36b7186e1453cfceb0b4ea8ece21b51ff3c7034be9febc2"
+          "bodyHash": "72e73c5783268ca4dbf728480bef1313dee06f709f736c9ca4eefb8db18ebc4d"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a deleted block's test is a directory at the base",
-          "line": 1837,
+          "line": 1338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8f4c1c5f9ad7be5675b778a609dbc6516616a412bdeb33ceb31bc14e1d9dcb8a"
+          "bodyHash": "8db68f2074905c7574fb798ea632cda84db792843e0d4357e723ee609961472f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when tsconfig.base.json is a link in the working tree",
-          "line": 1853,
+          "line": 1354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6aa1ff5fdc5a2ab0f9ad0a62581225eed275f0c9103a0839c32b83859dced9e"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a portal's tsconfig.json resolves out of the root in the working tree",
-          "line": 1862,
+          "line": 1363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74ba70c4c68483e9dee974ffb98efab5199bc827f8052d8b2ecb2710256a1861"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when tsconfig.base.json is a link at the base",
-          "line": 1872,
+          "line": 1373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa2c919e189ac3220977faced134242e679fe5cb9a28ae38a35fd747bb48001c"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 without --retire-check when a rewritten block's head path climbs out of the root",
-          "line": 1886,
+          "line": 1387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d0ac945d731d593deddb73ab120476a337f68782fef69a01a563903eddfa771"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 without --retire-check when a rewritten block's test is a link out of the root",
-          "line": 1896,
+          "line": 1397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd7aac8975730e0ed05cd0d7dcec8c1fb8ca88f1bb0a46f67fed070dc6e95f84"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a changed helper that a rewritten block's test imports is a link out of the root",
-          "line": 1906,
+          "line": 1407,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6295a71406f9aad9ab9fb796512618f336c97ac131476d3f903c8adcd9056c01"
@@ -77651,7 +76577,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts::folds ASCII case",
@@ -77752,15 +76678,8 @@
           "bodyHash": "bc6515008575e493aa2a0768b765a942b4cd1f99102905275cae659787388447"
         },
         {
-          "id": "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts::still produces the normalization OUTPUTS the pinned tables assume",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b526014077952e6377d981bfc2384ae138e967c0847a367b7dd0fa6e6c4342e0"
-        },
-        {
           "id": "apps/api/tests/unit/security/nameDigestCanonicalize.test.ts::runs on a Unicode version at or above the pin",
-          "line": 168,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3774aeb67376a1a86900e3c7d81f08479e763a0ff15a18789ae4bf4a35888908"
@@ -102277,7 +101196,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 4
+      "importers": 5
     },
     {
       "path": "packages/eslint-plugin-testing/tests/no-child-process-in-unit.test.ts",
@@ -102414,6 +101333,75 @@
       "subject": {
         "stem": "no-unowned-handle-unref",
         "module": "packages/eslint-plugin-testing/src/rules/no-unowned-handle-unref.js",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/eslint-plugin-testing/tests/no-unreached-test.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/eslint-plugin-testing/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "ADJUDICATE",
+      "basis": "no-blocks",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "no-unreached-test",
+        "module": "packages/eslint-plugin-testing/src/rules/no-unreached-test.js",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/eslint-plugin-testing/tests/reach.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/eslint-plugin-testing/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "packages/eslint-plugin-testing/tests/reach.test.ts::says so of %s",
+          "line": 26,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f369320e04b565cad08a506dd982a2659c3738372afbc6fedb6659ebdb6beddf"
+        },
+        {
+          "id": "packages/eslint-plugin-testing/tests/reach.test.ts::says so of a block whose own variable takes the name of a value of the code",
+          "line": 76,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e6e7127655de1f5eebb8213f0e85f1341ba4da5267f5b7cae89164e23239c6f4"
+        },
+        {
+          "id": "packages/eslint-plugin-testing/tests/reach.test.ts::tells it from its neighbour that calls the code, though both name a local the same",
+          "line": 86,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "63f9495f570460add8adca8f524d0a1b89ef96bb2ccc393fda0ace2b49dc2cc3"
+        },
+        {
+          "id": "packages/eslint-plugin-testing/tests/reach.test.ts::says so of a block that %s",
+          "line": 100,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3d1d976b9b38a499c5f863c593072d66889c91d2cfcd6fa4fbe049ccddfcfed5"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "reach",
+        "module": "packages/eslint-plugin-testing/src/reach.js",
         "imported": true
       },
       "duplicate": null,
@@ -105330,340 +104318,144 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/facebook/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 48,
+      "blockCount": 20,
       "blocks": [
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect STORY content type from explicit metadata (contentType)",
-          "line": 21,
+          "line": 17,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c09242529c2dbba42f55f2def65d324b1ef35a8c653f2083fe80ee23f1b51d4d"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect STORY content type from explicit metadata (STORY uppercase)",
-          "line": 34,
+          "line": 30,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d98d62100f7c5c0fc22c656d40e04e991272e94e3c60259738ae3d8c6d23615a"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect STORY content type from ephemeral metadata",
-          "line": 46,
+          "line": 42,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d24d74bdba197334b65d01568efa51e71f37b81fd92da63a81f4274a8a704234"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect STORY content type from story metadata flag",
-          "line": 58,
+          "line": 54,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13a492e193b882a98f2931806cee33a025fe2b989703843679617891a495a822"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect STORY content type from 24-hour duration metadata",
-          "line": 70,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce2fc27f8865d06b8c8cdab3e50e201a950c61e295f603563d460284078d5a94"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from explicit metadata (contentType)",
-          "line": 82,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07ce29b5008447a98ed86ee129d0dd50fd950e896576af5c31e317fbd0a58fdd"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from explicit metadata (REEL uppercase)",
-          "line": 94,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa5b1db487cf97c2060fbcc160ef18570d469b6cd96e48dcdcf141231c02902f"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from 9:16 aspect ratio",
-          "line": 106,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23a2fc31261ee96d65b3cdf66a3df89749fe34b73c717eb5a681a67d979d5539"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from isReel flag in media meta",
-          "line": 118,
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2173d0e067c462a1cbbe7bd1f21d09279421eb32e70cc3304a5a24ddd9bc7124"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from isReel flag in post meta",
-          "line": 130,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2173d0e067c462a1cbbe7bd1f21d09279421eb32e70cc3304a5a24ddd9bc7124"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from musicTrack metadata",
-          "line": 142,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee32024a894ae959f2d980eea195342849afa0171a40ca48ee54ec732f06aa61"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from effects metadata",
-          "line": 154,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed4360f9ff0e7c5144fb63b3d48a7e15648242ff661e587c68295dda79565448"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should detect REEL content type from allowRemixing metadata",
-          "line": 166,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73724361435bac1625669ce054ad170e8fcce6bed816d93ac06598e449fd221d"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should default to POST for regular content without special metadata",
-          "line": 178,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e743690b23559dfd9539b8f8b36bb37a6dca7bdd8fe2e70214bdbd720185b548"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should default to POST for content without media",
-          "line": 189,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e89c7952e7a969ce09cf4a845093803bcf4fd051b6544c52b852061e496f767a"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should default to POST when media array is empty",
-          "line": 199,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e638777c0594688aa3fce70620ad2bbf6330c7958610240fc100328fa489084"
         },
         {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate story requires media",
-          "line": 212,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7065efb1c8be7ec35af8d55916674618a220cbf00d4f71e1ae59bd7b00f2bad"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support image stories",
-          "line": 222,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "78dcbb2764048b4d9faf467230460b4653869b4031ee18c9c6a88756a9d1c45b"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support video stories",
-          "line": 232,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f8362324c55a930ca08ad07b8dd1a75fa493abcb195bc39ce889896141b3573c"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with audience restrictions",
-          "line": 242,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "99340de9d8ff6361deda8b528b1f58c00d446decac40ce5ad8d5aa9215d0f75b"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with custom audience",
-          "line": 253,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ceaa3cd4451c2108aa7dc3518272b4d88d4a8f76c53671afeaccba3530ec8ddc"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with location tags",
-          "line": 269,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "402b0d3877c8c5b654fce0e0a59d5a1de8ed5654e467a2bb06ae242ea820dd40"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories with resharing disabled",
-          "line": 287,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0c87fde8fe8b85efc7f85c0806a8ee265d74c6cbbaeed7ae00ea3ca30c60d3d7"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support stories hidden from timeline",
-          "line": 298,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "92797b005b576b230899bda96bdcc82ff3c315440d680bc0d69913294659b2b9"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate reel requires media",
-          "line": 311,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2e79a47add61da888610d5014b13088490db2af9a984f37636e5412f195266b7"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should validate reel requires video (not image)",
-          "line": 321,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "021de0ca814ffb7cc62a23057a875ba48c85556f337fc96c43d32fa356b29d01"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support basic reel with video",
-          "line": 331,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "00a78a0042f1be08b1594380d7e76a1408a39bfbaf3ebd0babb014475e4a7b75"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with description",
-          "line": 341,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "740d81496202ccfc63e6dccde06773c05bca83ff954c21c7379e83611ec390f5"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with cover image",
-          "line": 352,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "42a9d8a8cf8b9d20e7d9729db210b32adeecb1802aaecfc9e589cbdb10ff5d8d"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with audience restriction",
-          "line": 366,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "213e649f385a73f3bd668a83c2fb3790c3d9489e83079bdfd4a012e6230a047a"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with comments disabled",
-          "line": 377,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b0d2fa0bab37fadb3ca4e6446ed6d38dd1ccdaa982e8c4a4092e9d4b1d75d5de"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with sharing disabled",
-          "line": 388,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "543e5c1983665a01aaacb6b7814f0d949924393510207e6dc89c127c4ac5ce7c"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with remixing enabled",
-          "line": 399,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e2e93260861b3c14f2ee11f4a4feafa81b47f03737821555f5ff099da40cc9a1"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with location tag",
-          "line": 410,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "60ce99f7e7ed292eb71e996d01c3cbb1f85fa8877a01269de3b53e74aee31fbc"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with hashtags",
-          "line": 428,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c1f98564279d783384cc0a968e40d64a02d379d2ab5f22713f4fe550dbad786c"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with mentions",
-          "line": 440,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3d795b192901fe26832a16aabb52d469f6e2dbb7218e6e01c5ecda4a51034e32"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with music track",
-          "line": 457,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7c0b80eca9ff73a625cff865dbf1c732fd102889b093ab9f5779a21e485b76e4"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support reel with effects",
-          "line": 475,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "05ddc85403b39ec691cf46c927b731eaf1fafddf14a17c257b613e6da5e16a80"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support scheduled reel publishing",
-          "line": 492,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f131c96e437131108e4d25d655b570f52f17f21233b824f7c7e72aab48c84860"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support cross-posting reel to Instagram",
-          "line": 508,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "928d5e3f0e92b84ad07c4176004ff8e5294d3689d61e84f53c5891688312e724"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support text-only posts",
-          "line": 521,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "13d7ae796d819b4ec07bf560a2abf7f3e36bd7ed2aa2817dc94162f47cbf8393"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with single image",
-          "line": 531,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "234cb88c1583dd64ea6e10c880234afbd4045d65f30576e7fbc6d09bd4a11c91"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with multiple images (up to 10)",
-          "line": 542,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c491a977fa2242cbaa0a80831121085f42c306f86d92fda78d39e82576dd167d"
-        },
-        {
-          "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should support posts with video",
-          "line": 557,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6f2a6a37f6c70d64ca291eac88620ec372c3918e8acbd855a6b5c70ba1d1fd2c"
-        },
-        {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should respect character limit (63206 characters)",
-          "line": 568,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ddc2a30046331381bdc4e2f6c933b4d095227cdf51d339932f64843b2215e37b"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should route to publishStory() for STORY content type",
-          "line": 577,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f9510667c691f989d25d8bea9b4c666dd188730332ddc4e7a1335921fdf21efe"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should route to publishReel() for REEL content type",
-          "line": 590,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89a08b4eee5698b0cd8f2a7a012f0e6c5e6e776f976d3799940e982df4be6807"
         },
         {
           "id": "packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts::should route to publishPost() for POST content type",
-          "line": 603,
+          "line": 243,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "664ecffb8e6c29ea5ea742fd4b43fcaa311eadc854030bd6c1dd1f4b136f36ad"
@@ -105826,182 +104618,35 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/instagram/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 25,
+      "blockCount": 4,
       "blocks": [
         {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should detect FEED type for single image post",
-          "line": 26,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8554043e36db7f9454b866465a9893fe93458fad0c0afce3fb425672797ab11a"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should detect CAROUSEL type for multiple media items",
-          "line": 43,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "83db32dadce5a142cb9a3f475b0aed6c04c315227173b39025c16e8258644058"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle posts with no media gracefully",
-          "line": 65,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ef2781116d4d94b859420163cccd239e773b637cebfaaf5e5d6265ce508ef866"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate story requires media",
-          "line": 78,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "70d8abf503e1d862b26f78fd2b73ca40eac47eae3d5b7acb9cf2970112eb19ce"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support image stories",
-          "line": 98,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "451c6bbbb6fc0ed0ccc12c89205bd6f0ff33cddb5becd3e357d3da785781b54c"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support video stories",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5da5d7fe67f618b9fa10d1e30e3edd8c2d0be309638130fd03d01726ddd439b0"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should use first media item for stories with multiple media",
-          "line": 130,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c3de000907e28b011ee459a1136111c40857680e2d486d6f0e953fe395be1d4a"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate reel requires exactly one video",
-          "line": 159,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2a4187b852fbdd37b1b7ac06db283daef87a87af802d814da5870abf54df48c8"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate reel rejects multiple videos",
-          "line": 179,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1f5c186c56baf9028979a93b7a78c4884596b0028e91eebb16d29590fd0a6777"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should accept valid single video reel",
-          "line": 199,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b28d51057767ac5e29b7a2153421ca1305f53f59612ba695840519d9aa70edc7"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate carousel requires 2-10 media items",
-          "line": 218,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4b521eb5132529919330ea52dee4a498d79ed817f75b78fbdc1fece451d07ad5"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should accept valid carousel with 2-10 items",
-          "line": 234,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a1c55671a767b1fa92ab39a58135b01148f2afa5edd1025ce9d7db325dd566c7"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate carousel rejects more than 10 items",
-          "line": 261,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e47626005f34b7cf4366ac7e817fc33190b138d2ee5df472228e3eb746bc07a0"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support mixed image and video carousel",
-          "line": 275,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0e289f344c756163ecb0eb6a516f27fdeb65455dad53d33292464a0ba72e3972"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should validate feed post requires media",
-          "line": 301,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "86cdd9c5cf85d1e94c091c2aaf16ec5e59e3f1eb56359652f0645225e4e7c478"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support single image feed post",
-          "line": 314,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c43f9e37dd35919de8f27e1a372d18609b5430169cf558fe8239df4ec288ed51"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should support single video feed post",
-          "line": 331,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0ce5f7db7f3ea9f81e8483ec516edae39465443362552e4089b2aa05a2aad095"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should include caption in feed post",
-          "line": 348,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1176d1c7acf53a13339ba81129e6e0011dd469565f3b4895a8e0bccde61cfae4"
-        },
-        {
           "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should have correct provider ID",
-          "line": 367,
+          "line": 20,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a1fd70f98dc03e54490c9883b563630c0f75b617c366154a6283ebd37e8c903"
         },
         {
           "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should have correct metadata",
-          "line": 371,
+          "line": 24,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31fc6134e446bcf6ac179dd960036179f4d0f93ca4372dae76da737a682a1404"
         },
         {
           "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should have correct limits for Instagram",
-          "line": 384,
+          "line": 37,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84de458697673196fd12e783be7210a0daba67117369cb59468dd0ccc229f086"
         },
         {
           "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should have correct capabilities",
-          "line": 398,
+          "line": 51,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d4d11be3130c0b134e58fe1f6bfc0d6d68e1f603f4af65b36b8907f303cafb31"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle network errors gracefully",
-          "line": 410,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3cdf51c60b40be7087964954a164296aabd3a3238d3642bbbb7fa7875fb20ed9"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should handle validation errors before API calls",
-          "line": 417,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "474c96bf516454fb26460f02a3decb8210e5d1ed2c0deee9f25b3428ed0accfe"
-        },
-        {
-          "id": "packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts::should use waitForContainer for async processing",
-          "line": 429,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "18032f63ad37f28661530dbcb3d64fa418476565f99aecb44a7c2d5dfc51db37"
         }
       ],
       "verdict": "KEEP",

@@ -1495,21 +1495,6 @@
       "count": 3
     }
   },
-  "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 7
-    }
-  },
-  "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 4
-    }
-  },
-  "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 8
-    }
-  },
   "apps/api/tests/unit/domain/value-objects.ids-content.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 23
