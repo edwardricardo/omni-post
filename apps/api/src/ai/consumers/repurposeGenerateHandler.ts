@@ -11,7 +11,7 @@
  * @layer infrastructure
  */
 import type { AgentOrchestrationPort } from "@ports/core";
-import type { RepurposeVariantPort } from "@core/ai/GenerateRepurposeVariantsUseCase.js";
+import type { RepurposeVariantPort } from "@core/ai/RepurposeVariantPort.js";
 
 /** Minimal logger surface (a pino child satisfies this structurally). */
 export interface RepurposeJobLogger {

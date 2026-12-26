@@ -6,16 +6,16 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1209  |
+| Files                   | 1208  |
 | DELETE                  | 22    |
-| REWRITE                 | 36    |
+| REWRITE                 | 35    |
 | KEEP                    | 1078  |
 | ADJUDICATE              | 73    |
 | unmeasured              | 0     |
-| Machine rows            | 1201  |
+| Machine rows            | 1200  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12758 |
-| Blocks with a criterion | 193   |
+| Blocks                  | 12721 |
+| Blocks with a criterion | 192   |
 
 ## Slice 2.6a
 
@@ -161,7 +161,7 @@ Deleted: 2 files, 50 blocks.
 | ----------------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | --------------- |
 | `apps/api/tests/unit/domain/aggregates.test.ts`                   | test  | 29     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/domain/domain-errors.test.ts`                | test  | 23     | 1          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/domain/entities.account.test.ts`             | test  | 39     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/domain/entities.account.test.ts`             | test  | 34     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/domain/entities.campaign.test.ts`            | test  | 18     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/domain/linkTracking.test.ts`                 | test  | 20     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/domain/security/secretCatalog.test.ts`       | test  | 12     | 0          | KEEP    | machine | behavioural     |
@@ -291,7 +291,7 @@ Deleted: 0 files, 43 blocks.
 
 | Path                                                                          | Shape | Blocks | Decorative | Verdict    | Status  | Basis                |
 | ----------------------------------------------------------------------------- | ----- | ------ | ---------- | ---------- | ------- | -------------------- |
-| `packages/providers/bluesky/tests/BlueskyAdapter.test.ts`                     | test  | 39     | 0          | KEEP       | machine | behavioural          |
+| `packages/providers/bluesky/tests/BlueskyAdapter.test.ts`                     | test  | 38     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyClient.test.ts`                      | test  | 32     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/facebook/tests/FacebookAdapter.stories-reels.test.ts`     | test  | 20     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/facebook/tests/FacebookApiClient.writeFailFast.test.ts`   | test  | 1      | 0          | KEEP       | machine | behavioural          |
@@ -306,11 +306,11 @@ Deleted: 0 files, 43 blocks.
 | `packages/providers/shared/tests/helpers.test.ts`                             | test  | 13     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/snapchat/tests/SnapchatApiClient.writeFailFast.test.ts`   | test  | 1      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/snapchat/tests/responseParsers.test.ts`                   | test  | 39     | 0          | KEEP       | machine | behavioural          |
-| `packages/providers/telegram/tests/TelegramAdapter.test.ts`                   | test  | 61     | 0          | KEEP       | machine | behavioural          |
+| `packages/providers/telegram/tests/TelegramAdapter.test.ts`                   | test  | 60     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/x/tests/XAdapter.content.test.ts`                         | test  | 6      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/x/tests/XAdapter.test.ts`                                 | test  | 18     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/x/tests/XApiClient.writeFailFast.test.ts`                 | test  | 1      | 0          | KEEP       | machine | behavioural          |
-| `packages/providers/youtube/tests/YouTubeAdapter.test.ts`                     | test  | 76     | 0          | KEEP       | machine | behavioural          |
+| `packages/providers/youtube/tests/YouTubeAdapter.test.ts`                     | test  | 75     | 0          | KEEP       | machine | behavioural          |
 
 ## Slice 2.8.7
 
@@ -320,14 +320,14 @@ Deleted: 0 files, 31 blocks.
 | ------------------------------------------------------------------ | ----- | ------ | ---------- | ---------- | ------- | --------------- |
 | `apps/admin/tests/e2e/auth.spec.ts`                                | spec  | 20     | 2          | ADJUDICATE | machine | opaque          |
 | `apps/admin/tests/unit/shared/SkipLink.test.tsx`                   | test  | 8      | 0          | KEEP       | machine | behavioural     |
-| `apps/client/lib/providers/__tests__/registry.test.ts`             | test  | 51     | 1          | REWRITE    | machine | some-decorative |
+| `apps/client/lib/providers/__tests__/registry.test.ts`             | test  | 43     | 1          | REWRITE    | machine | some-decorative |
 | `apps/client/lib/templates/__tests__/ClientTemplateEngine.test.ts` | test  | 12     | 0          | KEEP       | machine | behavioural     |
 | `apps/client/lib/templates/__tests__/postTemplates.test.ts`        | test  | 30     | 1          | REWRITE    | machine | some-decorative |
 | `apps/client/tests/e2e/tests/auth.spec.ts`                         | spec  | 27     | 0          | ADJUDICATE | machine | opaque          |
 | `apps/client/tests/e2e/tests/publishing.spec.ts`                   | spec  | 33     | 0          | ADJUDICATE | machine | opaque          |
 | `apps/client/tests/e2e/tests/visual.spec.ts`                       | spec  | 25     | 0          | ADJUDICATE | machine | opaque          |
 | `apps/client/tests/integration/useProviders.test.ts`               | test  | 6      | 1          | REWRITE    | machine | some-decorative |
-| `apps/workers/tests/workerMetrics.test.ts`                         | test  | 21     | 0          | KEEP       | machine | behavioural     |
+| `apps/workers/tests/workerMetrics.test.ts`                         | test  | 20     | 0          | KEEP       | machine | behavioural     |
 
 ## Rows without a slice
 
@@ -496,7 +496,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/setup.ts`                                                                          | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/testUtils.ts`                                                                      | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/trialPeriod.integration.test.ts`                                                   | integration-test | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/AnalyticsAggregator.test.ts`                                                  | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/AnalyticsAggregator.test.ts`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/AuditableService.test.ts`                                                     | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/BaseService.test.ts`                                                          | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/CQRSBus.registration.test.ts`                                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
@@ -566,7 +566,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/analytics/dimensionRegistry.test.ts`                                          | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/metricRegistry.test.ts`                                             | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analyticsRoutes.test.ts`                                                      | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/analyticsUtils.test.ts`                                                       | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/analyticsUtils.test.ts`                                                       | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/apiMetrics.operations.test.ts`                                                | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/apiMetrics.test-helpers.ts`                                                   | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/application/GetPostWithThreadQuery.ownership.test.ts`                         | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
@@ -593,7 +593,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/application/embeddings/EmbeddingService.test.ts`                              | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/firstCommentUseCase.test.ts`                                      | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/generateImageUseCase.test.ts`                                     | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/application/generatePlatformVariants.test.ts`                                 | test             | 10     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/api/tests/unit/application/generateUTMLinks.test.ts`                                         | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/getTopPerformersContext.test.ts`                                  | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/glossary/DeleteGlossaryTermUseCase.test.ts`                       | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
@@ -723,6 +722,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/domain/mention.aggregate.test.ts`                                             | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/domain/mentionParser.test.ts`                                                 | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/domain/notification.test.ts`                                                  | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/domain/platformContentProfile.test.ts`                                        | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/domain/postComment.test.ts`                                                   | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/domain/pricingCalculator.test.ts`                                             | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/domain/repositories/AuditLogRepository.test.ts`                               | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
@@ -1218,7 +1218,6 @@ Deleted: 0 files, 31 blocks.
 | `packages/core/accounts/tests/unit/RestoreAccountUseCase.test.ts`                                  | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts`                                   | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/ai/tests/unit/AiRequestService.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/core/ai/tests/unit/GenerateRepurposeVariantsUseCase.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/aiPromptTemplates/tests/unit/CreateAIPromptTemplateUseCase.test.ts`                 | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/analytics/tests/unit/GetCrossPlatformAnalyticsUseCase.test.ts`                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/application/tests/unit/UseCase.test.ts`                                             | test             | 31     | 1          | REWRITE    | machine                         | some-decorative      |
@@ -1349,7 +1348,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/providers/shared/tests/ProviderError.test.ts`                                            | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/shared/tests/mediaDownload.test.ts`                                            | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/snapchat/tests/SnapchatAdapter.mediaAddress.test.ts`                           | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/snapchat/tests/SnapchatAdapter.test.ts`                                        | test             | 56     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/providers/snapchat/tests/SnapchatAdapter.test.ts`                                        | test             | 55     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/snapchat/tests/SnapchatApiClient.cacheIsolation.test.ts`                       | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/telegram/tests/TelegramAdapter.publish.msw.test.ts`                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/telegram/tests/TelegramApiClient.cacheIsolation.test.ts`                       | test             | 3      | 0          | KEEP       | machine                         | behavioural          |

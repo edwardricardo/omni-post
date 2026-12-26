@@ -48,7 +48,6 @@ const X_LIMITS: ProviderLimits = {
   maxPostsPerThread: 25,
   maxMediaPerPost: 4,
   threadingSupported: true,
-  rateLimitHints: { burst: 300, perSeconds: 10800 },
 };
 
 const X_METADATA: ProviderMetadata = {

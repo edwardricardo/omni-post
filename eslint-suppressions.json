@@ -1334,11 +1334,6 @@
       "count": 5
     }
   },
-  "apps/api/tests/unit/application/generatePlatformVariants.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/application/generateUTMLinks.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 3
@@ -2186,16 +2181,6 @@
   "packages/core/ai/src/GenerateLocalizedContentUseCase.ts": {
     "errors/no-inline-error": {
       "count": 2
-    }
-  },
-  "packages/core/ai/src/GeneratePlatformVariantsUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/core/ai/src/GenerateRepurposeVariantsUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "packages/core/ai/src/GetTopPerformersContextUseCase.ts": {
@@ -3340,7 +3325,7 @@
   },
   "packages/providers/facebook/src/apiClient.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 9
     }
   },
   "packages/providers/instagram/src/InstagramAdapter.ts": {
@@ -3454,12 +3439,12 @@
   },
   "packages/providers/youtube/src/apiClient.ts": {
     "errors/no-inline-error": {
-      "count": 20
+      "count": 19
     }
   },
   "packages/providers/youtube/src/liveStreaming.ts": {
     "errors/no-inline-error": {
-      "count": 14
+      "count": 13
     }
   },
   "packages/providers/youtube/src/playlistManager.ts": {

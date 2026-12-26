@@ -1,7 +1,7 @@
 /**
  * @file apiClient.ts
  * @description YouTube Data API client with circuit-breaker resilience,
- * OAuth2 token management, video upload/search/update, and channel analytics.
+ * OAuth2 token management, video upload/update, and channel analytics.
  * Type definitions live in apiClientTypes.ts.
  * @layer infrastructure
  */
@@ -374,87 +374,6 @@ export class YouTubeApiClient {
       // Public-resource-by-id read: fold credential AND videoId so video X never
       // returns video Y's cached details (closes the constant-key correctness bug).
       cacheKeyDiscriminant: hashCallScope(this.credentials, videoId),
-    });
-  }
-
-  /**
-   * @method searchVideos
-   * @description Searches with search.list, defaulting to type "video", order "relevance" and
-   *   25 results; the optional channel and publication-date bounds are sent only when set. The
-   *   response is cached per credential, query and options.
-   * @param query - The search text
-   * @param options - Optional result limit, order, date bounds, channel filter and resource type
-   * @returns One entry per result, with empty strings for missing fields and a thumbnail URL
-   *   only when the API gives one; the promise rejects when the API returns no data.
-   */
-  async searchVideos(
-    query: string,
-    options?: {
-      maxResults?: number;
-      order?: "date" | "rating" | "relevance" | "title" | "viewCount";
-      publishedAfter?: Date;
-      publishedBefore?: Date;
-      channelId?: string;
-      type?: "channel" | "playlist" | "video";
-    }
-  ): Promise<
-    Array<{
-      videoId: string;
-      title: string;
-      description: string;
-      publishedAt: string;
-      channelId: string;
-      channelTitle: string;
-      thumbnailUrl?: string;
-    }>
-  > {
-    const apiCall = async () => {
-      await this.refreshTokenIfNeeded();
-
-      const response = await this.youtube.search.list({
-        part: ["snippet"],
-        q: query,
-        type: [options?.type || "video"],
-        order: options?.order || "relevance",
-        maxResults: options?.maxResults || 25,
-        ...(options?.channelId !== undefined && { channelId: options.channelId }),
-        ...(options?.publishedAfter !== undefined && {
-          publishedAfter: options.publishedAfter.toISOString(),
-        }),
-        ...(options?.publishedBefore !== undefined && {
-          publishedBefore: options.publishedBefore.toISOString(),
-        }),
-      });
-
-      if (!response.data)
-        throw ProviderError.externalService("youtube", "Search failed - no response data");
-
-      return (response.data.items || []).map((item: youtube_v3.Schema$SearchResult) => ({
-        videoId: item.id?.videoId || "",
-        title: item.snippet?.title || "",
-        description: item.snippet?.description || "",
-        publishedAt: item.snippet?.publishedAt || "",
-        channelId: item.snippet?.channelId || "",
-        channelTitle: item.snippet?.channelTitle || "",
-        ...(item.snippet?.thumbnails?.high?.url && {
-          thumbnailUrl: item.snippet.thumbnails.high.url,
-        }),
-      }));
-    };
-
-    return circuitBreaker.call("youtube-api", "search-videos", apiCall, [], {
-      timeout: 15000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 60000,
-      maxRetries: 3,
-      baseDelay: 2000,
-      maxDelay: 30000,
-      jitterEnabled: true,
-      cacheEnabled: true,
-      ...METADATA_CB_OPTIONS,
-      // Public-resource read: fold credential AND the query + options so distinct
-      // searches never collide (query X never returns query Y's cached results).
-      cacheKeyDiscriminant: hashCallScope(this.credentials, query, options),
     });
   }
 

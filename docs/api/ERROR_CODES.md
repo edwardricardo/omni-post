@@ -193,7 +193,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/webhooks`                       | 38           | 0    |
 | `client`                             | 162          | 146  |
 | `core/accounts`                      | 21           | 21   |
-| `core/ai`                            | 23           | 22   |
+| `core/ai`                            | 23           | 18   |
 | `core/ai-image`                      | 6            | 6    |
 | `core/aiPromptTemplates`             | 12           | 12   |
 | `core/analytics`                     | 20           | 17   |
@@ -249,7 +249,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `packages/ui`                        | 2            | 2    |
 | `providers/_template`                | 22           | 0    |
 | `providers/bluesky`                  | 24           | 24   |
-| `providers/facebook`                 | 37           | 28   |
+| `providers/facebook`                 | 37           | 27   |
 | `providers/instagram`                | 67           | 34   |
 | `providers/linkedin`                 | 17           | 16   |
 | `providers/pinterest`                | 14           | 13   |
@@ -259,9 +259,9 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/threads`                  | 17           | 17   |
 | `providers/tiktok`                   | 52           | 0    |
 | `providers/x`                        | 22           | 22   |
-| `providers/youtube`                  | 78           | 63   |
+| `providers/youtube`                  | 78           | 61   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3035 |
+| **Total**                            | 4025         | 3028 |
 
 ### Rows
 
@@ -300,4 +300,5 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-24-actor-from-session.json`                       | 3 in `api/ai`, 6 in `api/approvals`, 2 in `api/brand-voice`, 1 in `api/inbox`, 2 in `api/infrastructure`, 8 in `api/tasks`, 1 in `api/team`, 1 in `api/trends`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | none                                                                                                                                                                                                                       |
 | `2026-12-24-guarded-egress.json`                           | 3 in `api/infrastructure`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | none                                                                                                                                                                                                                       |
 | `2026-12-24-security-batch.json`                           | 3 in `admin`, 72 in `api/admin`, 57 in `api/auth`, 4 in `api/billing`, 4 in `api/infrastructure`, 1 in `api/security`, 3 in `client`, 15 in `core/auth`, 6 in `core/billing`, 1 in `core/customer-auth`, 3 in `core/domain`                                                                                                                                                                                                                                                                                                                                                                                                                                                   | none                                                                                                                                                                                                                       |
+| `2026-12-26-census-ideas.json`                             | 4 in `core/ai`, 1 in `providers/facebook`, 2 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | none                                                                                                                                                                                                                       |
 | `2026-12-26-census-second-removal.json`                    | 2 in `adapters/cache-redis`, 1 in `adapters/dead-letter-queue`, 1 in `adapters/queue-bullmq`, 2 in `api/ai`, 3 in `api/billing`, 1 in `api/events`, 10 in `api/infrastructure`, 1 in `api/lib`, 2 in `api/services`, 3 in `api/tasks`, 6 in `api/templates`, 3 in `core/analytics`, 8 in `core/assets`, 4 in `core/billing`, 3 in `core/domain`, 5 in `core/first-comment`, 3 in `core/posts`, 10 in `monitoring/health-checks`, 22 in `providers/_template`, 1 in `providers/facebook`                                                                                                                                                                                       | none                                                                                                                                                                                                                       |

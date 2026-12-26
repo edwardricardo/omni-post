@@ -84,34 +84,6 @@ describe("AnalyticsAggregator - calculateEngagementMetrics", () => {
   });
 });
 
-describe("AnalyticsAggregator - calculateEngagementRate", () => {
-  it("returns 0 for zero views", () => {
-    const zeroViewsAnalytics = createAnalytics({
-      views: 0,
-      likes: 50,
-      comments: 10,
-      shares: 5,
-    });
-
-    const zeroViewsRate = AnalyticsAggregator.calculateEngagementRate(zeroViewsAnalytics);
-
-    expect(zeroViewsRate).toBe(0);
-  });
-
-  it("calculates engagement rate correctly", () => {
-    const engagedAnalytics = createAnalytics({
-      views: 1000,
-      likes: 50,
-      comments: 10,
-      shares: 5,
-    });
-
-    const engagementRate = AnalyticsAggregator.calculateEngagementRate(engagedAnalytics);
-
-    expect(engagementRate).toBe(6.5); // (50 + 10 + 5) / 1000 * 100 = 6.5
-  });
-});
-
 describe("AnalyticsAggregator - groupByPeriod", () => {
   it("groups analytics by day correctly", () => {
     const date1 = new Date("2024-01-01T10:00:00Z");

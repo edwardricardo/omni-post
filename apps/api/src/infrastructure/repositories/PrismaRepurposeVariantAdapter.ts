@@ -7,11 +7,17 @@
  */
 
 import type { PrismaClient } from "@infra/prisma";
-import type { RepurposeVariantPort } from "@core/ai/GenerateRepurposeVariantsUseCase.js";
+import type { RepurposeVariantPort } from "@core/ai/RepurposeVariantPort.js";
 
 export class PrismaRepurposeVariantAdapter implements RepurposeVariantPort {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /**
+   * @method loadProposal
+   * @description Reads the proposal's account and its source post and platform.
+   * @param proposalId - The proposal's id
+   * @returns The proposal, or null when none has that id
+   */
   async loadProposal(proposalId: string): Promise<{
     id: string;
     accountId: string;
@@ -38,6 +44,12 @@ export class PrismaRepurposeVariantAdapter implements RepurposeVariantPort {
     };
   }
 
+  /**
+   * @method getPostContent
+   * @description Reads the body of the post's latest revision.
+   * @param postId - The post's id
+   * @returns The body, or null when the post has no content
+   */
   async getPostContent(postId: string): Promise<string | null> {
     const content = await this.prisma.postContent.findFirst({
       where: { postId },
@@ -48,6 +60,13 @@ export class PrismaRepurposeVariantAdapter implements RepurposeVariantPort {
     return content?.body ?? null;
   }
 
+  /**
+   * @method getConnectedPlatforms
+   * @description Lists the platforms of the account's channels, leaving out deleted channels and
+   *   deleted projects.
+   * @param accountId - The account's id
+   * @returns Each platform once
+   */
   async getConnectedPlatforms(accountId: string): Promise<string[]> {
     const channels = await this.prisma.channel.findMany({
       where: {
@@ -61,6 +80,11 @@ export class PrismaRepurposeVariantAdapter implements RepurposeVariantPort {
     return channels.map((c) => c.provider);
   }
 
+  /**
+   * @method createVariant
+   * @description Stores a generated variant with the status PENDING.
+   * @param params - The proposal's id, and the variant's platform, content and hashtags
+   */
   async createVariant(params: {
     proposalId: string;
     platform: string;
@@ -78,6 +102,12 @@ export class PrismaRepurposeVariantAdapter implements RepurposeVariantPort {
     });
   }
 
+  /**
+   * @method existingVariantPlatforms
+   * @description Lists the platforms the proposal already has a variant for.
+   * @param proposalId - The proposal's id
+   * @returns Each platform once
+   */
   async existingVariantPlatforms(proposalId: string): Promise<string[]> {
     const rows = await this.prisma.repurposeVariant.findMany({
       where: { proposalId },

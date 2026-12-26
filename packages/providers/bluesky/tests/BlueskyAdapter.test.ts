@@ -122,10 +122,6 @@ describe("BlueskyAdapter", { concurrent: false }, () => {
       assert.equal(adapter.capabilities.analytics, false);
     });
 
-    it("has correct rateLimitHints", () => {
-      assert.deepEqual(adapter.limits.rateLimitHints, { burst: 100, perSeconds: 3600 });
-    });
-
     it("has maxPostsPerThread equal to 1", () => {
       assert.equal(adapter.limits.maxPostsPerThread, 1);
     });

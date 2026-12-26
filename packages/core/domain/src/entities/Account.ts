@@ -436,17 +436,6 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * @method canAddStorage
-   * @description Check if additional storage can be added given the current and additional bytes.
-   * @param currentBytes - The bytes the account stores today
-   * @param additionalBytes - The bytes to add
-   * @returns True when the total stays within the account's limit
-   */
-  canAddStorage(currentBytes: bigint, additionalBytes: bigint): boolean {
-    return currentBytes + additionalBytes <= this._maxStorageBytes;
-  }
-
-  /**
    * @method canAddRecurringPost
    * @description Check if a new recurring post can be added given the current count.
    * @param currentCount - The account's recurring posts today

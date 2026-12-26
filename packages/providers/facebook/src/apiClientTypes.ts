@@ -10,7 +10,6 @@ export interface FacebookCredentials {
   pageId: string;
   appId: string;
   appSecret: string;
-  longLivedToken?: string;
   instagramBusinessAccountId?: string;
   adAccountId?: string;
   [key: string]: string | undefined;

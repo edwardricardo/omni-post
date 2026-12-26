@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "fixed": {
+    "core/ai": 4,
+    "providers/facebook": 1,
+    "providers/youtube": 2
+  }
+}

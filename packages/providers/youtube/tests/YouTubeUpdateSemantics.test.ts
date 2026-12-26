@@ -55,7 +55,6 @@ const { MockOAuth2Client, updateCalls, makeYoutube } = vi.hoisted(() => {
         return { data: CURRENT };
       },
     },
-    search: { list: async (): Promise<unknown> => ({ data: { items: [] } }) },
     channels: { list: async (): Promise<unknown> => ({ data: { items: [] } }) },
     commentThreads: { list: async (): Promise<unknown> => ({ data: { items: [] } }) },
   });

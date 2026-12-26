@@ -211,17 +211,4 @@ describe("WorkerMetrics", () => {
       assert.strictEqual(match.value, 1);
     });
   });
-
-  describe("recordCircuitBreakerTrip", () => {
-    it("should increment circuit breaker trips counter", async () => {
-      metrics.recordCircuitBreakerTrip("database", "write_breaker");
-
-      const value = await metrics.metrics.circuitBreakerTrips.get();
-      const match = value.values.find(
-        (v) => v.labels.component === "database" && v.labels.breaker_name === "write_breaker"
-      );
-      assert.ok(match);
-      assert.strictEqual(match.value, 1);
-    });
-  });
 });

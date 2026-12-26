@@ -33,14 +33,6 @@ interface ThreadMetrics {
   performance: "excellent" | "good" | "average" | "poor";
 }
 
-interface ThreadPerformanceScore {
-  engagementScore: number; // 0-100
-  completionScore: number; // 0-100
-  timingScore: number; // 0-100
-  overallScore: number; // 0-100
-  recommendations: string[];
-}
-
 export class ThreadAnalytics {
   private metrics: ApiMetrics;
   private readonly analyticsRepository: AnalyticsReadRepositoryPort;
@@ -154,88 +146,6 @@ export class ThreadAnalytics {
       return threadMetrics;
     } catch (_error: unknown) {
       analyticsLogger.error({ err: _error }, "Failed to get thread metrics");
-      return null;
-    }
-  }
-
-  /**
-   * @method calculatePerformanceScore
-   * @description Scores a thread from its metrics: engagement against a benchmark of 50 engagements per tweet
-   *              (capped at 100), completion as its completion rate, and timing from the publish duration (100 from
-   *              2 to 8 hours, 80 from 1 to 2 and from 8 to 12 hours, 60 under 1 hour, 40 over 12 hours). The overall
-   *              score weighs them 0.5, 0.3 and 0.2. Recommendations are added for low engagement, low completion,
-   *              poor timing, a thread under 3 tweets and engagement above the benchmark.
-   * @param threadId - Thread id
-   * @param accountId - The account the thread must belong to
-   * @returns The scores and recommendations, or null when the thread has no metrics or the computation failed (the failure is logged)
-   */
-  async calculatePerformanceScore(
-    threadId: string,
-    accountId: string
-  ): Promise<ThreadPerformanceScore | null> {
-    try {
-      const metrics = await this.getThreadMetrics(threadId, accountId);
-      if (!metrics) return null;
-
-      // Engagement Score (0-100)
-      // Based on average engagement per tweet compared to benchmarks
-      const avgEngagementBenchmark = 50; // tweets with 50+ engagements are considered good
-      const engagementScore = Math.min(
-        100,
-        (metrics.avgEngagementPerTweet / avgEngagementBenchmark) * 100
-      );
-
-      // Completion Score (0-100)
-      const completionScore = metrics.completionRate;
-
-      // Timing Score (0-100)
-      // Optimal thread publishing is 2-6 hours, penalty for too fast or too slow
-      const _optimalDurationHours = 4; // 4 hours
-      const actualDurationHours = metrics.publishDuration / (1000 * 60 * 60);
-
-      let timingScore = 100;
-      if (actualDurationHours < 1) {
-        timingScore = 60; // Too fast
-      } else if (actualDurationHours > 12) {
-        timingScore = 40; // Too slow
-      } else if (actualDurationHours < 2 || actualDurationHours > 8) {
-        timingScore = 80; // Suboptimal but okay
-      }
-
-      const overallScore = engagementScore * 0.5 + completionScore * 0.3 + timingScore * 0.2;
-
-      // Generate recommendations
-      const recommendations: string[] = [];
-
-      if (engagementScore < 50) {
-        recommendations.push("Consider improving content quality or timing to increase engagement");
-      }
-      if (completionScore < 90) {
-        recommendations.push("Review publishing process to reduce failed tweets");
-      }
-      if (timingScore < 70) {
-        if (actualDurationHours < 1) {
-          recommendations.push("Space out tweets more - consider 30-60 minute intervals");
-        } else {
-          recommendations.push("Publish tweets more consistently to maintain audience attention");
-        }
-      }
-      if (metrics.totalTweets < 3) {
-        recommendations.push("Consider longer threads (5-10 tweets) for better storytelling");
-      }
-      if (metrics.avgEngagementPerTweet > avgEngagementBenchmark) {
-        recommendations.push("Great engagement! Consider similar content strategies");
-      }
-
-      return {
-        engagementScore,
-        completionScore,
-        timingScore,
-        overallScore,
-        recommendations,
-      };
-    } catch (_error: unknown) {
-      analyticsLogger.error({ err: _error }, "Failed to calculate performance score");
       return null;
     }
   }

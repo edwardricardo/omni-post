@@ -55,10 +55,6 @@ describe("XAdapter - Metadata", { concurrent: false }, () => {
     assert.strictEqual(adapter.limits.threadingSupported, true);
     assert.deepStrictEqual(adapter.limits.allowedMedia, ["image", "video", "gif"]);
     assert.deepStrictEqual(adapter.limits.aspectRatios, ["16:9", "1:1", "4:5", "9:16"]);
-    assert.deepStrictEqual(adapter.limits.rateLimitHints, {
-      burst: 300,
-      perSeconds: 10800,
-    });
   });
 
   it("should have correct capabilities", () => {

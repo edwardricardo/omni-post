@@ -39,7 +39,6 @@ export type ProviderLimits = {
   maxVideoDuration?: number; // seconds
   maxImageSize?: number; // bytes
   maxVideoSize?: number; // bytes
-  rateLimitHints?: { burst: number; perSeconds: number };
   threadingSupported?: boolean;
   schedulingAdvance?: { min: number; max: number }; // minutes
 };

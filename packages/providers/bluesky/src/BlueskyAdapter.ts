@@ -47,7 +47,6 @@ const BLUESKY_LIMITS: ProviderLimits = {
   maxPostsPerThread: 1,
   maxMediaPerPost: 4,
   threadingSupported: false,
-  rateLimitHints: { burst: 100, perSeconds: 3600 },
 };
 
 const BLUESKY_METADATA: ProviderMetadata = {

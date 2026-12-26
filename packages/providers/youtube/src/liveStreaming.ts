@@ -9,7 +9,6 @@ import { OAuth2Client } from "google-auth-library";
 import {
   createExternalApiCircuitBreaker,
   hashCallScope,
-  ANALYTICS_CB_OPTIONS,
   METADATA_CB_OPTIONS,
 } from "@adapters/external-apis";
 import { ProviderError } from "@providers/shared";
@@ -76,25 +75,6 @@ export interface LiveChatMessage {
   };
 }
 
-export interface LiveStreamAnalytics {
-  streamId: string;
-  totalViewers: number;
-  peakViewers: number;
-  averageViewDuration: number;
-  totalWatchTime: number;
-  chatMessages: number;
-  superChats: number;
-  newSubscribers: number;
-  likes: number;
-  shares: number;
-  viewerRetention: Array<{
-    timestamp: number;
-    viewerCount: number;
-  }>;
-  geographicDistribution: Record<string, number>;
-  deviceDistribution: Record<string, number>;
-}
-
 const registry = new client.Registry();
 const circuitBreaker = createExternalApiCircuitBreaker(registry, process.env.REDIS_URL);
 
@@ -137,7 +117,12 @@ export class YouTubeLiveStreamingService {
   }
 
   /**
-   * Create a new live stream
+   * @method createLiveStream
+   * @description Inserts an RTMP stream and a broadcast, then binds the stream to the broadcast.
+   *   An option the config leaves out takes this method's default. Never cached, no fallback.
+   * @param config - Title, description, privacy, start time and broadcast options
+   * @returns The broadcast's id with its ingestion and monitoring data; the promise rejects with
+   *   a provider error when the API returns no stream or no broadcast
    */
   async createLiveStream(config: LiveStreamConfig): Promise<LiveStream> {
     const apiCall = async (): Promise<LiveStream> => {
@@ -264,7 +249,11 @@ export class YouTubeLiveStreamingService {
   }
 
   /**
-   * Start a live stream
+   * @method startLiveStream
+   * @description Transitions the broadcast to "live" and reads its status back.
+   * @param streamId - The broadcast's id
+   * @returns The broadcast after the transition; the promise rejects with a provider error when
+   *   the API returns no id for it
    */
   async startLiveStream(streamId: string): Promise<LiveStream> {
     const apiCall = async (): Promise<LiveStream> => {
@@ -301,7 +290,11 @@ export class YouTubeLiveStreamingService {
   }
 
   /**
-   * Stop a live stream
+   * @method stopLiveStream
+   * @description Transitions the broadcast to "complete" and reads its status back.
+   * @param streamId - The broadcast's id
+   * @returns The broadcast after the transition; the promise rejects with a provider error when
+   *   the API returns no id for it
    */
   async stopLiveStream(streamId: string): Promise<LiveStream> {
     const apiCall = async (): Promise<LiveStream> => {
@@ -337,7 +330,12 @@ export class YouTubeLiveStreamingService {
   }
 
   /**
-   * Get live stream status and metrics
+   * @method getLiveStreamStatus
+   * @description Reads the broadcast and the stream of the same id, uncached. The concurrent
+   *   viewers come from the broadcast's statistics; the total view time is always 0.
+   * @param streamId - The id to read both the broadcast and the stream by
+   * @returns The broadcast with its ingestion, monitoring and metrics data; the promise rejects
+   *   with a not-found provider error when the broadcast does not exist
    */
   async getLiveStreamStatus(streamId: string): Promise<LiveStream> {
     const apiCall = async (): Promise<LiveStream> => {
@@ -415,7 +413,12 @@ export class YouTubeLiveStreamingService {
   }
 
   /**
-   * Get live chat messages
+   * @method getLiveChatMessages
+   * @description Reads one page, of at most 200 messages, of the broadcast's live chat, uncached.
+   * @param streamId - The broadcast's id
+   * @param pageToken - The page to read; the first one when absent
+   * @returns The messages, and the next page's token when there is one; the promise rejects with
+   *   a not-found provider error when the broadcast has no live chat
    */
   async getLiveChatMessages(
     streamId: string,
@@ -493,7 +496,12 @@ export class YouTubeLiveStreamingService {
   }
 
   /**
-   * Send a message to live chat
+   * @method sendChatMessage
+   * @description Posts a text message to the broadcast's live chat. Never cached, no fallback.
+   * @param streamId - The broadcast's id
+   * @param message - The text to post
+   * @returns The posted message, authored by the channel and stamped with the local time; the
+   *   promise rejects with a not-found provider error when the broadcast has no live chat
    */
   async sendChatMessage(streamId: string, message: string): Promise<LiveChatMessage> {
     const apiCall = async (): Promise<LiveChatMessage> => {
@@ -554,63 +562,11 @@ export class YouTubeLiveStreamingService {
   }
 
   /**
-   * Get comprehensive live stream analytics
-   */
-  async getLiveStreamAnalytics(streamId: string): Promise<LiveStreamAnalytics> {
-    const apiCall = async (): Promise<LiveStreamAnalytics> => {
-      await this.refreshTokenIfNeeded();
-
-      // Get broadcast statistics
-      const broadcastResponse = await this.youtube.liveBroadcasts.list({
-        part: ["statistics", "snippet"],
-        id: [streamId],
-      });
-
-      const broadcast = broadcastResponse.data.items?.[0];
-      if (!broadcast) {
-        throw ProviderError.notFound("youtube", "Live broadcast");
-      }
-
-      // This would typically integrate with YouTube Analytics API for more detailed metrics
-      // For now, we'll return basic statistics available from the Broadcasts API
-
-      return {
-        streamId,
-        // Note: totalChatCount doesn't exist in Schema$LiveBroadcastStatistics
-        // These metrics would require YouTube Analytics API integration
-        totalViewers: 0,
-        peakViewers: parseInt(broadcast.statistics?.concurrentViewers || "0"),
-        averageViewDuration: 0, // Would require Analytics API
-        totalWatchTime: 0, // Would require Analytics API
-        chatMessages: 0, // Would require parsing chat messages or Analytics API
-        superChats: 0, // Would require parsing chat messages
-        newSubscribers: 0, // Would require Analytics API
-        likes: 0, // Would require Analytics API
-        shares: 0, // Would require Analytics API
-        viewerRetention: [], // Would require Analytics API
-        geographicDistribution: {}, // Would require Analytics API
-        deviceDistribution: {}, // Would require Analytics API
-      };
-    };
-
-    return circuitBreaker.call("youtube-live", "get-stream-analytics", apiCall, [], {
-      timeout: 15000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 60000,
-      maxRetries: 3,
-      baseDelay: 2000,
-      maxDelay: 20000,
-      jitterEnabled: true,
-      cacheEnabled: true,
-      ...ANALYTICS_CB_OPTIONS,
-      // PII (per-stream analytics): fold channel + streamId so stream X never
-      // returns stream Y's cached analytics and no cross-tenant sharing.
-      cacheKeyDiscriminant: hashCallScope(this.refreshToken, this.channelId, streamId),
-    });
-  }
-
-  /**
-   * List all live streams for the channel
+   * @method listLiveStreams
+   * @description Lists the channel's broadcasts, from one page of at most 50, cached per channel
+   *   and status filter. The ingestion data and the stream status are not read.
+   * @param status - The life-cycle status to keep; every broadcast when absent
+   * @returns The broadcasts that match, with empty ingestion data
    */
   async listLiveStreams(status?: string): Promise<LiveStream[]> {
     const apiCall = async (): Promise<LiveStream[]> => {

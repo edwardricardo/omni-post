@@ -151,6 +151,9 @@ Unless the ideal customer profile changes, the product builds none of these and 
   [cross-cutting](plan/cross-cutting.md)): the answer to an attack is at the edge with its runbook and, inside the
   application, the per-route switch and shadow launch of AUTH-RL-1. Revisited if the production edge has no attack
   mode or overload incidents appear that the edge does not see.
+- A Truth Social Channel (the Product Owner's decision of 2026-12-26): its interface is read-only, for institutions
+  (https://www.sec.gov/Archives/edgar/data/1849635/000143774926023709/ex_988917.htm), and its terms forbid automated
+  access and commercial use (https://help.truthsocial.com/legal/terms-of-service/), both read that day.
 
 ## The chain
 

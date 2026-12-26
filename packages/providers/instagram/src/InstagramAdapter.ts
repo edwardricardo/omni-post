@@ -56,7 +56,6 @@ const INSTAGRAM_LIMITS: ProviderLimits = {
   maxPostsPerThread: 20,
   maxMediaPerPost: 20,
   threadingSupported: true,
-  rateLimitHints: { burst: 25, perSeconds: 86400 },
 };
 
 const INSTAGRAM_METADATA: ProviderMetadata = {
