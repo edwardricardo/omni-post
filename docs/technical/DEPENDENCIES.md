@@ -152,7 +152,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package | Version | Purpose                                           |
 | ------- | ------- | ------------------------------------------------- |
-| zod     | 4.6.5   | Schema validation — TypeScript-native, composable |
+| zod     | 4.6.7   | Schema validation — TypeScript-native, composable |
 
 ### Observability
 
