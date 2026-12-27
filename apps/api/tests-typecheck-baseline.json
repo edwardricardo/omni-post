@@ -1,7 +1,7 @@
 {
   "_README": "Tracked type-error debt for apps/api/tests, the scope no tsconfig used to open. The gate (apps/api/scripts/typecheck-tests-ratchet.mjs) FAILS on any NEW file+code pair and on any pair whose count RISES, so new type errors in test code are prevented while this ledger is burned down. Never grow an entry to absorb a new error. Regenerate after genuine fixes: node apps/api/scripts/typecheck-tests-ratchet.mjs --write",
   "_RESIDUAL": "Keys are file+code, not file+line+message, so an unrelated edit does not churn the ledger. The cost of that choice: fixing one TS2339 in a file and introducing a different TS2339 in the SAME file leaves the count unchanged and passes. Narrow, and stated rather than discovered.",
-  "totalErrors": 986,
+  "totalErrors": 985,
   "filesWithErrors": 159,
   "testFilesInProgram": 784,
   "byCode": {
@@ -17,7 +17,7 @@
     "TS2379": 19,
     "TS2532": 19,
     "TS18047": 19,
-    "TS2769": 17,
+    "TS2769": 16,
     "TS18046": 14,
     "TS2554": 8,
     "TS2344": 7,
@@ -209,7 +209,7 @@
     "tests/unit/infrastructure/TrackedLinkRepository.test.ts::TS2493": 3,
     "tests/unit/integration-events/EventSchemaRegistry.test.ts::TS2339": 4,
     "tests/unit/lib/route-handler/BaseRouteHandler.test.ts::TS18048": 3,
-    "tests/unit/lib/route-handler/BaseRouteHandler.test.ts::TS2769": 6,
+    "tests/unit/lib/route-handler/BaseRouteHandler.test.ts::TS2769": 5,
     "tests/unit/metrics/guardrailMetrics.test.ts::TS2339": 1,
     "tests/unit/notifications/notificationRoutes.test.ts::TS18048": 2,
     "tests/unit/notifications/notificationRoutes.test.ts::TS2352": 3,
