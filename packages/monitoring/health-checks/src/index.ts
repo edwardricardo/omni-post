@@ -186,7 +186,7 @@ export class HealthCheckManager {
    * @method checkAll
    * @description Runs every registered checker concurrently, one attempt each, records the
    *   results, updates the metrics and the alerts, and builds the system report.
-   * @returns The report: overall status, score, dependencies, process metrics and active alerts.
+   * @returns The report: overall status, score, dependencies, process metrics and alerts.
    */
   async checkAll(): Promise<SystemHealthReport> {
     const timer = healthCheckDuration.startTimer({
@@ -239,20 +239,7 @@ export class HealthCheckManager {
     // Generate alerts
     this.generateAlerts(dependencies);
 
-    const report: SystemHealthReport = {
-      overall,
-      score,
-      timestamp: new Date(),
-      uptime: process.uptime(),
-      dependencies,
-      metrics: {
-        memory: process.memoryUsage(),
-        cpu: this.getCpuUsage(),
-        activeConnections: 0, // Will be populated by external metrics
-        requestsInFlight: 0, // Will be populated by external metrics
-      },
-      alerts: this.getActiveAlerts(),
-    };
+    const report = this.reportOf(dependencies, overall, score);
 
     timer({ status: overall });
     logger.info(
@@ -347,6 +334,18 @@ export class HealthCheckManager {
     const dependencies = Array.from(this.results.values());
     const { overall, score } = this.calculateOverallHealth(dependencies);
 
+    return this.reportOf(dependencies, overall, score);
+  }
+
+  /**
+   * The report of these results at this instant, with the process's metrics and every alert raised
+   * since the process started: none is retired when its cause ends.
+   */
+  private reportOf(
+    dependencies: DependencyHealth[],
+    overall: SystemHealthReport["overall"],
+    score: number
+  ): SystemHealthReport {
     return {
       overall,
       score,
@@ -356,39 +355,12 @@ export class HealthCheckManager {
       metrics: {
         memory: process.memoryUsage(),
         cpu: this.getCpuUsage(),
+        // nothing measures these two
         activeConnections: 0,
         requestsInFlight: 0,
       },
-      alerts: this.getActiveAlerts(),
+      alerts: [...this.alerts],
     };
-  }
-
-  /**
-   * @method acknowledgeAlert
-   * @description Marks an alert acknowledged, so it leaves the active alerts of later reports.
-   * @param alertId - The alert's id.
-   * @returns `true` when an alert has that id, `false` otherwise.
-   */
-  acknowledgeAlert(alertId: string): boolean {
-    const alert = this.alerts.find((a) => a.id === alertId);
-    if (alert) {
-      alert.acknowledged = true;
-      logger.info(`Alert acknowledged: ${alertId}`);
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * @method clearAcknowledgedAlerts
-   * @description Drops every acknowledged alert.
-   * @returns How many alerts were dropped.
-   */
-  clearAcknowledgedAlerts(): number {
-    const count = this.alerts.filter((a) => a.acknowledged).length;
-    this.alerts = this.alerts.filter((a) => !a.acknowledged);
-    logger.info(`Cleared ${count} acknowledged alerts`);
-    return count;
   }
 
   private async executeHealthCheck(
@@ -519,11 +491,10 @@ export class HealthCheckManager {
     }
   }
 
-  private addAlert(alert: Omit<HealthAlert, "id" | "timestamp" | "acknowledged">): void {
+  private addAlert(alert: Omit<HealthAlert, "id" | "timestamp">): void {
     const fullAlert: HealthAlert = {
       id: `alert-${randomUUID()}`,
       timestamp: new Date(),
-      acknowledged: false,
       ...alert,
     };
 
@@ -532,18 +503,13 @@ export class HealthCheckManager {
       (a) =>
         a.dependency === fullAlert.dependency &&
         a.level === fullAlert.level &&
-        a.message === fullAlert.message &&
-        !a.acknowledged
+        a.message === fullAlert.message
     );
 
     if (!exists) {
       this.alerts.push(fullAlert);
       logger.warn(`Health alert generated: ${alert.level} - ${alert.message}`);
     }
-  }
-
-  private getActiveAlerts(): HealthAlert[] {
-    return this.alerts.filter((a) => !a.acknowledged);
   }
 
   private getCpuUsage(): number {

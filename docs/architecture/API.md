@@ -109,8 +109,7 @@ GET /health/detailed
       "level": "<level>",
       "message": "<message>",
       "dependency": "<dependency-name>",
-      "timestamp": "2026-11-14T10:29:55.000Z",
-      "acknowledged": false
+      "timestamp": "2026-11-14T10:29:55.000Z"
     }
   ]
 }
