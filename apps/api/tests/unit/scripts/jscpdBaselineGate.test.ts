@@ -35,7 +35,7 @@ const { SCAN_PATHS, compareCounts, runGate } = (await import(GATE_SCRIPT)) as Ga
 const [FIRST, SECOND] = ["0000aaaa0000aaaa", "1111bbbb1111bbbb"];
 const COMMITTED: Counts = { [FIRST]: 1, [SECOND]: 2 };
 
-const baseline = (counts: Counts, version: unknown = 1): string =>
+const baseline = (counts: Counts, version: unknown = 2): string =>
   JSON.stringify({ version, fingerprints: counts });
 const counts = (entries: Counts): Map<string, number> => new Map(Object.entries(entries));
 
@@ -129,7 +129,24 @@ describe("check mode", () => {
   it.each([
     ["the committed baseline is missing", "base.json", null, "does not exist"],
     ["the committed baseline is not JSON", "base.json", "{", "is not valid JSON"],
-    ["the committed baseline is not version 1", "base.json", baseline(COMMITTED, 2), "version 2"],
+    [
+      "the committed baseline is version 1",
+      "base.json",
+      baseline(COMMITTED, 1),
+      "version 1, not 2",
+    ],
+    [
+      "the committed baseline is version 3",
+      "base.json",
+      baseline(COMMITTED, 3),
+      "version 3, not 2",
+    ],
+    [
+      "the committed baseline names no version",
+      "base.json",
+      JSON.stringify({ fingerprints: COMMITTED }),
+      "version undefined, not 2",
+    ],
     ["a count is not a positive integer", "base.json", baseline({ [FIRST]: 0 }), "positive"],
     ["the config names no baseline", ".jscpd.json", "{}", "names no `baseline`"],
   ])("exits 1 before running jscpd when %s", (_case, file, text, cause) => {
@@ -146,7 +163,7 @@ describe("check mode", () => {
   it.each([
     ["exits non-zero", { measureStatus: 2 }, "exited 2: measuring output"],
     ["writes nothing", { measured: null }, "wrote nothing"],
-    ["writes a baseline that is not version 1", { measured: baseline(COMMITTED, 0) }, "version 0"],
+    ["writes a version 1 baseline", { measured: baseline(COMMITTED, 1) }, "version 1, not 2"],
   ])("exits 1 when the measuring run %s", (_case, fake: Fake, cause) => {
     const outcome = check(fake);
 

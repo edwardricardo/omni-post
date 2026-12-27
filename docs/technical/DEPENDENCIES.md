@@ -365,7 +365,7 @@ A pass that moves a package the portals' build uses (`pnpm why <name> --filter @
 | lint-staged                      | 17.7.1  | Pre-commit staged file linting                              |
 | knip                             | 6.52.0  | Dead code detection                                         |
 | dependency-cruiser               | 18.9.1  | Architecture rules and circular dependency detection        |
-| jscpd                            | 5.4.3   | Copy-paste detection                                        |
+| jscpd                            | 5.4.4   | Copy-paste detection                                        |
 | syncpack                         | 15.6.0  | Single-version and literal-range gate (`syncpack lint`)     |
 
 ### Standards

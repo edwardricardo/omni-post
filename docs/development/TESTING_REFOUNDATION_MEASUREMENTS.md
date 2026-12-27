@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-27T18:53:31Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-27T18:55:47Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 47 packages in `scripts/testing/toolchain-population.json` (46 direct, 1
-named transitive, no declared-absent candidate left), 17 sit below latest mature: 14 within the 30-day
+named transitive, no declared-absent candidate left), 16 sit below latest mature: 13 within the 30-day
 budget of ADR-0036, 0 past it unheld, 3 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -120,6 +120,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 91. `2026-12-27T18:51:48Z` — **18** (15 within budget, 3 held, 0 undocumented): `lint-staged` 17.7.0 → 17.7.1, `latest`, with the same dependency ranges, so nothing else moves in the lockfile; its one change restores the length limit of a command line on Windows. Since entry 90 the lags the week brought are within budget, the two Stryker packages joined the population at latest and `isomorphic-dompurify` left it, and the gate reads a package that pnpm reports in two dependency kinds, so `tsx`, within budget, and `typescript`, held, count as the lags they are.
 92. `2026-12-27T18:52:43Z` — **17** (14 within budget, 3 held, 0 undocumented): `syncpack` 15.5.0 → 15.6.0, `latest`, with its eight platform binaries, which it pins exactly; no other package moves. It now reads override keys and the default catalog, and the single-version gate still prints "No issues found" on the tree; on a copy of the manifests with one `^` planted it exits 1 and names the package.
 93. `2026-12-27T18:53:31Z` — **17** (14 within budget, 3 held, 0 undocumented): `fast-check` 4.11.0 → 4.11.1, the newest 4.x, which clones the random generator an adapter wraps; no other package moves. **17** before it (14 within budget, 3 held, 0 undocumented): the count does not move, because `fast-check` stays a lag within budget toward 5.0.1, a major that waits for its own unit. The four property suites pass 20 of 20 tests.
+94. `2026-12-27T18:55:47Z` — **16** (13 within budget, 3 held, 0 undocumented): `jscpd` 5.4.3 → 5.4.4, `latest`, with its eight platform binaries, which it pins exactly; no other package moves. Its lock carries `rustix` 1.1.6, `url` 2.5.9 and `cookie` 0.18.3 and no `chrono`, so the watchlist entry `jscpd-rustix-xattr` left the list; one OSV batch over its 392 packages returns RUSTSEC-2024-0436 alone, on `paste` 1.0.15, which the build replaces with a crate of its own. It writes a baseline of version 2, the one version the gate accepts, whose fingerprint is a hash of the code tokens of a clone. On the same 1,551 files `check:duplicates` counts 690 clones where 5.4.3 counted 623: a clone of exactly 10 lines now counts (70 more), and a clone starts where its two files start to match, whatever else is scanned (5 more of 11 to 14 lines, 80 that moved into 79, and 7 that a longer clone took in). The baseline holds 561 fingerprints, and a planted 41-line copy fails the gate in a scratch copy of the tree.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the

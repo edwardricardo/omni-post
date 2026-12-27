@@ -29,6 +29,9 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const CONFIG_NAME = ".jscpd.json";
 const REMEDY = "pnpm check:duplicates:update-baseline";
 
+/** The version of the baseline file the installed jscpd writes. */
+const BASELINE_VERSION = 2;
+
 /** The directories every jscpd run scans, relative to the root. */
 export const SCAN_PATHS = Object.freeze(["apps/", "packages/"]);
 
@@ -61,8 +64,9 @@ function readJson(file, label) {
 }
 
 /**
- * Reads a baseline as jscpd writes it, `{"version": 1, "fingerprints": {"<hash>": count}}`; any
- * other shape is refused rather than compared.
+ * Reads a baseline as jscpd writes it, `{"version": 2, "fingerprints": {"<hash>": count}}`; any
+ * other shape is refused rather than compared. jscpd still reads a version 1 file, by another hash,
+ * so its fingerprints share nothing with the ones a measuring run writes.
  *
  * @type {(file: string, label: string) => { counts: Map<string, number> } | { error: string }}
  */
@@ -71,7 +75,11 @@ function readBaseline(file, label) {
   if ("error" in read) return read;
   const { version, fingerprints: prints } =
     /** @type {{ version?: unknown, fingerprints?: unknown }} */ (read.value ?? {});
-  if (version !== 1) return { error: `${label} declares version ${String(version)}, not 1` };
+  if (version !== BASELINE_VERSION) {
+    return {
+      error: `${label} declares version ${String(version)}, not ${String(BASELINE_VERSION)}`,
+    };
+  }
   if (typeof prints !== "object" || prints === null || Array.isArray(prints)) {
     return { error: `${label} has no \`fingerprints\` object` };
   }
