@@ -1,0 +1,6 @@
+/** A port that production calls through a type and never loads: the top-level code of this file never runs. */
+export interface Port3 {
+  ping3(): number;
+}
+sideEffectTarget();
+function sideEffectTarget(): number { return 3; }

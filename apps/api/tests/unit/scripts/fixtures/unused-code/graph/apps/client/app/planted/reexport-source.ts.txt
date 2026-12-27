@@ -1,0 +1,2 @@
+export const plantedReexportedHook = (): string => "the framework calls it through the re-export";
+export const plantedReexportSibling = (): string => "nothing re-exports it and nothing calls it";

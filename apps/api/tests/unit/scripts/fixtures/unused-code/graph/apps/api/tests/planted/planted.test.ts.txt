@@ -1,0 +1,16 @@
+/** A planted test: it calls production code and implements a port, and must make nothing live. */
+import { onlyTestCalls, deadLeaf } from '../../src/planted/cases.js';
+import type { PlantedRepo } from '../../src/planted/cases.js';
+import { toolAndTest } from '../../src/planted/wiring/cases.js';
+
+class RepoDouble implements PlantedRepo {
+  save(id: string): string { return id + String(onlyTestCalls()); }
+  neverCalled(): void { deadLeaf(); }
+}
+export const double = new RepoDouble();
+import type { ProofConfig } from '../../src/planted/types-and-keys.js';
+
+/** Its key fills a declared member production reads: a reference to it loads nothing. */
+export const testConfig: ProofConfig = { limit: 9, label: 'z' };
+export function testOnlyHelper(): number { return testConfig.limit; }
+export const testUsesToolAndTest = toolAndTest();

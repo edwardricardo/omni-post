@@ -1,0 +1,55 @@
+/** Every shape a registration can take. */
+import { wrapPlugin, type FastifyInstance } from "../http/server.js";
+import { REGISTERED_PATHS } from "./paths.js";
+
+async function deepPlugin(app: FastifyInstance): Promise<void> {
+  app.get("/leaf", async () => ({}));
+}
+
+async function nestedPlugin(app: FastifyInstance): Promise<void> {
+  app.get("/", async () => ({}));
+  await app.register(deepPlugin, { prefix: "/deep" });
+}
+
+async function wrappedPlugin(app: FastifyInstance): Promise<void> {
+  app.get("/x", async () => ({}));
+}
+
+async function sharedPlugin(app: FastifyInstance): Promise<void> {
+  app.get("/shared", async () => ({}));
+}
+
+export async function inlineRoutes(app: FastifyInstance): Promise<void> {
+  await app.register(
+    async (child) => {
+      child.get("/x", async () => ({}));
+    },
+    { prefix: "/reg-inline" }
+  );
+}
+
+async function namedHandler(): Promise<object> {
+  return {};
+}
+
+export async function registrationShapes(app: FastifyInstance): Promise<void> {
+  app.route({ method: "GET", path: "/reg/path-key", handler: namedHandler });
+  app.get("/reg/long-handler", async () => {
+    return {};
+  });
+  app.all("/reg/all", async () => ({}));
+  app.head("/reg/head", async () => ({}));
+  app.get("/reg/pattern/:id(\\d+)", async () => ({}));
+  app.get("/reg/files/*", async () => ({}));
+  app.get(REGISTERED_PATHS.status, { schema: { hide: false } }, namedHandler);
+  app.get("/", async () => ({}));
+  await app.register(nestedPlugin, { prefix: "/reg-nest" });
+  await app.register(wrapPlugin(wrappedPlugin), { prefix: "/reg-wrapped" });
+  await app.register(sharedPlugin, { prefix: "/reg-one" });
+  await app.register(sharedPlugin, { prefix: "/reg-two" });
+}
+
+/** A `get` on anything that is not a server instance registers nothing. */
+export function readCache(cache: Map<string, string>): string | undefined {
+  return cache.get("/reg/no-server");
+}

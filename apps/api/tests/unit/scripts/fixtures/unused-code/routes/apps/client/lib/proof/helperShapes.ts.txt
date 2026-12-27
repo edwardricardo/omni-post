@@ -1,0 +1,196 @@
+/** Helpers that build an address in every way the reading follows, and one call of each. */
+import { generatedRequest } from "../../../../infra/prisma/generated/request";
+import { destructuredGlue, PROOF_BASE, proofRequest } from "./helpers";
+
+async function gluedByPlus(endpoint: string): Promise<Response> {
+  return fetch("/api/backend/glue-plus/customer" + endpoint);
+}
+
+async function defaultedProperty({
+  endpoint,
+  base = "/api/backend/helper/default-property",
+}: {
+  endpoint: string;
+  base?: string;
+}): Promise<Response> {
+  return fetch(`${base}${endpoint}`);
+}
+
+async function defaultedParameter(
+  endpoint: string,
+  base = "/api/backend/helper/default-parameter"
+): Promise<Response> {
+  return fetch(`${base}${endpoint}`);
+}
+
+async function renamedProperty({ endpoint: path }: { endpoint: string }): Promise<Response> {
+  return fetch(`/api/backend/helper/renamed${path}`);
+}
+
+async function forwardedShorthand({ endpoint }: { endpoint: string }): Promise<Response> {
+  return destructuredGlue({ endpoint });
+}
+
+async function upload(base: string, endpoint: string, body: FormData): Promise<Response> {
+  return fetch(`${base}${endpoint}`, { method: "POST", body });
+}
+
+async function withCallback(endpoint: string, done: () => void): Promise<Response> {
+  const response = await fetch(`${PROOF_BASE}${endpoint}`, { method: "POST" });
+  done();
+  return response;
+}
+
+async function opaqueMiddle(endpoint: string, build: () => RequestInit): Promise<Response> {
+  return proofRequest(PROOF_BASE, endpoint, build());
+}
+
+const second = (path: string): Promise<Response> => proofRequest(PROOF_BASE, path);
+const third = (path: string): Promise<Response> => second(path);
+const fourth = (path: string): Promise<Response> => third(path);
+const fifth = (path: string): Promise<Response> => fourth(path);
+
+function stream(endpoint: string): EventSource {
+  return new EventSource(`${PROOF_BASE}${endpoint}`);
+}
+
+interface Transport {
+  put(url: string): Promise<Response>;
+  post(url: string): Promise<Response>;
+}
+
+declare const shared: Transport;
+
+function putThrough(endpoint: string): Promise<Response> {
+  return shared.put(`${PROOF_BASE}${endpoint}`);
+}
+
+function addressOf(endpoint: string): string {
+  return `${PROOF_BASE}${endpoint}`;
+}
+
+function sendWith(endpoint: string, method: string): Promise<Response> {
+  return fetch(`${PROOF_BASE}${endpoint}`, { method });
+}
+
+declare function buildOptions(): RequestInit;
+declare function enqueue(url: string): void;
+declare function trace(text: string): void;
+declare const sharedDone: () => void;
+const SHARED_OPTIONS: RequestInit = { method: "PUT" };
+
+async function defaultedOptions(
+  endpoint: string,
+  options: RequestInit = { method: "PUT" }
+): Promise<Response> {
+  return fetch(`${PROOF_BASE}${endpoint}`, { ...options });
+}
+
+async function defaultedShared(
+  endpoint: string,
+  options: RequestInit = SHARED_OPTIONS
+): Promise<Response> {
+  return fetch(`${PROOF_BASE}${endpoint}`, { ...options });
+}
+
+async function defaultedSpread(
+  endpoint: string,
+  options: RequestInit = { ...SHARED_OPTIONS }
+): Promise<Response> {
+  return fetch(`${PROOF_BASE}${endpoint}`, { ...options });
+}
+
+declare const hosts: { get(host: string, path: string): void };
+
+function throughHost(endpoint: string): void {
+  hosts.get("primary", `${PROOF_BASE}${endpoint}`);
+}
+
+async function builtOptions(endpoint: string): Promise<Response> {
+  return fetch(`${PROOF_BASE}${endpoint}`, buildOptions());
+}
+
+async function sharedOptions(endpoint: string): Promise<Response> {
+  return fetch(`${PROOF_BASE}${endpoint}`, { ...SHARED_OPTIONS });
+}
+
+function queued(endpoint: string): void {
+  enqueue(`${PROOF_BASE}${endpoint}`);
+}
+
+async function traced(url: string): Promise<Response> {
+  trace(`${url}`);
+  return fetch(url, { method: "DELETE" });
+}
+
+async function hiddenMiddle(endpoint: string): Promise<Response> {
+  return withCallback(endpoint, sharedDone);
+}
+
+async function wrappedAddress(endpoint: string): Promise<Response> {
+  return fetch((`/api/backend/glue-wrapped/customer${endpoint}` as string), { method: "PUT" });
+}
+
+export async function furtherHelpers(options: { endpoint: string } & RequestInit): Promise<void> {
+  await defaultedOptions("/helper/default-options");
+  await defaultedShared("/helper/default-shared");
+  await builtOptions("/helper/built-options");
+  await defaultedSpread("/helper/default-spread");
+  throughHost("/helper/second-argument");
+  await sharedOptions("/helper/shared-options");
+  queued("/helper/queued");
+  await traced("/api/backend/helper/traced");
+  await hiddenMiddle("/helper/hidden-middle");
+  await wrappedAddress("/me");
+  await generatedRequest("/helper/generated");
+  await destructuredGlue({ ...options, endpoint: "/with-spread" });
+  await fetch("/api/backend/helper/direct-spread", { ...options });
+}
+
+export async function helperShapes(transport: Transport, body: FormData): Promise<void> {
+  await gluedByPlus("/me");
+  await defaultedProperty({ endpoint: "/a" });
+  await defaultedParameter("/a");
+  await renamedProperty({ endpoint: "/a" });
+  const endpoint = "/shorthand";
+  await destructuredGlue({ endpoint });
+  await forwardedShorthand({ endpoint: "/forwarded" });
+  await upload(PROOF_BASE, "/helper/upload", body);
+  await withCallback("/helper/callback", () => {});
+  await opaqueMiddle("/helper/opaque-middle", () => ({}));
+  await fourth("/helper/four-deep");
+  await fifth("/helper/five-deep");
+  stream("/helper/stream");
+  await putThrough("/helper/verb");
+  addressOf("/helper/returned");
+  await sendWith("/helper/shorthand-method", "PUT");
+}
+
+export async function spreadOptions(options: RequestInit): Promise<void> {
+  await proofRequest(PROOF_BASE, "/helper/spread", { ...options });
+}
+
+export async function methods(method: "PUT" | "POST", flag: boolean, verb: string): Promise<void> {
+  await fetch("/api/backend/method/lower", { method: "post" });
+  await fetch("/api/backend/method/typed", { method });
+  await fetch("/api/backend/method/half-read", { method: flag ? "PUT" : verb });
+}
+
+export async function sinks(
+  transport: Transport,
+  cache: Map<string, string>,
+  track: (path: string) => void,
+  router: { push(path: string): void }
+): Promise<void> {
+  await transport.post("/sink/verb");
+  cache.get("/sink/map");
+  track("/sink/tracked");
+  hosts.get("primary", "/sink/second-argument");
+  new WebSocket("/api/backend/sink/socket").close();
+  await globalThis.fetch("/sink/qualified");
+  track("/sink/none");
+  track("/api/backend/sink/proxied");
+  track("/api/backend/sink/unanswered");
+  router.push("/api/backend/sink/navigated");
+  await fetch(new Request("/api/backend/sink/request"));
+}

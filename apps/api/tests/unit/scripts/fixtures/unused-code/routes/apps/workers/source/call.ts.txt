@@ -1,0 +1,2 @@
+/** A worker that calls the API. */
+export const workerCall = (): Promise<Response> => fetch("/api/backend/from/worker");

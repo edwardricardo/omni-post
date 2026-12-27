@@ -1,0 +1,19 @@
+/** One call per registration shape, so that a route the reading misses leaves its call unanswered. */
+export async function registeredCalls(id: string): Promise<void> {
+  await fetch("/api/backend/reg/path-key");
+  await fetch("/api/backend/reg/long-handler");
+  await fetch("/api/backend/reg/all", { method: "POST" });
+  await fetch("/api/backend/reg/head");
+  await fetch(`/api/backend/reg/pattern/${id}`);
+  await fetch("/api/backend/reg/files/one");
+  await fetch("/api/backend/reg/constant");
+  await fetch("/api/backend");
+  await fetch("/api/backend/reg-nest");
+  await fetch("/api/backend/reg-nest/deep/leaf");
+  await fetch("/api/backend/reg-wrapped/x");
+  await fetch("/api/backend/reg-inline/x");
+  await fetch("/api/backend/reg-one/shared");
+  await fetch("/api/backend/reg-one/shared");
+  await fetch("/api/backend/reg-one/shared");
+  await fetch("/api/backend/reg-one/shared");
+}

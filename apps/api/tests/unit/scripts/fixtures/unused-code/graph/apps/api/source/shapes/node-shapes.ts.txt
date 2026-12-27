@@ -1,0 +1,67 @@
+/** One declaration per way a node is made. No entry point loads this file. */
+export default function (): void {}
+
+export const { leftPart, nested: { deepPart }, ...restParts } = { leftPart: 1, nested: { deepPart: 2 }, other: 3 };
+export const [firstItem, , thirdItem] = [1, 2, 3];
+export const FROZEN = Object.freeze({ frozenKey: 1 } as const);
+export const SPREAD_KEYS = { ...FROZEN, ownKey: 2, 'quoted-key': 3 };
+export const ClassValue = class {
+  classValueMethod(): void {}
+};
+export const lazyValue = [(): number => localOnly()];
+export const awaited = `${localOnly()}`;
+function localOnly(): number {
+  return 1;
+}
+const exportedByList = 1;
+export { exportedByList as renamedInList };
+
+export enum Colour {
+  Red = 'red',
+  Blue = 'blue',
+}
+
+export namespace Grouped {
+  export const inside = 1;
+}
+
+export interface Merged {
+  mergedData: string;
+}
+export const Merged = { mergedKey: 1 };
+
+export abstract class Members {
+  #hidden(): void {}
+  private closed(): void {}
+  protected guarded(): void {}
+  abstract unwritten(): void;
+  static shared(): void {}
+  shared(): void {}
+  data = 1;
+  arrowMember = (): number => {
+    return 1;
+  };
+  [Symbol.iterator](): void {}
+}
+
+export interface PortShapes {
+  signature(): void;
+  property: () => void;
+  optional?: (() => void) | undefined;
+  data: string;
+}
+export type AliasShapes = ({ inUnion(): void } | { alsoInUnion: () => void }) & { inIntersection(): void };
+
+export function takesNested(_options: { nestedLiteral: { deepAnon(): void } }): void {}
+
+export const builtValue = new Date();
+export const taggedValue = String.raw`text`;
+export const awaitedValue = await exportedByList;
+export const ANGLED = <Record<string, number>>{ angledKey: 1 };
+export const ASSERTED = { assertedKey: 1 }!;
+export interface MixedCallable {
+  mixedMember: (() => void) | string;
+}
+export function takesTwo(_first: { sameName(): void }, _second: { sameName(): void }): void {}
+export function takesIterable(_items: { [Symbol.iterator](): void }): void {}
+import insideAlias = Grouped.inside;

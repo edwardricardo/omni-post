@@ -1,0 +1,21 @@
+/** The dependency container: a token is registered on one side and resolved as a port on the other. */
+export class Container {
+  private readonly factories = new Map<symbol, () => unknown>();
+
+  register<T>(token: symbol, factory: () => T): this {
+    this.factories.set(token, factory);
+    return this;
+  }
+
+  registerInstance<T>(token: symbol, instance: T): this {
+    return this.register(token, () => instance);
+  }
+
+  tryResolve<T>(token: symbol): T | undefined {
+    return this.factories.has(token) ? this.resolve<T>(token) : undefined;
+  }
+
+  resolve<T>(token: symbol): T {
+    return this.factories.get(token)?.() as T;
+  }
+}

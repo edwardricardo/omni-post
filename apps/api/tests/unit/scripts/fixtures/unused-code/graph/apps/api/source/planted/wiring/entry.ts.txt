@@ -1,0 +1,36 @@
+import { EventEmitter } from 'node:events';
+import { reA } from './star.js';
+import { nsC } from './namespace.js';
+import * as DYN from './computed-source.js';
+import * as WHOLE from './whole-source.js';
+import { Container } from '../../infrastructure/container/Container.js';
+import { DiImpl, GS, ST, ov, KEY, CK, SAT, UA, UB, GImpl, SImpl, SOther, take, PBImpl, onEvt, mapFn } from './cases.js';
+import type { DiPort, GPort, SP, PB } from './cases.js';
+
+const TOK = Symbol('planted');
+export function runWiring(flag: boolean, k: 'dynOne' | 'dynTwo'): number {
+  let n = reA() + nsC.nsCUsed() + DYN[k]();
+  for (const f of Object.values(WHOLE)) n += f();
+  const c = new Container();
+  c.register(TOK, () => new DiImpl());
+  n += c.resolve<DiPort>(TOK).run();
+  const gs = new GS();
+  gs.total = 2;
+  n += gs.total + ST.make() + ov(1) + new CK()[KEY]() + SAT.satA();
+  const u: UA | UB = flag ? new UA() : new UB();
+  n += u.go();
+  const g: GPort<string> = new GImpl();
+  n += g.put('x');
+  n += take(new SImpl());
+  const o: SP = new SOther();
+  n += o.pong();
+  const pbi = new PBImpl();
+  n += pbi.pbBypassed();
+  const pb: PB = pbi;
+  n += pb.pbCall();
+  const em = new EventEmitter();
+  em.on('x', onEvt);
+  n += [1, 2].map(mapFn).length;
+  return n;
+}
+runWiring(true, 'dynOne');

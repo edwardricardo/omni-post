@@ -26,6 +26,7 @@ paths:
   - "scripts/testing/lib/window-history.mjs"
   - "scripts/testing/lib/holds-measurement.mjs"
   - "scripts/testing/lib/open-pulls.mjs"
+  - "scripts/testing/unused-code/**"
   - "scripts/legal/**"
   - "scripts/support/**"
   - "scripts/deployment/**"

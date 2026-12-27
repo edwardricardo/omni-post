@@ -1,0 +1,2 @@
+/** Named by a type-only import. */
+export interface OnlyType { value: number }

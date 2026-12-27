@@ -1,0 +1,2 @@
+/** Loaded for its effect. */
+export const sideEffect = 1;

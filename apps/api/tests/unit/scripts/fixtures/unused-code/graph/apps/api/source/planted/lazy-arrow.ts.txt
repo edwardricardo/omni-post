@@ -1,0 +1,2 @@
+/** The default export of a module an arrow returns as import(), as next/dynamic and React.lazy receive it. */
+export default function arrowDefault(): number { return 1; }

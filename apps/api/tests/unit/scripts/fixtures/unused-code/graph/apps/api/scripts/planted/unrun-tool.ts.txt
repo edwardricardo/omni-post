@@ -1,0 +1,6 @@
+import { toolOnly } from '../../src/planted/wiring/cases.js';
+export const toolValue = toolOnly();
+import { toolAndTest } from '../../src/planted/wiring/cases.js';
+export const toolAndTestValue = toolAndTest();
+import { loadedByTooling } from '../../src/shapes/test-tooling.js';
+export const toolingLoad = loadedByTooling;

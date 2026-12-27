@@ -1,0 +1,3 @@
+/** Tokens one file registers and another resolves. */
+export const SHARED_TOKEN = Symbol('shared');
+export const SLOT_TOKENS = { table: Symbol('table') };

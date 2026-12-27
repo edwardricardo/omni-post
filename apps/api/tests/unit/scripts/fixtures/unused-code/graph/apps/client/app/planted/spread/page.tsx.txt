@@ -1,0 +1,11 @@
+class JsxProps {
+  onSave(): number { return 1; }
+  otherJsx(): number { return 2; }
+}
+function Child(p: { onSave(): number }) {
+  return <div>{p.onSave()}</div>;
+}
+export default function SpreadPage() {
+  const inst = new JsxProps();
+  return <Child {...inst} />;
+}

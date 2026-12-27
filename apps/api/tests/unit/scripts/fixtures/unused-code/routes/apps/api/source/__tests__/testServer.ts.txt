@@ -1,0 +1,6 @@
+/** A server a test builds: its routes are not the API's. */
+import type { FastifyInstance } from "../http/server.js";
+
+export async function testRoutes(app: FastifyInstance): Promise<void> {
+  app.get("/reg/test-server", async () => ({}));
+}

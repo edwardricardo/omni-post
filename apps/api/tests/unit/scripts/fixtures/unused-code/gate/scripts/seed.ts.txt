@@ -1,0 +1,3 @@
+import { seedRow } from "../packages/shared/src/seed.js";
+
+seedRow();

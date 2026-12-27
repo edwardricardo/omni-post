@@ -1,0 +1,3 @@
+/** A tooling file that production code loads: production code, flagged tooling-named. */
+export function toolUsed(): number { return 1; }
+export function toolUnused(): number { return 2; }

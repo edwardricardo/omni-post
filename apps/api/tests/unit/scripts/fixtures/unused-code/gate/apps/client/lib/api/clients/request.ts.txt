@@ -1,0 +1,5 @@
+const PROXY_BASE = "/api/backend";
+
+export async function request(endpoint: string): Promise<unknown> {
+  return fetch(`${PROXY_BASE}${endpoint}`);
+}

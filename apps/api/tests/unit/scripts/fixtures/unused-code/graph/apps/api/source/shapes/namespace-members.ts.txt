@@ -1,0 +1,5 @@
+/** Read through a namespace import. */
+export function readMember(): number { return 1; }
+export const MEMBER_TABLE = { memberKey: 1 };
+export interface MemberType { value: number }
+export { reexportedValue } from './reexported.js';

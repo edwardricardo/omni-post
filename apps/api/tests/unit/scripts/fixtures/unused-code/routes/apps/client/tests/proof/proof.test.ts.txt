@@ -1,0 +1,12 @@
+/** A test that names a route: no screen calls it. */
+export async function proofTestCall(): Promise<Response> {
+  return fetch("/api/backend/zz-proof/test-only");
+}
+
+export async function unansweredTestCall(): Promise<Response> {
+  return fetch("/api/backend/zz-proof/none");
+}
+
+export async function deadCallToo(): Promise<Response> {
+  return fetch("/api/backend/reach/dead-method");
+}

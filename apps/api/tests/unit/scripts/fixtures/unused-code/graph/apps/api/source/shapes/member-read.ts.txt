@@ -1,0 +1,3 @@
+/** Loaded by an import() read by member in place. */
+export function readInPlace(): void {}
+export function unreadInPlace(): void {}

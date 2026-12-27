@@ -1,0 +1,3 @@
+/** Loaded by an import() that destructures one export: the other is not read. */
+export function pickedExport(): number { return 1; }
+export function notPicked(): number { return 2; }

@@ -1,0 +1,31 @@
+import { used } from "../../../packages/shared/src/text.js";
+import {
+  HANDLED_EVENTS,
+  PostArchived,
+  PostCreated,
+  type EventDispatcher,
+} from "../../../packages/core/domain/src/events.js";
+import { env } from "./config/env.js";
+import { CreatePostHandler, DeletePostHandler, type CommandBus } from "./handlers.js";
+import { TOKENS, type Container } from "./infrastructure/container/types.js";
+import { postRoutes } from "./routes.js";
+
+declare const container: Container;
+declare const dispatcher: EventDispatcher;
+declare const bus: CommandBus;
+declare const app: Parameters<typeof postRoutes>[0];
+
+container.register(TOKENS.PostStore, () => used());
+container.register(TOKENS.Clock, () => container.resolve(TOKENS.PostStore));
+container.resolve(TOKENS.Clock);
+container.resolve(TOKENS.PostStore);
+
+for (const eventType of HANDLED_EVENTS) {
+  dispatcher.register(eventType, () => undefined);
+}
+[new CreatePostHandler(), new DeletePostHandler()].forEach((handler) =>
+  bus.registerCommandHandler(handler)
+);
+
+void postRoutes(app);
+void [new PostCreated(), new PostArchived(), env, process.env.UNDECLARED_FLAG];

@@ -1,0 +1,5 @@
+# Cross-cutting work
+
+## Findings since the plan entered
+
+- **CROSS-1**: A finding.

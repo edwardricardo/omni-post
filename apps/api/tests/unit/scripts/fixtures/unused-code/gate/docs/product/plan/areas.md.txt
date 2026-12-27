@@ -1,0 +1,11 @@
+# Areas outside the chain
+
+## A-TEAM Members, roles and access
+
+| Feature                                   | Who        | Today   | Depends on |
+| ----------------------------------------- | ---------- | ------- | ---------- |
+| A-TEAM-01 A Member sees the Organization  | any Member | PARTIAL | F-02       |
+
+Items attached to this area (1):
+
+- **TEAM-1**: The list has no order. Done: not stated.

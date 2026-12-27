@@ -1,0 +1,2 @@
+/** The workers' entry point. */
+process.exitCode = 0;

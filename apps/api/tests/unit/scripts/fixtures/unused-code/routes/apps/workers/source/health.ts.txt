@@ -1,0 +1,8 @@
+/** A worker's own server: its routes are not the API's. */
+interface FastifyInstance {
+  get(path: string, handler: () => Promise<object>): void;
+}
+
+export function workerHealth(app: FastifyInstance): void {
+  app.get("/reg/worker", async () => ({}));
+}

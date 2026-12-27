@@ -1,0 +1,66 @@
+/** One registration per caller shape: what each path proves is in the suite that reads this tree. */
+import type { FastifyInstance } from "../http/server.js";
+
+async function proofPrefixed(app: FastifyInstance): Promise<void> {
+  app.get("/inner", async () => ({}));
+}
+
+export async function proofRoutes(app: FastifyInstance): Promise<void> {
+  app.get("/zz-proof/live", async () => ({}));
+  app.post("/zz-proof/live", async () => ({}));
+  app.get("/zz-proof/dead-caller", async () => ({}));
+  app.get("/zz-proof/unnamed", async () => ({}));
+  app.get("/zz-proof/helper/:id/x", async () => ({}));
+  app.get("/zz-proof/nav", async () => ({}));
+  app.get("/zz-proof/query", async () => ({}));
+  app.post("/zz-proof/alt-a/disable", async () => ({}));
+  app.get("/zz-proof/:id/disable", async () => ({}));
+  app.get("/zz-proof/static/fixed", async () => ({}));
+  app.get("/zz-proof/static/:p", async () => ({}));
+  app.route({ method: ["PUT", "DELETE"], url: "/zz-proof/route-form/:id", handler: async () => ({}) });
+  app.get("/zz-proof/test-only", async () => ({}));
+  app.get("/zz-proof/sse", async () => ({}));
+  app.get("/zz-proof/via-wrapper", async () => ({}));
+  app.delete("/zz-proof/via-wrapper", async () => ({}));
+  app.get("/zz-proof/cond", async () => ({}));
+  app.get("/zz-glue/:provider", async () => ({}));
+  app.get("/zz-glue/customer/me", async () => ({}));
+  app.get("/zz-proof/external", async () => ({}));
+  app.get("/zz-onesegment", async () => ({}));
+  app.get("/zz-proof/client-list", async () => ({}));
+  app.post("/zz-proof/client-list", async () => ({}));
+  app.get("/zz-proof/empty/:id/x", async () => ({}));
+  app.post("/zz-proof/opaque", async () => ({}));
+  app.post("/zz-proof/external-opaque", async () => ({}));
+  app.post("/zz-proof/other/disable", async () => ({}));
+  app.patch("/zz-proof/mid-method", async () => ({}));
+  app.get("/zz-proof/mid-method", async () => ({}));
+  app.get("/zz-dglue/:provider", async () => ({}));
+  app.get("/zz-dglue/customer/me", async () => ({}));
+  app.get("/zz-oglue/:provider", async () => ({}));
+  app.get("/zz-oglue/customer/me", async () => ({}));
+  app.delete("/zz-odirect/x", async () => ({}));
+  app.get("/zz-dglue/customer/nested", async () => ({}));
+  app.get("/zz-obase/y", async () => ({}));
+  app.get("/zz-obase/:other", async () => ({}));
+  app.post("/zz-alt/one", async () => ({}));
+  app.post("/zz-alt/two", async () => ({}));
+  app.put("/zz-alt/item/:id", async () => ({}));
+  app.post("/zz-alt/item", async () => ({}));
+  app.delete("/zz-alt/item", async () => ({}));
+  app.get("/zz-proof/json-get", async () => ({}));
+  app.post("/zz-proof/json-get", async () => ({}));
+  await app.register(proofPrefixed, { prefix: "/zz-pre" });
+  app.get("/zz-v/multi", async () => ({}));
+  app.post("/zz-v/audit", async () => ({}));
+  app.post("/zz-v/let", async () => ({}));
+  app.get("/zz-v/download", async () => ({}));
+  app.get("/zz-v/admin-call", async () => ({}));
+  app.put("/zz-v/const", async () => ({}));
+  app.patch("/zz-v/mp", async () => ({}));
+  app.post("/zz-v/mw", async () => ({}));
+  app.delete("/zz-v/short", async () => ({}));
+  app.get("/vv-not-in-table", async () => ({}));
+  app.get("/vv-shown", { schema: { hide: false } }, async () => ({}));
+  app.get("/vv-hidden", { schema: { hide: true } }, async () => ({}));
+}

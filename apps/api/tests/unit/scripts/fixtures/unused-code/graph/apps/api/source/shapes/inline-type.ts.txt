@@ -1,0 +1,2 @@
+/** Named by an import whose every name is a type. */
+export interface InlineType { value: number }

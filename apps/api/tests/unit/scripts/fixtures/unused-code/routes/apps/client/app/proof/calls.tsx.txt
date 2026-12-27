@@ -1,0 +1,19 @@
+/** A helper with two calls, a variable assigned then fetched, a call no route answers and a JSX link. */
+import { constUrl, multiCall, outerMp, outerWhole } from "@/lib/proof/methodHelpers";
+
+export async function furtherCalls(flag: boolean): Promise<number> {
+  await multiCall("/multi");
+  let target = "";
+  if (flag) target = "/api/backend/zz-v/let";
+  await fetch(target, { method: "POST" });
+  await fetch("/api/backend/zz-v/nowhere", { method: "POST" });
+  await constUrl("/const");
+  await outerMp("/mp");
+  await outerWhole("/mw");
+  const method = "DELETE";
+  await fetch("/api/backend/zz-v/short", { method });
+  return 1;
+}
+export function DownloadLink() {
+  return <a href="/api/backend/zz-v/download">download</a>;
+}

@@ -1,0 +1,25 @@
+/** A helper whose address goes to a GET while another call of its body posts. */
+export async function multiCall(endpoint: string): Promise<Response> {
+  const res = await fetch(`/api/backend/zz-v${endpoint}`);
+  await fetch("/api/backend/zz-v/audit", { method: "POST" });
+  return res;
+}
+/** A helper that keeps the URL it builds in a const and fetches it with PUT. */
+export async function constUrl(endpoint: string): Promise<Response> {
+  const url = `/api/backend/zz-v${endpoint}`;
+  return fetch(url, { method: "PUT" });
+}
+/** A helper that reads its options' method by name, and one that calls it with PATCH: the method is the outer call's. */
+export async function innerMp(endpoint: string, opts: { method: string }): Promise<Response> {
+  return fetch(`/api/backend/zz-v${endpoint}`, { method: opts.method });
+}
+export async function outerMp(endpoint: string): Promise<Response> {
+  return innerMp(endpoint, { method: "PATCH" });
+}
+/** A helper that hands its options whole to fetch, and one that calls it with POST: only the outer call names the method. */
+export async function innerWhole(endpoint: string, init?: RequestInit): Promise<Response> {
+  return fetch(`/api/backend/zz-v${endpoint}`, init);
+}
+export async function outerWhole(endpoint: string): Promise<Response> {
+  return innerWhole(endpoint, { method: "POST" });
+}

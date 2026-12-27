@@ -1,0 +1,2 @@
+/** A default export that is an object literal. */
+export default { defaultKey: 1 };

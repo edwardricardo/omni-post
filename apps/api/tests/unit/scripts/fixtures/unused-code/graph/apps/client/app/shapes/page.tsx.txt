@@ -1,0 +1,19 @@
+/** A component read by its props: an attribute names the member of the props type. */
+import { sharedByPortal } from '../../../api/src/shapes/test-shared.js';
+import type { SlotPort } from '../../../api/src/shapes/structural.js';
+
+export class InJsxProp {
+  slot(): void {}
+}
+export interface PanelProps {
+  port: SlotPort;
+  onOpen(): void;
+  title: string;
+}
+export function Panel(props: PanelProps) {
+  return <p>{props.title}</p>;
+}
+export function openPanel(): void {}
+export default function ShapesPage() {
+  return <Panel title={String(sharedByPortal)} onOpen={openPanel} port={new InJsxProp()} />;
+}

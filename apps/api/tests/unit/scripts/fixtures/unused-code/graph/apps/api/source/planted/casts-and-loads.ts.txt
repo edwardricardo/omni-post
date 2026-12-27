@@ -1,0 +1,63 @@
+/** Casts, anonymous type literals, import() namespaces, brands, untyped literal reads and a file named as a test
+ * that production loads. */
+import { loadedUsed } from './test-loaded.js';
+
+export interface CastPort {
+  cast(): number;
+}
+export class CastImpl {
+  cast(): number { return 1; }
+  idleCast(): number { return 2; }
+}
+export class AnyCastImpl {
+  cast(): number { return 3; }
+}
+function runCasts(): number {
+  const viaUnknown = new CastImpl() as unknown as CastPort;
+  const viaAny: CastPort = (new AnyCastImpl() as any);
+  return viaUnknown.cast() + viaAny.cast();
+}
+
+export class AnonSender {
+  send(): number { return 1; }
+  idleSend(): number { return 0; }
+}
+export class AnonPinger {
+  ping(): number { return 1; }
+}
+export class AnonUser {
+  constructor(
+    private readonly sender: { send(): number },
+    private readonly pinger: { ping(): number },
+  ) {}
+  run(): number { return this.sender.send() + (this.pinger ? 1 : 0); }
+}
+
+function lazyEscape(): Promise<unknown> {
+  return import('./lazy-target.js');
+}
+async function lazyPicked(): Promise<number> {
+  const { pickedExport } = await import('./lazy-picked.js');
+  return pickedExport();
+}
+const lazyArrow = (): Promise<unknown> => import('./lazy-arrow.js');
+
+declare const plantedBrand: unique symbol;
+export type PlantedBrandedId = string & { readonly [plantedBrand]: true };
+function brandId(raw: string): PlantedBrandedId {
+  return raw as PlantedBrandedId;
+}
+
+export class UntypedTarget {
+  literalOnly(): number { return 1; }
+}
+function runUntyped(value: any): number {
+  return value['literalOnly']();
+}
+
+export async function runCastsAndLoads(input: any): Promise<number> {
+  void lazyEscape();
+  void lazyArrow();
+  return runCasts() + new AnonUser(new AnonSender(), new AnonPinger()).run() + (await lazyPicked()) +
+    brandId('x').length + runUntyped(input) + loadedUsed();
+}

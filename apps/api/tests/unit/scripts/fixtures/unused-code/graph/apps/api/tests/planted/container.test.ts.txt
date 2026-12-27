@@ -1,0 +1,8 @@
+/** A test that registers a double under a token production resolves. */
+import { Container } from '../../src/infrastructure/container/Container.js';
+import { SHARED_TOKEN } from '../../src/shapes/tokens.js';
+
+export class RegisteredDouble {
+  slot(): void {}
+}
+new Container().register(SHARED_TOKEN, () => new RegisteredDouble());

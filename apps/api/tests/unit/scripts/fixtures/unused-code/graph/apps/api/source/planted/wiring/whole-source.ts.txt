@@ -1,0 +1,2 @@
+export function wholeOne(): number { return 1; }
+export function wholeTwo(): number { return 2; }

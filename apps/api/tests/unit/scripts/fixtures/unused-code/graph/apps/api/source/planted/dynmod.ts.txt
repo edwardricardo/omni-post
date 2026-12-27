@@ -1,0 +1,4 @@
+/** A module read through a namespace by a key whose type is a union of two of its names. */
+export function dynA(): number { return 1; }
+export function dynB(): number { return 2; }
+export function dynC(): number { return 3; }

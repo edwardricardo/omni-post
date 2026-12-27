@@ -1,0 +1,4 @@
+/** A file named as a test that production code loads: production code, flagged test-named. */
+import { chained } from './test-chained.js';
+export function loadedUsed(): number { return chained; }
+export function loadedUnused(): number { return 2; }

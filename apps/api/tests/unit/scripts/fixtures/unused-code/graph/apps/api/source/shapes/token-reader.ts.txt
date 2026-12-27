@@ -1,0 +1,8 @@
+/** Resolves a token another file registers. */
+import type { Container } from '../infrastructure/container/Container.js';
+import type { SlotPort } from './structural.js';
+import { SHARED_TOKEN } from './tokens.js';
+
+export function readsToken(container: Container): SlotPort {
+  return container.resolve<SlotPort>(SHARED_TOKEN);
+}

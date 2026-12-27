@@ -1,0 +1,16 @@
+[
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/routes.ts",
+    "key": "GET /metrics",
+    "reason": "Prometheus scrapes it on every interval.",
+    "evidence": { "file": "prometheus/prometheus.yml", "text": "metrics_path: /metrics" }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/routes.ts",
+    "key": "GET /posts/{id}",
+    "reason": "The page of one post will read it.",
+    "plan": "POST-DETAIL"
+  }
+]

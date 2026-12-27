@@ -1,0 +1,73 @@
+/** The request helpers the planted page calls through. */
+export const PROOF_BASE = "/api/backend";
+const GLUE_BASE = "/api/backend/zz-glue/customer";
+
+/** A loose mention: a constant no call takes must not make its route live. */
+export const PROOF_LOOSE = "/api/backend/zz-proof/unnamed";
+
+export async function proofRequest(base: string, endpoint: string, options: RequestInit = {}): Promise<Response> {
+  return fetch(`${base}${endpoint}`, { ...options, credentials: "include" });
+}
+
+/** Two levels: the method comes from the outer call's options. */
+export async function proofWrapper(path: string, init: RequestInit): Promise<Response> {
+  return proofRequest(PROOF_BASE, path, init);
+}
+
+/** A glued template: `${GLUE_BASE}${endpoint}` is no call of `/zz-glue/{provider}`. */
+export async function glueRequest(endpoint: string): Promise<Response> {
+  return fetch(`${GLUE_BASE}${endpoint}`);
+}
+
+function neverCalled(): Promise<Response> {
+  return fetch("/api/backend/zz-proof/dead-caller");
+}
+
+/** A client whose base URL is a constructor parameter: a string argument never carries the method. */
+export class ProofClient {
+  constructor(private readonly baseUrl: string) {}
+  list(): Promise<Response> {
+    return proofRequest(this.baseUrl, "/zz-proof/client-list");
+  }
+}
+
+/** A parameter in the query string is a value, not a piece of path. */
+export async function listQuery(id: string): Promise<Response> {
+  return fetch(`/api/backend/zz-proof/query?id=${id}`);
+}
+
+/** The method is fixed by the middle call, not by the outer one. */
+export async function patchThing(path: string): Promise<Response> {
+  return proofRequest(PROOF_BASE, path, { method: "PATCH" });
+}
+
+/** A destructured parameter glued to its base is a helper template too. */
+export async function destructuredGlue({ endpoint }: { endpoint: string }): Promise<Response> {
+  return fetch(`/api/backend/zz-dglue/customer${endpoint}`);
+}
+
+/** An options parameter read whole: `opts.endpoint` glued to its base is a helper template too. */
+export async function optsGlue(opts: { endpoint: string }): Promise<Response> {
+  return fetch(`/api/backend/zz-oglue/customer${opts.endpoint}`);
+}
+
+/** An options parameter whose property is handed straight to fetch. */
+export async function optsDirect(opts: { url: string }): Promise<Response> {
+  return fetch(opts.url, { method: "DELETE" });
+}
+
+/** An options parameter whose property is handed on inside an object to a helper that destructures it. */
+export async function optsNested(opts: { endpoint: string }): Promise<Response> {
+  return destructuredGlue({ endpoint: opts.endpoint });
+}
+
+/** Two properties of one options parameter in one template: each folds from the caller's object. */
+export async function optsBase(opts: { base: string; endpoint: string }): Promise<Response> {
+  return fetch(`${opts.base}${opts.endpoint}`);
+}
+
+/** The parameter handed straight to fetch: a GET of that URL. */
+export async function jsonGet<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  return (await res.json()) as T;
+}

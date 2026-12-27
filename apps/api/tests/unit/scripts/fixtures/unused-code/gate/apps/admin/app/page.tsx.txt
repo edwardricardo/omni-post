@@ -1,0 +1,6 @@
+import { env } from "../lib/env";
+
+export default function Page() {
+  void env;
+  return null;
+}

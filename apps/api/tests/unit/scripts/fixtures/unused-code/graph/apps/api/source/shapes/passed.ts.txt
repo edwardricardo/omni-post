@@ -1,0 +1,4 @@
+/** Loaded by an import() held in a variable that is passed on. */
+export function passedExport(): void {}
+export interface PassedType { value: number }
+export { starValue } from './star-target.js';

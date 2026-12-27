@@ -1,0 +1,4 @@
+/** A type of a library the repository describes for itself. */
+interface DeclaredShape {
+  declaredMember(): void;
+}

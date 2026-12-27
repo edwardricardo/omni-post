@@ -1,0 +1,53 @@
+/** Declarations a call, a type, a key or a test reaches, and their unreached siblings. */
+export function liveLeaf(): number { return 1; }
+export function deadLeaf(): number { return 2; }
+export function deadA(): number { return deadB(); }
+export function deadB(): number { return deadC(); }
+export function deadC(): number { return 3; }
+export function islandX(n: number): number { return n > 0 ? islandY(n - 1) : 0; }
+export function islandY(n: number): number { return n > 0 ? islandX(n - 1) : 0; }
+export function onlyTestCalls(): number { return calleeOfTestOnly(); }
+export function calleeOfTestOnly(): number { return 4; }
+
+export interface PlantedPort { send(text: string): string }
+export class PlantedAdapter {
+  send(text: string): string { return this.helperOfSend(text); }
+  private helperOfSend(text: string): string { return text; }
+  unusedMethod(): string { return 'never'; }
+  toJSON(): object { return {}; }
+}
+export function plantedAdapters(): Record<string, PlantedAdapter> { return { a: new PlantedAdapter() }; }
+
+export interface PlantedRepo { save(id: string): string; neverCalled(): void }
+export class PlantedRepoImpl implements PlantedRepo {
+  save(id: string): string { return id; }
+  neverCalled(): void {}
+}
+
+export const PLANTED_KEYS = { used: 'a', unused: 'b' } as const;
+export const PLANTED_WHOLE = { one: 1, two: 2 } as const;
+export const PLANTED_HANDLERS = { first(): number { return 1; }, second(): number { return 2; } };
+export const plantedShape = { width: 1 };
+export type PlantedShape = typeof plantedShape;
+
+export interface DeadOnlyType { x: number }
+export class DeadOnlyClass { run(): number { return 1; } }
+export function deadUser(v: DeadOnlyType): number { return new DeadOnlyClass().run() + v.x; }
+
+// reads by a literal key, by a destructuring assignment, by a constructor slot and by a type
+export const plantedTypeSource = { depth: 1 };
+export const PLANTED_BY_STRING = { byString: 1, never: 2 } as const;
+export class PlantedDirect {
+  viaString(): number { return 1; }
+  viaDestructure(): number { return 2; }
+  untouched(): number { return 3; }
+}
+export interface PlantedCtorPort { go(): number }
+export class PlantedCtorImpl {
+  go(): number { return 1; }
+  idle(): number { return 2; }
+}
+export function plantedBuild(ctor: new () => PlantedCtorPort): PlantedCtorPort { return new ctor(); }
+export interface OnlyAmbientType { z: number }
+export interface PlantedIndexed { pick(): number; skip(): number }
+export const plantedEager = liveLeaf();

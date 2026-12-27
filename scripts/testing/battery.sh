@@ -71,7 +71,7 @@ set -uo pipefail
 # The verdict refuses a steps.tsv holding any other number of rows, so a step
 # added below without raising this number turns the battery RED, loudly. A full
 # run hands it to battery-state.mjs as --expected-steps, at the end of this file.
-PLANNED_STEPS=41
+PLANNED_STEPS=42
 
 USAGE="usage: scripts/testing/battery.sh [--static] [--list] [<worktree>]"
 usage() {
@@ -245,6 +245,9 @@ battery_steps() {
   # Fitness #56: no feature the chain table of docs/product/PLAN.md marks closed holds an open item
   # under its record. It reads the plan's files only.
   step static plan-closure pnpm check:plan-closure
+  # Fitness #60: nothing new stays that nothing uses. It builds one TypeScript program of the whole
+  # tree, from source, and needs about 7 GB, the most of any static step.
+  step static unused-code env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:unused-code
   # Every story of a portal as a vitest browser test in headless Chromium: it renders,
   # its play function runs, and axe at `error` and the console contract can fail it.
   # The preflight turns a missing browser into a one-line verdict instead of a

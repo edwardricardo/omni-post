@@ -1,0 +1,27 @@
+/**
+ * The heritage rule held alone (a class that implements a port, built
+ * with no typed variable and passed nowhere), a key read by a library (extern-impl), a module augmentation, and the
+ * precision of a namespace read by a literal key or by a key whose type names it.
+ */
+import type { ServerOptions } from 'node:http';
+import * as NSM from './nsmod.js';
+import * as DYN2 from './dynmod.js';
+import { augFn } from './augtarget.js';
+
+export interface HPort { hSave(): number; hSkip(): number }
+export class HImpl implements HPort {
+  hSave(): number { return 1; }
+  hSkip(): number { return 2; }
+  hOwn(): number { return 3; }
+}
+export function useH(p: HPort): number { return p.hSave(); }
+export const PLANTED_REC: Record<'recA' | 'recB', number> = { recA: 1, recB: 2 };
+export const PLANTED_LIB_OPTS: ServerOptions = { keepAlive: true, requestTimeout: 1 };
+// an augmentation of a module only ever imported by name: nothing but the rule can reach it
+declare module './augtarget.js' {
+  interface AugTargetExtra { probe: number }
+}
+export function runHeritage(pick: 'dynA' | 'dynB', rec: 'recA' | 'recB' = 'recA'): number {
+  const h = new HImpl();
+  return useH({ hSave: () => 1, hSkip: () => 2 }) + (h ? 1 : 0) + (PLANTED_LIB_OPTS.keepAlive ? 1 : 0) + NSM.nsUsedA() + DYN2[pick]() + augFn() + PLANTED_REC[rec];
+}

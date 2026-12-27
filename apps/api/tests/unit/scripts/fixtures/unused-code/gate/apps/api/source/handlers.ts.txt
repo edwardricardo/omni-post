@@ -1,0 +1,17 @@
+import { POST_COMMANDS } from "../../../packages/shared/src/cqrs.js";
+
+export interface CommandHandler {
+  readonly commandType: string;
+}
+
+export interface CommandBus {
+  registerCommandHandler(handler: CommandHandler): void;
+}
+
+export class CreatePostHandler implements CommandHandler {
+  readonly commandType = POST_COMMANDS.CREATE_POST;
+}
+
+export class DeletePostHandler implements CommandHandler {
+  readonly commandType = POST_COMMANDS.DELETE_POST;
+}
