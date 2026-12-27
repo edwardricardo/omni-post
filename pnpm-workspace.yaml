@@ -63,13 +63,15 @@ catalog:
   # against the registry), and the apps/client single-manifest literals
   # (extension-color/-highlight/-link/-text-style/-typography) move in the same
   # commit, so no member can drag a pre-3.30.5 @tiptap/core back in transitively.
-  # 3.35.2 since 2026-12-16 (weekly window, ADR-0036), above the floor: the latest
-  # stable and latest mature, re-measured 2026-12-16T03:43Z (all 11 published
-  # 2026-12-07T07:57Z–07:59Z, mature since 2026-12-14T07:59Z); OSV lists nothing.
+  # 3.35.3 since 2026-12-27, above the floor: the latest stable and latest mature,
+  # measured 2026-12-27T19:29Z (all 11 published 2026-12-18T18:05Z–18:09Z, mature since
+  # 2026-12-25T18:09Z, with provenance); OSV and its repository list nothing.
   # Each extension peers its @tiptap siblings at its own exact version, so the 11
-  # move together. 3.35.2 changes only extensions not declared here (drag-handle,
-  # unique-id, y-tiptap); its 11 members keep 3.35.1's dependency ranges apart from
-  # their own version. 3.35.1 since 2026-12-09, which changes @tiptap/core (a
+  # move together. In 3.35.3 Enter over a selection in a code block or heading inside a
+  # list item no longer throws, cut and focus follow the earlier commands of their chain,
+  # and @tiptap/react mounts node views faster; the check of a link's address is the one of
+  # 3.35.2. 3.35.2 before it (2026-12-16), which changes only extensions not declared here
+  # (drag-handle, unique-id, y-tiptap). 3.35.1 since 2026-12-09, which changes @tiptap/core (a
   # Backspace right after focusing an editor on Android no longer misplaces the caret)
   # and the Markdown tokenizer of @tiptap/extension-list (courtesy titles such as "Dr."
   # are no longer ordered-list markers), which runs only under @tiptap/markdown, not
@@ -82,12 +84,12 @@ catalog:
   # node selections (no file of apps/client or packages/ui renders a React node view),
   # and 3.33.0 makes collaboration's `enableContentCheck` emit `contentError` (no
   # collaboration extension declared).
-  "@tiptap/core": 3.35.2
-  "@tiptap/react": 3.35.2
-  "@tiptap/pm": 3.35.2
-  "@tiptap/starter-kit": 3.35.2
-  "@tiptap/extension-character-count": 3.35.2
-  "@tiptap/extension-placeholder": 3.35.2
+  "@tiptap/core": 3.35.3
+  "@tiptap/react": 3.35.3
+  "@tiptap/pm": 3.35.3
+  "@tiptap/starter-kit": 3.35.3
+  "@tiptap/extension-character-count": 3.35.3
+  "@tiptap/extension-placeholder": 3.35.3
 
   # ── LangChain family (atomic) ──
   "@langchain/core": 1.5.6 # latest mature, measured 2026-12-27T19:02Z: published 2026-12-16T23:08Z, mature since 2026-12-23T23:08Z, with provenance; OSV and its repository list nothing for it. NOT latest stable: 1.5.7 (published 2026-12-22T15:37Z) is younger than 7 days. It moves with langgraph, whose 1.8.1 peers `@langchain/core ^1.3.4`; it declares `zod ^4.6.6` (the catalog's 4.6.7). A chat model can refuse a stream that ends with no finish signal (`requireFinishSignal`, off by default); no file here imports the package, which is langgraph's peer

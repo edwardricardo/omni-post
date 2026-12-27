@@ -210,17 +210,17 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                           | Version | Purpose                    |
 | --------------------------------- | ------- | -------------------------- |
-| @tiptap/core                      | 3.35.2  | Rich text editor framework |
-| @tiptap/react                     | 3.35.2  | React integration          |
-| @tiptap/pm                        | 3.35.2  | ProseMirror wrapper        |
-| @tiptap/starter-kit               | 3.35.2  | Basic editor features      |
-| @tiptap/extension-character-count | 3.35.2  | Character counting         |
-| @tiptap/extension-color           | 3.35.2  | Text color                 |
-| @tiptap/extension-highlight       | 3.35.2  | Text highlighting          |
-| @tiptap/extension-link            | 3.35.2  | Link handling              |
-| @tiptap/extension-placeholder     | 3.35.2  | Placeholder text           |
-| @tiptap/extension-text-style      | 3.35.2  | Text styling               |
-| @tiptap/extension-typography      | 3.35.2  | Smart typography           |
+| @tiptap/core                      | 3.35.3  | Rich text editor framework |
+| @tiptap/react                     | 3.35.3  | React integration          |
+| @tiptap/pm                        | 3.35.3  | ProseMirror wrapper        |
+| @tiptap/starter-kit               | 3.35.3  | Basic editor features      |
+| @tiptap/extension-character-count | 3.35.3  | Character counting         |
+| @tiptap/extension-color           | 3.35.3  | Text color                 |
+| @tiptap/extension-highlight       | 3.35.3  | Text highlighting          |
+| @tiptap/extension-link            | 3.35.3  | Link handling              |
+| @tiptap/extension-placeholder     | 3.35.3  | Placeholder text           |
+| @tiptap/extension-text-style      | 3.35.3  | Text styling               |
+| @tiptap/extension-typography      | 3.35.3  | Smart typography           |
 
 ### Utilities
 
