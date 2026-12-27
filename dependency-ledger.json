@@ -3100,9 +3100,13 @@
       ],
       "bins": ["lint-staged"],
       "verdict": "under-floor",
-      "real": 1,
+      "real": 2,
       "decision": "kept",
       "sites": {
+        "config-string": {
+          "test": ["apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts"],
+          "config": ["scripts/testing/unused-code/run-roots.mjs"]
+        },
         "binary": {
           "config": [".husky/pre-commit"]
         }

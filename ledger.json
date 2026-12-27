@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1208,
+      "total": 1218,
       "byShape": {
-        "test": 962,
+        "test": 971,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 121,
+        "helper": 122,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 35,
-        "KEEP": 1078,
+        "KEEP": 1088,
         "ADJUDICATE": 73,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1200,
+      "machine": 1210,
       "confirmed": 8,
-      "total": 1208
+      "total": 1218
     },
     "blocks": {
-      "total": 12721,
+      "total": 12885,
       "decorative": 192,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12524
+        "BEHAVIOURAL": 12688
       }
     },
     "deleted": {
@@ -11434,7 +11434,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 20,
+      "blockCount": 19,
       "blocks": [
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should grant Super Admin all permissions",
@@ -11472,106 +11472,99 @@
           "bodyHash": "0e88f7b88dfa620845607574537c1b5284a8e156b9bb7d4cb35926f4adecec24"
         },
         {
-          "id": "apps/api/tests/rbac.integration.test.ts::should enforce role modification hierarchy",
-          "line": 143,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a5a616bd601b195647203f0d5c17fee729282fa46ce1320a320683370c9ee83e"
-        },
-        {
           "id": "apps/api/tests/rbac.integration.test.ts::should retrieve all roles",
-          "line": 181,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c0cdc6a8aa304dcc6ba13d628862740110e878404fb0fb371612f4bfa0892d4"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should retrieve users by role",
-          "line": 193,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49bc2c8a06fb41d82e069c79dd60583283037ab2706f14348769fb8a6127419a"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should update user role successfully",
-          "line": 217,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f9611ffc8414e8bf940f5c49dec888fdba660f493be1cbdbe3b2656a2bdf1a8"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should reject unauthorized role updates",
-          "line": 240,
+          "line": 211,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccde6d7341da4280476a1e36c9ff5619c1559c8408a68af1fe0423f6fc6d3ddf"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should prevent self-modification",
-          "line": 257,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ff48c4aa7cf2a44a81720f71587ad82b85bd1e20f0d68b83522f9715bd4d83a"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should handle non-existent user",
-          "line": 269,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1cebee6bb25348ec57d7bb78488b05c9ca9ab965a016a8e586593bf234377a3"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should organize permissions into categories",
-          "line": 283,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5ba9e89ff710753dde9c4255a2fc4f9ccec1014b94998305ebbb31042a3f2bf"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should categorize all permissions",
-          "line": 295,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec676efa13862d01a9d823b00e57a2386613aa56c9977bc242823b3cf9a6893f"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should have correct permissions in User Management category",
-          "line": 307,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a3498bdfee4e766905caf98ea0f5ff6ef3efc1bafcd65bc4f9a52c557d43788"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should check hasAnyPermission correctly",
-          "line": 321,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99a15d8dd9dc93c1305f7357d1515b483152030adf498d376685d90c949f1dae"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should create audit log for role updates",
-          "line": 343,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d1a9927153c5d3ad667e219bf0585999654f7ed872c4e60d074cfa5bd344868"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should record complete audit trail information",
-          "line": 379,
+          "line": 350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00fd27aeea40761dcc7469ab395f4767fac28dc2154987410d4506bcf24ad3dc"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should handle complete role upgrade workflow",
-          "line": 432,
+          "line": 403,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b5fc3943ccc855271f1726f29dbb1d40c60b72e6978ef49c56bde5f09331550"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should prevent privilege escalation",
-          "line": 455,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f2ed4bd33466e9b448e61c8600d7573b9cca9d3c8e071bd4939ee5642c6f6ba"
@@ -36739,7 +36732,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 11,
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/mentionParser.test.ts::returns empty array when text has no mentions",
@@ -36798,50 +36791,22 @@
           "bodyHash": "c828301a1fb018bdae7fe76acfe4d5243ad3bde3dd96a491da8c3aba8d39adfc"
         },
         {
-          "id": "apps/api/tests/unit/domain/mentionParser.test.ts::returns true when all mentions reference valid team member IDs",
-          "line": 74,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "915f59b812becdb0529eb14c70ff207931efba3b632375ecb86c264d1d99228d"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/mentionParser.test.ts::returns false when a mention references an invalid team member ID",
-          "line": 84,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "490396ccece9e1a0f956f98a596b464f5e0c8394bfe37c59ec4fdc325dd6e42b"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/mentionParser.test.ts::returns true when mentions array is empty",
-          "line": 94,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "940114cbcc5cb377c8a98e02183dceb8b14d8ef0144c75a73cce4cf606721173"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/mentionParser.test.ts::returns false when valid IDs array is empty but mentions exist",
-          "line": 98,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f767a5b86053e7d795ae889692f3840b18c59825a024670775e20b9c4150ccdd"
-        },
-        {
           "id": "apps/api/tests/unit/domain/mentionParser.test.ts::extracts unique team member IDs from text",
-          "line": 105,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "53dd1c757e78bdf222e1f5ff9f4b5291a56f091ba3c8e579a113fc204b1c4a47"
         },
         {
           "id": "apps/api/tests/unit/domain/mentionParser.test.ts::deduplicates repeated mentions of the same person",
-          "line": 112,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0448aeff1886fe8406a873f3e7c911e9168d1a53777455ed7d8026793b9435dd"
         },
         {
           "id": "apps/api/tests/unit/domain/mentionParser.test.ts::returns empty array when no mentions",
-          "line": 119,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35e1fc9b81ee87dab38c31b5b3d9567a9bb3b2be3942e3ec46f03ef502f84429"
@@ -39040,7 +39005,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/api/tests/unit/health/healthCheckManager.test.ts::starts refreshing every 30 s, the first refresh run at once",
@@ -39125,6 +39090,13 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0df9b618958c802aee8e6bfe4c2bc442723a6bfd745f8619c4672069f03c4ca4"
+        },
+        {
+          "id": "apps/api/tests/unit/health/healthCheckManager.test.ts::returns one alert that names the dependency when it fails in two checks",
+          "line": 334,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e344839c5dd14c121674941730258783884622d962848ae785ae68ac6ebf529f"
         }
       ],
       "verdict": "KEEP",
@@ -39321,7 +39293,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 18,
+      "blockCount": 19,
       "blocks": [
         {
           "id": "apps/api/tests/unit/healthRoutes.test.ts::should return 200 with healthy status",
@@ -39443,8 +39415,15 @@
           "bodyHash": "3e4683e9e207054e1517035a172f0957a792210e13d07b98a1127d71489902d3"
         },
         {
-          "id": "apps/api/tests/unit/healthRoutes.test.ts::answers /health/dependency/:name with 200 for a healthy or degraded dependency and 503 for an unhealthy one",
+          "id": "apps/api/tests/unit/healthRoutes.test.ts::answers each alert of /health/detailed with its id, level, message, dependency and instant",
           "line": 488,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bbd4b4d916d3a3c6e9aa0528b6d5820097b01572483e5c5871b5a27b81e5c20b"
+        },
+        {
+          "id": "apps/api/tests/unit/healthRoutes.test.ts::answers /health/dependency/:name with 200 for a healthy or degraded dependency and 503 for an unhealthy one",
+          "line": 505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cef75861dcefdeaad0f8fed60a5393226195ab186314c3989eeb6d5bf9b9d83a"
@@ -46572,305 +46551,284 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 43,
+      "blockCount": 40,
       "blocks": [
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect basic SQL injection patterns",
-          "line": 127,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67204564ad1d0c9f9da750d062e27d85d46dcb7fa7dced46689adee079ddd372"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should not flag safe SQL-like strings",
-          "line": 146,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "328f243702d13c9cf159fbe74a8dbd1ecef8253b254d09b8e98f0e3baa8500aa"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should strictly flag strings with SQL keywords (expected behavior)",
-          "line": 159,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60a129154588aa4ff0b601e0d161c0ac008579ee133c9eea8496ec5e749d4b80"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect script tag injections",
-          "line": 179,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e6ed84d4bc0d25418219e42ddbcc7c34d27c689c18dfca5a7e8814b2a598c00"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should not flag safe HTML-like strings",
-          "line": 199,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4734cd9ed1ce606732e88939a91f245057da1e5920d697f6233df2dd3aadd06"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect path traversal attacks",
-          "line": 218,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91c9bf7b22360a1f0e29d5bec8d9e518ef2243245b4c2c77c8c5e5f62b879d20"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should allow safe file paths",
-          "line": 235,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "408ba3e45e3f802c55e322f106682906568397f759ddbc9f1e774d5cd509bd6c"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect command injection attacks",
-          "line": 250,
+          "line": 245,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46adab9bc225bfd10e4ed9f73c176ca00ea9696c3dc2823695f5ba317e1e24b0"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should allow safe command-like strings",
-          "line": 267,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58fc79ab4e2aacdeee675702ccd49a88f57a55abb6599b0e7c90b710e3a3eebd"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect excessive email length",
-          "line": 282,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "446e72169e5c8a1e5a42bcb9df973c0bf7da5c98f55fdbc339e6d7e1354f7921"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should allow valid length emails",
-          "line": 290,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c05a81fd67e566a0172f9eff8143eb393ce641bf9337199aa458d9f06f9261b5"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should enforce context-specific length limits",
-          "line": 297,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bdf60076ceda1390c14483064c3e38e26cbc3bdd5f6e45e4dab49fca2c238e2e"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect null bytes in strings",
-          "line": 319,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6081a178298b2c6d6d9b424a156ae3632a49e0327897905f0f8b95fef7919641"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect control characters in names",
-          "line": 327,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3beceaa8c25d4c64da66e661ddb6cb95b2907c5fe0dc7f523f185251e65e7716"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should allow control characters in body context",
-          "line": 335,
+          "line": 330,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dae56d85b25fa1cf54ec085a324564e0b2b5bec4ed04405df44734bc8210f36b"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate correct email format",
-          "line": 349,
+          "line": 344,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff37cf10f01e2d989c93686b2a8c533b1528e8d5e72aedd2138b6b208d49412e"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject email with SQL injection",
-          "line": 356,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd9473baa61bd695d792aa98f369e302bf6b531a88747523f53bf278e777abed"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject invalid email format",
-          "line": 362,
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4744522a71753a944947d18e882682f266bacd124649fef21f34b08b1b490ca5"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate HTTPS URLs",
-          "line": 374,
+          "line": 369,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1da559fc929384593db0d885fcee020cfa4130648077b01832c02b53ae1c17b8"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate HTTP URLs",
-          "line": 381,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd657608575292489a1a7dba1da238b7059031338bfb44910bfe741d7f63d723"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject javascript protocol",
-          "line": 388,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7dbd2fc007ae45965368a10681234cc36c62042a3b171d00bb459cb4f5f4b65"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject file protocol",
-          "line": 394,
+          "line": 389,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31644c07d4a82c4f29853b03f1711a67e3742ec1d57a970af8f1db2f253ae4fc"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate safe file paths",
-          "line": 406,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8d0117d4b6f39246c4e8b1dea75cef8b7cfd028138f25939ee2a43fae8116f7"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject path traversal in file paths",
-          "line": 413,
+          "line": 408,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29bf246b2e0ff0f7468a02d67e0cfb55f16887cf3c9149e3259530b8ae86c888"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate normal post body",
-          "line": 425,
+          "line": 420,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f7c0f6ea28e94b2ce287b35cc59f6d6edbea1874087b1e53a076d845f0b865e"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject post body with XSS",
-          "line": 433,
+          "line": 428,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c45b8659e7e0540d01477b24f98d0d8f14a6ba034d39ced4a70f9171ad27a822"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject empty post body",
-          "line": 440,
+          "line": 435,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c751695fe045b5286ec4aaf3463357b89505c77219524bb90da4cdc69c6b0190"
         },
         {
-          "id": "apps/api/tests/unit/inputValidation.test.ts::should detect XSS in nested object structures",
-          "line": 452,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "108196c9e5c747a769dbb83eb5b6939992b82600121ba659e434741a4b770753"
-        },
-        {
-          "id": "apps/api/tests/unit/inputValidation.test.ts::should detect SQL injection in arrays",
-          "line": 478,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4d6bf08d5407c1aed96fbd1e9b95eda18a780dcba18e7caa473173c66d5838ae"
-        },
-        {
-          "id": "apps/api/tests/unit/inputValidation.test.ts::should validate clean nested data",
-          "line": 494,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "140c968d25a8f3c94453b23aa21a42f79a45a1620fe3e3637ac4cf08a387e45f"
-        },
-        {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should detect multiple threat types in single input",
-          "line": 519,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4aea060985187788af677f3dfff410f41bbe383723dc8d0d7617add88cb0f829"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should report XSS in multi-threat string",
-          "line": 526,
+          "line": 454,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10f23879137529e5b2006afb12339a861048f5ef49ea348d455a7cc14b9f78c4"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should report SQL injection in multi-threat string",
-          "line": 533,
+          "line": 461,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c1ccde9a9b9914c19d7e7293ca4970b911394c84f905314f8b5e349305d5079"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should report path traversal in multi-threat string",
-          "line": 540,
+          "line": 468,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "69dad132380055ec4eaae63bdb8f07926858b6232bb1ba8266669c113b324032"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate alphanumeric user names",
-          "line": 553,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8734c053d5c82fded6e65a91619b0ce9e548e810a05bb3c93c23ed02c4e5741f"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate user names with spaces",
-          "line": 560,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4300e4f7aebe76007089beca0c1ff345f81895e5d7462f43506ac387ba21932e"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject XSS attempts in user names",
-          "line": 567,
+          "line": 495,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6821a3f68913df6206195c8330c9686bf6be1cf5e4d8191121e949ff6ccb98e7"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject empty user names",
-          "line": 573,
+          "line": 501,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d76a5e1b320cca0a3e336a68eeba7e322cb785deb45f941a72e32fae5404b51"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject SQL injection in user names",
-          "line": 579,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "52f5605576e78d512c0600d049ecdf62c90d7949290628d6b8d7aa3f90eb52b7"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should validate alphanumeric channel IDs with hyphens/underscores",
-          "line": 591,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c14c10f00d14107ec165afe5ea770d5cad537d40ee1d0a22f12e982fdeec82b3"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject SQL injection in channel IDs",
-          "line": 598,
+          "line": 526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12b3d4aa06f406a3c5a762e7e6973372ec179af66526d5be889cdee97e19fceb"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject XSS in channel IDs",
-          "line": 604,
+          "line": 532,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "606bfa23130acb7032073b91351a92d9b10e62c76dd4c34b48d0a22fa8a39210"
         },
         {
           "id": "apps/api/tests/unit/inputValidation.test.ts::should reject channel IDs exceeding length limit",
-          "line": 610,
+          "line": 538,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c5cf0036639deab99d3c42b916759b378be16925f1348788ca3db94086835d0e"
@@ -52524,7 +52482,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should grant SUPER_ADMIN all permissions",
@@ -52616,13 +52574,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3677fbc17f6a78734c619b8f9799695b6e8a59035cccd5a812f8b4cb63ea939a"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacService.test.ts::should validate role hierarchy correctly",
-          "line": 338,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fddfaeaf404196d309e41b43af328cd58ecac97f4bbc5b4cceb12dedea3d526c"
         }
       ],
       "verdict": "KEEP",
@@ -57145,217 +57096,217 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the names of the script's step declarations, in order, when --list is given alone",
-          "line": 380,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a7e12532a217aa0f0c2fea9ce801e97f7a49ddb1be6669cf72323a24f9578ce"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints as many names as PLANNED_STEPS, which is 41, when --list is given alone",
-          "line": 387,
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints as many names as PLANNED_STEPS, which is 42, when --list is given alone",
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b024695fab6e99e12085d8713109e5f4c5547f91d506b3e73fd1bcf52d6c6c74"
+          "bodyHash": "61fcb62953c9663165cf8225991e607e3f7a8e1ed6c4dc9f8a2dc3b17e2988e1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the static steps in the script's order when --static --list is given",
-          "line": 394,
+          "line": 395,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "764906394e292bb591834cdbc2645f57c73872e397cb3b3312747f3ed612f48e"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns listings that differ by exactly the suite steps when both modes are listed",
-          "line": 405,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c54473e44e97862833197607be7712a43f3912ae3a482a7066d996434b1be17"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::declares errors-plugin right after scripts as a suite step that runs the errors plugin's own suite",
-          "line": 413,
+          "line": 414,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0eac6348cd715bb89fc65a30ae915831ed69290868f03d99d072db69cadc04c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the listing with exit 0 when the tree is dirty and no environment file exists",
-          "line": 428,
+          "line": 429,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3db6b703dab8ed38522cdec34357b99370cddeda5fc664f251353f2eb03f9a5"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 naming the missing kind when a step declaration names no kind",
-          "line": 438,
+          "line": 439,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "add8abbc6b89c5e35ce8dbf1f73ba1e57ab8a8cba5957b114516fc3675f8869f"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage naming both flags when a flag is unknown",
-          "line": 456,
+          "line": 457,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca8cccfc00604c9121403803ec4cbf10d72ae655e2e11b2d100d6887e9134d4b"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage when two worktrees are given",
-          "line": 464,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecf965ec184314ea5e61be240bd613724228ef77674ec3b4d466f454ab13bf00"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage when a flag is repeated",
-          "line": 471,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19835cbd65382a2865f8358589c9c41e7951e9bb30dc15cbfdb4281fe42d2464"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the environment refusal when the full battery has no environment file",
-          "line": 480,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdab860f3cb2d254f947fc4d1b163aa14fce0e335b97ecfc3ad61766d30e0e54"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the dirty-tree refusal when the full battery runs on a dirty tree",
-          "line": 490,
+          "line": 491,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f37f671fca0f8596be0ff9c9f92eb0b755a7c0a61e1c357276979391ef267d39"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the deployment step pnpm check:deployment, after the support step, when --static runs",
-          "line": 506,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "927fc8a09fae409aefdf6b50cf6c24e0578aae8d52c8b1edda6e7d95bace27f9"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC GREEN with the step count and exits 0 when every static step exits 0 and no environment file exists",
-          "line": 519,
+          "line": 520,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8adf9e8ac5c5a158373347be198a5faf99912fe00d511e94fc6b43de69b45b8a"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step the merge base of HEAD and origin/main when FITNESS_BASE_REF is empty and origin/main is ahead of it",
-          "line": 533,
+          "line": 534,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28bcaaaf2f8a6d494c6b8dee1ffd283c48a9acd12f55efe904df91536cbc6460"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step origin/main, which the sites gate refuses when it does not resolve, when FITNESS_BASE_REF is empty and git finds no merge base",
-          "line": 546,
+          "line": 547,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e03b8a833602eaade50db444294f09b62c7c0d72f46c816f6a80f1385baaff1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step the FITNESS_BASE_REF the floors step reads when it is set, over the merge base",
-          "line": 557,
+          "line": 558,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a72cba3a936e2242eacbdd9aa0af89e868d5a1198116721486b38f4eadffbac"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the window step the base the errors step reads, right after the errors step, when --static runs",
-          "line": 569,
+          "line": 570,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba7a0c34a0ddab2924377e8277036aff6dcb63d5470fc713b66d7ea12ca4960d"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the dedupe step the red check's own reading of dedupe, and no step runs pnpm dedupe or the whole red check, when --static runs",
-          "line": 583,
+          "line": 584,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0309f739f002df6cabccb21beed69fbed5c9a3283d9a6b59f5817dd7159f9200"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED naming the failing step and exits 1 when one static step fails",
-          "line": 595,
+          "line": 596,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a69a16147596de319fd8e95130073b477276d625d3a505c587deb8df0e1061d3"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED naming the log and exits 1 when every step exits 0 but lint.log holds a warning line",
-          "line": 606,
+          "line": 607,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf8965b1bddaf14dcd06de4fa3714ecbf1f182a388d94e44179b5cc87197c449"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC GREEN when a static log holds only a path and a flag the verdict does not count as warnings",
-          "line": 621,
+          "line": 622,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b29e830d100c5822474731d75007c279deb56e327a23697c91e75b7787acf54c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records only the static steps in its own log directory and writes no verdict when --static runs",
-          "line": 635,
+          "line": 636,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0dd6b72d26b9d56c0e0ba910b4efeb08b464fa251b4e96f67309e5fbd04b808c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::leaves a full run's log directory untouched when --static runs with BATTERY_OUT naming it",
-          "line": 648,
+          "line": 649,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dab84d95d05a0859280b7adfc0c57903cdb1681247aa340dc581c76aa9718f32"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the dirty-tree notice and still runs when --static runs on a dirty tree",
-          "line": 662,
+          "line": 663,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1f0f98d60d412b2beb5cae03925ba9800bbd3022b320c8c8b8622fc51f15074"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED and exits 1 when the static-result module prints nothing and exits 0",
-          "line": 675,
+          "line": 676,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6dfda07428bd62df52ad718c97901e89fc1fe528ff2cef85b18575563e3b1fc"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED and exits 1 when the static-result module does not parse",
-          "line": 690,
+          "line": 691,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2948fa32efb5ac6ac17012642e4411803b7b913f8aa9cb815c4b5b1635560b93"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::starts each portal's story run with that portal's Storybook dependency cache deleted when a stale one is on disk",
-          "line": 707,
+          "line": 708,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "392efb73ba89d515f6329a0f481f505f3ad28557d54cd30ebe10e34d87ccd7fd"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 for the stories step and exit 0 for stories-admin when a story of the client fails its run",
-          "line": 720,
+          "line": 721,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83efe57b4b5c5f58fb4ecf4f11f1ce50c03e037412ec909adeb127deee0901c4"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 for the stories step, with the refusal in its log, and starts no client story run when the deletion of the client's stale cache fails",
-          "line": 729,
+          "line": 730,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bfe473ac0183019f45911891fcd80ca7967155081b2e71ce8c4973c60e8e161"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 with the probe's remedy and runs no admin story when the admin portal's Chromium probe fails",
-          "line": 757,
+          "line": 758,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5ff7e1b57cf34d5c2c15744ae079df3d6d9dad105b198dc8f76f5f5c5e8dfb0"
@@ -73919,6 +73870,1449 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 16,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the three unreached states and no other label",
+          "line": 109,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fc71fccdaa8387e0b24cbd8cbb18b5871f6b84a11fe2f41a3dd20fdc6fe2d5c9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns a member under its container's name, the unreached container included",
+          "line": 129,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d6cb0bc4f7fffb104bf7a57c0494f4cbf45834bb103be7d356be429d382403e7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns no key when reached code reads the type of its constant",
+          "line": 140,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "50481c8e5628d30a5fc98312e21e709a42b0312f1361c78028af6f00f481ebe2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the key and its constant when nothing names either",
+          "line": 148,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dc5f83b3fa20434841fae687c678c223eea4cc3c53c40e5d91b8d3054f63f4bd"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns a numbered key when a file holds two unused things of one name",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "43f2d18e8e88b38ecfa076bb4d4589841ee3dc3daa4fd72437de2ecc121e013b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the four classes with no live caller and leaves the live ones out",
+          "line": 172,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "63450b75e9a496b2d583baf1cb39b52a031e6c8d99a97105f95402e5bc80d110"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns nothing when reached code builds the event and subscribes to it",
+          "line": 186,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "559d2464839ed46a8b8f37a5cb864ba890edb791d59026e237e675065f3848d0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns one finding with both states when nothing builds or hears the event",
+          "line": 192,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e39cf1f8d3f27c1679211c707fdb7e2e84cbe609010fdef947aac5c68d389d7b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the event when only unreached code subscribes to it",
+          "line": 199,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "10a3a4fdbd94cf6149225ba9101011069ad091e4c9cf17972de89968efa7bb43"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns nothing when a registered token is read by reached code",
+          "line": 214,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "611f347e79a6c1bcf02614af0c328f14dc8d09aa3bfe3c0a8574807921fe757e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns nothing when reached code reads the token on the line after unreached code",
+          "line": 223,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "33fc5fb957679595e38ce818c752e09f45d9ddd8cf03825c40adae4e5c8330cd"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the token when %s",
+          "line": 233,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a5b037020ca61200de68723d47262622b230b67498e109f4ef48acc34b078587"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the token when only the top of a module nothing loads reads it",
+          "line": 250,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "62229fb42ec80900b31dea32cb2b77e59f62ec8f2d7b4064012bc59f4af81751"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the command when %s",
+          "line": 262,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "250273aae7459b7e9c3123f5a47852b861f3b135844d14e1e82a58d473fed7a0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns nothing when reached code registers a handler for the command",
+          "line": 274,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "66066bee79f7c78a2fce25c4b74727744a6fa907f2d8f4c20963e54e5d1b4006"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts::returns the variables no validated module declares, once per file",
+          "line": 281,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2efafba5859375f164385be2afbb8be3027741e6565988f00ef0dbb09b66f1fe"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 19,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 0 with the counts of each group when both lists hold every finding",
+          "line": 98,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5edd837208ce26852cddbac0b2ed9ca6be54fd4eaf9ff807982c75524b647e1e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and names the finding when the tree gains %s",
+          "line": 112,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0bd19c55942b3d341509af8407bae0643f85b12a8bc69c2e53fd146816235d8e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and asks to drop the entry when the code of the baseline left",
+          "line": 182,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "01bdb28e65bd79709f344d6325e5b5bfb768b28dec0bd8f95f4a34d7c66f0a61"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and leaves the baseline as it was when --update meets a new finding",
+          "line": 210,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "67a019c0131cd197696965ce977c8e6e41b39fa6034f685a1048effc529fa8d1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and names the declaration when %s",
+          "line": 222,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f0e374c1b458129a90f3923c5a8c962a345643bba2b798bd4172629794e834bf"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 3 and judges nothing when %s",
+          "line": 254,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9566618af1110dba09225846f42b3c8ae7e7055b143d865073c2cb5451fe2ea7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 3 when git cannot list the repository's files",
+          "line": 343,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f14d67f729548a0c9ee976da9fea837e84b2f8c854eb7ec4803ee62f80f77e96"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 3 with the message when the reading throws and the arguments are %j",
+          "line": 358,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ddcdcedbaa156a34d5964e40a92c98cd4d93ed892b979db257a112759e7725d1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 3 with the errors in the document when --json could not measure",
+          "line": 371,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "23b5257a00ddf955833b45178a0a1f24dca14b93231692713a866d758454a709"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and names the token when its registration takes several lines and nothing reads it",
+          "line": 383,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f9b05f363aa3ab8282bc74cd77157b987fac1301fe3802a49134498325c3fd7a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and follows the entry with --update when its file was renamed and the base is '%s'",
+          "line": 398,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5b753ed8c02e23a11621b607a7f966cb334c32c5c0ead568df372324d3b0ffbe"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and adds nothing with --update when a new thing has the name of one that left and the base is '%s'",
+          "line": 421,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ee2831bb4fb6c13daf6d4594e7862686733ad2fc8ea9217345257b124921fc59"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 when a declaration's evidence is a link out of the repository",
+          "line": 440,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3e2cd34214a01cc0203f006ffc01187023f09022adf70d88e926c78d10968b11"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 0 when the list is the base's",
+          "line": 486,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "44907ddfcc0b16be4f23c231c5a6c69b239c3e1391cd08c9eb948f48902c7c3d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 1 and names the entry when the list took one the base did not hold",
+          "line": 494,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3eec52ff332e422822c2358178cfe0fbe51ff9d485c88ff59a25fd57cc4cf5cd"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 0 when the base had no list yet",
+          "line": 506,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "305049d7d1d67a800c3263b1a3bc25223ec598f72b22408c5fd4b595421510d3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 3 when the base %s",
+          "line": 514,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ca5e2a0f86ccd59330487374793273fdd898c2adce2f9c652177804ee4ded0e1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::prints the findings as JSON on standard output and exits 0 when asked for them alone",
+          "line": 529,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7bacf8b6aa1e7dd934180f26c01c763d724d3de739d5bcd1bdc185d02d921c81"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts::exits 2 with the usage when the arguments are %j",
+          "line": 561,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3104484a8efabdbe4420f6a50856b18e5d5eba7578911a922a17cc1183056d07"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 27,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns no error when every file and configuration was read",
+          "line": 864,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "58a2ac0ce0fd10c2bc938cc87e251f945ee3b27780b1f8882d4ee25a19e0f6b6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::never lists %s nor counts it as the repository's given %s",
+          "line": 868,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a0cd951fd377c19b06f392c4be1d9ca36ce83b7f14dea34ecf47b38db83c0c58"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the category of %s as %s",
+          "line": 881,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f50e4b88cc5be6cd96bbb538cc562062043c211adaa2873fa0202a3c4c761cb7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::resolves %s to %s given %s",
+          "line": 910,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "34ba066c8c7a67f6248e2114de265e50dde5265ccd9973f278b04083f2e2e1c1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::resolves a type imported inside a module augmentation",
+          "line": 927,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "baeec6fc4802cea27f8ab7777f59b146eecdfec3e6cd05d84506cee317e7ec2c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns each import of the deployables that resolves to no file, once with its count",
+          "line": 933,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "de52720a3dcae3913917ab4ff96db1e0dfaf0acdaf85745fb48dd7ab6239098f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the errors when a configuration, a manifest or a source file cannot be read",
+          "line": 944,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a30d1f8676c0ae00000588acf42b63836357689d3051bc30da257c9b3f03b217"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns %s as a %s at line %i given its shape",
+          "line": 977,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f22ac386f2cd6e829a5ba48111450be65328d4f615ca596223423ba69c775644"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the id of a node as its place in the list",
+          "line": 991,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d6bce8d828b7744f0fed59bf6d23346e142934964165eb603419df56a7ad44be"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns a static member and an instance member of one name as two nodes",
+          "line": 995,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a9117c54111812f20f25fa96349568d1510c773408bb17d6d8dcf103092a82c0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the members of two type literals inside one owner as two nodes",
+          "line": 1006,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4534e48da9de524b383251ab0b6d9aa51edba3863509e2627e105634d355ab73"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns no node for the data member %s",
+          "line": 1014,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c5aefabb727d95cd44f8ce7e3e03e8f251168a15362e53d7ba1915842dd486d3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns %s with exported %s given %s",
+          "line": 1021,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9957409ec6755bfd5af25357da9ef83b84869c58c79018c5f874a04befb3738f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns %s in category %s given that %s",
+          "line": 1032,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8169c96a1c97f4a54020925a9e8153a55611396451ec3ce8bf8f77b1c4b63987"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the edges from %s to %s as %j given %s",
+          "line": 1047,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7277ccb058f2fc07abd4bc8cb41b96a3230fcfed00a8775a0bc19daef15c9dee"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::links the port's member to %s's as %j when the instance %s",
+          "line": 1051,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fac3eaf0a81c4ffc3f8ac5b0405ac1f483814e0808c7f7072869636180b38701"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::links %s to %s given %s",
+          "line": 1060,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f06e40abd3508cfeaf74d8e5e6188355107517d5130977c7cb3e728cd8fc8742"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::links the port's member to %s given %s",
+          "line": 1084,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "62d48c23f855d0b3ea12c3d55459d37270f614bf6c762275b6ed601671e74657"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::links nothing to %s's member through a property %s",
+          "line": 1109,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2c03dea3a60a2fb09a00dedffb5da335d9fbb77c014e3d74fc2e2dd35d94cf56"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::links nothing to the type in the middle of a chain of assertions",
+          "line": 1116,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3997493551bcf4c1fea3283ccb23df76ee0f0dca4df5774963f3a8e85e72ebff"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::links nothing to the value of a static field with no type of its own",
+          "line": 1120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "13c156e63d699e233d3285012f367c7f89d0adae4be44796c91f411f0eb72ed1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::links nothing to a double a test registers under a token production resolves",
+          "line": 1126,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5012c4a53c42441d9af08fae2888312976f7a6aa4fcc1228cf25096c25da980b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the first place of a repeated reference as its site",
+          "line": 1132,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ee31f4eabcc7ee4d15c8847aa2e7c1c8e4de68cb5c6f6ff6707974a4d8c31408"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the names read on an untyped receiver with their count",
+          "line": 1144,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "15e5beb29820a59a926df0b2b6aea78e103b68d4c3464ddecf50759d4f79dfdc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the loads whose module no literal names",
+          "line": 1152,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3fa9e179cc6c9bcf728774d5cf110da7c964ab086c297457d867866e90a2a851"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns no error and the program's unresolved imports when every file was read",
+          "line": 1159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1277466fb9177d03b79ac5851ceaa39710c4dc2864519e673794a99011b86886"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts::returns the program's errors and a call of the checker that failed as errors",
+          "line": 1164,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3ccd56aca694c7e62f792d873d51cfd5e08cdad5b97d9ae787fd4184f1cdf451"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 20,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns one entry per name when the document is whole",
+          "line": 111,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1b527f0b5a5ee26fc7a0300ac6d9892694a4dc780fc01851f727427594933f75"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns an error when %s",
+          "line": 121,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c9696f0523469f56d1b82cc5e4a9b58bf165ba4b53484aa409b3d8ed614dad0a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the entries when each has a reason and one proof",
+          "line": 139,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d75b9d34f7fda0009bbd0f66552e36e1d9fffddc8ec3caf03d24018c766da247"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns an error when %s #2",
+          "line": 150,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bdfff87d8a30999549f0ef348b0a36acdea27408dbb3a1533c4ea31166226be6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns an error when the document is no list",
+          "line": 194,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e731bed6e9c342ec3cf2b80631c53e510c2f36d490e42c558b84d38dc72c6b09"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns an error when an entry repeats",
+          "line": 198,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a249bf17204dcf6983859ff6bc7b411d97eda5c727f61ff4f1f4e38755f0d4b1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns nothing when the baseline holds the finding, whatever its line and state",
+          "line": 206,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ef2dfd00ce1c8103914534a78dd2dbdf2fe892edc29cdff9d26d099df33032f7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the finding as added when neither list holds %o",
+          "line": 215,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7953e3805159d75676bfdc851a91bf67b969d632261f4d81f7811f9665333a4d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the baseline entry as settled when no finding matches it",
+          "line": 228,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f0be5976c0ebe655e38b8c10ede3fd683183468905909e4c8dac3e478519783c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the baseline entry as settled when a declaration covers it",
+          "line": 233,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "388fadbdcc88c6be180608e7b1c74d904e2ca69324db84ee144b7b40369b2fb8"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the entry as moved when git records that its file was renamed",
+          "line": 243,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c57ecc968e9115269bc7fac2a4714be8522d231a5c5d3ed2c911752a9f8e32c3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns a new thing of the name that left as added when %s",
+          "line": 255,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f80c0a5df546fe2063ef0fe32400840cb6045666ca3fe28d9a31c99a997d925e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns nothing when a decision of the plan says the thing stays",
+          "line": 270,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d123e9f6375f4c01850b3f9e38b772043e39309dba0023ef3dea63cf0aa676c3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns nothing when the plan holds %s open",
+          "line": 276,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e1493404a123ce908d3482d533d4d7298460a392df5da063d5a756bc5f5e9de1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the declaration when %s",
+          "line": 281,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9dd0a9cef9143d4d5c4251e80241c2d901f9dfd07e78bed0b4efd1258b5ac201"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the declaration and opens nothing when it names an environment file",
+          "line": 361,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5c542b2ea303e7d4a18ef62dd00001c2adaccafa26b112c4b506f557fb61e812"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the declaration when the detectors no longer report it",
+          "line": 376,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6481ab76c0596b17589927e51717d2a1b6935f2cd4c6dda74ad4acaafbef1258"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the baseline without what settled and with what moved in its new place",
+          "line": 385,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "403747714bec114b722018d1853a3b4ec4ed1907b0a7dce186ee425095b91c18"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns nothing when the list shrank or an entry followed its renamed file",
+          "line": 399,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "df73642c3181923317bfa0a5f964ed63e122028569359301ce3c7c69198acb1e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts::returns the entry when the list took %s",
+          "line": 405,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fcfeb1cd7da17bed9e8502da0b40be762468bd8cb421b2e79e9c2859c1b73b2c"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 17,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns no error when every catalogue is where it is declared",
+          "line": 118,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4cb8489826afa7e7175f18ce1e698a92d5935cdb04ddcecbc56a01ff316e3286"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns the tokens, the registrations and every read that registers none",
+          "line": 122,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "564429f5575fc0faa1ec435a8b06f3847dc9cb3ee91cdbcdb394cc366b203dac"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns each event with its type and leaves the abstract base out",
+          "line": 134,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2283625ec2f343f5513aa3af8916aa4dfa73ae032e43d4c17c9b3fd01915bd79"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns the subscriptions of a literal, of a loop and of the keys of a constant",
+          "line": 143,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e31f9fa2715945e3916a7e430063c120b122091c3d6719952bd8b8050497d7c4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns the commands and the ones a registration gives a handler to",
+          "line": 154,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c64cc39c233415f3d6154e22be8e08c7814ff97d984f8917c528082430aeff37"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns the variables the four validated modules declare, a spread module's included",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "74df2bf3e791392d7e93916a7fad196a008b77138d96add2b1b27fe07028ecc1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns each variable read by name, by a constant, by a list and by a built name",
+          "line": 169,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2692b4f703d19345349518da6d927454391ca204ec4c96c0ba3a12aa6940d30a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns no read from a test or from a tool's configuration",
+          "line": 190,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "36b321ab33006a852aeb6d25b9c134a70cbef3ce3aa193950a4799e6f05ff569"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns an error when %s",
+          "line": 204,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c2d52826efbd8213de8ab6d43a15c98430adf007213eeca59097688fd604ee84"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns an error when a subscription names its event by %s",
+          "line": 261,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1f6e335051d37e1f49d764d1259373522ed995e345d2566964a7452c82fab759"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns an error when a validated module spreads fields from a file nothing holds",
+          "line": 288,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1f7ccb29cacade342913191e3589548a588b1df332a9e63910cb848f30602f9a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns no read of a token when its registration is written over several lines",
+          "line": 297,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2e1b9dae20db8010e91889464dfb61c1511e0a3900abc75bbe19c042b0714882"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns the command when its handler is %s",
+          "line": 330,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f8564f1cdeb9771efa5bffec2eb438607d0e9e87677815278408a45f95b92867"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns no command for a handler that is built and never registered",
+          "line": 358,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7c7cb230d50f18a6ebe12ca620918a8a4f7542e08ff967535f678a5c7ba70039"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns an error when a registration is given %s",
+          "line": 367,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9cda22f54d0160ebbea8b630391f38fd1c51faf193276eeab4e7fa102e80700b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns an error when the token table spreads another",
+          "line": 402,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7166cf678d2e0684c914f7f7c4c343ce2c08af197d1b716fa33c82605cea307b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts::returns an error when a validated module is not in the tree",
+          "line": 413,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e2b4eca28cdfc593f46185d85516b1314e8fd03743f376d457075efcda3afcd9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodePlanted.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodePlanted.test.ts::returns no error and reads the whole table",
+          "line": 86,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "beadaad78ce6665064c71f73393ff27c1de50f0f8402e041869f5f5f35379369"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodePlanted.test.ts::returns $expect for $container $name when $why",
+          "line": 91,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e8d195f0c491caf4c51a7192b51187c45d7fdad51cf4e3e10318d054fcdb09ab"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 19,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns for %s %s the class %s when %s",
+          "line": 420,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "744f30a560a5b8658143f8a4d25c6c425e9f1fbfbf730b32aad10c1dfeabe372"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns exactly the planted routes when the tree also holds a map and a test's server",
+          "line": 424,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e09a077df6c660f06aabf543897b8a0fe5b25bf6e88838355dd0a36ad25dbd57"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the routes ordered by path and then by method",
+          "line": 434,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "25666aa8a840b585d51e5cac3ca3a4f61fae01585172b7290f1fef777d33a65b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns where a route is registered and the lines of its handler",
+          "line": 445,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f53b7463f48ca40cbe2dd6fb6bb664067e24ae14b671b315aa65bf4a87f8dd4c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the live call as the evidence of a live route",
+          "line": 463,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f63f0885e9575fcd7ff7af21434ff26532a789496b8b99f3d44dc65b752c753e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the sweep's label in the evidence when no caller is reached",
+          "line": 471,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "082bce82003d9970caa9ca9c6a04a9706e4431b1a5bbd46360f7f41cb3c44de1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the first three calls as the evidence when there are more",
+          "line": 479,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c3f1fde502df09a25b5ee01eb592e3ea040b2e62e8e7ae101a825f0f1afe1ca4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns DEAD-CALLER when the later of two overlapping declarations is unreached",
+          "line": 488,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6e7aed20479501b7e74da0707f904c9e274e21253d68f77c91af1ac2a1f465e2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the test that names a route as its evidence",
+          "line": 503,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1499c8a5d94d3b562f155c770c0fda940104d5345c491375547116556bf4dc70"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns TEST-ONLY when the graph holds no node of the calling file",
+          "line": 509,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "58ba8a5fedd48bbc6efe5d3da10dc7146eebaf001dec2fb5f663c6a0cb61a1fa"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the mismatches of both sides and leaves a hidden route out",
+          "line": 518,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fb80f6e330b5a6af6092463d796de66dc7b43386aa1f03377864de58c9d8dcd9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns a live call no route answers",
+          "line": 538,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8d0aebab53ec39c3879165d844740eea9d8caa6b88c68b289c81ac2f04250681"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the unanswered call %s when %s",
+          "line": 550,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d9c02a55d7306b48ca00c2ada5322634fbad6f82631fe96625da466f89af55d2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns no unanswered call for %s when %s",
+          "line": 558,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "47e1405f749f30300b8a5fd89d2e0d658c51104b6bcb568158d74c8a9f7c36ba"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns no error when every registration can be read",
+          "line": 568,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "746ed2077e61088b2a2eb70c6d5858278caa2d4d323543a386a359d2022ba20f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns an error for each registration whose method or path cannot be read",
+          "line": 572,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "528ff7e25e948b56fa0cba00e74bfeb4802d9f2ea5ce53b67302504608598fa9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns an error when neither portal names the proxy prefix",
+          "line": 583,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1c6a83d67be79958634611b58c75b5f4e5d900f8f14faa54f97609e90f3c8236"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns an error when the API registers no route",
+          "line": 589,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "98d1b2fe6cd5581d26fe7105a6c70b9c65a3d15059d7a85b0eb007d3c4c516dc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts::returns the same answer when the same program is read again",
+          "line": 599,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "11f62c90a5a3cf8a21ca2949c61dffc245cd340e04c492eb721e2a30080cdca9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 22,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the file when a workflow starts it with a runtime",
+          "line": 48,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "eb6749c8413fa620a6a1577a6945bed157cfa0eb61eb6fac477f6c80f6c42048"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the file when a workflow runs the script that starts it",
+          "line": 53,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bdd358c06bf508337cd85ce043fc99bb41ab4fcd31a76ab9138277b666cb7355"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns nothing when only a document names the script",
+          "line": 63,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "194f9d4bb7b11e21dba42763d358efdf8b841ce7f4db6a079da77d7433a89843"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns only the filtered package's file when two packages hold the script",
+          "line": 69,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dabf5a0e5aa5d2574c0954726fa41e08db5ed7cca28df13dc919b2d7aa47e207"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the manifest's own file when a script names a namesake elsewhere",
+          "line": 79,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9ed7961b8cf77487e5ae462a4ea323b3a816d7fc4e5d3eb2b0c49980b3452a9c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns both files when a runner names a script two packages hold",
+          "line": 89,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1c83ac7144f1d087030453e9f62e7acb62f8cb016a4d9c6b78c387f5a2d4944c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns another package's file when a script names one its manifest lacks",
+          "line": 99,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5e8f924a18792217c5e64290b2e712e3fc1c00bbf64fca887743ade0a8cce7b8"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the files of the packages %s names",
+          "line": 109,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "31de81527a8b943be67fb8f93d7edb2991a10e2d6e5bf7eef0e07d787eee40f2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the hook's file when its script is run",
+          "line": 125,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0095356468dc2ae19589b6c6e0ad387a510cf2fdd678f19b1cd313066b0a6a97"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the file of the lifecycle script %s when nothing names it",
+          "line": 134,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ce8f9c28deb1fafe565620d456cf77674b5dd9607c159a7344f9c3d56ec2100"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns nothing when turbo's file holds a command in a text of its own",
+          "line": 142,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d489d7597f0107b8453ee6f017ed2d9853081d8be1b62c2f730faa13094fb799"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns nothing when a runner only prints the name of a script",
+          "line": 147,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "abd7064396c3ba4d56506c09ebafc82fc4d366b05256a6ac374ef763ec4b3751"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns nothing when the first word %s starts is no file",
+          "line": 154,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c12dee8f7dde0d9ff101afc95ae5700e96c3c18f28f38455bd94b6dc5829f02e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the one file whose path ends as the command says, and none when two do",
+          "line": 162,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "49413fcd5d63eb66119ec36c6d6ea3d8c6e407a6ebccf029a8a54f1420215542"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns nothing when a command runs Prisma and no configuration is tracked",
+          "line": 172,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "87dd704fd3c9f4ee26dd7f59b107004caad037b3b41d71f0a536c83677aa9c51"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the file of a lifecycle script, of a turbo task and of a staged command",
+          "line": 177,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5c24f64aba52fbcef477ba72dbc78b36b89f70b22d897ba834cab94917d9b8d3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns the started file and not a path the command names as an argument",
+          "line": 190,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b2e999b50b77a97034afd157d6025d886140dd26656ed3c8592d2f4eeb2e2ebc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns Prisma's configuration and the seed it names when a command runs Prisma",
+          "line": 199,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "06a1736e4d40fd82542e9aa898f6d354b7f0bd8cec954b8a1a06299d22bfa2cb"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns nothing when the command is in a comment",
+          "line": 208,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ce71daf8c66884af5c5eadda4c02cc28c7f73dbb55d0df87e36c6e6585766c71"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns nothing from an environment file that holds a command",
+          "line": 213,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d3e15d8aa881e5d99a95c3d03d7d4d9be4a7f0ded02a0ff9297a9d955bbdcf40"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns an error when a manifest is not JSON",
+          "line": 218,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1b071bd9f9305d98c48ce0b229c6474fc80679f10941fa7b1b568e8869628d7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts::returns an error when the directory is no repository",
+          "line": 223,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c740057fc3437d014410c264eab64941190b325c7c588a2728607c44c866fd12"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 40,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live when an entry point refers to a function",
+          "line": 95,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "af7aca40000defbdf0faff8384d9fc4df794b426c7cfbb03605cc9fd677044a7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref when nothing refers to a function",
+          "line": 99,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2bc334debcd929b1a1997df375d56f31e040808d02f0566bbadb4c387d0759cc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns test-only when only a test refers to a function",
+          "line": 103,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "852c080936023db8c492692bff13ce28ebdb18ff11639deb793f11588f508709"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns dead-chain for each function of a cycle nothing enters",
+          "line": 108,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "698cb359dec8287face01493610bdf9fe40e8b4ab72df81d22c91477ab461c01"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns tooling-only when only a script refers to a function",
+          "line": 113,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6a6b5986ae25893ad42b4ea964a1ff167524da6e795ff549b9e7c8d9d0953baa"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns tooling-and-test when a script and a test refer to a function",
+          "line": 118,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2c023943ea38cc7b44ca9ad60708aba6ce888d1c8a5878c1785f5827e302cf60"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns test-only for what only a test's double calls when the double implements a port",
+          "line": 128,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "37a9d2dda83aa507409a66e63157a846ea1be2af55330c5e745886807d0b18e9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns operation when a script the repository runs refers to a function",
+          "line": 142,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "08a1fbe4d6f95dbab9cf8b571413059af529fed7794a261029f2feeadf056b27"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns test-only when the file the repository runs is a test",
+          "line": 148,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "96e205b94750fd9ee570b9aa0f83cabd710fef89fc859d41c97f05a5decc7707"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns operation when a script the repository runs names an interface",
+          "line": 153,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4353cf9ceda9c0816ca7f45da3cd6b424f469b00e0adc9622d5db30169a751c2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns type-only when reached code names the type of a %s alone",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "96ff17521447576f4dd4f61950a83ba696e97e00a7d62c84a96e8d7ddccc8e98"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns named-by-live-code for what a constant calls when only its type is named",
+          "line": 167,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "71050bab8b2df33ec5fa1cf0b34378b1baa42434c337e768cbde2b6ffebbab0c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for two types that name each other when reached code names one",
+          "line": 172,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cc6adf63872cf5253af2ac9344c33ee4ef94d7ee877640464434cb525511bbd6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live when reached code names an interface or an ambient constant",
+          "line": 178,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "502293f8f8b6bb5602b7374bb9cd310fddd4d15583b63e9c287524ebc2e058a9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for what a type names when reached code names the type",
+          "line": 187,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "774d9b0c1c0484ab6d7af7b063be91cda16c1b3d635fbb33141d38a600016645"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref for a method when its class runs and nothing calls the method",
+          "line": 196,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6f6d20352df7ef0cd6ac2e7def62a2347a51d00337f33efbd0947d03cfc9802"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for the class when reached code calls its method",
+          "line": 201,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5b68ab6796bdf61ea15fdcb879eee393b35bdbbcbd8fcabd40961d3c030b4f3d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for what a module loads when a declaration of the module runs",
+          "line": 206,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a4d74e91afe4490849011ae00794a38136c55ed43c5f0ac2ebac5fcbc46f1fb1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for a container and every key when it is read %s",
+          "line": 214,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "abfbdc139d50164b5bc5db46c8ce05decda4c95c12007bed84ae38bf543b8934"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for a container with no member when it is read whole",
+          "line": 225,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a40da69848b5a43417e61f983e0803b03b76b8ba618a012f958e9a094e14a6d5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref for a member of an anonymous type when its container is read whole",
+          "line": 230,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "530bdfb4f6767d228bbbf87cbded35fcaa36812a2abd577d9f56b17cf96881c1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for an implementation when its member is called and its class runs",
+          "line": 238,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "45e687128e8a0a8f45312c84056c0ea6ef6ba033d57175855fcf296ed0368ac3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref for an implementation when nothing runs its class",
+          "line": 250,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "57a5ce628b546298edce30c426e3fa9e61c9cb7d13b64635a8402a5266ad015e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for the member of an extending interface nothing else names",
+          "line": 261,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "97568b7d935b620f515113db928f98c6bbab045915486e29a18b3b9c7e86643b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref for a port member when nothing runs its implementation",
+          "line": 272,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "964e4a1ffb98999027b196b21ba1b575335cafff0603ab57e75cc619bf8637f1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns port-bypassed when only the implementation of a port member is called",
+          "line": 282,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "204326e0c856823934995c4723e8276902807d1fc36ef9506d77187845291f55"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for a key when reached code reads the declared member it fills",
+          "line": 293,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f46c83f94888d9fe1851162087f33a6b4412b2d929495029673e071d732ad55d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for %s when its class runs and no code of ours calls it",
+          "line": 302,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "92ba1b238790b44ef360575871e46d1f4677900ff60d316cd4f7c9e75ef4565d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for the toString of a constant object that runs",
+          "line": 310,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f491e8c1512a83d73ea8c639babd10453db9d9ebd51a3f131bf2a5fe8e9b4db6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for what %s exports, its members included",
+          "line": 315,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "eb30b4bd9c0029a484d1bb3fda9e7d8560a21bfee4949d4abd386bfa8cf9fab7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for the component a page exports",
+          "line": 327,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6e131418c6b2fd2848804a86d33eecd98b2ebf6cc5f48c67b9311809035c79ca"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for what a page exports from another module",
+          "line": 333,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "29a0bcb0c4dbd59a5c589f829fea52a1ec14be9ab40a5c3d5b4e1883b2c227d8"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref for what a page keeps to itself and for another file's export",
+          "line": 339,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e18220b5410ea2ffba61698fb045b0d7c2556f0ee5806309ac6f07455c827f9a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref for an export when the framework does not load its file",
+          "line": 346,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "72e333c08636510c5274f45ea2c2bfe018588055bd5a3b9a3d456ed761d5987c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns live for what an augmentation or a declaration file names",
+          "line": 352,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2ba6511c10b1bed705c9e54fc439c801f60b5ebbbcc945939c4bcb049a1b8201"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no-ref for a function when only its own member and its container refer to it",
+          "line": 363,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "75d601e22f71d5e3445635e6d342d78752da6672205524cf5f7347e830eddfcd"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns no module and nothing a test or a script declares as unreached",
+          "line": 369,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "460eef3b1f9cbfa9869efdec6285d3c719905e7605c288682315e1edb221038a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns the same labels when an operation file is not in the graph",
+          "line": 375,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e5038842f33f6fe2a07b0693373d7c803455381bbae224c08d54f4b3e9f11e5e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::throws when an edge leads to a node the graph does not hold",
+          "line": 379,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aa6210669e6a64caf36c4a367bf3a322ca7fcb2f86d9822804ba9141258303d2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts::returns an error when an entry point is not in the graph",
+          "line": 385,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cbd05756786fd0517a59e5cba261eb42b073ac118c7aa6713c18e27d6592f418"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/unusedCodeTree.test-helpers.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 9
+    },
+    {
       "path": "apps/api/tests/unit/scripts/workersDevScript.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -75072,1012 +76466,956 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 144,
+      "blockCount": 136,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects SELECT keyword",
-          "line": 25,
+          "line": 20,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61f98aba64d1c6f41c47e11cc55d91218627721e873d98383e2d393ec0fd6e49"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects INSERT keyword",
-          "line": 31,
+          "line": 26,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a276f2c1fe3b65cc0f5764792b6fca7207be8fc3046fb28613d5c3df63b00f9e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects UPDATE keyword",
-          "line": 37,
+          "line": 32,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b423ca7bb86a69e9f61e98a241287d5c0a3c87c55a9d42f6066339e20c60923b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects DELETE keyword",
-          "line": 43,
+          "line": 38,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44c25f3f92134ac43dd47b81032b7f258e571b31567aca9f8bd681e36fc7412e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects DROP keyword",
-          "line": 49,
+          "line": 44,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19c9764a3f0e4f9258af6876737999049b609341069f9792842d1ca944debeb1"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects CREATE keyword",
-          "line": 55,
+          "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d503f47438a6e2dd49ed47847197101dc3d3747905f28d259167bd6b985be1e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ALTER keyword",
-          "line": 61,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44113a77819c9bcb664324f7f15be28f386ed5fd3b94ae3c2cfcce62ed86d4d0"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects EXEC keyword",
-          "line": 67,
+          "line": 62,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "623bc32690323e6f3f075a29ea691c3d98111fc885faa0473fef9c0b85e1ee93"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects UNION keyword",
-          "line": 73,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a5370663436b4033784f372cec533dce8d852a482a615e143c6b3a34c8ff5117"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects SCRIPT keyword via SQL pattern",
-          "line": 79,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "17dfe2a898dc9279f9c3fa42d44d9413f77cdb30680f5fdb35f57c0954055009"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects double dash comment --",
-          "line": 85,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e95f63b5688bab7753c63afe16badff844040532729f59ab3a22556de4b6dd58"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects block comment open /*",
-          "line": 91,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38c9fcc7e99156800fb53c1d405ede299f91481921796740f2b8cd9b4c32e476"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects block comment close */",
-          "line": 97,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb2982df160c6e74fb07e83d0bebd58f7832df20c9362aed7b298eb72363cd1b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects OR 1=1 pattern",
-          "line": 103,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9121f30b96152ae98291512c2a08274baee9d493a8e1218dbbe83812b816983e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects AND 1=1 pattern",
-          "line": 109,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "981c8283ee0399e335181a41ef9ecd39f515bcc8864001fbf0cd37ef3c8f129a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects single quote character",
-          "line": 115,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3105dd020e62eef312f5520286771174023eff121a492e85ad2de307eac0a11"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects double quote character",
-          "line": 121,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "919149e8e3089c2480a12e0e2d3d448932bd876c438e5d065adad34f58dfaeb9"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects semicolon character",
-          "line": 127,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81fa10bda1809ad976aff71025f4fe1a2371168f5ac94bfa3a4cd45a3fc1afd9"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects xp_ prefix (SQL Server)",
-          "line": 133,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8113ae1549242df065c2ac575025d267e78ce19747bac04211279549ae4d1f1f"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects DROP TABLE pattern",
-          "line": 139,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bff52ac41f47d36b344572c16312d2ef80707b30bad295c74098c7f9ebcf9e78"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ; DROP pattern",
-          "line": 145,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bdb7728bca2b421bb919fae0d02ebb4d95868d91cc4a5b547a3830dcdb5eb3f0"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ' ; DROP pattern",
-          "line": 151,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e9358f49a83d43473f88134b037e4ba6b8d22b7562ed9e25404a1663d2d118b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ' OR 'x'='x pattern",
-          "line": 157,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90a2dca309fd494f340254f218ed97e597704b670f8664a5acd15e9102392f05"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <script>...</script> full tag",
-          "line": 169,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fff029b0b927796f2cccb6cb3d4b989c62d257390565aefc26ac8d12869e13a3"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <script> open tag alone",
-          "line": 174,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40a786a4551bc2c71f0c9b2e679237892d440bb61bb5f97b009991d26664e588"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects </script> close tag alone",
-          "line": 179,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90e17c23371e0a5a219d0674d533e816751bb077dbb2a4c6b1e83cf233e9da85"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <iframe> tag",
-          "line": 184,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7a29f95d42ec410601599fedfe43e5be624e12e49965b27cc817042e8dedc4e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <object> tag",
-          "line": 189,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "53f3c424f53ed9647454ebd89e78f60ccf2f1ef7107133455ba22850fe2dc782"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <embed> tag",
-          "line": 194,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de28122641ed84ccee1d46d6afa8323d05ff516840a53d9571371dc5815b5853"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <link> tag",
-          "line": 199,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9066ee1377e16abcaf16b666cc78425a985d2d92b57204be9fc9055d2f18dc0b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects javascript: protocol",
-          "line": 204,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f027d11ad3cc3ec94ac2170fcad3c5d74b1c33b289bf8082f1587af2a13a8069"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects vbscript: protocol",
-          "line": 209,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "041bc8d47bbd9c36d99addbeb6ba32f5189f934a58ad0f02b0c4109b49af4073"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onload= event handler",
-          "line": 214,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bffb18c66ced8141d3466dee4032751ae56cd61e0170b1d695df64bb402bddff"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onclick= event handler",
-          "line": 219,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cf6698d17a1a9081ee02f83439e535b53366f2bd302712ad1822cc06c0df016"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onerror= event handler",
-          "line": 224,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4bd7b2deef38ea01da7ad64e685b8f994c174cb1c8e3325541f5894b810e1f0a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onmouseover= event handler",
-          "line": 229,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "030c7ad50eae20f3d89552be26c616af1a64ba3b4e4835bcc4f2f1b5075eff65"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onfocus= event handler",
-          "line": 234,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2313ffc2cbc51a2354c6d56d64e6cbcb401e247e4f11475e2f5d549ef867e166"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onblur= event handler",
-          "line": 239,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21962c81b8114caf37d7139d7b499f9515fa7763821a67978c480e0179eca7ec"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects alert( pattern",
-          "line": 244,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56e9448edd98574124f4d7144328f971bc1a4d7cecb1790c6950aaf38a2e4c72"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects generic <tag onXxx= pattern",
-          "line": 249,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "372b0c01e7d6fd64e1b0c72ab7dad7327216a1f61236618ac17afd60ed26ed1c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects case-insensitive XSS patterns",
-          "line": 254,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1dc2279f2bb5d63513c40fe749bd73c24507a628a1d757a7f41be44522a0d248"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects simple ..",
-          "line": 265,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09564e8cdd521373b03b23a3990d60c5524c137dd12a526d5f3bf61fd7863d3b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects /../ pattern",
-          "line": 270,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff0ff2e30d058ca72bb3f3a3ecf6fd17335fc5302009ef30f52fd8715f024f15"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects backslash ..\\",
-          "line": 275,
+          "line": 270,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c6116673fb7b9eecd3f736785eb4ca8632b71d3c66d08b6e87ece220f927560"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects URL-encoded %2e%2e",
-          "line": 280,
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a58f79588486074dc5ded5d80bc160f0870f3ab013c83304e09dad5d7d4ed128"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects double URL-encoded %252e%252e",
-          "line": 285,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "688c61f3bde6a45fc5a4fba9c8dbfa8d6ff1bdc0eed1af4c46e591cd7e45ce74"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ..%2f mixed encoding",
-          "line": 290,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05e67a213868c1c235494d99c45766c008bda0bbd37c67c02aa064cd2e84dd74"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ..%5c mixed encoding",
-          "line": 295,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86f459954d87a67087619141846d51d1fb75823fe738c9f75ddb27d75ee397db"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ../etc/passwd",
-          "line": 300,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f657b18752dca9824fe58e52dbb7c0918d74f4d56c8b047b59a28ea709b2edae"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ..\\etc\\passwd",
-          "line": 305,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68580b002c78c4fea2da84db646034dea64c874de5f91c35d5f82c762c68791f"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ../ followed by anything",
-          "line": 310,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "609a6246016561879a44ab74e6c6d4b5d64f70ea2098b550c720f2c85c118029"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects semicolon",
-          "line": 321,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "940adf49d29f011be64173cd7089c519b13ec46896f5e643968d0bcb878e35da"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ampersand &",
-          "line": 326,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58aa7cbfbfb0eb5eac15dc4d391c8095295ec5652b1e0b9fc900b605606ad449"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects pipe |",
-          "line": 331,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f314cbd1f47d12396fbf6d41ffda901d4f668d0798b5aa4041a149ac584e9f7a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects backtick",
-          "line": 336,
+          "line": 331,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "565411bb1807abbda745aaddb6051e2354faa04943e8afddbeac9a6d513c0038"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects dollar-paren $()",
-          "line": 341,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "422f057058808f06a439bae41de474999c875d692992263e4bf9ec64e7ce43da"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects parentheses",
-          "line": 346,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e02f73a74c9f459e2fff9fde17518a5d9a28dfa2f4955e38cbf2fa1a7904fef"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects curly braces",
-          "line": 351,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "969695a8c35718a8f46e7b540be184e25375040c281877980b0de7a2bdce1eff"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects square brackets",
-          "line": 356,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cfac10d1f88a7b4734dea9e08d519e1bce6c437e5364b7e68a926179dca409f"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects cat command",
-          "line": 361,
+          "line": 356,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a24669c08b8938d4deceae1b902eecf548dc8fb47263d834a4f1f86b248f997"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ls command",
-          "line": 366,
+          "line": 361,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc858580d7b526737fa42d8a303a8b64b8f3e584d094eb96326040ca8cfee10c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects pwd command",
-          "line": 371,
+          "line": 366,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1401174a82e64f64a3ccc7423b8ba6cb8133ae8f70c1488de3a877567971e578"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects whoami command",
-          "line": 376,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a912702efe15b58b49b1e3462ea92cd64c4399b27f8f8d0e9b6bee2107e0c4ac"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects id command",
-          "line": 381,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b10140f41eb5296bd391df6bffe5d3684f69b1bba01a1019296e1f28c1f1e2d3"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects uname command",
-          "line": 386,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c4ebbf62b452d42e91598b8e110bf4f07c80281f622fe4016c287311b0eb33c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects wget command",
-          "line": 391,
+          "line": 386,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b473c1ac12a419f416a5ce871c0bb3b54fe53a9d679328f5c805a2164659a89a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects curl command",
-          "line": 396,
+          "line": 391,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f9cc7ffec4f8c536ea25aa846f88f0592d76a8cfc104abedd42e1414db8b80cf"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects nc command",
-          "line": 401,
+          "line": 396,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5630ab1375fabb15e4f41eac40004bf4e6631e17263b79bb054888d562789d65"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects telnet command",
-          "line": 406,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d28b74dfc697fb416c9da7d88259e04ed85fb5b1390dffa9c91a716276876a7"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ssh command",
-          "line": 411,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aaf0b8ebfe64c7fb1808f314eb8fc568d7ee37ae53a3869c4cfeeeedabd9e746"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects redirect operators > >>",
-          "line": 416,
+          "line": 411,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b5bd34297e18380c7fa9df9b9e326cfc90d9f83ac3231633c5a0b1995ca1161"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects append redirect >>",
-          "line": 421,
+          "line": 416,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8e8f9bce4a49cc4baf0cbf2bba7e91dfb83614bd55ef0341d3cd3b80672d633"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects input redirect <",
-          "line": 426,
+          "line": 421,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83fcc11f0f5f5a8187798a6369a5f6f0387a2a4571b2879fb0271ebe60dfaa93"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects '; ls ' pattern",
-          "line": 431,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f37b76fa0054c7524ce4633820decb7d0dd2c4560b971531917e8b9833fa2e19"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects 'test; ls' pattern",
-          "line": 436,
+          "line": 431,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "845f7261d66835f58e0a27afc68d8bde229f9388378f3259c7566a74370f4b7e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ls -la pattern",
-          "line": 441,
+          "line": 436,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21f954c652bd49188cf2db97287af62728181023312f238b05c346706b8b03aa"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ps command",
-          "line": 446,
+          "line": 441,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10e7fa05134fa5295365a28ccd4b3ee9168a217eced276b1fb88e3f66b1da05c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects netstat command",
-          "line": 451,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b2f2eb82f62d6ae57fb327f2e16c0457a510d83ae298dc087d5113a21458548"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ifconfig command",
-          "line": 456,
+          "line": 451,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f1ccd56912885a50eb1b0ffda5aff48fb879f2df6732ff43ec713fcec86deb1"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ncat command",
-          "line": 461,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "590aecc7055b21c9d5ab5d1f2aeb7b923eec6882a84a1839696c40bf9be8a560"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects scp command",
-          "line": 466,
+          "line": 461,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b83ab9f123a805415aa9b28363b57178cc7b3d7e5b5c959c67a37476f84b450"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects rsync command",
-          "line": 471,
+          "line": 466,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7543eab000849b205228f4bd74c51bffca5263f38d4583ea50a636c6536e8f5a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts email at exactly 320 chars",
-          "line": 482,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "036e15bcc0520b556a9bc6d0b49a20bfd4846ed9823264d405ffb9e641f775fc"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects email at 321 chars",
-          "line": 488,
+          "line": 483,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b9230af0240df3766a64267d4f44c8a4b7fe8247d5200a34b712e9408234bf8"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts name at exactly 256 chars",
-          "line": 494,
+          "line": 489,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3c004c165abfe5586e316f0e3726dd6e62161f471be330ee4f3615aba7c10a58"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects name at 257 chars",
-          "line": 500,
+          "line": 495,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ad4e5fa773ebc58260d8d71b1af6a41d48b3ba917066e6891bc975673acf8d2"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts title at exactly 512 chars",
-          "line": 506,
+          "line": 501,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "428da9827745f0b7a34a69f6df9695e9c658c128d4460816a1dd56ddba6d3547"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects title at 513 chars",
-          "line": 512,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2824a1e6a84c739a3f7fa660a36780de4996ce3f0e9cd5139960365f00f0abfb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts body at exactly 10000 chars",
-          "line": 518,
+          "line": 513,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ad2559db6215f98e72067650434cc0f1ceb430f6dae1930b7af0d1be02421ad"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects body at 10001 chars",
-          "line": 524,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6b9209c5605d3621b69a6f322819d3156a39aa84519a4ed2702c3aace3da845"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts url at exactly 2048 chars",
-          "line": 530,
+          "line": 525,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e2c999588b8d4ef092f2821452e56faf3608e6daa16d032b5c15443c1ca37f6"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects url at 2049 chars",
-          "line": 536,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e85dc5b8d525082896ab3ca95d999655270fd7120e56fa93d55fd1e777427d2"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts uuid at exactly 36 chars",
-          "line": 542,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb1d6d00c1befadeeccc95245f2d9de246a0eec91ea626e19e33c0718bf0f010"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects uuid at 37 chars",
-          "line": 548,
+          "line": 543,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d98665ac9ef1aaedcebb2230f7da5d66bb62b50f513755e193643827b16f4f13"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts channelId at exactly 100 chars",
-          "line": 554,
+          "line": 549,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fbb9155fe3142750421bb033b1f9904812c733c82fe8cf20ddfacf642e51842"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channelId at 101 chars",
-          "line": 560,
+          "line": 555,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e4189b8a23a7abad3f4558ca38a5e20579fa74d873afdcd4f0c6f16c3b8cd06"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::uses default limit of 1000 for unknown context",
-          "line": 566,
+          "line": 561,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a1d219d2065948ecd946c1df856ca584cf30bc960aefbc6ccaec5db12509cfe"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects null byte in middle of string",
-          "line": 581,
+          "line": 576,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d26723dac61d4989898dadd47d363ddc90c6c830a40647c63f137bf65d3ee1b9"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects null byte at start",
-          "line": 586,
+          "line": 581,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "325b996605408edbef9b82c9301c5db6e97c8ea4ad850fb34ccb3481964e3609"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects null byte at end",
-          "line": 591,
+          "line": 586,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b000d0717922fdc54388771c40859f56236ab8f5ad76d7f8c430868ecb0de15"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::does NOT detect control characters for body context",
-          "line": 596,
+          "line": 591,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9690ed65468b215fbf41fbaae38ef7a48620c0843d18dd2d55b03b8b059dd98"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects control characters for non-body context like name",
-          "line": 601,
+          "line": 596,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7164834a6d7bfc6026d808cb0ae255cf1d6a59db0fcf973e727f08f7fa242919"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects control characters for default context",
-          "line": 606,
+          "line": 601,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "016a2df81b0e7dbb6f9603ffbca0732d63632ab6e1cd7782436ea75544cdef18"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::does NOT detect control characters for context containing body substring",
-          "line": 611,
+          "line": 606,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a1702895d490a19c8be73d4ac82e6094f0ca7f82f14f64389144b11f3a15263"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects DEL character (0x7f)",
-          "line": 617,
+          "line": 612,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb0e9de944cc61f494e5b7a6507615869f8e59a2d1f89e0b3717659cb98a1708"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects high control character (0x9f)",
-          "line": 622,
+          "line": 617,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7164e32c53c01feebe14281db07f6ed94e4d1b8732c457d20535d38c1a45c6ee"
         },
         {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::validates string at root level using last path segment as context",
-          "line": 633,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "87ec8f48764fc542017fbaa5cdc4865403631d95670e890f611d6011789e1dfb"
-        },
-        {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects XSS at root string level",
-          "line": 639,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "20027770abfc0999b6d5df89ccdf15cc5156d112d0be3bc19addb64ba8fcaf4f"
-        },
-        {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::uses field name as context key for nested fields",
-          "line": 645,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1b2fcd860308eb6cdabc0334be64217e348ca149ed6dff000996da2fd4266284"
-        },
-        {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::validates arrays recursively at each index",
-          "line": 652,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "44bc427c1f4deb46174706f9c6d40b6e56305c50a1a96dfa0689b2260cd9fdad"
-        },
-        {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::validates deeply nested objects",
-          "line": 660,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9859f2a964a479cc617ce5b45a8c4020e4a43ba5dddaaded839f00d4e4f0d981"
-        },
-        {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::ignores non-string, non-object, non-array values",
-          "line": 676,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1c5506187207344c22ab8be72999a3bc86c0835aef481f3fef9c1b6ac4eb96b9"
-        },
-        {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::uses default context when path is empty for root string",
-          "line": 682,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "34bcf397fd9ec55c69fceb63ce365c76c657f0214e849782221a6671d76f9e26"
-        },
-        {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::passes validation for clean nested data with arrays",
-          "line": 689,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b1fa77edf19f5090039d4b410dc2412309fd88bbd7a1770d4084076555cd2cf8"
-        },
-        {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects email longer than 320 chars",
-          "line": 709,
+          "line": 628,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad4ed80877f192a925e5bbacf4384d9969e2d2822419cb65e900e76937ab877f"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts valid email within length",
-          "line": 715,
+          "line": 634,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e33ba7946383e3bf769b8c481e06c95286a816ad3f10eb9e3b5dc5953c48c266"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects non-string input",
-          "line": 720,
+          "line": 639,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3f9440121b63c7a7a105e07010c0e039b1fd2893c97a44bc213c26ba8a62cac"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects name longer than 256 chars",
-          "line": 727,
+          "line": 646,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03584d3d19b4a2d73e625d1b27a0e81515a6a7474a029b7c369aa003f2e7ca51"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts single character name",
-          "line": 732,
+          "line": 651,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3e5266b8f4ad6471e9bb81a4ef8a0cab14511e41e0c8e2a3ca770a0d369fece"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects name with command injection chars",
-          "line": 737,
+          "line": 656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3989ccb6b8a22bf346c1a17635fa5e0e51bc277c1f017e2146709ffbb98babe2"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects body exceeding 10000 chars",
-          "line": 744,
+          "line": 663,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e744014f77117f6b2476a8b742c3cd3cfe711b2aeb0d8136b143ca86bcac02cb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts body at exactly 10000 chars #2",
-          "line": 749,
+          "line": 668,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9a05e04ce1440503c2b4f35f29b64698090f45b59bdc1c36dfc41e9948110a9"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects body with SQL injection",
-          "line": 754,
+          "line": 673,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "804c34eb6da92f09731a024168b3b1a1246fd0b83903acedac83ee6db70ad753"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects empty body (min=1)",
-          "line": 759,
+          "line": 678,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "525ba6a8e1b93f16b62cf7ca59b88e0834bac3be610e86add7c389f01a46b3bb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects ftp protocol",
-          "line": 766,
+          "line": 685,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bdc4aaf563cffe6ea31b9f612d818d419eb5015d7faf525892dfb44d611fe20"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects data protocol",
-          "line": 771,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aec109cf442192e059841e6bae0d894cb4f00192ce26403870777a336cbe36df"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts https with path and query",
-          "line": 776,
+          "line": 695,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "242c25ea13fbb46f4bc14d48a6d93fa3f27164b90aa7fd97cd62b6a1dfa79ff0"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::returns the url string on success",
-          "line": 781,
+          "line": 700,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "677787a6cd13b93533c46e20b60d9b46437283913c21ab006ede403cd3df57b0"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects non-URL strings",
-          "line": 789,
+          "line": 708,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eda9b3354d7744834325a57be827023f45e4a278ee48681b14e991d62703606c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects URL exceeding 2048 chars",
-          "line": 794,
+          "line": 713,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5194d6c53a046a389bcf8c829afdf1ded2955f1f6edd018bcc2878b57a96333d"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects path with explicit .. even if validator misses",
-          "line": 801,
+          "line": 720,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "501f551dabe56580b8064f01bf612f47891be881b3d51a760633da5912b0ef97"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects path exceeding 255 chars",
-          "line": 807,
+          "line": 726,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "163011658be08e4571c137ad61a3be3abe9aae88c4ea5f68f479afc8c4ef9d53"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts path at exactly 255 chars",
-          "line": 812,
+          "line": 731,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee012b557a9d7222509fe8473e855f4f97e43e4a626e6fe04116cc28bf150e4e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects path with command injection",
-          "line": 817,
+          "line": 736,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a05f2e228c5872669791021d2aacbbd240523e757f689581330483195717464b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts simple safe path",
-          "line": 822,
+          "line": 741,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59d044acd3a6299fd386d38ad2cc5376e6e763e9b58c9e66f003bb990c850eb1"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects empty channel ID",
-          "line": 829,
+          "line": 748,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3aeed931f756d6bffe6185035ef6de0182a4307e451365dab9d77f0a0aa5cbb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts channel ID at max length 100",
-          "line": 834,
+          "line": 753,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96227679c357a846713b4650cda562bedbba7022b57a38a2bae97096a3dbbac6"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channel ID at 101 chars",
-          "line": 839,
+          "line": 758,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d365e35db6f25b36cb1805df1c6dbbb9ad7df7b932a42f146dafdba742e2517"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channel ID with path traversal",
-          "line": 844,
+          "line": 763,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd80bf4ee83d361ac7e270e5c18ef9c9f7a71e8446e3d18c2c63e2db995ddd77"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channel ID with null byte",
-          "line": 849,
+          "line": 768,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1c83ae7d0072106df61d22c578c960fb4663e84dd3330c652d97999446cca11"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts simple alphanumeric-dash-underscore channel ID",
-          "line": 854,
+          "line": 773,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21e9673d5adb86ae0df9eb2d9d870fff98734d8991daa7f8e592f7584c151c88"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::returns isValid=true when threats array is empty",
-          "line": 865,
+          "line": 784,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "506eb9c451b039229b6d6145f100ee7c902cfaa28edf951db4e96bb8d676f80b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::returns isValid=false when any threat is present",
-          "line": 871,
+          "line": 790,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea947b00c27efeba0adb79e3b82e1ccfd599b1171ad0525526109780e4bd8cae"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::reports multiple threats simultaneously for combined attack",
-          "line": 877,
+          "line": 796,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e1023c6053e4c9e733497b203e46ab2099fb70758753aa13f529acd25c463fe"
@@ -83269,67 +84607,60 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should fetch providers successfully",
-          "line": 47,
+          "line": 46,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca03a9ac002619f59b84b0edc05534aa5feaee455c4527330584e4c32ae3d86a"
         },
         {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should handle provider fetch error",
-          "line": 77,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7464908b6be0dd3d5d6ea3a46c2b729c8cd496fe9d6c53564c4d9117eb33424"
         },
         {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should fetch single post by ID",
-          "line": 94,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c62f90a39237112e0ffafcd269f8b3e035030f20308d1881786c3f63e1e42c3"
         },
         {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should not fetch when ID is empty",
-          "line": 124,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b48e9d66568bef520ed5303bcc9baff22aedb29280f7b2054d8d3743af142a75"
         },
         {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should create post successfully via saga (mode=draft)",
-          "line": 136,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9078e991c9e8035d98605a64ef0ef350945b19c8ebcfc67e60c1828c215c5c24"
         },
         {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should handle saga failure as a mutation error",
-          "line": 193,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b89da569396ea87a3db21f6a579f120e02097b773f03c24e01d2f9f8e3a3481"
         },
         {
-          "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should upload file successfully",
-          "line": 237,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b0446a4e0c1af03609d43c8a706c7ec6087abfe36ca570c830f5edeca0e97792"
-        },
-        {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should accept custom query options",
-          "line": 265,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0be94f661f86da7b276934acfcf5fe45564c9fd01e294642f3d788207995829a"
         },
         {
           "id": "apps/client/lib/api/__tests__/hooks.test.tsx::should accept custom mutation options",
-          "line": 286,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b9cb281418425a82ca911963842899bf8df83791360c87419c2c730987f5e05"
@@ -91919,123 +93250,109 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/cache-redis/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 17,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::returns the value when manager returns ok(value)",
-          "line": 45,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "57b0c51dcd2cf01975325eaabd0e0b2dfa0b119b5246e68107eee1d91297fa72"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::returns null when manager returns ok(null)",
-          "line": 51,
+          "line": 49,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a54043c0b1857e6fff56ef96dfbecdc6bc65ba14b00b59cc080341dc3ea01d8"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::returns null and degrades silently when manager returns err()",
-          "line": 56,
+          "line": 54,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4b6c5f063a6224afaef0a5b606a9619051e5586eb972ddf673ebd1c07d7ea494"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::forwards ttlSeconds → ttl and tags to the manager",
-          "line": 63,
+          "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9fec6cd82d07d9406a7948313eef4058ada241da9c60a68ff868169bf598ff8c"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::omits ttl/tags entirely when not provided (uses manager defaults)",
-          "line": 69,
+          "line": 67,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b0936f257d0b1b8a88ec19b30a7b522287b259107fc2a7b15ef7febea05a952"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::does not throw when manager returns err() (best-effort write)",
-          "line": 75,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b138b38d216cdc301ee3eb924b834f8d3d95c76c375b668de75693ff38fe2726"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::returns the cached value without invoking the factory on hit",
-          "line": 82,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b47cca6be27b6ac36242aad39ff4fddd1d318e3024d115c7121f4ddcdeea7a12"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::invokes factory on miss, stores the result, and returns it",
-          "line": 90,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ddee19a59624ae0a74469a7703c31787d40ce57efadfc5827efc2407e9bec4b"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::propagates factory errors to the caller",
-          "line": 100,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b53dec60b18901fa6d33532f25dc27982096626568fb2a6bd59cfb50eebf4f8a"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::treats a get error as a miss and runs the factory",
-          "line": 108,
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa12bb61256ad83ffaa16d229316980af0b919f13477434fd4e16f513f88d4e1"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::delete forwards to manager.del and swallows errors",
-          "line": 118,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbe0da9a0a65b989f4d9effd63bace15a865663ac8010e5da4eb5125d94faf76"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::invalidateByTag forwards to manager and swallows errors",
-          "line": 124,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65a9b372f12a22f8d4909fdf8634b4cc2ed6b832b43dde2471d410edc356df2d"
         },
         {
-          "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::has() returns the manager value on success",
-          "line": 130,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "586baa33e0079330685366ae5f0883fabd78e7890d05339cf53882f5497cf97a"
-        },
-        {
-          "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::has() returns false on manager error (treated as absent)",
-          "line": 135,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ab3c3af98ebc247377bc259cf8ee23acfe183eaffba5859b3c4d296bfaa1a26d"
-        },
-        {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::resolves true when the manager created the key, forwarding the key and the TTL",
-          "line": 142,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72f9f61b5fe77779f37f1e80970d176fe9e95b19aa7f775fe89bc73c0dfb3b1a"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::resolves false when the manager found the key already held",
-          "line": 148,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5850b0d4343ce1d9b5c406d55fcbcd681df58b98c592b7d5c8ce4ac3c290cf5b"
         },
         {
           "id": "packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts::rejects, unlike the cache-semantics methods, when the manager cannot decide",
-          "line": 153,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ebed7cbce9f2e1a757ecf8084fc333898475f199b931fbe9bc44fe1471f24dec"

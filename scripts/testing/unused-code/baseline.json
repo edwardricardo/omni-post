@@ -11,7 +11,6 @@
       "TimeSeriesDataPoint"
     ],
     "apps/api/src/audit/auditService.ts": ["AuditActions.SESSION_REVOKED"],
-    "apps/api/src/auth/rbacService.ts": ["RbacService.canModifyRole"],
     "apps/api/src/billing/GatewaySwitchJobService.ts": ["GatewaySwitchJobService.close"],
     "apps/api/src/billing/gatewaySwitchProcessor.ts": ["GatewaySwitchProcessor.shutdown"],
     "apps/api/src/events/EventPublisher.ts": [
@@ -115,8 +114,7 @@
     "apps/api/src/security/inputValidation.ts": [
       "SecureSchemas.channelId",
       "SecureSchemas.filePath",
-      "SecureSchemas.url",
-      "createSecureSchema"
+      "SecureSchemas.url"
     ],
     "apps/api/src/security/ipAllowlistMiddleware.ts": ["clearAllowlistCache"],
     "apps/api/src/security/nameDigest/nameDigest.ts": [
@@ -144,7 +142,6 @@
     "apps/client/hooks/api/useTasks/api.ts": ["updateTask"],
     "apps/client/hooks/api/useTasks/mutations.ts": ["useUpdateTask"],
     "apps/client/hooks/api/useTasks/types.ts": ["UpdateTaskInput"],
-    "apps/client/lib/api/hooks.ts": ["useUploadFile"],
     "apps/client/lib/auth/authApi.ts": [
       "AuthAPI.requestPasswordReset",
       "AuthAPI.resendVerificationEmail",
@@ -161,7 +158,6 @@
       "InMemorySessionRevocationAdapter.isRevoked",
       "InMemorySessionRevocationAdapter.revoke"
     ],
-    "packages/adapters/cache-redis/src/redis-cache-adapter.ts": ["RedisCacheAdapter.has"],
     "packages/adapters/external-apis/src/circuitBreaker.ts": [
       "ExternalApiCircuitBreaker.clearCache"
     ],
@@ -285,7 +281,6 @@
       "SocialOutboundReplyRepository.findBySocialMessage"
     ],
     "packages/core/domain/src/repositories/UsageMetricRepository.ts": ["UsageMetricRepository.set"],
-    "packages/core/domain/src/services/MentionParser.ts": ["MentionParser.validate"],
     "packages/core/domain/src/value-objects/ApprovalStatus.ts": ["ApprovalStatus.cancelled"],
     "packages/core/domain/src/value-objects/MediaAttachment.ts": ["MediaAttachment.withAltText"],
     "packages/core/inbox/src/handlers/InboxEventHandlers.ts": [
@@ -299,17 +294,11 @@
       "SendEmailNotificationService.send"
     ],
     "packages/core/threading/src/threadPlanner.ts": ["validateThreadPlan"],
-    "packages/monitoring/health-checks/src/index.ts": [
-      "HealthCheckManager.acknowledgeAlert",
-      "HealthCheckManager.clearAcknowledgedAlerts"
-    ],
     "packages/ports/src/BruteForceProtectionPort.ts": [
       "BruteForceProtectionPort.unblockIp",
       "BruteForceProtectionPort.unlockAccount"
     ],
-    "packages/ports/src/CachePort.ts": ["CachePort.has"],
     "packages/ports/src/PaymentAdapter.ts": ["PaymentAdapter.cancelSubscription"],
-    "packages/ports/src/QueuePort.ts": ["QueuePort.enqueueBulk"],
     "packages/ports/src/StoragePort.ts": ["StoragePort.getMediaMetadata"],
     "packages/providers/facebook/src/apiClient.ts": ["FacebookApiClient.getBusinessAccount"],
     "packages/providers/facebook/src/apiClientTypes.ts": ["FacebookBusinessAccount"],
@@ -329,7 +318,6 @@
     "packages/providers/x/src/apiClient.ts": ["XApiClient.deleteTweet"],
     "packages/providers/youtube/src/apiClient.ts": [
       "YouTubeApiClient.deleteVideo",
-      "YouTubeApiClient.getChannelStats",
       "YouTubeApiClient.getVideoDetails",
       "YouTubeApiClient.updateVideo",
       "YouTubeApiClient.uploadThumbnail"
