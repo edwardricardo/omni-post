@@ -328,25 +328,4 @@ export class RbacService {
       "Provider Admin (Mass)": [Permission.PROVIDERS_MASS_FORCE_REAUTH],
     };
   }
-
-  /**
-   * @method canModifyRole
-   * @description Guards the role hierarchy against privilege escalation: an administrator may
-   *              change a role only when their own role's stored level is at least the target's.
-   *              An unknown role counts as level 0.
-   * @param adminRole - The acting administrator's role name
-   * @param targetRole - The role to be changed
-   * @returns True when the administrator's level reaches the target's
-   */
-  async canModifyRole(adminRole: string, targetRole: string): Promise<boolean> {
-    const [adminRoleRecord, targetRoleRecord] = await Promise.all([
-      this.roleRepo.findByName(adminRole),
-      this.roleRepo.findByName(targetRole),
-    ]);
-
-    const adminLevel = adminRoleRecord?.level ?? 0;
-    const targetLevel = targetRoleRecord?.level ?? 0;
-
-    return adminLevel >= targetLevel;
-  }
 }
