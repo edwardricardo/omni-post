@@ -59,10 +59,10 @@ interface Deferred {
 
 /** The variables of a content that fades and zooms with no slide, unless a test overrides one. */
 const makeVariables = (overrides: Partial<PhaseVariables> = {}): PhaseVariables => ({
-  translateX: "0",
-  translateY: "0",
+  translateX: "0px",
+  translateY: "0px",
   opacity: "0",
-  scale: ".95",
+  scale: "0.95",
   ...overrides,
 });
 

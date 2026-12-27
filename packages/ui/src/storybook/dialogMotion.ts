@@ -37,14 +37,14 @@ export interface CentreOffset {
  * registers for the enter variables and for the exit variables, which each keyframe reads as no
  * movement.
  */
-const NO_TRANSLATION = "0";
+const NO_TRANSLATION = "0px";
 
 /** fade-in-0 and zoom-in-95 with no slide, in the form the browser computes them. */
 export const ENTRANCE_WITHOUT_SLIDE: Readonly<ContentMotion> = {
   translateX: NO_TRANSLATION,
   translateY: NO_TRANSLATION,
   opacity: "0",
-  scale: ".95",
+  scale: "0.95",
   animationName: "enter",
 };
 
@@ -53,7 +53,7 @@ export const EXIT_WITHOUT_SLIDE: Readonly<ContentMotion> = {
   translateX: NO_TRANSLATION,
   translateY: NO_TRANSLATION,
   opacity: "0",
-  scale: ".95",
+  scale: "0.95",
   animationName: "exit",
 };
 
