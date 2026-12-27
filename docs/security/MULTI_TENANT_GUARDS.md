@@ -1797,10 +1797,12 @@ Recorded here so they cannot be lost; none is a live exploit today.
    unverified `projectId`. It is harmless for persistence — the callback binds the
    tenant context and probes ownership before anything is written — but probing at
    initiate time would reject the bad link earlier and is cheap hardening.
-2. **`NOSUPERUSER NOBYPASSRLS` role provisioning**, and with it the remaining
-   `mentionIngestWorker` `Mention` writes, which still run without a GUC binding.
-   That is pre-existing and inert under the current role; it breaks only once the
-   hardened role is provisioned, so the two must land together.
+2. **`NOSUPERUSER NOBYPASSRLS` role provisioning.** The `Mention` statements of
+   `mentionIngestWorker` need nothing more for it: `PrismaMentionRepository`
+   (`packages/adapters/db-prisma/src/MentionRepository.ts`) binds the mention's own
+   account on the insert and the system scope on the duplicate probe, and
+   `apps/api/tests/integration/mentionIngest.integration.test.ts` runs both on the
+   application's role.
 3. **Fitness #23 misses the tagged-template raw form** (see the note above).
    Widening the regex touches `CLAUDE.md` and `.github/workflows/fitness.yml`
    together and needs a documented baseline for the seven existing — audited
