@@ -8,7 +8,7 @@
  *              returns.
  *
  *              Error policy: cache failures degrade silently for non-blocking
- *              ops (`set`, `delete`, `invalidateByTag`, `has` → log + treat as
+ *              ops (`set`, `delete`, `invalidateByTag` → log + treat as
  *              best-effort) and for `get` (cache miss semantics on error).
  *              `getOrSet` re-runs the factory if the cached read errored, and
  *              propagates factory errors to the caller (the value, not the
@@ -126,21 +126,6 @@ export class RedisCacheAdapter implements CachePort {
     if (!result.ok) {
       logger.warn({ tag, error: result.error }, "Cache tag invalidation failed; continuing");
     }
-  }
-
-  /**
-   * @method has
-   * @description Checks whether a key exists; a failed check is logged and treated as absent.
-   * @param key - The key to check.
-   * @returns True when the key exists, false when it does not or the check failed.
-   */
-  async has(key: string): Promise<boolean> {
-    const result = await this.manager.has(key);
-    if (!result.ok) {
-      logger.warn({ key, error: result.error }, "Cache has() failed; treating as absent");
-      return false;
-    }
-    return result.value;
   }
 
   /**
