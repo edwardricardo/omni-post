@@ -33,8 +33,9 @@
  *   FAIL-CLOSED, deliberately, in every direction a silent pass could hide a lag: zero parsed hold
  *   rows, an unreadable table, a population package that is not installed and declares no absence,
  *   a declared absence that is stale because the package IS installed, an unrecognised absence
- *   reason, an unreadable registry document for a package the outdated report flags, an installed
- *   version that does not parse, or two different installed versions of one name. And for the
+ *   reason, an unreadable registry document for a package the outdated report flags, an entry of
+ *   that report the gate cannot attribute to a package, an installed version that does not parse,
+ *   or two different installed versions of one name. And for the
  *   families: a population key other than `packages` and `families`, a family field other than
  *   `name`, `members` and `note`, a family with no name, no note or fewer than two members, a
  *   member listed twice, a member no importer declares, a member version that does not parse, and a
@@ -115,6 +116,10 @@ const RECOGNISED_ABSENCE = new Set(["candidate", "transitive"]);
 const POPULATION_FIELDS = new Set(["packages", "families"]);
 const FAMILY_FIELDS = new Set(["name", "members", "note"]);
 const DEPENDENCY_SECTIONS = ["dependencies", "devDependencies", "optionalDependencies"];
+/** An npm package name, scoped or not. */
+const PACKAGE_NAME = /^(?:@[^@/\s]+\/)?[^@/\s]+$/;
+/** What follows the version in a key of the outdated report; a production dependency has none. */
+const DEPENDENCY_KIND_LABELS = ["", " (dev)", " (optional)", " (peer)"];
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/;
 const DOCUMENT_VERSION = 1;
 
@@ -447,6 +452,62 @@ function installedVersions(document) {
     versions.set(name, sorted[0] ?? "");
   }
   return { versions, ambiguous };
+}
+
+/**
+ * The package an entry of the outdated report belongs to. pnpm keys an entry by the package's name,
+ * or, when the report holds the name more than once (a package declared in `dependencies` and in
+ * `devDependencies`, or installed at two versions), by `<name>@<current>` and the label of the
+ * dependency kind. The entry's own `current` says where the name ends, so a scope's `@` cannot be
+ * read as the separator.
+ *
+ * @param {string} key
+ * @param {string} current
+ * @returns {string | null} `null` when the key has none of those forms.
+ */
+function reportedName(key, current) {
+  if (PACKAGE_NAME.test(key)) return key;
+  for (const label of DEPENDENCY_KIND_LABELS) {
+    const suffix = `@${current}${label}`;
+    if (!key.endsWith(suffix)) continue;
+    const name = key.slice(0, -suffix.length);
+    if (PACKAGE_NAME.test(name)) return name;
+  }
+  return null;
+}
+
+/**
+ * name → the lag the outdated report gives it. An entry whose `current` is its `latest`, which
+ * pnpm lists for a deprecated package, is no lag and is left out.
+ *
+ * @param {unknown} document
+ * @returns {Map<string, { current: string, latest: string }>}
+ * @throws {Error} When an entry cannot be attributed to a package or carries no version: a lookup
+ *   that missed it would read as a package at its latest release.
+ */
+function reportedLags(document) {
+  if (typeof document !== "object" || document === null || Array.isArray(document)) {
+    throw new Error("the outdated report is not an object keyed by package.");
+  }
+  /** @type {Map<string, { current: string, latest: string }>} */
+  const lags = new Map();
+  for (const [key, body] of Object.entries(document)) {
+    const { current, latest } = /** @type {{ current?: unknown, latest?: unknown }} */ (body ?? {});
+    if (typeof current !== "string" || typeof latest !== "string") {
+      throw new Error(
+        `the outdated report's entry "${key}" does not carry a current and a latest version.`
+      );
+    }
+    const name = reportedName(key, current);
+    if (name === null) {
+      throw new Error(
+        `the outdated report's entry "${key}" cannot be attributed to a package, so its lag would ` +
+          `read as none.`
+      );
+    }
+    if (current !== latest) lags.set(name, { current, latest });
+  }
+  return lags;
 }
 
 /**
@@ -865,7 +926,7 @@ function evaluate(options) {
     violations.push(`two installed versions of one direct dependency — ${entry}`);
   }
 
-  const outdatedDocument = /** @type {Record<string, { current?: string, latest?: string }>} */ (
+  const lags = reportedLags(
     options.outdated
       ? readJson(options.outdated)
       : JSON.parse(pnpmStdout(["outdated", "-r", "--format", "json"]) || "{}")
@@ -914,8 +975,8 @@ function evaluate(options) {
       continue;
     }
 
-    const reported = outdatedDocument[name];
-    if (reported === undefined || reported.current === reported.latest) {
+    const reported = lags.get(name);
+    if (reported === undefined) {
       measured(
         { name, installed, target: installed, state: STATE.AT_LATEST },
         `${name}\t${installed}\t${installed}\tat latest`
@@ -935,7 +996,7 @@ function evaluate(options) {
           );
     } catch (error) {
       violations.push(
-        `${name} is reported outdated (${String(reported.current)} → ${String(reported.latest)}) but ` +
+        `${name} is reported outdated (${reported.current} → ${reported.latest}) but ` +
           `its publish times could not be read, so its target is unknown: ` +
           `${error instanceof Error ? error.message : String(error)}`
       );

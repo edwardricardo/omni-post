@@ -38,6 +38,9 @@
  *   disagrees with the header, and an escaped pipe inside a cell can each be presented to the gate
  *   exactly as markdown would present them.
  *
+ *   The KEYS of the outdated report are driven through `Fixture.outdated`, one case per form pnpm
+ *   writes, a scoped name in each, and one per form the gate cannot attribute, which stops it.
+ *
  *   The `--json` cases read the document the gate writes at a path inside a scratch directory of
  *   their own: one entry per package with its state, the days and the covering hold row of every
  *   lag, a document marked incomplete or never written when the run could not measure every
@@ -123,6 +126,8 @@ interface Fixture {
   readonly populationExtra?: Readonly<Record<string, unknown>>;
   /** Package name → the registry's `time` document: every version with its publish instant. */
   readonly published: Record<string, Record<string, string>>;
+  /** Replaces the outdated report built from `installed` and `published`, for its key forms. */
+  readonly outdated?: unknown;
   readonly population: readonly PopulationEntry[];
   readonly holds: readonly HoldRow[];
   /** Replaces the rendered table, header included, for the cases about its shape. */
@@ -251,7 +256,10 @@ const runGate = (fixture: Fixture, extraArgs: readonly string[] = []): GateResul
 
   const inFixture = (file: string): string => path.join(dir, file);
   writeFileSync(inFixture("installed.json"), JSON.stringify(installedDocument));
-  writeFileSync(inFixture("outdated.json"), JSON.stringify(outdatedDocument));
+  writeFileSync(
+    inFixture("outdated.json"),
+    JSON.stringify(fixture.outdated === undefined ? outdatedDocument : fixture.outdated)
+  );
   writeFileSync(
     inFixture("population.json"),
     JSON.stringify({
@@ -837,6 +845,107 @@ describe("testing toolchain holds gate", () => {
         "4 population packages measured, 3 below latest mature " +
           "(1 within budget, 1 held, 1 undocumented)"
       );
+    });
+  });
+
+  // pnpm keys an entry of `pnpm outdated -r --format json` by the package's name, and by its name,
+  // current version and dependency kind when the report holds that name more than once, which is
+  // what a package declared in `dependencies` and `devDependencies` gives.
+  describe("the keys of the outdated report", () => {
+    const outdatedEntry = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+      current: "1.0.0",
+      latest: "2.0.0",
+      wanted: "1.0.0",
+      ...overrides,
+    });
+
+    const keyedLag = (name: string, outdated: unknown): Fixture => ({
+      installed: { [name]: "1.0.0" },
+      published: { [name]: WIDGET_MATURE_LAG["widget"] ?? {} },
+      outdated,
+      population: [{ name }],
+      holds: [UNRELATED_HOLD],
+    });
+
+    it.each([
+      ["widget", "widget"],
+      ["widget", "widget@1.0.0"],
+      ["widget", "widget@1.0.0 (dev)"],
+      ["widget", "widget@1.0.0 (optional)"],
+      ["widget", "widget@1.0.0 (peer)"],
+      ["@widget/addon", "@widget/addon"],
+      ["@widget/addon", "@widget/addon@1.0.0"],
+      ["@widget/addon", "@widget/addon@1.0.0 (dev)"],
+    ])("reads the lag of %s from the key '%s'", (name, key) => {
+      const result = runGate(keyedLag(name, { [key]: outdatedEntry() }));
+
+      expect(result.stdout).toContain(`${name}\t1.0.0\t2.0.0\tlag: UNDOCUMENTED`);
+      expect(result.status).toBe(1);
+    });
+
+    it("measures a package reported in both dependency kinds once, against its hold row", () => {
+      const result = runGate({
+        ...keyedLag("widget", {
+          "widget@1.0.0": outdatedEntry(),
+          "widget@1.0.0 (dev)": outdatedEntry(),
+        }),
+        holds: [WIDGET_HOLD],
+      });
+
+      expect(result.stderr).toBe("");
+      expect(result.stdout).toBe(
+        "widget\t1.0.0\t2.0.0\tlag: held by `widget`\n\n1 population packages measured, " +
+          "1 below latest mature (0 within budget, 1 held, 0 undocumented)\n"
+      );
+      expect(result.status).toBe(0);
+    });
+
+    it("does not read the entry of another package whose name starts with the same text", () => {
+      const result = runGate(keyedLag("widget", { "widget-extra@1.0.0": outdatedEntry() }));
+
+      expect(result.stdout).toContain("widget\t1.0.0\t1.0.0\tat latest");
+      expect(result.status).toBe(0);
+    });
+
+    it.each([
+      [
+        "a key whose version its entry does not carry",
+        { "widget@9.9.9": outdatedEntry() },
+        "widget@9.9.9",
+      ],
+      [
+        "a key with a dependency kind the gate does not know",
+        { "widget@1.0.0 (bundled)": outdatedEntry() },
+        "widget@1.0.0 (bundled)",
+      ],
+      [
+        "a key with a separator the gate does not know",
+        { "widget 1.0.0": outdatedEntry() },
+        "widget 1.0.0",
+      ],
+      ["a key with no name", { "@1.0.0": outdatedEntry() }, "@1.0.0"],
+      ["an entry with no current version", { widget: { latest: "2.0.0" } }, "widget"],
+      ["an entry with no latest version", { widget: { current: "1.0.0" } }, "widget"],
+      ["an entry that is no object", { widget: null }, "widget"],
+    ])("exits 1 and measures nothing on %s", (_case, outdated, key) => {
+      const dir = mkdtempSync(path.join(tmpdir(), "holds-gate-keys-"));
+      scratchDirs.push(dir);
+      const target = path.join(dir, "holds.json");
+
+      const result = runGate(keyedLag("widget", outdated), ["--json", target]);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(`the outdated report's entry "${key}"`);
+      expect(result.stdout).toBe("");
+      expect(readdirSync(dir)).toStrictEqual([]);
+    });
+
+    it("exits 1 and measures nothing when the report is not an object keyed by package", () => {
+      const result = runGate(keyedLag("widget", [outdatedEntry()]));
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("the outdated report is not an object");
+      expect(result.stdout).toBe("");
     });
   });
 
