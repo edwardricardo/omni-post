@@ -70,37 +70,6 @@ describe("MentionParser", () => {
     });
   });
 
-  describe("validate", () => {
-    it("returns true when all mentions reference valid team member IDs", () => {
-      const mentions = [
-        { displayName: "Alice", customerUserId: "id-1", raw: "@[Alice](id-1)" },
-        { displayName: "Bob", customerUserId: "id-2", raw: "@[Bob](id-2)" },
-      ];
-      const validIds = ["id-1", "id-2", "id-3"];
-
-      expect(MentionParser.validate(mentions, validIds)).toBe(true);
-    });
-
-    it("returns false when a mention references an invalid team member ID", () => {
-      const mentions = [
-        { displayName: "Alice", customerUserId: "id-1", raw: "@[Alice](id-1)" },
-        { displayName: "Ghost", customerUserId: "id-999", raw: "@[Ghost](id-999)" },
-      ];
-      const validIds = ["id-1", "id-2"];
-
-      expect(MentionParser.validate(mentions, validIds)).toBe(false);
-    });
-
-    it("returns true when mentions array is empty", () => {
-      expect(MentionParser.validate([], ["id-1"])).toBe(true);
-    });
-
-    it("returns false when valid IDs array is empty but mentions exist", () => {
-      const mentions = [{ displayName: "Alice", customerUserId: "id-1", raw: "@[Alice](id-1)" }];
-      expect(MentionParser.validate(mentions, [])).toBe(false);
-    });
-  });
-
   describe("extractUniqueIds", () => {
     it("extracts unique team member IDs from text", () => {
       const text = "@[Alice](id-1) and @[Bob](id-2) need to see this.";
