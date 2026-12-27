@@ -4,7 +4,7 @@
  *              and reusable Zod schemas for common fields (email, name, content).
  * @layer infrastructure
  */
-import { z, ZodSchema } from "zod";
+import { z } from "zod";
 
 // Security validation rules
 export class SecurityValidator {
@@ -132,46 +132,6 @@ export class SecurityValidator {
     return { isValid: threats.length === 0, threats };
   }
 }
-
-/**
- * @description Wraps a Zod schema with a deep check: after the base schema, every string found in the parsed value,
- *   at any depth of objects and arrays, goes through SecurityValidator.validateString and each threat found becomes
- *   an issue "Security threat detected: <label>" at the path of the string. The context of a string is the last key
- *   of its path (an array index for an array element), or "default" at the root, so only fields named like a known
- *   context get that context's length limit.
- * @param baseSchema - Schema to wrap
- * @returns The schema with the added refinement
- */
-export const createSecureSchema = <T>(baseSchema: ZodSchema<T>) => {
-  return baseSchema.superRefine((data: unknown, ctx) => {
-    const validateRecursively = (obj: unknown, path: string[] = []) => {
-      if (typeof obj === "string") {
-        const contextKey = path[path.length - 1] || "default";
-        const validation = SecurityValidator.validateString(obj, contextKey);
-
-        if (!validation.isValid) {
-          validation.threats.forEach((threat) => {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: `Security threat detected: ${threat}`,
-              path: path,
-            });
-          });
-        }
-      } else if (Array.isArray(obj)) {
-        obj.forEach((item, index) => {
-          validateRecursively(item, [...path, index.toString()]);
-        });
-      } else if (obj && typeof obj === "object") {
-        Object.entries(obj).forEach(([key, value]) => {
-          validateRecursively(value, [...path, key]);
-        });
-      }
-    };
-
-    validateRecursively(data);
-  });
-};
 
 // Enhanced validation schemas
 export const SecureSchemas = {

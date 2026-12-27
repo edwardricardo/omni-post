@@ -1,17 +1,12 @@
 /**
  * @file inputValidation.mutations.test.ts
- * @description Mutation-killing tests for SecurityValidator, createSecureSchema, and SecureSchemas.
+ * @description Mutation-killing tests for SecurityValidator and SecureSchemas.
  *              Each test targets one specific boundary an off-by-one would slip past.
  * @layer infrastructure
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import {
-  SecurityValidator,
-  SecureSchemas,
-  createSecureSchema,
-} from "../../../src/security/inputValidation.js";
-import { z } from "zod";
+import { SecurityValidator, SecureSchemas } from "../../../src/security/inputValidation.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -622,82 +617,6 @@ describe("SecurityValidator.validateString — null byte and control chars", () 
   it("detects high control character (0x9f)", () => {
     const result = SecurityValidator.validateString("test\x9fdata", "name");
     expect(result.threats).toContain("CONTROL_CHARACTERS");
-  });
-});
-
-// ============================================================================
-// createSecureSchema — recursive validation
-// ============================================================================
-
-describe("createSecureSchema — recursive validation edge cases", () => {
-  it("validates string at root level using last path segment as context", () => {
-    const schema = createSecureSchema(z.string());
-    const result = schema.safeParse("clean text");
-    expect(result.success).toBe(true);
-  });
-
-  it("rejects XSS at root string level", () => {
-    const schema = createSecureSchema(z.string());
-    const result = schema.safeParse("<script>alert(1)</script>");
-    expect(result.success).toBe(false);
-  });
-
-  it("uses field name as context key for nested fields", () => {
-    const schema = createSecureSchema(z.object({ email: z.string() }));
-    // 321 chars in email field should trigger EXCESSIVE_LENGTH (email max=320)
-    const result = schema.safeParse({ email: "a".repeat(321) });
-    expect(result.success).toBe(false);
-  });
-
-  it("validates arrays recursively at each index", () => {
-    const schema = createSecureSchema(z.object({ items: z.array(z.string()) }));
-    const result = schema.safeParse({
-      items: ["safe", "<script>x</script>", "safe2"],
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("validates deeply nested objects", () => {
-    const schema = createSecureSchema(
-      z.object({
-        level1: z.object({
-          level2: z.object({
-            name: z.string(),
-          }),
-        }),
-      })
-    );
-    const result = schema.safeParse({
-      level1: { level2: { name: "<script>x</script>" } },
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("ignores non-string, non-object, non-array values", () => {
-    const schema = createSecureSchema(z.object({ count: z.number(), active: z.boolean() }));
-    const result = schema.safeParse({ count: 42, active: true });
-    expect(result.success).toBe(true);
-  });
-
-  it("uses default context when path is empty for root string", () => {
-    const schema = createSecureSchema(z.string());
-    // default max = 1000
-    const result = schema.safeParse("a".repeat(1001));
-    expect(result.success).toBe(false);
-  });
-
-  it("passes validation for clean nested data with arrays", () => {
-    const schema = createSecureSchema(
-      z.object({
-        tags: z.array(z.string()),
-        meta: z.object({ key: z.string() }),
-      })
-    );
-    const result = schema.safeParse({
-      tags: ["hello", "world"],
-      meta: { key: "value" },
-    });
-    expect(result.success).toBe(true);
   });
 });
 
