@@ -25,6 +25,7 @@ interface FakeTransactionClient {
  */
 function makeFakeClient() {
   const boundValues: unknown[][] = [];
+  const statementTexts: string[] = [];
   const openedTransactions: Array<Record<string, unknown> | undefined> = [];
 
   const client = {
@@ -34,7 +35,8 @@ function makeFakeClient() {
     ): Promise<T> {
       openedTransactions.push(options);
       const tx: FakeTransactionClient = {
-        async $executeRaw(_query: TemplateStringsArray, ...values: unknown[]): Promise<number> {
+        async $executeRaw(query: TemplateStringsArray, ...values: unknown[]): Promise<number> {
+          statementTexts.push(query.join("?"));
           boundValues.push(values);
           return 1;
         },
@@ -43,7 +45,7 @@ function makeFakeClient() {
     },
   };
 
-  return { client, boundValues, openedTransactions };
+  return { client, boundValues, statementTexts, openedTransactions };
 }
 
 describe("GUC transaction marker", () => {
@@ -61,6 +63,16 @@ describe("GUC transaction marker", () => {
 
     expect(observed).toEqual({ bound: true, statements: [["account-1"]] });
     expect(boundValues).toEqual([["account-1"]]);
+  });
+
+  it("binds the scope for the transaction alone, so a pooled connection keeps no tenant", async () => {
+    const { client, statementTexts } = makeFakeClient();
+
+    await withGucBoundTransaction(client, "account-1", async () => undefined);
+
+    // The third argument is `is_local`. Without it the setting stays on the connection, and the
+    // next statement that binds nothing runs as this tenant.
+    expect(statementTexts).toEqual(["SELECT set_config('app.account_id', ?, true)"]);
   });
 
   it("holds the marker for the system scope", async () => {
