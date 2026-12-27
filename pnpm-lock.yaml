@@ -298,8 +298,8 @@ catalogs:
       specifier: 0.45.3
       version: 0.45.3
     bullmq:
-      specifier: 6.7.13
-      version: 6.7.13
+      specifier: 6.9.0
+      version: 6.9.0
     csv-parse:
       specifier: 7.0.3
       version: 7.0.3
@@ -893,7 +893,7 @@ importers:
         version: 0.45.3
       bullmq:
         specifier: 'catalog:'
-        version: 6.7.13(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0)
+        version: 6.9.0(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0)
       fastify:
         specifier: 'catalog:'
         version: 5.12.10
@@ -1219,7 +1219,7 @@ importers:
         version: 0.13.11(typescript@6.0.3)(valibot@1.4.2(typescript@6.0.3))(zod@4.6.7)
       bullmq:
         specifier: 'catalog:'
-        version: 6.7.13(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0)
+        version: 6.9.0(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0)
       ioredis:
         specifier: 'catalog:'
         version: 6.2.0(supports-color@7.2.0)
@@ -1411,7 +1411,7 @@ importers:
         version: link:../../shared
       bullmq:
         specifier: 'catalog:'
-        version: 6.7.13(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0)
+        version: 6.9.0(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0)
       ioredis:
         specifier: 'catalog:'
         version: 6.2.0(supports-color@7.2.0)
@@ -8792,8 +8792,8 @@ packages:
   buffer-equal-constant-time@1.0.1:
     resolution: {integrity: sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA==}
 
-  bullmq@6.7.13:
-    resolution: {integrity: sha512-j+aacyKNmR0LJReD/IKgsWWTeM74oI40rj/fwhloKPWqaXwp/yO4DePlMiV7UuewqCf8rLO70ymdbaGpoh14fw==}
+  bullmq@6.9.0:
+    resolution: {integrity: sha512-35XNWLoMXQkORu/LXpVGjHzs/TMkCNaDtYgg2rEguPQLgRLTEIYmZCZ7iih4Mrj1PQwHDrULER6MVrjnJRDOLg==}
     engines: {node: '>=14.18.0'}
     peerDependencies:
       bullmq-otel: '>=2.0.0'
@@ -17305,7 +17305,7 @@ snapshots:
 
   buffer-equal-constant-time@1.0.1: {}
 
-  bullmq@6.7.13(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0):
+  bullmq@6.9.0(ioredis@6.2.0(supports-color@7.2.0))(pg@8.22.0):
     dependencies:
       cron-parser: 5.10.7
       msgpackr: 2.1.4
