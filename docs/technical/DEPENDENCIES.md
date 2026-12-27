@@ -79,7 +79,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | Package       | Version | Purpose                          |
 | ------------- | ------- | -------------------------------- |
 | jsonwebtoken  | 9.0.3   | JWT signing/verification         |
-| argon2        | 0.45.2  | Password hashing (argon2id)      |
+| argon2        | 0.45.3  | Password hashing (argon2id)      |
 | openid-client | 6.9.1   | OpenID Connect (PKCE)            |
 | otplib        | 13.6.0  | TOTP MFA                         |
 | qrcode        | 1.5.4   | QR code generation for MFA setup |

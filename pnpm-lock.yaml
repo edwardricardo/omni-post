@@ -295,8 +295,8 @@ catalogs:
       specifier: 5.1.2
       version: 5.1.2
     argon2:
-      specifier: 0.45.2
-      version: 0.45.2
+      specifier: 0.45.3
+      version: 0.45.3
     bullmq:
       specifier: 6.7.13
       version: 6.7.13
@@ -890,7 +890,7 @@ importers:
         version: 0.13.11(typescript@6.0.3)(valibot@1.4.2(typescript@6.0.3))(zod@4.6.7)
       argon2:
         specifier: 'catalog:'
-        version: 0.45.2
+        version: 0.45.3
       bullmq:
         specifier: 'catalog:'
         version: 6.7.13(ioredis@6.1.1(supports-color@7.2.0))(pg@8.22.0)
@@ -1269,7 +1269,7 @@ importers:
         version: 26.6.12
       argon2:
         specifier: 'catalog:'
-        version: 0.45.2
+        version: 0.45.3
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
@@ -8660,8 +8660,8 @@ packages:
     resolution: {integrity: sha512-sqRsNQBwbKLRX0jV5Cu5uzmtflf892n4Vukz7T659ebL4pz3mpOqCMU7lxMoBTFwnp10E3YB5ZcyHM41W5bcDA==}
     engines: {node: '>=18'}
 
-  argon2@0.45.2:
-    resolution: {integrity: sha512-41gOiSQBpQf+7H7HyLZbUqRZxrNk5ps39TsJKILjWuOyAOialUkztuIVL/Y/l+n5iSA2C4/jFg3FUYso/cX7TA==}
+  argon2@0.45.3:
+    resolution: {integrity: sha512-shNV0w6bACcEWcHIKYNXsqgP6d66qjG3U6gFwicYx9Em3L0mjEK3OTDpJeiMArBNuQrtg9E11f7PL6/3mLJvTg==}
     engines: {node: '>=16.17.0'}
 
   argparse@2.0.1:
@@ -17164,7 +17164,7 @@ snapshots:
 
   are-docs-informative@0.1.1: {}
 
-  argon2@0.45.2:
+  argon2@0.45.3:
     dependencies:
       '@phc/format': 1.0.0
       cross-env: 10.1.0
