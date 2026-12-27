@@ -348,19 +348,6 @@ describe("Customer-user write API — each command writes exactly the columns it
         "a command here writing an MFA column defeats the compare-and-set discipline the MFA repository applies to it"
       );
     });
-
-    it("leaves the MFA columns alone when every command runs in turn", async () => {
-      seedRow();
-      const before = snapshot(USER_ID);
-
-      for (const testCase of UPDATE_COMMANDS) {
-        await withSystemContext(SEAM_REASON, () => testCase.invoke(repo));
-      }
-
-      const after = snapshot(USER_ID);
-      assert.strictEqual(after.mfaEnabled, before.mfaEnabled, "mfaEnabled must be untouched");
-      assert.strictEqual(after.mfaSecret, before.mfaSecret, "mfaSecret must be untouched");
-    });
   });
 
   describe("exclusivity — a shared column has a named writer list", () => {

@@ -126,11 +126,6 @@ describe("Container", () => {
       const result = container.tryResolve(TOKENS.PostRepository);
       expect(result).toBe(service);
     });
-
-    it("should return undefined if not registered", () => {
-      const result = container.tryResolve(Symbol.for("Unknown"));
-      expect(result).toBe(undefined);
-    });
   });
 
   describe("peekInstance", () => {

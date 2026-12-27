@@ -270,11 +270,6 @@ describe("PrismaUnitOfWork", () => {
   // ── getTransactionClient ──────────────────────────────────────────────────
 
   describe("getTransactionClient", () => {
-    it("returns undefined when no transaction is active", async () => {
-      const result = PrismaUnitOfWork.getTransactionClient();
-      expect(result).toBe(undefined);
-    });
-
     it("returns the tx client when called inside a transaction", async (_t) => {
       const { client, tx } = createMockPrismaClient();
       const uow = new PrismaUnitOfWork(client as never, ambientTenantContextProvider);

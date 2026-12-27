@@ -43,14 +43,6 @@ class TestRouteHandler extends BaseRouteHandler {
     return this.formatPaginatedResponse(data, total, page, limit);
   }
 
-  public testLogInfo(ctx: RouteContext, message: string, meta?: Record<string, any>) {
-    return this.logInfo(ctx, message, meta);
-  }
-
-  public testLogError(ctx: RouteContext, message: string, meta?: Record<string, any>) {
-    return this.logError(ctx, message, meta);
-  }
-
   public testSendError(ctx: RouteContext, statusCode: number, message: string, details?: unknown) {
     return this.sendError(ctx, statusCode, message, details);
   }
@@ -419,36 +411,6 @@ describe("BaseRouteHandler - formatPaginatedResponse", { concurrency: 1 }, () =>
     const result = handler.testFormatPaginatedResponse(["single"], 1, 1, 10);
     expect(result.pagination.totalPages).toBe(1);
     expect(result.pagination.hasMore).toBe(false);
-  });
-});
-
-// ============================================================================
-// Logging
-// ============================================================================
-
-describe("BaseRouteHandler - logging", { concurrency: 1 }, () => {
-  let handler: TestRouteHandler;
-  let ctx: RouteContext;
-
-  beforeEach(() => {
-    handler = new TestRouteHandler();
-    ctx = createMockContext();
-  });
-
-  it("logInfo does not throw", () => {
-    expect(() => handler.testLogInfo(ctx, "test message")).not.toThrow();
-  });
-
-  it("logInfo accepts optional meta object", () => {
-    expect(() => handler.testLogInfo(ctx, "with meta", { key: "value" })).not.toThrow();
-  });
-
-  it("logError does not throw", () => {
-    expect(() => handler.testLogError(ctx, "error message")).not.toThrow();
-  });
-
-  it("logError accepts optional meta object", () => {
-    expect(() => handler.testLogError(ctx, "with error meta", { code: 500 })).not.toThrow();
   });
 });
 

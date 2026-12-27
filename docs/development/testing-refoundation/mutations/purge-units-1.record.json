@@ -1,0 +1,1262 @@
+{
+  "base": "594a358430b90fe2a9c5a05fe7d0507e4a53d9f7",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "e75839d475178ffb29c0bc02edb28b2bb447e69098b7d391c33ccc14ae9dc5c8",
+            "head": null
+          },
+          "id": "apps/admin/tests/unit/api/health.test.ts::returns its response directly, so an awaited backend call cannot be added silently"
+        }
+      ],
+      "id": "admin-health-answers-directly",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/admin/tests/unit/api/health.test.ts::GET /api/health (admin liveness) > returns 200, which is the only status the Dockerfile HEALTHCHECK accepts",
+          "apps/admin/tests/unit/api/health.test.ts::GET /api/health (admin liveness) > returns its response directly, so an awaited backend call cannot be added silently"
+        ],
+        "head": [
+          "apps/admin/tests/unit/api/health.test.ts::GET /api/health (admin liveness) > returns 200, which is the only status the Dockerfile HEALTHCHECK accepts"
+        ]
+      },
+      "scope": {
+        "base": ["apps/admin/tests/unit/api/health.test.ts"],
+        "head": ["apps/admin/tests/unit/api/health.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d7cd05c094f5ddc13d6858fc7d53a6fe315135d8d8c55a8103a7149262545c54",
+            "head": null
+          },
+          "id": "apps/admin/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s"
+        }
+      ],
+      "id": "admin-instrumentation-node-runtime-alone",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/admin/tests/unit/instrumentation.test.ts::admin instrumentation.ts > initializes nothing when NEXT_RUNTIME is Edge",
+          "apps/admin/tests/unit/instrumentation.test.ts::admin instrumentation.ts > initializes nothing when NEXT_RUNTIME is unset",
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry on Next's Edge runtime",
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry when NEXT_RUNTIME is unset"
+        ],
+        "head": [
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry on Next's Edge runtime",
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry when NEXT_RUNTIME is unset"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/admin/tests/unit/instrumentation.test.ts",
+          "packages/observability/sentry-next/tests/server.test.ts"
+        ],
+        "head": [
+          "apps/admin/tests/unit/instrumentation.test.ts",
+          "packages/observability/sentry-next/tests/server.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "662aa52f42af76dbed25d72ecb45eb0b128b430872836a2389f52625a6de2e86",
+            "head": "95d61dd2ca3cdecfec5496cde0e7513e0cfa7448337ada173a0ee10b9fdc91c1"
+          },
+          "id": "apps/client/tests/integration/useAnalyticsRealtime.test.tsx::ignores the connected handshake and absolute snapshots (no delta)"
+        }
+      ],
+      "id": "analytics-handshake-is-no-event",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/client/tests/integration/useAnalyticsRealtime.test.tsx::useAnalyticsRealtime > ignores the connected handshake and absolute snapshots (no delta)"
+        ]
+      },
+      "scope": {
+        "base": ["apps/client/tests/integration/useAnalyticsRealtime.test.tsx"],
+        "head": ["apps/client/tests/integration/useAnalyticsRealtime.test.tsx"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "449601903491afa25192353d438a1a028247fdca5df1e56de0c745f5a29b64fb",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/security/decryptAuditContext.test.ts::getRequestAuditContext returns undefined when called outside any scope"
+        }
+      ],
+      "id": "audit-context-outside-scope",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/security/decryptAuditContext.test.ts::decryptAuditContext > getRequestAuditContext returns undefined when called outside any scope",
+          "apps/api/tests/unit/security/decryptAuditContext.test.ts::decryptAuditContext > once scope exits, getRequestAuditContext returns undefined again",
+          "apps/api/tests/unit/security/decryptAuditContext.test.ts::decryptAuditContext > setAuthenticatedUserId outside scope is a silent no-op"
+        ],
+        "head": [
+          "apps/api/tests/unit/security/decryptAuditContext.test.ts::decryptAuditContext > once scope exits, getRequestAuditContext returns undefined again",
+          "apps/api/tests/unit/security/decryptAuditContext.test.ts::decryptAuditContext > setAuthenticatedUserId outside scope is a silent no-op"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/audit/auditService.logCredentialDecrypt.test.ts",
+          "apps/api/tests/unit/security/decryptAuditContext.test.ts",
+          "apps/api/tests/unit/security/tenantContext.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/audit/auditService.logCredentialDecrypt.test.ts",
+          "apps/api/tests/unit/security/decryptAuditContext.test.ts",
+          "apps/api/tests/unit/security/tenantContext.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "3ef3cf921f1f223be324eb5898a5a17708eacb194badce3358192938e1185fa0",
+            "head": null
+          },
+          "id": "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts::aggregateId equals itemId"
+        }
+      ],
+      "id": "bulk-row-event-aggregate-is-the-item",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts::BulkScheduleRowConfirmed > event identity > aggregateId equals itemId",
+          "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts::BulkScheduleRowConfirmed > toPayload() > returns all required fields in the payload",
+          "packages/core/bulk-scheduling/tests/unit/ConfirmBulkScheduleUseCase.test.ts::ConfirmBulkScheduleUseCase > atomic persistence > uses stable dedupeKey format bulk-{batchId}-{itemId} for outbox events"
+        ],
+        "head": [
+          "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts::BulkScheduleRowConfirmed > toPayload() > returns all required fields in the payload",
+          "packages/core/bulk-scheduling/tests/unit/ConfirmBulkScheduleUseCase.test.ts::ConfirmBulkScheduleUseCase > atomic persistence > uses stable dedupeKey format bulk-{batchId}-{itemId} for outbox events"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts",
+          "packages/core/bulk-scheduling/tests/unit/ConfirmBulkScheduleUseCase.test.ts"
+        ],
+        "head": [
+          "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts",
+          "packages/core/bulk-scheduling/tests/unit/ConfirmBulkScheduleUseCase.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "15ce64c222dbf0907f55e96734b3fd0417c00f977aedc0da32e93922ac733038",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/cacheConfig.test.ts::should return undefined for non-existent route"
+        }
+      ],
+      "id": "cache-config-unknown-route",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/cacheConfig.test.ts::Cache Configuration - getCacheConfig > should differentiate between methods",
+          "apps/api/tests/unit/cacheConfig.test.ts::Cache Configuration - getCacheConfig > should return undefined for non-existent route"
+        ],
+        "head": [
+          "apps/api/tests/unit/cacheConfig.test.ts::Cache Configuration - getCacheConfig > should differentiate between methods"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts",
+          "apps/api/tests/unit/cacheConfig.test.ts",
+          "apps/api/tests/unit/lib/cache/cacheRouteCoverage.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts",
+          "apps/api/tests/unit/cacheConfig.test.ts",
+          "apps/api/tests/unit/lib/cache/cacheRouteCoverage.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ed54ba69cea131f3fb06b1afcdd486eac25361623a3dd8e0113978717b8fd2c9",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/cacheConfig.test.ts::should generate consistent keys for same inputs"
+        }
+      ],
+      "id": "cache-key-repeats-for-the-same-request",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts::autoCacheMiddleware - Invalidation, Key Variations and Config > Cache Invalidation > should invalidate cache on POST requests",
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts::autoCacheMiddleware - Invalidation, Key Variations and Config > Cache Key Variations > keys a request without credentials apart from every caller that sent some",
+          "apps/api/tests/unit/cacheConfig.test.ts::Cache Configuration - generateApiCacheKey > should generate consistent keys for same inputs"
+        ],
+        "head": [
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts::autoCacheMiddleware - Invalidation, Key Variations and Config > Cache Invalidation > should invalidate cache on POST requests",
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts::autoCacheMiddleware - Invalidation, Key Variations and Config > Cache Key Variations > keys a request without credentials apart from every caller that sent some"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts",
+          "apps/api/tests/unit/cacheConfig.test.ts",
+          "apps/api/tests/unit/lib/cache/cacheRouteCoverage.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts",
+          "apps/api/tests/unit/cacheConfig.test.ts",
+          "apps/api/tests/unit/lib/cache/cacheRouteCoverage.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "e75839d475178ffb29c0bc02edb28b2bb447e69098b7d391c33ccc14ae9dc5c8",
+            "head": null
+          },
+          "id": "apps/client/tests/unit/api/health.test.ts::returns its response directly, so an awaited backend call cannot be added silently"
+        }
+      ],
+      "id": "client-health-answers-directly",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/client/tests/unit/api/health.test.ts::GET /api/health (client liveness) > returns 200, which is the only status the Dockerfile HEALTHCHECK accepts",
+          "apps/client/tests/unit/api/health.test.ts::GET /api/health (client liveness) > returns its response directly, so an awaited backend call cannot be added silently"
+        ],
+        "head": [
+          "apps/client/tests/unit/api/health.test.ts::GET /api/health (client liveness) > returns 200, which is the only status the Dockerfile HEALTHCHECK accepts"
+        ]
+      },
+      "scope": {
+        "base": ["apps/client/tests/unit/api/health.test.ts"],
+        "head": ["apps/client/tests/unit/api/health.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d7cd05c094f5ddc13d6858fc7d53a6fe315135d8d8c55a8103a7149262545c54",
+            "head": null
+          },
+          "id": "apps/client/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s"
+        }
+      ],
+      "id": "client-instrumentation-node-runtime-alone",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/client/tests/unit/instrumentation.test.ts::client instrumentation.ts > initializes nothing when NEXT_RUNTIME is Edge",
+          "apps/client/tests/unit/instrumentation.test.ts::client instrumentation.ts > initializes nothing when NEXT_RUNTIME is unset",
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry on Next's Edge runtime",
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry when NEXT_RUNTIME is unset"
+        ],
+        "head": [
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry on Next's Edge runtime",
+          "packages/observability/sentry-next/tests/server.test.ts::createServerInstrumentation > neither loads the env module nor initializes Sentry when NEXT_RUNTIME is unset"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/client/tests/unit/instrumentation.test.ts",
+          "packages/observability/sentry-next/tests/server.test.ts"
+        ],
+        "head": [
+          "apps/client/tests/unit/instrumentation.test.ts",
+          "packages/observability/sentry-next/tests/server.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "0031b65f10b336349483f8a62a78ce31f94a75b01aa9d4f81e784fe98bfef160",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/Container.test.ts::should return undefined if not registered"
+        }
+      ],
+      "id": "container-try-resolve-unregistered",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/Container.test.ts::Container > registerInstance > should refuse a by-value undefined at registration and register nothing",
+          "apps/api/tests/unit/domain/Container.test.ts::Container > tryResolve > should return undefined if not registered",
+          "apps/api/tests/unit/domain/Container.test.ts::Global Container > resetContainer > should create new container after reset"
+        ],
+        "head": [
+          "apps/api/tests/unit/domain/Container.test.ts::Container > registerInstance > should refuse a by-value undefined at registration and register nothing",
+          "apps/api/tests/unit/domain/Container.test.ts::Global Container > resetContainer > should create new container after reset"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts",
+          "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts",
+          "apps/api/tests/unit/adminAuthRoutes.resetConfirm.test.ts",
+          "apps/api/tests/unit/ai/aiLocalizedRoutes.test.ts",
+          "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts",
+          "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts",
+          "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/auth/customerAuthPaths.test.ts",
+          "apps/api/tests/unit/auth/customerRefreshRoute.test.ts",
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts",
+          "apps/api/tests/unit/auth/rbacRoleWrites.test.ts",
+          "apps/api/tests/unit/billing/clientBillingReturnAddress.test.ts",
+          "apps/api/tests/unit/bulk-scheduling/bulkScheduleRoutes.test.ts",
+          "apps/api/tests/unit/cacheStatsRoutes.test.ts",
+          "apps/api/tests/unit/customerAuthUseCases.test.ts",
+          "apps/api/tests/unit/customerLoginMfaRoutes.test.ts",
+          "apps/api/tests/unit/domain/Container.test.ts",
+          "apps/api/tests/unit/helpers/testContainer.test.ts",
+          "apps/api/tests/unit/infrastructure/CachePort-DI.test.ts",
+          "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupAccountUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupExternalNotificationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupGuardrailUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupProjectUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupRepositories.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupSecretsRotationUseCases.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/queueRoutes.test.ts",
+          "apps/api/tests/unit/rbacRoutes.test.ts",
+          "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts",
+          "apps/api/tests/unit/trends/trendRadarRoutes.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts",
+          "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts",
+          "apps/api/tests/unit/adminAuthRoutes.resetConfirm.test.ts",
+          "apps/api/tests/unit/ai/aiLocalizedRoutes.test.ts",
+          "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts",
+          "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts",
+          "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/auth/customerAuthPaths.test.ts",
+          "apps/api/tests/unit/auth/customerRefreshRoute.test.ts",
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts",
+          "apps/api/tests/unit/auth/rbacRoleWrites.test.ts",
+          "apps/api/tests/unit/billing/clientBillingReturnAddress.test.ts",
+          "apps/api/tests/unit/bulk-scheduling/bulkScheduleRoutes.test.ts",
+          "apps/api/tests/unit/cacheStatsRoutes.test.ts",
+          "apps/api/tests/unit/customerAuthUseCases.test.ts",
+          "apps/api/tests/unit/customerLoginMfaRoutes.test.ts",
+          "apps/api/tests/unit/domain/Container.test.ts",
+          "apps/api/tests/unit/helpers/testContainer.test.ts",
+          "apps/api/tests/unit/infrastructure/CachePort-DI.test.ts",
+          "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupAccountUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupExternalNotificationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupGuardrailUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupLocalizedGenerationUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupProjectUseCases.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupRepositories.test.ts",
+          "apps/api/tests/unit/infrastructure/container/setupSecretsRotationUseCases.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/queueRoutes.test.ts",
+          "apps/api/tests/unit/rbacRoutes.test.ts",
+          "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts",
+          "apps/api/tests/unit/trends/trendRadarRoutes.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "87033e78e9f67c1f2736e6af8e093166c514bf8f0af98a09a1f1c299d19e385f",
+            "head": "193258684e340b54cc61c038872da5a45cc0a4174b6f39c3b6f1fd1dfff76d28"
+          },
+          "id": "apps/api/tests/unit/security/PlatformCredentialService.test.ts::does NOT call decrypt"
+        }
+      ],
+      "id": "credential-listing-opens-nothing",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/security/PlatformCredentialService.test.ts::PlatformCredentialService > listConfiguredGroups > does NOT call decrypt"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/security/PlatformCredentialService.test.ts"],
+        "head": ["apps/api/tests/unit/security/PlatformCredentialService.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "f6cd997f21651f0ab06179f45331de590624d4890863cf229131dd6f1e8e2b78",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts::leaves the MFA columns alone when every command runs in turn"
+        }
+      ],
+      "id": "customer-user-mfa-columns",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts::Customer-user write API — each command writes exactly the columns it names > the MFA columns stay with the repository that owns them > leaves the MFA columns alone when every command runs in turn",
+          "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts::Customer-user write API — each command writes exactly the columns it names > the declared column set is the whole write > writes exactly [isActive] when deactivate runs"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts::Customer-user write API — each command writes exactly the columns it names > the declared column set is the whole write > writes exactly [isActive] when deactivate runs"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/customerPasswordResetClaim.test.ts",
+          "apps/api/tests/unit/customerPasswordResetRequest.test.ts",
+          "apps/api/tests/unit/infrastructure/PrismaCustomerUserRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/customerPasswordResetClaim.test.ts",
+          "apps/api/tests/unit/customerPasswordResetRequest.test.ts",
+          "apps/api/tests/unit/infrastructure/PrismaCustomerUserRepository.test.ts",
+          "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "6276aec32957a50a499845e3fd3b4afa5812619a3fd4622ffd213e9c7c0adee9",
+            "head": null
+          },
+          "id": "packages/core/domain/tests/unit/EmailAddress.test.ts::returns the same value for addresses differing only in case"
+        }
+      ],
+      "id": "email-identity-ignores-case",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > distinct addresses stay distinct > preserves the plus-addressing tag rather than stripping it",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > folds case and whitespace together",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > folds the LOCAL part, not just the domain",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > returns the same value for addresses differing only in case"
+        ],
+        "head": [
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > distinct addresses stay distinct > preserves the plus-addressing tag rather than stripping it",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > folds case and whitespace together",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > folds the LOCAL part, not just the domain"
+        ]
+      },
+      "scope": {
+        "base": ["packages/core/domain/tests/unit/EmailAddress.test.ts"],
+        "head": ["packages/core/domain/tests/unit/EmailAddress.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8b9226f5ec5f345cf19f76c7b06427ea7ea71972d749d06742c9f4b07a7b8848",
+            "head": null
+          },
+          "id": "packages/core/domain/tests/unit/EmailAddress.test.ts::returns its own output unchanged when applied twice"
+        }
+      ],
+      "id": "email-normalization-repeats",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > idempotency > returns its own output unchanged when applied twice",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > folds case and whitespace together",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > strips surrounding whitespace"
+        ],
+        "head": [
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > folds case and whitespace together",
+          "packages/core/domain/tests/unit/EmailAddress.test.ts::normalizeEmail > identity folding > strips surrounding whitespace"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/core/domain/tests/unit/EmailAddress.test.ts",
+          "packages/core/domain/tests/unit/value-objects.property.test.ts"
+        ],
+        "head": [
+          "packages/core/domain/tests/unit/EmailAddress.test.ts",
+          "packages/core/domain/tests/unit/value-objects.property.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "9c44ba0dcb111466a515408e386cf06789904540e8cf142d6acc276e53fbf2d2",
+            "head": null
+          },
+          "id": "packages/adapters/cache-redis/tests/l1-cache.test.ts::get() returns undefined on empty cache"
+        }
+      ],
+      "id": "l1-cache-missing-key",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts::CacheInvalidationManager — invalidateByPattern > removes corresponding L1 entries for matched keys",
+          "packages/adapters/cache-redis/tests/invalidation.test.ts::CacheInvalidationManager — invalidateByTag > invalidates L1 entries by tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — TTL / validity > cleanupExpired() removes expired entries and keeps valid ones",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — basic CRUD > clear() empties all entries",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — basic CRUD > delete() removes a key",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — basic CRUD > get() returns undefined on empty cache",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > deleteByTag() removes all keys with that tag"
+        ],
+        "head": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts::CacheInvalidationManager — invalidateByPattern > removes corresponding L1 entries for matched keys",
+          "packages/adapters/cache-redis/tests/invalidation.test.ts::CacheInvalidationManager — invalidateByTag > invalidates L1 entries by tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — TTL / validity > cleanupExpired() removes expired entries and keeps valid ones",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — basic CRUD > clear() empties all entries",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — basic CRUD > delete() removes a key",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > deleteByTag() removes all keys with that tag"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts"
+        ],
+        "head": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d8834d1d6f9ca0cdfde377f5b60f3f2064d0a13e97cdcce1b2def442133a7988",
+            "head": "df4563d22f8fb7d70bf737cd291af0abf201626c67f3c1996f5fc39142e77e1f"
+          },
+          "id": "apps/api/tests/unit/application/sendEmailNotification.test.ts::does not throw when the mailer fails"
+        }
+      ],
+      "id": "notification-mailer-failure-sends-once",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/application/sendEmailNotification.test.ts::SendEmailNotificationService > does not throw when the mailer fails"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/application/sendEmailNotification.test.ts"],
+        "head": ["apps/api/tests/unit/application/sendEmailNotification.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "2507970311a4b13ca747a3f68dc5341bbe372deb42d547d7e5e150f743b8e72b",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/outbox/OutboxRelay.test.ts::does nothing when claim returns no rows"
+        }
+      ],
+      "id": "outbox-relay-dispatches-claimed-rows-alone",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > archives to DLQ once retries are exhausted",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > dispatches multiple events in claim order",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > does not mark published when dispatch rejects — releases for retry instead",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > does not re-enter poll while a previous tick is still running",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > does nothing when claim returns no rows",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > marks published ONLY after dispatch resolves (no publish before delivery)",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > polls and dispatches claimed events, then marks published",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > releases for retry (redelivery, never loss) when markPublished fails after a successful dispatch",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > releases for retry with jittered backoff on dispatch failure",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > releases the claim (not archives) on transient dispatch failure when retries remain",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > tolerates a concurrent DLQ-race unique violation (P2002) and continues the batch"
+        ],
+        "head": [
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > archives to DLQ once retries are exhausted",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > dispatches multiple events in claim order",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > does not mark published when dispatch rejects — releases for retry instead",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > does not re-enter poll while a previous tick is still running",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > marks published ONLY after dispatch resolves (no publish before delivery)",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > polls and dispatches claimed events, then marks published",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > releases for retry (redelivery, never loss) when markPublished fails after a successful dispatch",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > releases for retry with jittered backoff on dispatch failure",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > releases the claim (not archives) on transient dispatch failure when retries remain",
+          "apps/api/tests/unit/outbox/OutboxRelay.test.ts::OutboxRelay > tolerates a concurrent DLQ-race unique violation (P2002) and continues the batch"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/outbox/OutboxRelay.test.ts"],
+        "head": ["apps/api/tests/unit/outbox/OutboxRelay.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "f3b142b1f290e219768a180a86bad44a9f9bdc7495f8545a4704fab7069445ba",
+            "head": null
+          },
+          "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::starts exactly one client span for an outgoing request to a path other than /health and /metrics"
+        }
+      ],
+      "id": "outgoing-request-has-a-client-span",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::client spans of outgoing requests, by path > starts exactly one client span for an outgoing request to a path other than /health and /metrics",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::client spans of outgoing requests, by path > suppresses the client span of an outgoing /health request",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::client spans of outgoing requests, by path > suppresses the client span of an outgoing /metrics request",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::query redaction by the HTTP instrumentation itself > writes REDACTED for every listed name on the client and the server span, and keeps the other parameters",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::social provider attributes on HTTP spans > sets no provider attribute on the client span of a host that only starts with a provider host",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::social provider attributes on HTTP spans > sets the provider attributes on the client span of a request to a provider host",
+          "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::query secrets on outbound spans > exports the HTTP client span with access_token redacted in url.full",
+          "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::query secrets on outbound spans > exports the error spans of a refused request and a refused fetch with access_token redacted"
+        ],
+        "head": [
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::client spans of outgoing requests, by path > suppresses the client span of an outgoing /health request",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::client spans of outgoing requests, by path > suppresses the client span of an outgoing /metrics request",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::query redaction by the HTTP instrumentation itself > writes REDACTED for every listed name on the client and the server span, and keeps the other parameters",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::social provider attributes on HTTP spans > sets the provider attributes on the client span of a request to a provider host",
+          "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::query secrets on outbound spans > exports the HTTP client span with access_token redacted in url.full",
+          "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::query secrets on outbound spans > exports the error spans of a refused request and a refused fetch with access_token redacted"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
+          "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
+          "packages/observability/opentelemetry/tests/fsSpans.test.ts",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
+          "packages/observability/opentelemetry/tests/querySecretExport.test.ts",
+          "packages/observability/opentelemetry/tests/querySecretSpans.test.ts",
+          "packages/observability/opentelemetry/tests/redactionGuard.test.ts",
+          "packages/observability/opentelemetry/tests/telemetryResource.test.ts",
+          "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts",
+          "packages/observability/opentelemetry/tests/telemetryWithoutEndpoint.test.ts"
+        ],
+        "head": [
+          "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
+          "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
+          "packages/observability/opentelemetry/tests/fsSpans.test.ts",
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
+          "packages/observability/opentelemetry/tests/querySecretExport.test.ts",
+          "packages/observability/opentelemetry/tests/querySecretSpans.test.ts",
+          "packages/observability/opentelemetry/tests/redactionGuard.test.ts",
+          "packages/observability/opentelemetry/tests/telemetryResource.test.ts",
+          "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts",
+          "packages/observability/opentelemetry/tests/telemetryWithoutEndpoint.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "1a21c28c049a1464b3067487b12a6862e8133b09208283e3e8f8cd077063de9d",
+            "head": "183465c754ab2bbbea1be018aa19d5fe090f726b17387b1f6a2920e2ce3ee023"
+          },
+          "id": "apps/api/tests/unit/ai/perplexity.init.test.ts::should send correct request format for availability check"
+        }
+      ],
+      "id": "perplexity-availability-request",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/ai/perplexity.init.test.ts::PerplexityProvider - Availability Checks > should send correct request format for availability check"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+          "apps/api/tests/unit/ai/perplexity.init.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+          "apps/api/tests/unit/ai/perplexity.init.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "452a3e52f2069fa9cc44c88d7129a740ae18215f623ca7c2be77677c2cc0803c",
+            "head": null
+          },
+          "id": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::sets no provider attribute on the client span of a host that only starts with a provider host"
+        }
+      ],
+      "id": "provider-host-is-matched-whole",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::social provider attributes on HTTP spans > sets no provider attribute on the client span of a host that only starts with a provider host",
+          "packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts::providerSpanAttributes > returns undefined when the host is a provider host followed by another domain",
+          "packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts::tagProviderSpan > leaves the span untouched when the host only starts with a provider host"
+        ],
+        "head": [
+          "packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts::providerSpanAttributes > returns undefined when the host is a provider host followed by another domain",
+          "packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts::tagProviderSpan > leaves the span untouched when the host only starts with a provider host"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
+          "packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts"
+        ],
+        "head": [
+          "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
+          "packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "565628e5f118287c8daa295a97a8a37b399d8a8b2e5b19c53620714c6a43b517",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::should return undefined for unknown provider adapter"
+        }
+      ],
+      "id": "provider-registry-unknown-id",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/providerRegistry.test.ts::Provider Registry - Adapter Management > should return undefined for unknown provider adapter",
+          "apps/api/tests/unit/providerRegistry.test.ts::Provider Registry - Initialization & Built-in Providers > holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered"
+        ],
+        "head": [
+          "apps/api/tests/unit/providerRegistry.test.ts::Provider Registry - Initialization & Built-in Providers > holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/providerRegistry.test.ts"],
+        "head": ["apps/api/tests/unit/providerRegistry.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "e05f2249f8e13e92d9dd842491df06a3bd5abc330793c99162d0b4495d3389f2",
+            "head": "1f39baa94bc503f86a4cb5fe0d8dcdabfb3edd7372cd8326a145b879672c5dbb"
+          },
+          "id": "apps/api/tests/unit/metrics/publishQueueAttendance.test.ts::does not fail the scrape when the provider throws"
+        }
+      ],
+      "id": "publish-queue-throwing-provider",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/metrics/publishQueueAttendance.test.ts::publish queue attendance series > does not fail the scrape when the provider throws"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/metrics/publishQueueAttendance.test.ts"],
+        "head": ["apps/api/tests/unit/metrics/publishQueueAttendance.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c9ec50c22a96eab6aa37eb2cffdda6a9c89c3d091b06d2ba8a69004c0d76e373",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logError accepts optional meta object"
+        },
+        {
+          "bodyHash": {
+            "base": "fbf45547f9690ab21b7807d975a4f9627f04981abc31f7b5f9ea388fc7ba2c55",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logError does not throw"
+        }
+      ],
+      "id": "route-handler-log-error",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - Enhanced Validation > validateBody > should return VALIDATION_ERROR for invalid body",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - Enhanced Validation > validateParams > should return error for invalid UUID",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should handle unknown errors with 500",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should include metadata in response",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map insufficient_scope to 403",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_code_verifier to 400",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_grant to 401",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_state to 400",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_token to 401",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map rate_limit_exceeded to 429 (retryable)",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map server_error to 503 (retryable)",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should respect explicit retryable override",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > handles non-Error objects",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > includes accountId in metadata when provided",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > includes error details from original error message",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > includes provider in metadata",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > insufficient_scope → 403, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_code_verifier → 400, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_grant → 401, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_request → 400, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_state → 400, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_token → 401, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > network_timeout → 504, retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > omits accountId from metadata when not provided",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > rate_limit_exceeded → 429, retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > retryable override from context takes precedence",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > server_error → 503, retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > temporarily_unavailable → 503, retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - logging > logError accepts optional meta object",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - logging > logError does not throw",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - DELETE /projects/:projectId/templates/:templateId > should return 404 when template not found",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should reject invalid project ID",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should reject template without content",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should reject template without name",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should return 404 when template not found"
+        ],
+        "head": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - Enhanced Validation > validateBody > should return VALIDATION_ERROR for invalid body",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - Enhanced Validation > validateParams > should return error for invalid UUID",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should handle unknown errors with 500",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should include metadata in response",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map insufficient_scope to 403",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_code_verifier to 400",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_grant to 401",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_state to 400",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map invalid_token to 401",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map rate_limit_exceeded to 429 (retryable)",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should map server_error to 503 (retryable)",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth Error Handling > should respect explicit retryable override",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > handles non-Error objects",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > includes accountId in metadata when provided",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > includes error details from original error message",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > includes provider in metadata",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > insufficient_scope → 403, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_code_verifier → 400, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_grant → 401, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_request → 400, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_state → 400, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > invalid_token → 401, non-retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > network_timeout → 504, retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > omits accountId from metadata when not provided",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > rate_limit_exceeded → 429, retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > retryable override from context takes precedence",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > server_error → 503, retryable",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - OAuth error mapping details > temporarily_unavailable → 503, retryable",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - DELETE /projects/:projectId/templates/:templateId > should return 404 when template not found",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should reject invalid project ID",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should reject template without content",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should reject template without name",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should return 404 when template not found"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "1ce839938193a9587932d435b5d7d1cbeaf3fe9ed38f0694f549867ae57224d4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logInfo accepts optional meta object"
+        },
+        {
+          "bodyHash": {
+            "base": "c98087a8c2457c1826ed2880401338a47981a9ea61cb014b000f3d7f0a64b8cd",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logInfo does not throw"
+        }
+      ],
+      "id": "route-handler-log-info",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - logging > logInfo accepts optional meta object",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - logging > logInfo does not throw",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - DELETE /projects/:projectId/templates/:templateId > should delete template",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - DELETE /projects/:projectId/templates/:templateId > should return 404 when template not found",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should get templates for project",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support category filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support pagination with limit",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support pagination with offset",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support platform filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support search filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support tags filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should use default pagination when not provided",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should accept optional isPublic flag",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should create new template",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should create template with minimal required fields",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should accept empty payload for update",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should return 404 when template not found",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should update only provided fields",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should update template"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - DELETE /projects/:projectId/templates/:templateId > should delete template",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - DELETE /projects/:projectId/templates/:templateId > should return 404 when template not found",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should get templates for project",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support category filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support pagination with limit",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support pagination with offset",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support platform filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support search filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should support tags filter",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - GET /projects/:projectId/templates > should use default pagination when not provided",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should accept optional isPublic flag",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should create new template",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - POST /projects/:projectId/templates > should create template with minimal required fields",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should accept empty payload for update",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should return 404 when template not found",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should update only provided fields",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts::Template Routes - PUT /projects/:projectId/templates/:templateId > should update template"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+          "apps/api/tests/unit/templateRoutes.crud.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "eeeabb8b50c024d22e5a62d5998adbe81d359b18bc52e9936887f2bf6ccb7430",
+            "head": "5c2ed012c0ac5615674a65038b297cdee0aed0c449b97ef9b2cd60bcd776b6fe"
+          },
+          "id": "apps/api/tests/unit/templateService.versions.test.ts::should use custom name for duplicate"
+        }
+      ],
+      "id": "template-copy-name",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.versions.test.ts::TemplateService - Duplicate Template > should use custom name for duplicate"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "190bc8c5a23f3bfcc8c2fded2cc8d392850fde2dce410d2d2cc18933c24bd499",
+            "head": "dec81def6ad9724b612da19519dff5a4b38f8b6b1d57d9941043e72a16aecdc1"
+          },
+          "id": "apps/api/tests/unit/templateService.crud.test.ts::should filter templates by platform"
+        }
+      ],
+      "id": "template-filter-platform",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts::TemplateService - Get Templates > should filter templates by platform"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "81639b6687ea727c806ac57e8f73f5be0c2e4237ae7786970d63e7298c242c98",
+            "head": "2d2e572cf0f605e7a42a1aed324362b0647e8f132042337541bac165f240f8cc"
+          },
+          "id": "apps/api/tests/unit/templateService.crud.test.ts::should filter templates by tags"
+        }
+      ],
+      "id": "template-filter-tags",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts::TemplateService - Get Templates > should filter templates by tags"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "adbbc592b9a050fb1973dfafabfdb9830cd32bde3225e4c013a5dbbc82eb004f",
+            "head": "b3652d36c42f711e8d2d97af02d2e11eb76cd8e1e86aff58a5f8c7dee21183c0"
+          },
+          "id": "apps/api/tests/unit/templateService.crud.test.ts::should exclude deleted templates"
+        }
+      ],
+      "id": "template-list-hides-deleted",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts::TemplateService - Get Templates > should exclude deleted templates"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ef1d5f9aa0593373a26e6bb3de8e09e8f09da2c2a0f719824af32be7aacac64f",
+            "head": "ebaf945c8df65ec6358fb36505a22b0680adb264fd5fd02ff5b0178359e1b2d2"
+          },
+          "id": "apps/api/tests/unit/templateService.crud.test.ts::should apply pagination limits"
+        }
+      ],
+      "id": "template-pagination",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts::TemplateService - Get Templates > should apply pagination limits"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c203b459a703aa19ef46c98f1b72984d1db4c7dba187c85b17c51640c4a2f4aa",
+            "head": "c142fad6c56a4eb11690b822bcf91246f6568a39109e6e4842b32cb752a84438"
+          },
+          "id": "apps/api/tests/unit/templateService.crud.test.ts::should filter by project ID"
+        }
+      ],
+      "id": "template-project-boundary",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts::TemplateService - Get Template > should filter by project ID"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "067bae40d50c3f4094cecbe98fa0b35eb24b67ce9302cd443cd878be3ecc0ca7",
+            "head": "427d465f9b5c86858eff45fca26b1cc090d2ea1db59c6e95b5d1e858c7989900"
+          },
+          "id": "apps/api/tests/unit/templateService.crud.test.ts::should search templates by name and content"
+        }
+      ],
+      "id": "template-search-fields",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts::TemplateService - Get Templates > should search templates by name and content"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "2de469d7ae2610e75e85edb7154141aa184efe5d27e6466377f91436584a7f71",
+            "head": "861eb0653e99e3dc6ddbcbbb5cee74f15cd5a03a710b03f38d58eb1ad3641085"
+          },
+          "id": "apps/api/tests/unit/templateService.crud.test.ts::should increment version number"
+        }
+      ],
+      "id": "template-version-increment",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts::TemplateService - Update Template > should increment version number"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/templateService.crud.test.ts",
+          "apps/api/tests/unit/templateService.versions.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b9e3bddd751ceaaad219fc0d5f3b8652a4786e1d75ad66e29d794654b9ecb8d2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts::returns undefined when no transaction is active"
+        }
+      ],
+      "id": "unit-of-work-no-active-transaction",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts::PrismaUnitOfWork > getTransactionClient > returns undefined after the transaction ends",
+          "apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts::PrismaUnitOfWork > getTransactionClient > returns undefined when no transaction is active"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts::PrismaUnitOfWork > getTransactionClient > returns undefined after the transaction ends"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts"],
+        "head": ["apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts"]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

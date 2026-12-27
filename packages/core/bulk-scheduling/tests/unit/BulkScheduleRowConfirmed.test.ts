@@ -117,23 +117,6 @@ describe("BulkScheduleRowConfirmed", () => {
       assert.strictEqual(event.aggregateType, "BulkScheduleItem");
     });
 
-    it("aggregateId equals itemId", () => {
-      const event = new BulkScheduleRowConfirmed(
-        ITEM_ID,
-        BATCH_ID,
-        ACCOUNT_ID,
-        PROJECT_ID,
-        BODY,
-        SCHEDULED_FOR,
-        TIMEZONE,
-        CHANNEL_IDS,
-        MEDIA,
-        TAGS
-      );
-
-      assert.strictEqual(event.aggregateId, ITEM_ID);
-    });
-
     it("eventType equals BulkScheduleRowConfirmed", () => {
       const event = new BulkScheduleRowConfirmed(
         ITEM_ID,
