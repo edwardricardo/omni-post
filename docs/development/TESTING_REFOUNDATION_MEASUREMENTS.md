@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-29T15:55:43Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-29T15:56:01Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 47 packages in `scripts/testing/toolchain-population.json` (46 direct, 1
-named transitive, no declared-absent candidate left), 10 sit below latest mature: 7 within the 30-day
+named transitive, no declared-absent candidate left), 8 sit below latest mature: 5 within the 30-day
 budget of ADR-0036, 0 past it unheld, 3 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -123,6 +123,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 94. `2026-12-27T18:55:47Z` — **16** (13 within budget, 3 held, 0 undocumented): `jscpd` 5.4.3 → 5.4.4, `latest`, with its eight platform binaries, which it pins exactly; no other package moves. Its lock carries `rustix` 1.1.6, `url` 2.5.9 and `cookie` 0.18.3 and no `chrono`, so the watchlist entry `jscpd-rustix-xattr` left the list; one OSV batch over its 392 packages returns RUSTSEC-2024-0436 alone, on `paste` 1.0.15, which the build replaces with a crate of its own. It writes a baseline of version 2, the one version the gate accepts, whose fingerprint is a hash of the code tokens of a clone. On the same 1,551 files `check:duplicates` counts 690 clones where 5.4.3 counted 623: a clone of exactly 10 lines now counts (70 more), and a clone starts where its two files start to match, whatever else is scanned (5 more of 11 to 14 lines, 80 that moved into 79, and 7 that a longer clone took in). The baseline holds 561 fingerprints, and a planted 41-line copy fails the gate in a scratch copy of the tree.
 95. `2026-12-29T15:41:31Z` — **11** (8 within budget, 3 held, 0 undocumented): nine lags at once, each package at the newest release mature at the read: `eslint-plugin-jsdoc` 65.8.5 → 65.9.2, the `@typescript-eslint` pair 8.76.0 → 8.77.0, `msw` 3.0.11 → 3.0.13 and the Storybook family 11.0.3 → 11.1.0 (five packages), whose two `storybook.lock` files are versioned. **20** before it: since entry 94 the `@typescript-eslint` pair 8.77.0, `vite` 8.4.5 and `@vitejs/plugin-react` 6.4.0 matured, four lags. The client's stories run 78 of 78 and the admin's 17 of 17; the suites that use `msw` pass in the client (128 tests), `@providers/shared` (25), `@providers/telegram` (2) and the API's unit tier (206).
 96. `2026-12-29T15:55:43Z` — **10** (7 within budget, 3 held, 0 undocumented): `tsx` 4.23.15 → 4.23.16, `latest`; no other package moves, and thirteen packages change only the peer suffix that names it. Its transform cache goes to `tsx-cache-<uid>` under the temporary directory, which only its user can read. On 2026-12-27, a script ran through its loader and through its command, and the seven API unit suites that start or name it passed 300 of 300 tests.
+97. `2026-12-29T15:56:01Z` — **8** (5 within budget, 3 held, 0 undocumented): `@playwright/test` and `playwright` 1.66.0 → 1.66.1, two lags at once, `latest`, with `playwright-core` 1.66.1, one copy each; no other package moves. It drives Chromium revision 1260, a new browser download; the published test runner is the one of 1.66.0, file by file. On 2026-12-27 the stories of both portals passed on it, 78 of 78 on the client and 17 of 17 on the admin.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the
