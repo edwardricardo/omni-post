@@ -1055,8 +1055,8 @@ importers:
         specifier: 'catalog:'
         version: 3.35.3
       cronstrue:
-        specifier: 3.66.0
-        version: 3.66.0
+        specifier: 3.71.0
+        version: 3.71.0
       csv-parse:
         specifier: 'catalog:'
         version: 7.0.3
@@ -8941,8 +8941,8 @@ packages:
     resolution: {integrity: sha512-ST6Y7vq40qyah/5sGTKpj2DpABiRL9khy8xC+amICUXbwAWXzzzWs11wxyV/hG+SVQHMLyUKRxBZpqElsJo8+Q==}
     engines: {node: '>=18'}
 
-  cronstrue@3.66.0:
-    resolution: {integrity: sha512-p/Vtxv04dpdayMBRhsUy8cMI5dQrDvqlRDybH8UQYORQl5Oi4nKrH1WNmLDlREEdo1FOcHBooZRmdi560G8afA==}
+  cronstrue@3.71.0:
+    resolution: {integrity: sha512-tcpiy342wbrjgXy0l6V5tq/B/H19yoDaCiiWKZfhmkeD2Zp9DrSCP2EEr67le310V8Skwo2PQI7Yat6y5jqMIw==}
     hasBin: true
 
   cross-env@10.1.0:
@@ -17438,7 +17438,7 @@ snapshots:
     dependencies:
       luxon: 3.7.2
 
-  cronstrue@3.66.0: {}
+  cronstrue@3.71.0: {}
 
   cross-env@10.1.0:
     dependencies:
