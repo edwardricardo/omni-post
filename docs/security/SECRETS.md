@@ -395,7 +395,7 @@ long-lived value.
 `CustomerUser.emailVerifyToken` is a column only: the schema has it, the entity does not hold it,
 the repository's mapper does not read it (`apps/api/src/infrastructure/repositories/PrismaCustomerUserRepository.ts:34`
 types it in the row) and its save does not write it, and no code issues the token or looks it up.
-`CustomerUser.markEmailVerified()` (`packages/core/domain/src/entities/CustomerUser.ts:343`) sets the
+`CustomerUser.markEmailVerified()` (`packages/core/domain/src/entities/CustomerUser.ts:341`) sets the
 verified flag, and only a unit test calls it. The dead-code ledger,
 [`docs/reports/UNUSED_CODE_INVENTORY.md`](../reports/UNUSED_CODE_INVENTORY.md), has no row for it.
 
