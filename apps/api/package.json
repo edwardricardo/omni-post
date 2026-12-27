@@ -110,7 +110,7 @@
     "ioredis": "catalog:",
     "ipaddr.js": "2.5.0",
     "jsonwebtoken": "9.0.3",
-    "openai": "7.71.0",
+    "openai": "7.80.0",
     "openid-client": "6.9.1",
     "otplib": "13.6.0",
     "pgvector": "0.3.1",
