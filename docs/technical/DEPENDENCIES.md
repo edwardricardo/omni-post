@@ -49,7 +49,7 @@
 | fastify-type-provider-zod | 7.0.0   | Zod schema integration  | Type-safe request/response validation                         |
 | @fastify/cookie           | 11.1.6  | Cookie handling         | httpOnly cookies for auth sessions                            |
 | @fastify/helmet           | 13.2.1  | Security headers        |                                                               |
-| @fastify/swagger          | 9.9.6   | OpenAPI spec generation |                                                               |
+| @fastify/swagger          | 9.10.0  | OpenAPI spec generation |                                                               |
 
 ### Architecture
 
