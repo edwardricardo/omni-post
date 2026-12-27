@@ -28,7 +28,7 @@ type QueueError = "CONNECTION_ERROR" | "VALIDATION_ERROR";
  * @description Minimal in-memory QueuePort — records enqueued jobs without touching
  *   Redis. Pass `{ failWith }` to make every enqueue return an error (used to exercise
  *   the dispatch handler's throw-to-retry path without a real broker).
- * @param options - `failWith` forces enqueue/enqueueBulk to return `err(code)`.
+ * @param options - `failWith` forces enqueue to return `err(code)`.
  * @returns The stub `queue` plus the `jobs` array it records into.
  */
 export function makeStubQueue(options?: { failWith?: QueueError }): {
@@ -42,11 +42,6 @@ export function makeStubQueue(options?: { failWith?: QueueError }): {
       if (fail) return err(fail);
       jobs.push(job);
       return ok(`job-${jobs.length}`);
-    },
-    enqueueBulk: async (batch: QueueJob[]): Promise<Result<string[], QueueError>> => {
-      if (fail) return err(fail);
-      jobs.push(...batch);
-      return ok(batch.map((_, i) => `bulk-job-${i}`));
     },
     health: async (): Promise<Result<QueueHealth, "CONNECTION_ERROR">> =>
       ok({ connected: true, waiting: 0, active: 0, completed: 0, failed: 0, consumers: 1 }),

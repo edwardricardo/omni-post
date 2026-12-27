@@ -2096,7 +2096,7 @@
   },
   "packages/adapters/queue-bullmq/src/queue-adapter.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 4
     },
     "errors/no-runtime-error": {
       "count": 1

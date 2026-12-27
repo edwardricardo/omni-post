@@ -2,9 +2,9 @@
  * @file queue-adapter.ts
  * @description BullMQ producer adapter implementing `QueuePort`. Parametrised
  *              by queue name so a single connection can host multiple
- *              queues. `enqueue`, `enqueueBulk` and `health` run through a
- *              circuit breaker and an exponential-backoff retry; `getJobStates`
- *              and `close` call the queue directly.
+ *              queues. `enqueue` and `health` run through a circuit breaker and
+ *              an exponential-backoff retry; `getJobStates` and `close` call the
+ *              queue directly.
  * @layer infrastructure
  */
 import { ok, err, type Result } from "@shared/types";
@@ -109,25 +109,6 @@ export function createBullMQQueueAdapter(options: BullMQQueueAdapterOptions): Bu
     }
   );
 
-  const enqueueBulkBreaker = createCircuitBreaker(
-    async (jobs: QueueJob[]) => {
-      const bulk = jobs.map((job) => {
-        const opts: { jobId: string; delay?: number } = { jobId: job.dedupeKey };
-        if (job.runAt) {
-          opts.delay = Math.max(0, job.runAt.getTime() - Date.now());
-        }
-        return { name: options.queueName, data: job.payload, opts };
-      });
-      const created = await queue.addBulk(bulk);
-      return created.map((bullJob) => bullJob.id as string);
-    },
-    {
-      timeout: 15000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 30000,
-    }
-  );
-
   const healthBreaker = createCircuitBreaker(async (): Promise<QueueHealth> => {
     await connection.ping();
     // O(1) counts, not list fetches. `getWaiting()` and friends default to
@@ -156,29 +137,6 @@ export function createBullMQQueueAdapter(options: BullMQQueueAdapterOptions): Bu
           baseDelay: 200,
         })) as string;
         return ok(jobId);
-      } catch (error) {
-        if (
-          error instanceof Error &&
-          (error.message.includes("connection") || error.message.includes("timeout"))
-        ) {
-          return err("CONNECTION_ERROR");
-        }
-        return err("VALIDATION_ERROR");
-      }
-    },
-
-    async enqueueBulk(
-      jobs: QueueJob[]
-    ): Promise<Result<string[], "CONNECTION_ERROR" | "VALIDATION_ERROR">> {
-      if (jobs.length === 0) {
-        return ok([]);
-      }
-      try {
-        const ids = (await withExponentialBackoff(() => enqueueBulkBreaker.fire(jobs), {
-          maxRetries: 2,
-          baseDelay: 200,
-        })) as string[];
-        return ok(ids);
       } catch (error) {
         if (
           error instanceof Error &&

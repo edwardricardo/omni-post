@@ -60,21 +60,6 @@ export class RecordingQueue implements QueuePort {
   }
 
   /**
-   * @method enqueueBulk
-   * @description Records each job through `enqueue`, in order.
-   * @param jobs - The jobs to record
-   * @returns The dedupe keys of the recorded jobs
-   */
-  async enqueueBulk(jobs: QueueJob[]) {
-    const ids: string[] = [];
-    for (const job of jobs) {
-      const result = await this.enqueue(job);
-      if (result.ok) ids.push(result.value);
-    }
-    return ok(ids);
-  }
-
-  /**
    * @method health
    * @description Reports a connected queue with one consumer and no job in any state.
    * @returns The fixed health reading

@@ -61,7 +61,7 @@ durability bug:
   instead of letting the user choose. The normal app flow lets the user pick
   specific channels; bulk degrades that.
 - **Durability (B.3).** The batch + items commit in the UoW transaction, then
-  `enqueueBulk` runs **outside** the transaction. If enqueue fails the batch
+  the bulk enqueue runs **outside** the transaction. If enqueue fails the batch
   persists with zero jobs and items stuck `PENDING` forever (classic dual-write;
   no reconciliation). The CSV row content is **not persisted** on the item — it
   lives only in the ephemeral BullMQ job payload — so a failed enqueue loses the
