@@ -31,10 +31,22 @@ const SECRETS = {
   "a proxy's view of the caller": "203.0.113.7",
 } as const;
 
+/** The headers of the request that keep their value: the ones of our list that it carries. */
+const LISTED_HEADERS = ["content-length", "content-type", "user-agent"];
+
 /** One item of an envelope: its type, and the payload the SDK serialized. */
 interface SentItem {
   readonly type: string;
   readonly payload: Readonly<Record<string, unknown>>;
+}
+
+/** The names of the headers an item holds with a value the SDK did not hide. */
+function readableHeaders(item: SentItem): string[] {
+  const request = item.payload["request"] as { headers: Readonly<Record<string, unknown>> };
+  return Object.entries(request.headers)
+    .filter(([, value]) => value !== "[Filtered]")
+    .map(([name]) => name)
+    .sort();
 }
 
 describe("what a request leaves in Sentry", () => {
@@ -123,6 +135,11 @@ describe("what a request leaves in Sentry", () => {
         holders.map((item) => item.type),
         []
       );
+      // The SDK hides a header whose name looks like a credential whatever our list says, so an
+      // absent token alone says nothing of the list: the headers that keep a value are the ones
+      // it names, in the error and in the transaction.
+      const requests = items.filter((item) => "request" in item.payload);
+      assert.deepEqual(requests.map(readableHeaders), [LISTED_HEADERS, LISTED_HEADERS]);
     });
   }
 });

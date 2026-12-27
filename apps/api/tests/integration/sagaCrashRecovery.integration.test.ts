@@ -1414,7 +1414,6 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
     let postId: string;
     let dedupeKey: string;
     let processedBefore: number;
-    let jobIdsBefore: string[];
     let terminal: SagaSnapshot;
 
     before(async () => {
@@ -1455,10 +1454,18 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       });
       await redis.del(`saga:${sagaId}`);
 
-      processedBefore = processedCountFor(postId, deliveringChannelId);
-      jobIdsBefore = (await jobsForTarget(postId, deliveringChannelId)).map((job) =>
-        String(job.id)
+      // The queue refuses a second job under an id it still holds, so a re-entry that enqueued
+      // would leave no trace while the first job is retained. Retention ends on its own schedule:
+      // the finished job leaves here, and what refuses the second publish is the reread alone.
+      const retained = await untilValue(
+        async () => {
+          const [job] = await jobsWithId(dedupeKey);
+          return (await job?.isCompleted()) ? job : null;
+        },
+        { description: `the first job of ${sagaId} to finish`, ...POLL_TIMING }
       );
+      await retained.remove();
+      processedBefore = processedCountFor(postId, deliveringChannelId);
 
       const { harness: restarted } = await bootHarness("pivot-retry-restarted");
       terminal = await driveToTerminal(
@@ -1495,18 +1502,12 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       "produces no second job and no second publish for the same post and channel",
       TIMING,
       async () => {
-        const byId = await jobsWithId(dedupeKey);
-        assert.strictEqual(byId.length, 1, "no second job holds the pivot's deterministic id");
-
-        const jobIdsAfter = (await jobsForTarget(postId, deliveringChannelId)).map((job) =>
-          String(job.id)
-        );
+        const jobs = await jobsForTarget(postId, deliveringChannelId);
         assert.deepStrictEqual(
-          jobIdsAfter,
-          jobIdsBefore,
-          "and the queue holds exactly the jobs it held before: the countermeasure aborts BEFORE " +
-            "the enqueue, so FOR A PROMOTED POST the guarantee does not depend on the job-id " +
-            "dedupe surviving retention"
+          jobs.map((job) => job.id),
+          [],
+          "the countermeasure aborts BEFORE the enqueue, so for a promoted post the guarantee " +
+            "does not depend on the queue still holding the first job"
         );
 
         assert.strictEqual(

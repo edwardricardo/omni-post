@@ -49,6 +49,8 @@ const HOSTILE_OPTIONS = `-c timezone=${HOSTILE_TZ}`;
 const SWEEP_START = "2026-01-01T00:00:00Z";
 const SWEEP_END = "2029-12-31T23:00:00Z";
 
+const HOUR_MS = 3_600_000;
+
 /** The window lengths the policy admits, including both clamp endpoints. */
 const CONFIGURED_YEARS = [RETENTION_FLOOR_YEARS, 3, RETENTION_CEILING_YEARS];
 
@@ -122,27 +124,26 @@ describe("DeletionRecord retention floor against the real database", () => {
   });
 
   it("never computes a retainUntil below the floor the database would enforce", async () => {
-    for (const years of CONFIGURED_YEARS) {
-      // Both sides are computed INSIDE the database — the CHECK's own expression, and the
-      // UTC year arithmetic `computeRetainUntil` performs — and only counts come back, so
-      // the driver's round-trip cannot colour the result. Any instant where the floor is
-      // higher is an erasure production would refuse.
-      const [row] = await prisma.$queryRaw<{ violations: bigint; sampled: bigint }[]>`
-        WITH sweep AS (
-          SELECT g AS client_until
-          FROM generate_series(
-            ${SWEEP_START}::timestamptz, ${SWEEP_END}::timestamptz, interval '1 hour'
-          ) g
-        )
-        SELECT
-          count(*) FILTER (
-            WHERE (client_until + interval '1 year')
-                > ((client_until AT TIME ZONE 'UTC' + make_interval(years => ${years})) AT TIME ZONE 'UTC')
-          ) AS violations,
-          count(*) AS sampled
-        FROM sweep`;
+    const instants: Date[] = [];
+    for (let at = Date.parse(SWEEP_START); at <= Date.parse(SWEEP_END); at += HOUR_MS) {
+      instants.push(new Date(at));
+    }
 
-      assert.ok(Number(row?.sampled ?? 0) > 0, "the sweep must actually sample instants");
+    for (const years of CONFIGURED_YEARS) {
+      // The deadline is the application's own and the floor is the CHECK's own expression.
+      // Both instants travel as text and only counts come back, so the driver's round-trip
+      // cannot colour the result. Any instant where the floor is higher is an erasure
+      // production would refuse.
+      const from = instants.map((instant) => instant.toISOString());
+      const to = instants.map((instant) => computeRetainUntil(instant, years).toISOString());
+      const [row] = await prisma.$queryRaw<{ violations: bigint; sampled: bigint }[]>`
+        SELECT
+          count(*) FILTER (WHERE retain_until < client_until + interval '1 year') AS violations,
+          count(*) AS sampled
+        FROM unnest(${from}::text[]::timestamptz[], ${to}::text[]::timestamptz[])
+          AS sweep(client_until, retain_until)`;
+
+      assert.strictEqual(Number(row?.sampled ?? 0), instants.length, "every instant is compared");
       assert.strictEqual(
         Number(row?.violations ?? -1),
         0,
