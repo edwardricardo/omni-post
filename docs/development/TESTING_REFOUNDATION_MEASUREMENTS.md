@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-27T18:51:48Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-27T18:52:43Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 47 packages in `scripts/testing/toolchain-population.json` (46 direct, 1
-named transitive, no declared-absent candidate left), 18 sit below latest mature: 15 within the 30-day
+named transitive, no declared-absent candidate left), 17 sit below latest mature: 14 within the 30-day
 budget of ADR-0036, 0 past it unheld, 3 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -118,6 +118,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 89. `2026-12-24T05:54:05Z` — **10** (8 within budget, 2 held, 0 undocumented): `msw` 3.0.10 → 3.0.11, the newest release mature at the read (3.0.13 is `latest`); no other package moves, and it changes the Service Worker of `msw/browser` alone, which nothing here loads. The client's 13 test files that use it pass 86 of 86 tests, `@providers/shared` 22 of 22.
 90. `2026-12-24T05:54:51Z` — **9** (7 within budget, 2 held, 0 undocumented): `turbo` 2.11.14 → 2.11.17, `latest`, with its six platform binaries, which it pins exactly; no other package moves. Its notes list bounds on parsing and glob work, fixes of the affected-package selection and an interactive task picker, and it passes Azure's workload identity variables to a task by default, none of which is set here.
 91. `2026-12-27T18:51:48Z` — **18** (15 within budget, 3 held, 0 undocumented): `lint-staged` 17.7.0 → 17.7.1, `latest`, with the same dependency ranges, so nothing else moves in the lockfile; its one change restores the length limit of a command line on Windows. Since entry 90 the lags the week brought are within budget, the two Stryker packages joined the population at latest and `isomorphic-dompurify` left it, and the gate reads a package that pnpm reports in two dependency kinds, so `tsx`, within budget, and `typescript`, held, count as the lags they are.
+92. `2026-12-27T18:52:43Z` — **17** (14 within budget, 3 held, 0 undocumented): `syncpack` 15.5.0 → 15.6.0, `latest`, with its eight platform binaries, which it pins exactly; no other package moves. It now reads override keys and the default catalog, and the single-version gate still prints "No issues found" on the tree; on a copy of the manifests with one `^` planted it exits 1 and names the package.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the
