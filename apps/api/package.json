@@ -78,7 +78,7 @@
     "@core/trends": "workspace:*",
     "@core/usage": "workspace:*",
     "@core/utm": "workspace:*",
-    "@fastify/cookie": "11.1.5",
+    "@fastify/cookie": "11.1.6",
     "@fastify/helmet": "13.2.1",
     "@fastify/swagger": "9.9.6",
     "@google/genai": "1.20.0",
