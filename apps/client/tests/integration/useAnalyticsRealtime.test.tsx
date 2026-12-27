@@ -146,10 +146,12 @@ describe("useAnalyticsRealtime", () => {
 
   it("ignores the connected handshake and absolute snapshots (no delta)", () => {
     queryClient.setQueryData(KEY, makeDashboard());
-    renderHook(() => useAnalyticsRealtime("proj-1", "30d"), { wrapper });
+    const { result } = renderHook(() => useAnalyticsRealtime("proj-1", "30d"), { wrapper });
+
+    act(() => FakeEventSource.instances[0]?.emitMessage(JSON.stringify({ type: "connected" })));
+    expect(result.current.lastEventAt).toBeNull();
 
     act(() => {
-      FakeEventSource.instances[0]?.emitMessage(JSON.stringify({ type: "connected" }));
       // Snapshot event: has metrics but no deltaMetrics → must NOT mutate the aggregate.
       FakeEventSource.instances[0]?.emitMessage(
         JSON.stringify({

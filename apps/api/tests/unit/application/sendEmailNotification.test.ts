@@ -84,8 +84,8 @@ describe("SendEmailNotificationService", () => {
   it("does not throw when the mailer fails", async () => {
     mailer.sendNotification.mockRejectedValue(new Error("Network error"));
 
-    await service.send(makeContext());
-    // No error thrown — service swallows it.
+    await expect(service.send(makeContext())).resolves.toBeUndefined();
+    expect(mailer.sendNotification).toHaveBeenCalledOnce();
   });
 
   it("delegates POST_APPROVED to the mailer", async () => {

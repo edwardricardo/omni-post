@@ -1387,14 +1387,6 @@
       "count": 1
     }
   },
-  "apps/api/tests/unit/application/sendEmailNotification.test.ts": {
-    "testing/no-empty-test": {
-      "count": 1
-    },
-    "vitest/expect-expect": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/application/style-guide/DeleteStyleGuideRuleUseCase.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 2

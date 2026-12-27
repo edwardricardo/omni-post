@@ -175,9 +175,8 @@ describe("TemplateService - Duplicate Template", () => {
       Promise.resolve({ id: "project-123", accountId: "account-456" })
     );
 
-    templateCreate.mockImplementationOnce((args: any) => {
-      expect(args.data.name).toBe("Custom Name");
-      return Promise.resolve({
+    templateCreate.mockImplementationOnce(() =>
+      Promise.resolve({
         id: "duplicate",
         name: "Custom Name",
         category: "social",
@@ -190,8 +189,8 @@ describe("TemplateService - Duplicate Template", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
         versions: [],
-      });
-    });
+      })
+    );
 
     versionUpdateMany.mockImplementationOnce(() => Promise.resolve({ count: 0 }));
 
@@ -212,7 +211,15 @@ describe("TemplateService - Duplicate Template", () => {
       })
     );
 
-    await service.duplicateTemplate("project-123", "original", "user-1", "Custom Name");
+    const result = await service.duplicateTemplate(
+      "project-123",
+      "original",
+      "user-1",
+      "Custom Name"
+    );
+
+    expect(result.ok).toBe(true);
+    expect(templateCreate.mock.calls[0]?.[0].data.name).toBe("Custom Name");
   });
 });
 
