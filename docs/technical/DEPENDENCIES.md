@@ -190,8 +190,8 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                        | Version | Purpose                                               |
 | ------------------------------ | ------- | ----------------------------------------------------- |
-| @tanstack/react-query          | 5.108.7 | Server state management (caching, background refetch) |
-| @tanstack/react-query-devtools | 5.108.7 | DevTools for debugging queries                        |
+| @tanstack/react-query          | 5.108.9 | Server state management (caching, background refetch) |
+| @tanstack/react-query-devtools | 5.108.9 | DevTools for debugging queries                        |
 | zustand                        | 5.1.0   | Client state (notifications store)                    |
 
 ### UI Components
