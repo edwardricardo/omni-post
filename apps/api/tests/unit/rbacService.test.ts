@@ -333,20 +333,4 @@ describe("RbacService Tests", () => {
       ).toBeTruthy();
     });
   });
-
-  describe("canModifyRole", () => {
-    it("should validate role hierarchy correctly", async () => {
-      const superAdminCanModifyAdmin = await rbacService.canModifyRole("SUPER_ADMIN", "ADMIN");
-      const superAdminCanModifySupport = await rbacService.canModifyRole("SUPER_ADMIN", "SUPPORT");
-      const adminCanModifySupport = await rbacService.canModifyRole("ADMIN", "SUPPORT");
-      const adminCanModifyAdmin = await rbacService.canModifyRole("ADMIN", "ADMIN");
-      const supportCanModifyAdmin = await rbacService.canModifyRole("SUPPORT", "ADMIN");
-
-      expect(superAdminCanModifyAdmin).toBe(true);
-      expect(superAdminCanModifySupport).toBe(true);
-      expect(adminCanModifySupport).toBe(true);
-      expect(adminCanModifyAdmin).toBe(true);
-      expect(supportCanModifyAdmin).toBe(false);
-    });
-  });
 });

@@ -1,0 +1,3 @@
+/** Named by an import that mixes a type and a value. */
+export interface MixedType { value: number }
+export const mixedValue = 1;

@@ -1,0 +1,14 @@
+/** A class production reaches, with one method it does not. */
+export class ReachClient {
+  neverRun(): Promise<Response[]> {
+    return Promise.all([fetch("/api/backend/reach/dead-method"), fetch("/api/backend/reach/none")]);
+  }
+
+  alsoNeverRun(): Promise<Response> {
+    return fetch("/api/backend/reach/both");
+  }
+
+  run(): Promise<Response[]> {
+    return Promise.all([fetch("/api/backend/reach/live-method"), fetch("/api/backend/reach/both"), fetch("/api/backend/reach/both")]);
+  }
+}

@@ -1,0 +1,44 @@
+/** A page that calls the planted routes in every shape the portals use. */
+import { redirect } from "@/lib/proof/navigation";
+import { furtherCalls, DownloadLink } from "./calls";
+import { destructuredGlue, optsBase, optsDirect, optsGlue, optsNested, glueRequest, jsonGet, listQuery, patchThing, PROOF_BASE, ProofClient, proofRequest, proofWrapper } from "@/lib/proof/helpers";
+
+type Alt = "alt-a" | "alt-b";
+const NO_ID = "";
+
+export default async function ProofPage({ id, p, flag }: { id: string; p: Alt; flag: boolean }) {
+  await fetch("/api/backend/zz-proof/live");
+  await proofRequest(PROOF_BASE, `/zz-proof/helper/${id}/x`);
+  if (flag) redirect("/zz-proof/nav");
+  await listQuery(id);
+  await fetch(`/api/backend/zz-proof/${p}/disable`, { method: "POST" });
+  await fetch("/api/backend/zz-proof/static/fixed");
+  await fetch(`/api/backend/zz-proof/route-form/${id}`, { method: "PUT" });
+  const events = new EventSource("/api/backend/zz-proof/sse");
+  events.close();
+  await proofWrapper("/zz-proof/via-wrapper", { method: "DELETE" });
+  const url = flag ? `/api/backend/zz-proof/cond?x=${id}` : "/api/backend/zz-proof/cond";
+  await fetch(url);
+  await glueRequest("/me");
+  await fetch("/api/backend/zz-pre/inner");
+  const forwarded: string = String(flag);
+  await fetch(`/api/backend/${forwarded}`);
+  await new ProofClient("/api/backend").list();
+  await fetch(`/api/backend/zz-proof/empty/${NO_ID}/x`);
+  const init: RequestInit = { method: "POST" };
+  await fetch("/api/backend/zz-proof/opaque", init);
+  await fetch("/api/backend/zz-proof/external-opaque", init);
+  await patchThing("/zz-proof/mid-method");
+  await destructuredGlue({ endpoint: "/me" });
+  await optsGlue({ endpoint: "/me" });
+  await optsDirect({ url: "/api/backend/zz-odirect/x" });
+  await optsNested({ endpoint: "/nested" });
+  await optsBase({ base: "/api/backend/zz-obase", endpoint: "/y" });
+  const endpoint = flag ? "/api/backend/zz-alt/one" : "/api/backend/zz-alt/two";
+  await fetch(endpoint, { method: "POST" });
+  await fetch(flag ? `/api/backend/zz-alt/item/${id}` : "/api/backend/zz-alt/item", { method: flag ? "PUT" : "POST" });
+  await jsonGet("/api/backend/zz-proof/json-get");
+  await furtherCalls(flag);
+  void DownloadLink;
+  return null;
+}

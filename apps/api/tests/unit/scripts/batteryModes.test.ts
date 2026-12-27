@@ -75,6 +75,7 @@ const STATIC_STEPS = [
   "artifact-language",
   "instruction-context",
   "plan-closure",
+  "unused-code",
   "audit-end",
 ] as const;
 
@@ -384,11 +385,11 @@ describe("battery.sh --list", () => {
     expect(lines(result.stdout)).toEqual(declaredSteps().map((step) => step.name));
   });
 
-  it("prints as many names as PLANNED_STEPS, which is 41, when --list is given alone", () => {
+  it("prints as many names as PLANNED_STEPS, which is 42, when --list is given alone", () => {
     const result = runBattery(["--list"]);
 
     expect(lines(result.stdout)).toHaveLength(plannedSteps());
-    expect(plannedSteps()).toBe(41);
+    expect(plannedSteps()).toBe(42);
   });
 
   it("prints the static steps in the script's order when --static --list is given", () => {

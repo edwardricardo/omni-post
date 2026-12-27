@@ -126,7 +126,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/dead-letter-queue`         | 3            | 0    |
 | `adapters/external-apis`             | 1            | 1    |
 | `adapters/fallback-strategies`       | 10           | 10   |
-| `adapters/queue-bullmq`              | 17           | 10   |
+| `adapters/queue-bullmq`              | 17           | 8    |
 | `adapters/storage-azure`             | 4            | 0    |
 | `adapters/storage-cloudinary`        | 7            | 0    |
 | `adapters/storage-gcs`               | 6            | 0    |
@@ -259,9 +259,9 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/threads`                  | 17           | 17   |
 | `providers/tiktok`                   | 52           | 0    |
 | `providers/x`                        | 22           | 22   |
-| `providers/youtube`                  | 78           | 61   |
+| `providers/youtube`                  | 78           | 58   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3028 |
+| **Total**                            | 4025         | 3023 |
 
 ### Rows
 
@@ -302,3 +302,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-24-security-batch.json`                           | 3 in `admin`, 72 in `api/admin`, 57 in `api/auth`, 4 in `api/billing`, 4 in `api/infrastructure`, 1 in `api/security`, 3 in `client`, 15 in `core/auth`, 6 in `core/billing`, 1 in `core/customer-auth`, 3 in `core/domain`                                                                                                                                                                                                                                                                                                                                                                                                                                                   | none                                                                                                                                                                                                                       |
 | `2026-12-26-census-ideas.json`                             | 4 in `core/ai`, 1 in `providers/facebook`, 2 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | none                                                                                                                                                                                                                       |
 | `2026-12-26-census-second-removal.json`                    | 2 in `adapters/cache-redis`, 1 in `adapters/dead-letter-queue`, 1 in `adapters/queue-bullmq`, 2 in `api/ai`, 3 in `api/billing`, 1 in `api/events`, 10 in `api/infrastructure`, 1 in `api/lib`, 2 in `api/services`, 3 in `api/tasks`, 6 in `api/templates`, 3 in `core/analytics`, 8 in `core/assets`, 4 in `core/billing`, 3 in `core/domain`, 5 in `core/first-comment`, 3 in `core/posts`, 10 in `monitoring/health-checks`, 22 in `providers/_template`, 1 in `providers/facebook`                                                                                                                                                                                       | none                                                                                                                                                                                                                       |
+| `2026-12-27-unused-code-gate.json`                         | 2 in `adapters/queue-bullmq`, 3 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | none                                                                                                                                                                                                                       |

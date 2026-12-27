@@ -1,0 +1,4 @@
+/** Loaded by an import() whose namespace leaves the expression: any export may be read. */
+export default function lazyDefault(): number { return 1; }
+export function lazyNamed(): number { return 2; }
+export const LAZY_KEYS = { lazyKeyOne: 1, lazyKeyTwo: 2 };

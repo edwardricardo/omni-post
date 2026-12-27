@@ -170,7 +170,6 @@ export async function healthRoutes(fastify: FastifyInstance, options: HealthRout
           message: alert.message,
           dependency: alert.dependency,
           timestamp: alert.timestamp.toISOString(),
-          acknowledged: alert.acknowledged,
         })),
       });
     }

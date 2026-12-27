@@ -1,0 +1,3 @@
+/** Imported by its default name; the export statement alone uses nothing. */
+const target = (): number => 1;
+export default target;

@@ -1,0 +1,6 @@
+/** A module that imports itself and passes itself on. */
+import { receives } from './edge-shapes.js';
+import * as self from './self-import.js';
+
+export const readsSelf = (): unknown => self.readsSelf;
+receives(self);

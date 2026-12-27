@@ -16,8 +16,8 @@
  *              per-policy decisions.
  *
  *              Two kinds of method share the port. `get`, `set`, `getOrSet`,
- *              `delete`, `invalidateByTag` and `has` have cache semantics:
- *              an adapter may absorb a backend failure and answer as if the
+ *              `delete` and `invalidateByTag` have cache semantics: an
+ *              adapter may absorb a backend failure and answer as if the
  *              key were absent, because a missed cache entry only costs a
  *              recomputation. `claim` has lock semantics: its answer decides
  *              who acts, so it never guesses.
@@ -67,12 +67,6 @@ export interface CachePort {
    * time via `set({ tags })` or `getOrSet({ tags })`.
    */
   invalidateByTag(tag: string): Promise<void>;
-
-  /**
-   * True if the key has a non-expired entry. Cheaper than `get` on
-   * adapters that don't need to decode the payload (Redis EXISTS).
-   */
-  has(key: string): Promise<boolean>;
 
   /**
    * Atomically creates `key` for `ttlSeconds` if no unexpired entry holds it.

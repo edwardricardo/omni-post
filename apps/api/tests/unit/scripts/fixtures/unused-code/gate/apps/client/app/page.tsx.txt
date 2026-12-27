@@ -1,0 +1,8 @@
+import { request } from "../lib/api/clients/request";
+import { env } from "../lib/env";
+
+export default async function Page() {
+  void env;
+  await request("/posts");
+  return null;
+}

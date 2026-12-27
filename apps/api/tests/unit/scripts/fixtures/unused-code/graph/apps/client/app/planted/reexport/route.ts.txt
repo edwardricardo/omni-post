@@ -1,0 +1,2 @@
+// a file the framework loads by name hands it a name another module declares
+export { plantedReexportedHook } from "../reexport-source";

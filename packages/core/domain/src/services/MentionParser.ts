@@ -24,8 +24,8 @@ const MENTION_PATTERN = /@\[([^\]]+)\]\(([^)]+)\)/g;
 
 /**
  * @class MentionParser
- * @description Stateless domain service that extracts and validates mention markup
- *   (`@[DisplayName](customerUserId)`) within text content. All methods are static pure
+ * @description Stateless domain service that extracts mention markup
+ *   (`@[DisplayName](customerUserId)`) from text content. All methods are static pure
  *   functions.
  */
 export class MentionParser {
@@ -56,25 +56,6 @@ export class MentionParser {
     }
 
     return mentions;
-  }
-
-  /**
-   * @method validate
-   * @description Checks whether all mentioned CustomerUser IDs exist in the
-   *   provided set of valid account-scoped CustomerUser IDs.
-   * @param mentions - Array of parsed mentions to validate
-   * @param accountCustomerUserIds - Set or array of valid CustomerUser IDs for the account
-   * @returns true if every mention references a valid CustomerUser ID, false otherwise
-   */
-  static validate(
-    mentions: readonly ParsedMention[],
-    accountCustomerUserIds: readonly string[]
-  ): boolean {
-    if (mentions.length === 0) {
-      return true;
-    }
-    const validIds = new Set(accountCustomerUserIds);
-    return mentions.every((m) => validIds.has(m.customerUserId));
   }
 
   /**

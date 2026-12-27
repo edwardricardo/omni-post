@@ -52,12 +52,6 @@ export interface QueuePort {
    */
   enqueue(job: QueueJob): Promise<Result<string, "CONNECTION_ERROR" | "VALIDATION_ERROR">>;
   /**
-   * Enqueue many jobs in a single round-trip (BullMQ `addBulk`). Used for bulk
-   * imports (e.g. CSV scheduling) where one row = one independent job; a single
-   * failed job never aborts the others. Returns the enqueued job ids in order.
-   */
-  enqueueBulk(jobs: QueueJob[]): Promise<Result<string[], "CONNECTION_ERROR" | "VALIDATION_ERROR">>;
-  /**
    * Report queue health snapshot (connection state + counters per job state).
    * Used by liveness/readiness probes and ops dashboards.
    */

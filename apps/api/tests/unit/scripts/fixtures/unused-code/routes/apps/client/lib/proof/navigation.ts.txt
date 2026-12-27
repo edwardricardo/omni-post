@@ -1,0 +1,2 @@
+/** The navigation call of the framework, by the name the reading knows. */
+export declare function redirect(path: string): never;

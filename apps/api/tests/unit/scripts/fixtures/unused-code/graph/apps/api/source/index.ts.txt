@@ -1,0 +1,2 @@
+/** The API's entry point: it loads the planted cases. */
+import './planted/entry.js';

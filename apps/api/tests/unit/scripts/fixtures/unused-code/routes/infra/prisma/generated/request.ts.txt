@@ -1,0 +1,4 @@
+/** Generated code is not the repository's: its helpers are not followed. */
+export async function generatedRequest(path: string): Promise<Response> {
+  return fetch(`/api/backend${path}`, { method: "PUT" });
+}

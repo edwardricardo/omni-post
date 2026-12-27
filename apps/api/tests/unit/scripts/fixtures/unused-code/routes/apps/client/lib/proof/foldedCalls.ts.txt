@@ -1,0 +1,90 @@
+/** Calls whose path is written in every way the reading folds. */
+import { PROXY_BASE } from "@/lib/api/clients/request";
+
+const PATHS = {
+  element: "/api/backend/fold/element",
+  property: "/api/backend/fold/property",
+};
+
+const LINK_1: string = "/api/backend/fold/chain";
+const LINK_2: string = LINK_1;
+const LINK_3: string = LINK_2;
+const LINK_4: string = LINK_3;
+const LINK_5: string = LINK_4;
+const LINK_6: string = LINK_5;
+const LINK_7: string = LINK_6;
+
+type Five = "a1" | "a2" | "a3" | "a4" | "a5";
+type Eight = "b1" | "b2" | "b3" | "b4" | "b5" | "b6" | "b7" | "b8";
+type Nine = Eight | "b9";
+type EightMore = "c1" | "c2" | "c3" | "c4" | "c5" | "c6" | "c7" | "c8";
+type EightLast = "d1" | "d2" | "d3" | "d4" | "d5" | "d6" | "d7" | "d8";
+
+export async function foldedCalls(flag: boolean, compute: () => string): Promise<void> {
+  await fetch(PROXY_BASE + "/fold/plus");
+  await fetch(("/api/backend/fold/wrapped" as string)!);
+  await fetch("/api/backend/fold/satisfied" satisfies string);
+  await fetch(PATHS["element"]);
+  await fetch(PATHS.property);
+  await fetch(LINK_7);
+  const part = compute();
+  await fetch(`/api/backend/fold/part-${part}`);
+  await fetch("/api/backend/fold/file.json");
+}
+
+export async function assignedPaths(flag: boolean, compute: () => string): Promise<void> {
+  let appended = "/api/backend/fold/appended";
+  if (flag) appended += "/more";
+  await fetch(appended);
+  let again = "/api/backend/fold/again";
+  if (flag) again = again + "/next";
+  await fetch(again);
+  let reassigned = "/api/backend/fold/reassigned";
+  if (flag) reassigned = compute();
+  await fetch(reassigned);
+}
+
+/** Twenty-five values pass the bound of one expression; a union of nine passes the bound of one type. */
+export async function boundedValues(first: Five, second: Five, eight: Eight, nine: Nine): Promise<void> {
+  await fetch(`/api/backend/fold/cap/${first}/${second}`);
+  await fetch(`/api/backend/fold/eight/${eight}`);
+  await fetch(`/api/backend/fold/nine/${nine}`);
+}
+
+/** Three unions of eight: only the first sixteen values are kept. */
+export async function droppedValues(
+  flag: boolean,
+  first: Eight,
+  second: EightMore,
+  third: EightLast
+): Promise<void> {
+  await fetch(
+    flag
+      ? `/api/backend/fold/bound/${first}`
+      : first
+        ? `/api/backend/fold/bound/${second}`
+        : `/api/backend/fold/bound/${third}`
+  );
+  let assigned = `/api/backend/fold/assigned/${first}`;
+  if (flag) assigned = `/api/backend/fold/assigned/${second}`;
+  else assigned = `/api/backend/fold/assigned/${third}`;
+  await fetch(assigned);
+}
+
+export async function addresses(id: string, compute: () => string): Promise<void> {
+  const origin = compute();
+  await fetch(id ? "/api/backend/fold/half" : compute());
+  await fetch(`/api/backend/url/either/${id}`);
+  await fetch(`/api/backend/url/longer/${id}`);
+  await fetch("/api/backend-status/report");
+  await fetch(`${origin}/url/base`);
+  await fetch("/api/backend/url/hash#top");
+  await fetch("/api/backend/url/trail/");
+  await fetch(`/api/backend/url/count/${id}`);
+  await fetch("//cdn.example.com/url/elsewhere");
+}
+
+/** A number supplies a value and never a piece of path, whatever text it touches. */
+export async function numberedPage(page: number): Promise<Response> {
+  return fetch(`/api/backend/glue-number/p${page}`);
+}

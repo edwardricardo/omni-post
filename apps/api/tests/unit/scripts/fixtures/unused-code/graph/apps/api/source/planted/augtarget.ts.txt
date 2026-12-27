@@ -1,0 +1,3 @@
+/** A module imported by name only, and augmented by heritage.ts. */
+export function augFn(): number { return 1; }
+export interface AugTargetExtra { base: number }

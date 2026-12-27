@@ -1,0 +1,3 @@
+export function sharedEnvFields() {
+  return { SHARED_KEY: "text" };
+}

@@ -329,3 +329,16 @@ describe("HealthCheckManager re-arming after an on-demand check", () => {
     });
   });
 });
+
+describe("HealthCheckManager alerts", () => {
+  it("returns one alert that names the dependency when it fails in two checks", async () => {
+    const { manager } = startManager(makeChecker("unhealthy").checker);
+
+    await manager.checkAll();
+    const { alerts } = await manager.checkAll();
+
+    expect(alerts.map(({ level, dependency }) => ({ level, dependency }))).toEqual([
+      { level: "critical", dependency: "database" },
+    ]);
+  });
+});

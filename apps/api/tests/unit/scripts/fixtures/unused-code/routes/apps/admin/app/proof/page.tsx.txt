@@ -1,0 +1,9 @@
+/** The administration portal calls the API through its own prefix and its own helper. */
+import { http } from "@/lib/api/clients/http";
+
+export default async function AdminProofPage() {
+  await fetch("/api/admin-backend/zz-v/admin-call");
+  await http("/helper/concatenated", { method: "PUT" });
+  await http("/helper/left-out");
+  return null;
+}

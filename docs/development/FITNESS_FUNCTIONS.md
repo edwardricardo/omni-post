@@ -73,6 +73,7 @@ Each check is one line below: its number, the name of its step in `fitness.yml`,
 - **#57** The error registry is whole and the list of existing error sites only shrinks — `pnpm check:errors`
 - **#58** The deployment checklist holds every name the tree reads and its citations resolve — `pnpm check:deployment`
 - **#59** The weekly dependency window leaves a row that accounts for every due update — `pnpm check:dependency-window`
+- **#60** Nothing new stays that nothing uses, and the list of what already was unused only shrinks — `pnpm check:unused-code`
 
 **Not a numbered check: the integration-tier RLS coverage gate.** Whether row security covers every guard-enrolled table is database state, which no grep reads, so the gate is an integration test: `describe("pg_catalog coverage gate")` of `apps/api/tests/integration/rls-tenant-isolation.integration.test.ts`, run by the CI job `Integration Tests`. It is named here so the gate inventory stays complete; its record is in this document, under "Not a numbered check".
 
@@ -81,7 +82,7 @@ Each check is one line below: its number, the name of its step in `fitness.yml`,
 Adding a new fitness check requires four coordinated steps, in order:
 
 1. Add the regex to `docs/development/FITNESS_FUNCTIONS.md`, as a block under the next number, with a one-line description of the threat being prevented and a comment justifying any exclusions, and add the check's line to the list above and raise the count sentence of [CLAUDE.md](../../CLAUDE.md) §Automated Compliance Checks.
-2. Add the corresponding step in `.github/workflows/fitness.yml` mirroring the regex exactly (paste, don't paraphrase — drift between the doc and the workflow is the failure mode). A script-backed check (#30, #36, #37, #44 to #48, #50 to #59) is the same rule one level up: its step and its block call the same command, and the script, pinned by its own tests, is the rule's single source, so neither file restates it. A script-backed check also adds its script to the `paths:` of `.claude/rules/fitness-functions.md`.
+2. Add the corresponding step in `.github/workflows/fitness.yml` mirroring the regex exactly (paste, don't paraphrase — drift between the doc and the workflow is the failure mode). A script-backed check (#30, #36, #37, #44 to #48, #50 to #60) is the same rule one level up: its step and its block call the same command, and the script, pinned by its own tests, is the rule's single source, so neither file restates it. A script-backed check also adds its script to the `paths:` of `.claude/rules/fitness-functions.md`.
 3. Prove the red path — mandatory for every NEW or MODIFIED check or CI gate, fitness or otherwise: plant the violation, run the gate, and observe a REAL failure (non-zero exit / `core.setFailed`; an `::error` annotation alone leaves the job green and proves nothing), then restore the tree byte-exact (verify with `cmp` or a checksum) and re-confirm the count is 0. A gate whose red path was never demonstrated does not merge.
 4. Verify `count = 0` on `main` before merging the wire. If the count is non-zero on existing code, document the baseline + ramp-down plan as an item of the plan's cross-cutting part (`docs/product/plan/cross-cutting.md`) rather than locking in non-zero noise.
 
@@ -2870,6 +2871,84 @@ pnpm check:dependency-window   # expect exit 0 and, on stdout:
 #   dependency-window-gate: week opened <instant>, deadline <instant>, lags measured <n>, due at the opening <d>
 #   dependency-window-gate: governing row: <row or none>
 #   dependency-window-gate: base: <ref or none (R7 skipped)>
+
+# 60. Nothing new stays in the repository that nothing uses.
+# Threat: code no deployable reaches, a route no screen calls, an event nobody hears, a token
+# nobody resolves or a variable no module declares enters with every other check green, and its
+# tests keep it looking alive. Measured on main at a23f87faa on 2026-12-18: 1,853 such things, and
+# reading and removing them took until 2026-12-26; of the 511 left that day knip reported 6, because
+# it reads files and exports, and neither class members, nor routes, nor names.
+# WHAT IT RUNS: `pnpm check:unused-code`, which is `node --max-old-space-size=8192
+# scripts/testing/unused-code/gate.mjs`, pinned by the unusedCode*.test.ts suites under
+# apps/api/tests/unit/scripts/, each over a small planted repository. It builds one TypeScript
+# program from source, with no build, no database and no process of the product, and opens no
+# environment file. Each module's header states its rules in full, and this block summarises them:
+#   - program.mjs, symbol-graph.mjs and graph/ turn the tree into declarations and references;
+#   - sweep.mjs marks what the two processes, the administrator's command and the files Next.js
+#     loads by name reach; a test is never a root;
+#   - run-roots.mjs reads the files the repository runs outside the deployables (a seed, a job);
+#   - routes.mjs and routes/ read the registered routes and the calls that can reach each;
+#   - declared-names.mjs reads tokens, events, commands and environment variables;
+#   - findings.mjs joins them, lists.mjs compares them with the two lists, and base-list.mjs reads
+#     the first as the commit a change starts from holds it.
+# THE SIX GROUPS: `code`, a declaration nothing names, only tests name or only unreached code
+# names, class members and keys of a constant included; `route-caller`, a route only unreached code
+# calls, or whose path is called with other methods only; `route-unnamed`, a route no portal, UI
+# package or worker names, or only their tests do; `event`, a domain event nothing constructs or
+# nothing subscribes to; `wiring`, a container token never registered, never read or read by
+# unreached code only, and a command with no handler; `env`, a variable read by name that no
+# validated module declares.
+# THE TWO LISTS, both in scripts/testing/unused-code/. baseline.json holds what the tree had when
+# the check landed, by group, file and name; it only shrinks. declared.json holds what is in use
+# where no detector looks, each with a reason and one proof read on every run: `evidence`, a tracked
+# file outside the tests, not a link, and a text it holds; `plan`, the id of one open record of the
+# plan that will use the thing; or `decision`, the id of one record a decision closed, which says
+# the thing stays with no use. A route lands before its screen with the second, and fails once the
+# record closes.
+# WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, because it needs the
+# installed `typescript` and `prettier` packages; #44 reads a `#N` step name from any job. The
+# battery runs the same command as its static step `unused-code`, with the base of the step `errors`.
+# WHAT FAILS, exit 1, each as `unused-code-gate: <problem>`: a finding neither list holds; a
+# baseline entry with no finding, or that a declaration covers (`--update` drops it), or whose file
+# git records as renamed (`--update` follows it); a declaration whose proof does not hold or that no
+# finding matches; and, against a base (`FITNESS_BASE_REF`: a pull request's base sha, empty on a
+# push), a baseline entry the base did not hold, its file's rename aside, so an entry written by hand
+# fails and one that followed its file does not. `--update` never adds a thing: what is extracted to
+# another file, and what only has the name of a thing that left, is new.
+# FAIL-CLOSED, exit 3, which wins over 1 and judges nothing: an entry point, a named catalogue or a
+# validated environment module that is missing or empty; a subscription whose event, or a handler
+# registration whose command, the source does not name; an import of production code that resolves to
+# no file; a source file with a syntax error; a route whose method or path cannot be read, or that
+# the source and apps/api/route-table.json disagree on; a list, a manifest, a plan file or a base
+# that cannot be read; anything thrown.
+# RED PATH, shown on 2026-12-27 on the tree this check landed in, one violation of each group
+# planted at once: a function in packages/shared/src/types.ts, an event class nothing constructs, a
+# token in the container's table, a read of an undeclared variable in infra/prisma/src/client.ts, a
+# route no screen names (with its line in the route table) and a second method on a path the portals
+# call. `pnpm check:unused-code` exited 1 and named each in its group, eight lines in all because the
+# event and the token are also code nothing names; the six files were then restored byte-exact.
+# COST, measured on 2026-12-27: 97 s and 6.8 GB at its peak beside another long run,
+# on a tree with no `dist`. The live heap after the graph is 5.65 GB, which is why the command sets
+# 8 GB; past it Node aborts and the step fails, never passes.
+# RESIDUAL LIMITS, stated rather than implied: (1) a use the types do not show (a name built at run
+# time, a member read through `any`, code only a `.mjs` file calls) reads as no use, 4% of the code
+# findings by the census's reading, and is declared; (2) a declaration only a script uses, or that
+# reached code names without reaching it, is not reported; (3) a use is a reference, not a run: code
+# behind a flag that is always off counts as used; (4) evidence proves a text is there, never that
+# it shows a use, so a declaration is read in review; (5) a file nothing imports that declares
+# nothing gives no finding here, and knip reports it; (6) the environment is read as `process.env`,
+# `process["env"]` and `globalThis.process.env`, so under another name (`const e = process.env`) or
+# imported from `node:process` a variable is not seen, and neither is a subscription on a dispatcher
+# typed `any`, a route added through a method taken off the instance (`const add = app.get`), or a
+# token whose only read is in its own factory; (7) on a push there is no base, and an entry written by hand is not told from an old
+# one; (8) five detectors of the census stay out,
+# because most of what they marked was in use: a token not resolved at boot, a port bypassed, an API
+# variable nobody reads, a column written and never read, a declaration used as a type only.
+# RETIRES: baseline.json leaves when it is empty, and the check fails any entry with no finding until
+# then. The check itself leaves when a maintained tool reports the six groups over the planted
+# repositories of its suites.
+pnpm check:unused-code   # expect exit 0 and, on stdout, one line:
+#   unused-code-gate: <n> declarations, <n> routes; <count per group>; <n> in the baseline, <n> declared; 0 violations
 ````
 
 ## Not a numbered check

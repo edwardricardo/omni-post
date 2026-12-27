@@ -1,0 +1,727 @@
+[
+  {
+    "group": "code",
+    "file": "apps/api/src/config/env.ts",
+    "key": "REMOVED_VARIABLE_NAMES",
+    "reason": "A test holds it equal to the start script's list, and it stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "apps/client/components/ai/analytics/TabNavigation.tsx",
+    "key": "TabConfig.icon",
+    "reason": "The component is read into a local name and rendered from it.",
+    "evidence": {
+      "file": "apps/client/components/ai/analytics/TabNavigation.tsx",
+      "text": "const Icon = tab.icon;"
+    }
+  },
+  {
+    "group": "code",
+    "file": "apps/client/components/templates/VariableInserter.tsx",
+    "key": "TAB_DEFS.Icon",
+    "reason": "The component is destructured from the table and rendered.",
+    "evidence": {
+      "file": "apps/client/components/templates/VariableInserter.tsx",
+      "text": "({ id, labelKey, Icon })"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "CLEANUP_INTERVAL_MS",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "DEFAULT_TTL_SECONDS",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "Entry",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.claim",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.cleanupExpired",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.close",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.delete",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.dropEntry",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.get",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.getOrSet",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.has",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.invalidateByTag",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.removeFromTagIndex",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapter.set",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/adapters/cache-redis/src/in-memory-cache-adapter.ts",
+    "key": "InMemoryCacheAdapterOptions",
+    "reason": "The cache double every test of a cached service builds.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "`new InMemoryCacheAdapter()`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/entities/Account.ts",
+    "key": "BILLING_CYCLE.YEARLY",
+    "reason": "The type of the stored values is built from every key, so no code names this one.",
+    "evidence": {
+      "file": "packages/core/domain/src/entities/Account.ts",
+      "text": "[keyof typeof BILLING_CYCLE]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/entities/RecurringPost.ts",
+    "key": "CronExpression.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/entities/Task.ts",
+    "key": "TASK_PRIORITY.HIGH",
+    "reason": "The type of the stored values is built from every key, so no code names this one.",
+    "evidence": {
+      "file": "packages/core/domain/src/entities/Task.ts",
+      "text": "[keyof typeof TASK_PRIORITY]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/entities/Task.ts",
+    "key": "TASK_PRIORITY.LOW",
+    "reason": "The type of the stored values is built from every key, so no code names this one.",
+    "evidence": {
+      "file": "packages/core/domain/src/entities/Task.ts",
+      "text": "[keyof typeof TASK_PRIORITY]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/entities/Task.ts",
+    "key": "TASK_PRIORITY.URGENT",
+    "reason": "The type of the stored values is built from every key, so no code names this one.",
+    "evidence": {
+      "file": "packages/core/domain/src/entities/Task.ts",
+      "text": "[keyof typeof TASK_PRIORITY]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/entities/Task.ts",
+    "key": "TASK_STATUS.IN_PROGRESS",
+    "reason": "The type of the stored values is built from every key, so no code names this one.",
+    "evidence": {
+      "file": "packages/core/domain/src/entities/Task.ts",
+      "text": "[keyof typeof TASK_STATUS]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/repositories/SocialOutboundReplyRepository.ts",
+    "key": "OUTBOUND_REPLY_STATUSES.PENDING",
+    "reason": "The type of the stored values is built from every key, so no code names this one.",
+    "evidence": {
+      "file": "packages/core/domain/src/repositories/SocialOutboundReplyRepository.ts",
+      "text": "[keyof typeof OUTBOUND_REPLY_STATUSES]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/repositories/SocialOutboundReplyRepository.ts",
+    "key": "OUTBOUND_REPLY_STATUSES.SENDING",
+    "reason": "The type of the stored values is built from every key, so no code names this one.",
+    "evidence": {
+      "file": "packages/core/domain/src/repositories/SocialOutboundReplyRepository.ts",
+      "text": "[keyof typeof OUTBOUND_REPLY_STATUSES]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/ApprovalStatus.ts",
+    "key": "ApprovalStatus.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/CampaignStatus.ts",
+    "key": "CampaignStatus.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/Content.ts",
+    "key": "Content.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/MediaAttachment.ts",
+    "key": "MediaAttachment.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/NotificationType.ts",
+    "key": "NotificationType.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/Provider.ts",
+    "key": "Provider.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/PublishStatus.ts",
+    "key": "PublishStatus.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/ReviewDecision.ts",
+    "key": "ReviewDecision.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/ScheduledTime.ts",
+    "key": "ScheduledTime.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/ShortCode.ts",
+    "key": "ShortCode.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/SocialMessageStatus.ts",
+    "key": "SocialMessageStatus.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/SocialMessageType.ts",
+    "key": "SocialMessageType.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/core/domain/src/value-objects/UTMParameters.ts",
+    "key": "UTMParameters.equals",
+    "reason": "Equality by value is the contract of a value object, and stays by decision.",
+    "decision": "CENSUS-EXCEPTIONS-VALUE-OBJECT-EQUALS-AND-PARITY-EXPORTS"
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopBackgroundTaskScheduler",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopBackgroundTaskScheduler.getActiveTasks",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopBackgroundTaskScheduler.getTaskMetadata",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopBackgroundTaskScheduler.register",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopBackgroundTaskScheduler.shutdownAll",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopBackgroundTaskScheduler.triggerTask",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopBackgroundTaskScheduler.unregister",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopTask",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/observability/background-scheduler/src/noop-scheduler.ts",
+    "key": "NoopTask.callback",
+    "reason": "The scheduler double every test of a recurring task injects.",
+    "evidence": {
+      "file": "docs/observability/LOGGING_CANON.md",
+      "text": "inject `NoopBackgroundTaskScheduler`"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/shared/src/error-registry/definition.ts",
+    "key": "ERROR_CATEGORY.RATE_LIMIT",
+    "reason": "The error registry admits this category and its gate holds the list whole.",
+    "evidence": {
+      "file": "scripts/testing/error-registry-gate.mjs",
+      "text": "rate_limit: [429]"
+    }
+  },
+  {
+    "group": "code",
+    "file": "packages/shared/src/error-registry/definition.ts",
+    "key": "ERROR_CATEGORY.UPSTREAM",
+    "reason": "The error registry admits this category and its gate holds the list whole.",
+    "evidence": {
+      "file": "scripts/testing/error-registry-gate.mjs",
+      "text": "upstream: [502, 504]"
+    }
+  },
+  {
+    "group": "env",
+    "file": "packages/observability/opentelemetry/src/index.ts",
+    "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+    "reason": "Telemetry starts before the validated module loads.",
+    "evidence": {
+      "file": "docs/deployment/ENVIRONMENT_VARIABLES.md",
+      "text": "`OTEL_EXPORTER_OTLP_ENDPOINT`"
+    }
+  },
+  {
+    "group": "env",
+    "file": "packages/observability/opentelemetry/src/index.ts",
+    "key": "OTEL_SERVICE_NAME",
+    "reason": "Telemetry starts before the validated module loads.",
+    "evidence": {
+      "file": "docs/deployment/ENVIRONMENT_VARIABLES.md",
+      "text": "`OTEL_SERVICE_NAME`"
+    }
+  },
+  {
+    "group": "env",
+    "file": "packages/observability/sentry-next/src/server.ts",
+    "key": "NEXT_RUNTIME",
+    "reason": "Next.js sets it, and no operator does.",
+    "evidence": {
+      "file": "packages/observability/sentry-next/src/server.ts",
+      "text": "Next writes \"nodejs\" or \"edge\" into each"
+    }
+  },
+  {
+    "group": "event",
+    "file": "packages/core/domain/src/events/PostEvents.ts",
+    "key": "PostPublishingStarted",
+    "reason": "Nothing subscribes to it by decision; the outbox still records it.",
+    "evidence": {
+      "file": "apps/api/src/integrations/IntegrationEventDeliveryHandler.ts",
+      "text": "`PostPublishingStarted` is DELIBERATELY ABSENT"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/auth/providerOAuth.ts",
+    "key": "GET /auth/callback/{provider}",
+    "reason": "Each Platform redirects the browser to it.",
+    "evidence": {
+      "file": "apps/api/src/auth/providerOAuthConfigs.ts",
+      "text": "/auth/callback/x"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/billing/billingWebhookRoutes.ts",
+    "key": "POST /webhooks/paddle",
+    "reason": "Paddle posts its events to it.",
+    "evidence": {
+      "file": "docs/deployment/DEPLOYMENT_CHECKLIST.md",
+      "text": "/webhooks/paddle"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/billing/billingWebhookRoutes.ts",
+    "key": "POST /webhooks/stripe",
+    "reason": "Stripe posts its events to it.",
+    "evidence": {
+      "file": "docs/deployment/DEPLOYMENT_CHECKLIST.md",
+      "text": "/webhooks/stripe"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/health/healthRoutes.ts",
+    "key": "GET /health",
+    "reason": "The image's health check asks it.",
+    "evidence": {
+      "file": "apps/api/Dockerfile",
+      "text": "path:'/health'"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/health/healthRoutes.ts",
+    "key": "GET /health/dependency/{name}",
+    "reason": "The runbook of a stuck saga asks one dependency by name.",
+    "evidence": {
+      "file": "docs/runbooks/alert-saga-timeout.md",
+      "text": "/health/dependency/queue"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/health/healthRoutes.ts",
+    "key": "GET /health/detailed",
+    "reason": "The platform's start script reads its report.",
+    "evidence": {
+      "file": "scripts/start/platform-start.mjs",
+      "text": "const REPORT = \"/health/detailed\";"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/health/healthRoutes.ts",
+    "key": "GET /health/live",
+    "reason": "The orchestrator's probe asks it.",
+    "evidence": {
+      "file": "docs/deployment/DEPLOYMENT_CHECKLIST.md",
+      "text": "/health/live"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/health/healthRoutes.ts",
+    "key": "GET /health/ready",
+    "reason": "The orchestrator's probe asks it.",
+    "evidence": {
+      "file": "docs/deployment/DEPLOYMENT_CHECKLIST.md",
+      "text": "/health/ready"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/index.ts",
+    "key": "GET /metrics",
+    "reason": "Prometheus scrapes it on every interval.",
+    "evidence": {
+      "file": "prometheus/prometheus.yml",
+      "text": "metrics_path: \"/metrics\""
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/makeRoutes.ts",
+    "key": "DELETE /make/subscribe/{id}",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform subscribes to a trigger event and polls the last 25 published posts"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/makeRoutes.ts",
+    "key": "GET /make/triggers/posts-published",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform subscribes to a trigger event and polls the last 25 published posts"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/makeRoutes.ts",
+    "key": "POST /make/actions/create-draft",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform creates a draft post or creates and schedules a post"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/makeRoutes.ts",
+    "key": "POST /make/actions/schedule-post",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform creates a draft post or creates and schedules a post"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/makeRoutes.ts",
+    "key": "POST /make/subscribe",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform subscribes to a trigger event and polls the last 25 published posts"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/zapierRoutes.ts",
+    "key": "DELETE /zapier/subscribe/{id}",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform subscribes to a trigger event and polls the last 25 published posts"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/zapierRoutes.ts",
+    "key": "GET /zapier/triggers/posts-published",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform subscribes to a trigger event and polls the last 25 published posts"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/zapierRoutes.ts",
+    "key": "POST /zapier/actions/create-draft",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform creates a draft post or creates and schedules a post"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/zapierRoutes.ts",
+    "key": "POST /zapier/actions/schedule-post",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform creates a draft post or creates and schedules a post"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/integrations/zapierRoutes.ts",
+    "key": "POST /zapier/subscribe",
+    "reason": "Zapier or Make calls it with an integration key.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "An automation platform subscribes to a trigger event and polls the last 25 published posts"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/lib/apiReference.ts",
+    "key": "GET /docs/json",
+    "reason": "API consumers read it where the reference is on.",
+    "evidence": {
+      "file": "docs/deployment/ENVIRONMENT_VARIABLES.md",
+      "text": "`/docs/json`"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/lib/apiReference.ts",
+    "key": "GET /docs/openapi.yaml",
+    "reason": "API consumers read it where the reference is on.",
+    "evidence": {
+      "file": "docs/deployment/ENVIRONMENT_VARIABLES.md",
+      "text": "`/docs/openapi.yaml`"
+    }
+  },
+  {
+    "group": "route-unnamed",
+    "file": "apps/api/src/links/linkRoutes.ts",
+    "key": "GET /r/{shortCode}",
+    "reason": "Whoever follows a short link opens it.",
+    "evidence": {
+      "file": "docs/product/plan/areas.md",
+      "text": "A Member creates a tracked short link, sends people through it"
+    }
+  }
+]

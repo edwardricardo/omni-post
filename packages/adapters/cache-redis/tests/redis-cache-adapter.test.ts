@@ -19,17 +19,15 @@ function makeFakeManager(): {
   set: ReturnType<typeof vi.fn>;
   del: ReturnType<typeof vi.fn>;
   invalidateByTag: ReturnType<typeof vi.fn>;
-  has: ReturnType<typeof vi.fn>;
   claim: ReturnType<typeof vi.fn>;
 } {
   const get = vi.fn();
   const set = vi.fn();
   const del = vi.fn();
   const invalidateByTag = vi.fn();
-  const has = vi.fn();
   const claim = vi.fn();
-  const manager = { get, set, del, invalidateByTag, has, claim } as unknown as RedisCacheManager;
-  return { manager, get, set, del, invalidateByTag, has, claim };
+  const manager = { get, set, del, invalidateByTag, claim } as unknown as RedisCacheManager;
+  return { manager, get, set, del, invalidateByTag, claim };
 }
 
 describe("RedisCacheAdapter", () => {
@@ -114,7 +112,7 @@ describe("RedisCacheAdapter", () => {
     });
   });
 
-  describe("delete() / invalidateByTag() / has()", () => {
+  describe("delete() / invalidateByTag()", () => {
     it("delete forwards to manager.del and swallows errors", async () => {
       fake.del.mockResolvedValue(err("CACHE_ERROR"));
       await expect(adapter.delete("k")).resolves.toBeUndefined();
@@ -125,16 +123,6 @@ describe("RedisCacheAdapter", () => {
       fake.invalidateByTag.mockResolvedValue(err("CACHE_ERROR"));
       await expect(adapter.invalidateByTag("posts")).resolves.toBeUndefined();
       expect(fake.invalidateByTag).toHaveBeenCalledWith("posts");
-    });
-
-    it("has() returns the manager value on success", async () => {
-      fake.has.mockResolvedValue(ok(true));
-      expect(await adapter.has("k")).toBe(true);
-    });
-
-    it("has() returns false on manager error (treated as absent)", async () => {
-      fake.has.mockResolvedValue(err("CACHE_ERROR"));
-      expect(await adapter.has("k")).toBe(false);
     });
   });
 

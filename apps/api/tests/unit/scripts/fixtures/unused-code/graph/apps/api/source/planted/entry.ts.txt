@@ -1,0 +1,29 @@
+/** What this entry point reaches is live. */
+import {
+  liveLeaf, plantedAdapters, PlantedRepoImpl, PLANTED_KEYS, PLANTED_WHOLE, PLANTED_HANDLERS,
+  PLANTED_BY_STRING, PlantedDirect, PlantedCtorImpl, plantedBuild,
+} from './cases.js';
+import type { PlantedPort, PlantedRepo, PlantedShape, plantedTypeSource, PlantedIndexed } from './cases.js';
+import { runCastsAndLoads } from './casts-and-loads.js';
+import { runTypesAndKeys } from './types-and-keys.js';
+import { runHeritage } from './heritage.js';
+import './wiring/entry.js';
+
+const registry: Record<string, PlantedPort> = plantedAdapters();
+const repo: PlantedRepo = new PlantedRepoImpl();
+export function runProof(name: string, shape: PlantedShape): string {
+  const all = Object.values(PLANTED_WHOLE).length + shape.width + liveLeaf();
+  const handler = PLANTED_HANDLERS[name as keyof typeof PLANTED_HANDLERS];
+  return registry[name]!.send(repo.save(PLANTED_KEYS.used)) + String(all + handler());
+}
+export function runLiteralReads(source: typeof plantedTypeSource, picker: PlantedIndexed['pick']): number {
+  const direct = new PlantedDirect();
+  let fn: () => number;
+  ({ viaDestructure: fn } = direct);
+  return direct['viaString']() + fn() + PLANTED_BY_STRING['byString'] + plantedBuild(PlantedCtorImpl).go() + picker() + (source ? 1 : 0);
+}
+runProof('a', { width: 1 });
+runLiteralReads({ depth: 1 }, () => 1);
+void runCastsAndLoads(undefined);
+runTypesAndKeys();
+runHeritage('dynA');

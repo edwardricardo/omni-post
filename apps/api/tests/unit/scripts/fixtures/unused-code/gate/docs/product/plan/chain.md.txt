@@ -1,0 +1,17 @@
+# The chain
+
+## Platform and operation
+
+### F-01 The platform starts
+
+- **Who:** the operator.
+- **Today:** WORKS.
+- **Attached (1):**
+  - **START-1**: Closed by #900. The start passes.
+
+### F-02 A Member reads one post
+
+- **Who:** a Member.
+- **Today:** PARTIAL.
+- **Attached (1):**
+  - **POST-DETAIL**: No screen shows one post. Done: the page exists.

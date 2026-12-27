@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "fixed": {
+    "adapters/queue-bullmq": 2,
+    "providers/youtube": 3
+  }
+}

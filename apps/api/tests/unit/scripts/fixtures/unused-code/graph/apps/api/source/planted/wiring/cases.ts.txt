@@ -1,0 +1,45 @@
+/** Accessors, statics, overloads, computed names, unions, generics, a token's implementation and callbacks. */
+export interface DiPort { run(): number }
+export class DiImpl {
+  run(): number { return 1; }
+  idleDi(): number { return 2; }
+}
+export class GS {
+  get total(): number { return 1; }
+  set total(_v: number) {}
+  get unusedGet(): number { return 0; }
+}
+export class ST {
+  static make(): number { return 1; }
+  static idleStatic(): number { return 2; }
+}
+export function ov(a: string): string;
+export function ov(a: number): number;
+export function ov(a: string | number): string | number { return a; }
+export const KEY = 'runK' as const;
+export class CK {
+  [KEY](): number { return 1; }
+  plainCK(): number { return 2; }
+}
+export interface SatPort { satA(): number; satB(): number }
+export const SAT = { satA(): number { return 1; }, satB(): number { return 2; } } satisfies SatPort;
+export class UA { go(): number { return 1; } }
+export class UB { go(): number { return 2; } }
+export interface GPort<T> { put(v: T): number; drop(v: T): number }
+export class GImpl implements GPort<string> {
+  put(_v: string): number { return 1; }
+  drop(_v: string): number { return 2; }
+}
+export interface SP { ping(): number; pong(): number }
+export class SImpl { ping(): number { return 1; } pong(): number { return 2; } }
+export class SOther implements SP { ping(): number { return 3; } pong(): number { return 4; } }
+export function take(p: SP): number { return p.ping(); }
+export interface PB { pbCall(): number; pbBypassed(): number }
+export class PBImpl implements PB {
+  pbCall(): number { return 1; }
+  pbBypassed(): number { return 2; }
+}
+export function onEvt(): number { return 1; }
+export function mapFn(x: number): number { return x + 1; }
+export function toolOnly(): number { return 7; }
+export function toolAndTest(): number { return 8; }

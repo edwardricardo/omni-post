@@ -1,0 +1,127 @@
+/** One value per way it flows into a slot that a port types. No entry point loads this file. */
+import { Container } from '../infrastructure/container/Container.js';
+import { SHARED_TOKEN, SLOT_TOKENS } from './tokens.js';
+
+export interface SlotPort {
+  slot(): void;
+}
+export class InArgument { slot(): void {} }
+export class InVariable { slot(): void {} }
+export class InReturn { slot(): void {} }
+export class InArrow { slot(): void {} }
+export class InArray { slot(): void {} }
+export class InPromise { slot(): void {} }
+export class InProperty { slot(): void {} }
+export class InFactory { slot(): void {} }
+export class InGeneric { slot(): void {} }
+export class InSpread { slot(): void {} }
+export class InShorthand { slot(): void {} }
+export class InAngle { slot(): void {} }
+export class InSatisfies { slot(): void {} }
+export class InConditional { slot(): void {} }
+export class InAssignment { slot(): void {} }
+export class InUnionSlot { slot(): void {} }
+export class InInstance { slot(): void {} }
+export class InInference { slot(): void {} }
+export class AtDepthLimit { slot(): void {} }
+export class PastDepthLimit { slot(): void {} }
+export class InEitherOne { slot(): void {} }
+export class InEitherTwo { slot(): void {} }
+export class InInnerGeneric { slot(): void {} }
+export class InIndexed { slot(): void {} }
+export class InIndexProperty { slot(): void {} }
+export class InAliasArgument { slot(): void {} }
+export class InTokenTable { slot(): void {} }
+export class InSharedToken { slot(): void {} }
+export class InSink { slot(): void {} }
+export class InRest { slot(): void {} concat(): void {} }
+export class NowhereUsed { slot(): void {} }
+
+export interface Holder {
+  held: SlotPort;
+}
+function takesPort(_port: SlotPort): void {}
+export interface MiddlePort {
+  slot(): void;
+}
+function takesFactory(_build: () => SlotPort): void {}
+function takesHolder(_holder: Holder): void {}
+function takesGeneric<T extends SlotPort>(_port: T): void {}
+function takesFour(_nested: { a: { b: { c: { d: SlotPort } } } }): void {}
+function takesFive(_nested: { a: { b: { c: { d: { e: SlotPort } } } } }): void {}
+interface SlotTable {
+  [name: string]: SlotPort;
+}
+interface IndexedTable {
+  [name: string]: InIndexed;
+}
+export interface Sink<T> {
+  accept(value: T): void;
+}
+type Subscribe<T> = (listener: (value: T) => void) => void;
+function takesInner<T extends SlotPort>(_holder: { inner: T }): void {}
+function takesSink<T extends Sink<SlotPort>>(_holder: { sink: T }): void {}
+function takesTable(_table: SlotTable): void {}
+function takesSubscribe(_subscribe: Subscribe<SlotPort>): void {}
+function takesRest(..._ports: SlotPort[]): void {}
+async function takesPromise(_later: Promise<SlotPort>): Promise<void> {}
+
+declare function makesSink(): Sink<InSink>;
+export function flows(flag: boolean, indexed: IndexedTable, subscribe: Subscribe<InAliasArgument>): void {
+  const either = flag ? new InEitherOne() : new InEitherTwo();
+  takesPort(either);
+  const inner = { inner: new InInnerGeneric() };
+  takesInner(inner);
+  takesTable(indexed);
+  const table = { only: new InIndexProperty() };
+  takesTable(table);
+  takesSubscribe(subscribe);
+  takesRest(new InArgument(), new InRest());
+  const sinks = { sink: makesSink() };
+  takesSink(sinks);
+  takesPort(new InArgument());
+  const inVariable: SlotPort = new InVariable();
+  const later = Promise.resolve(new InPromise());
+  void takesPromise(later);
+  const holder = { held: new InProperty() };
+  takesHolder(holder);
+  const build = (): InFactory => new InFactory();
+  takesFactory(build);
+  takesGeneric(new InGeneric());
+  const spread = { held: new InSpread() };
+  takesHolder({ ...spread });
+  const held = new InShorthand();
+  takesHolder({ held });
+  const angle = <SlotPort>(<unknown>new InAngle());
+  const satisfied = new InSatisfies() satisfies SlotPort;
+  const other: SlotPort = flag ? new InConditional() : inVariable;
+  let assigned: SlotPort;
+  assigned = new InAssignment();
+  const maybe: SlotPort | undefined = new InUnionSlot();
+  const inferred = new InInference();
+  const four = { a: { b: { c: { d: new AtDepthLimit() } } } };
+  takesFour(four);
+  const five = { a: { b: { c: { d: { e: new PastDepthLimit() } } } } };
+  takesFive(five);
+  void [angle, satisfied, other, assigned, maybe, inferred, new NowhereUsed()];
+}
+export function returns(): SlotPort {
+  return new InReturn();
+}
+export const arrow = (): SlotPort => new InArrow();
+export const array = (): SlotPort[] => [new InArray()];
+
+const INSTANCE_TOKEN = Symbol('instance');
+export function wires(container: Container): SlotPort {
+  container.registerInstance(INSTANCE_TOKEN, new InInstance());
+  container.register(SLOT_TOKENS.table, () => new InTokenTable());
+  container.tryResolve<SlotPort>(SLOT_TOKENS.table)?.slot();
+  container.register(SHARED_TOKEN, () => new InSharedToken());
+  return container.resolve<SlotPort>(INSTANCE_TOKEN);
+}
+
+export class LibraryListener implements EventListenerObject {
+  handleEvent(): void {}
+  ownListener(): void {}
+}
+export class LibraryChild extends Error {}

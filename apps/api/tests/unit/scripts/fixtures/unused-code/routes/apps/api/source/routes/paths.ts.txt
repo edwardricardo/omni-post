@@ -1,0 +1,2 @@
+/** Paths a registration names through an import. */
+export const REGISTERED_PATHS = { status: "/reg/constant" };

@@ -1,0 +1,4 @@
+export const POST_COMMANDS = {
+  CREATE_POST: "post.create",
+  DELETE_POST: "post.delete",
+} as const;

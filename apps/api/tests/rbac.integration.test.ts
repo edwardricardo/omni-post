@@ -139,35 +139,6 @@ describe("RBAC System", () => {
       assert.ok(await rbacService.hasAnyPermission("SUPPORT", [Permission.USER_READ]));
       assert.ok(!(await rbacService.hasAnyPermission("SUPPORT", [Permission.USER_MANAGE])));
     });
-
-    it("should enforce role modification hierarchy", async () => {
-      // Super Admin can modify everyone
-      assert.ok(
-        await rbacService.canModifyRole("SUPER_ADMIN", "ADMIN"),
-        "Super Admin can modify Admin"
-      );
-      assert.ok(
-        await rbacService.canModifyRole("SUPER_ADMIN", "SUPPORT"),
-        "Super Admin can modify Support"
-      );
-
-      // Admin can modify lower roles
-      assert.ok(await rbacService.canModifyRole("ADMIN", "SUPPORT"), "Admin can modify Support");
-      assert.ok(
-        !(await rbacService.canModifyRole("ADMIN", "SUPER_ADMIN")),
-        "Admin cannot modify Super Admin"
-      );
-
-      // Support cannot modify anyone
-      assert.ok(
-        !(await rbacService.canModifyRole("SUPPORT", "ADMIN")),
-        "Support cannot modify Admin"
-      );
-      assert.ok(
-        !(await rbacService.canModifyRole("SUPPORT", "SUPER_ADMIN")),
-        "Support cannot modify Super Admin"
-      );
-    });
   });
 
   describe("Role Management", () => {

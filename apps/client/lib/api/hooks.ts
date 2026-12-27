@@ -193,28 +193,6 @@ export function useApiProviders(
 }
 
 /**
- * @hook useUploadFile
- * @description Uploads a file through the proxy, as an image unless another type is given.
- * @param options - Mutation options merged over the hook's mutation
- * @returns The TanStack mutation; `mutate({ file, type })` uploads and resolves with its URL
- */
-export function useUploadFile(
-  options?: UseMutationOptions<
-    ApiResponse<{ url: string; metadata?: unknown }>,
-    ApiError,
-    {
-      file: File;
-      type?: "image" | "video" | "document";
-    }
-  >
-) {
-  return useMutation({
-    mutationFn: ({ file, type = "image" }) => apiClient.uploadFile(file, type),
-    ...options,
-  });
-}
-
-/**
  * @hook useArchivePostsBatch
  * @description Bulk-archive mutation. Invalidates the posts list cache on
  *              success so the archived rows disappear from the default view.

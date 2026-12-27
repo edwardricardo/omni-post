@@ -1,0 +1,2 @@
+/** A component of the shared package that calls the API. */
+export const sharedCall = (): Promise<Response> => fetch("/api/backend/from/ui");

@@ -514,66 +514,6 @@ export class YouTubeApiClient {
   }
 
   /**
-   * @method getChannelStats
-   * @description Reads the configured channel's counters, custom URL, country and uploads
-   *   playlist with channels.list (snippet, statistics and content details). The response is
-   *   cached per credential.
-   * @returns Subscriber, video and view counts, the uploads playlist ID ("" when absent) and the
-   *   custom URL and country when present; the promise rejects with a not-found provider error
-   *   when the channel or one of its parts is missing, or with the last error when the call and
-   *   every fallback fail.
-   */
-  async getChannelStats(): Promise<{
-    subscriberCount: number;
-    videoCount: number;
-    viewCount: number;
-    customUrl?: string;
-    country?: string;
-    uploads: string;
-  }> {
-    const apiCall = async () => {
-      await this.refreshTokenIfNeeded();
-
-      const response = await this.youtube.channels.list({
-        part: ["snippet", "statistics", "contentDetails"],
-        id: [this.credentials.channelId],
-      });
-
-      if (!response.data.items || response.data.items.length === 0)
-        throw ProviderError.notFound("youtube", "Channel");
-      const channel = response.data.items[0];
-      if (!channel) throw ProviderError.notFound("youtube", "Channel data");
-      if (!channel.statistics || !channel.snippet || !channel.contentDetails) {
-        throw ProviderError.notFound("youtube", "Channel statistics, snippet, or content details");
-      }
-
-      return {
-        subscriberCount: parseInt(channel.statistics.subscriberCount || "0"),
-        videoCount: parseInt(channel.statistics.videoCount || "0"),
-        viewCount: parseInt(channel.statistics.viewCount || "0"),
-        ...(channel.snippet.customUrl && { customUrl: channel.snippet.customUrl }),
-        ...(channel.snippet.country && { country: channel.snippet.country }),
-        uploads: channel.contentDetails.relatedPlaylists?.uploads || "",
-      };
-    };
-
-    return circuitBreaker.call("youtube-api", "get-channel-stats", apiCall, [], {
-      timeout: 15000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 60000,
-      maxRetries: 3,
-      baseDelay: 2000,
-      maxDelay: 30000,
-      jitterEnabled: true,
-      cacheEnabled: true,
-      ...METADATA_CB_OPTIONS,
-      // PII (channel stats): scope by the credential so channel B never receives
-      // channel A's cached stats or shares A's breaker instance.
-      cacheKeyDiscriminant: hashCallScope(this.credentials),
-    });
-  }
-
-  /**
    * @method getVideoComments
    * @description Fetches comment threads for a video via commentThreads.list.
    *              Uses 1 quota unit per call.

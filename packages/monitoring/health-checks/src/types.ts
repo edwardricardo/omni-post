@@ -47,7 +47,6 @@ export interface HealthAlert {
   message: string;
   dependency?: string;
   timestamp: Date;
-  acknowledged: boolean;
 }
 
 export interface HealthCheckConfig {

@@ -1,0 +1,2 @@
+export function dynOne(): number { return 1; }
+export function dynTwo(): number { return 2; }

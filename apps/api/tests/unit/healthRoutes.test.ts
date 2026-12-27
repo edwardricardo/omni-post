@@ -485,6 +485,23 @@ describe("healthRoutes status codes, over the real health manager", () => {
     });
   });
 
+  it("answers each alert of /health/detailed with its id, level, message, dependency and instant", async () => {
+    const { app } = await routesReporting("healthy", { queue: "unhealthy" });
+
+    expect(await answer(app, "/health/detailed", ["alerts"])).toEqual([
+      503,
+      [
+        {
+          id: expect.stringMatching(/^alert-/),
+          level: "critical",
+          message: expect.stringContaining("Critical dependency queue is unhealthy"),
+          dependency: "queue",
+          timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+        },
+      ],
+    ]);
+  });
+
   it("answers /health/dependency/:name with 200 for a healthy or degraded dependency and 503 for an unhealthy one", async () => {
     const answers: Record<string, unknown[]> = {};
     for (const status of STATUSES) {

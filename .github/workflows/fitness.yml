@@ -30,7 +30,7 @@ name: Architectural Fitness Functions
 # step does NOT mask later violations — every PR sees every check. The greps, and
 # the node scripts of #37, #44 and #53 to #56, which read only tracked files, run in the
 # `fitness` job, which installs nothing; a check that needs the installed
-# tree runs in a job that installs it: #45 to #48, #50, #51 and #57 to #59 in `dependency-consistency`,
+# tree runs in a job that installs it: #45 to #48, #50, #51 and #57 to #60 in `dependency-consistency`,
 # #30, #36 and #52 in `test-contracts`. Three exceptions to `if: always()` alone: #37,
 # #47 and #54 gate the delta against the PR base, which only exists on pull_request
 # events — their `if` adds that event condition and the step is skipped
@@ -2063,6 +2063,43 @@ jobs:
           set -euo pipefail
           if ! pnpm check:deployment; then
             echo "::error title=Fitness #58 violation::The deployment checklist does not hold the tree. A name a workflow or an environment schema reads has no table row and no entry in docs/deployment/classification/names.json, an entry is stale, a workflow reads its variables or secrets through a form that names none, the pending count is off pendingBaseline, a path:line citation of docs/deployment/DEPLOYMENT_CHECKLIST.md names no repository file or a line it does not have, or docs/deployment/DEPLOYMENT_INVENTORY.md is stale. Write the row, or classify the name (shorthand with its row, exempt with its reason, or pending within the baseline), run pnpm deployment:inventory, and commit the regenerated page with the change. The deployment-checklist lines above name each problem."
+            exit 1
+          fi
+
+      - name: "#60 Nothing new stays that nothing uses, and the list of what already was unused only shrinks"
+        if: always()
+        env:
+          FITNESS_BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Mirrors docs/development/FITNESS_FUNCTIONS.md #60. scripts/testing/unused-code/gate.mjs builds
+          # one TypeScript program of the tree, from source, with no build and no process of the
+          # product, and reports in six groups what no deployable uses: code, routes with no live
+          # caller, routes no screen names, events, wiring and environment variables. It compares them
+          # with baseline.json, which only shrinks, and declared.json, whose proofs it reads on every
+          # run. What it could not measure exits 3 and fails the step too. Same job as #58: it needs the
+          # installed typescript and prettier packages. It takes about 7 GB of the runner's 16. Pinned
+          # by the unusedCode*.test.ts suites of apps/api/tests/unit/scripts/.
+          #
+          # On a pull request the baseline is also compared with the base's, so an entry written by hand
+          # fails. The base is the event's base sha; the checkout is shallow, so it is fetched here in up
+          # to three bounded attempts, and a base that does not resolve fails closed. On a push the
+          # variable is empty and that comparison alone is skipped.
+          set -uo pipefail
+          if [ -n "${FITNESS_BASE_REF:-}" ]; then
+            if ! git rev-parse --verify --quiet "$FITNESS_BASE_REF^{commit}" >/dev/null; then
+              for attempt in 1 2 3; do
+                git fetch --quiet --depth=1 origin "$FITNESS_BASE_REF" && break
+                [ "$attempt" -eq 3 ] || sleep $((attempt * 3))
+              done
+            fi
+            if ! git rev-parse --verify --quiet "$FITNESS_BASE_REF^{commit}" >/dev/null; then
+              echo "fitness #60: base ref $FITNESS_BASE_REF did not resolve after 3 fetch attempts, so the baseline could not be compared with the base's. Failing closed; re-run the job if the network was the cause."
+              echo "::error title=Fitness #60 violation::The pull request's base did not resolve, so the list of what nothing uses could not be compared with it."
+              exit 1
+            fi
+          fi
+          if ! pnpm check:unused-code; then
+            echo "::error title=Fitness #60 violation::Something nothing uses entered the tree, an entry of scripts/testing/unused-code/baseline.json is settled, moved or written by hand, a declaration of scripts/testing/unused-code/declared.json no longer stands, or the gate could not measure the tree. The unused-code-gate lines above name each one. Use the thing, delete it, or declare it with the text that shows its use or the open plan record that will use it; drop a settled entry, or follow a moved one, with pnpm check:unused-code --update. The baseline takes no new entry."
             exit 1
           fi
 

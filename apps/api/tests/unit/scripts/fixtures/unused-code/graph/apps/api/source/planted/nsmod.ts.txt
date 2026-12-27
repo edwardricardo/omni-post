@@ -1,0 +1,3 @@
+/** A module read through a namespace by a literal member only. */
+export function nsUsedA(): number { return 1; }
+export function nsUnusedB(): number { return 2; }

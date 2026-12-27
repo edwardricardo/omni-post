@@ -112,12 +112,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import {
-  SecurityValidator,
-  SecureSchemas,
-  createSecureSchema,
-} from "../../src/security/inputValidation.js";
-import { z } from "zod";
+import { SecurityValidator, SecureSchemas } from "../../src/security/inputValidation.js";
 
 // ============================================================================
 // Test Group 1: SQL Injection Detection
@@ -441,73 +436,6 @@ describe("Secure Zod Schemas - Post Body", () => {
     const result = SecureSchemas.postBody.safeParse("");
 
     expect(result.success).toBeFalsy();
-  });
-});
-
-// ============================================================================
-// Test Group 13: createSecureSchema - Recursive Validation
-// ============================================================================
-
-describe("Secure Schemas - Recursive Validation", () => {
-  it("should detect XSS in nested object structures", () => {
-    const testSchema = createSecureSchema(
-      z.object({
-        title: z.string(),
-        content: z.string(),
-        metadata: z.object({
-          author: z.string(),
-          tags: z.array(z.string()),
-        }),
-      })
-    );
-
-    const maliciousData = {
-      title: "Normal Title",
-      content: "<script>alert('XSS')</script>",
-      metadata: {
-        author: "John Doe",
-        tags: ["tech", "news"],
-      },
-    };
-
-    const result = testSchema.safeParse(maliciousData);
-
-    expect(result.success).toBeFalsy();
-  });
-
-  it("should detect SQL injection in arrays", () => {
-    const testSchema = createSecureSchema(
-      z.object({
-        items: z.array(z.string()),
-      })
-    );
-
-    const maliciousData = {
-      items: ["normal item", "' OR 1=1--", "another normal item"],
-    };
-
-    const result = testSchema.safeParse(maliciousData);
-
-    expect(result.success).toBeFalsy();
-  });
-
-  it("should validate clean nested data", () => {
-    const testSchema = createSecureSchema(
-      z.object({
-        title: z.string(),
-        tags: z.array(z.string()),
-      })
-    );
-
-    const cleanData = {
-      title: "My Blog Post",
-      tags: ["javascript", "tutorial", "coding"],
-    };
-
-    const result = testSchema.safeParse(cleanData);
-
-    expect(result.success).toBe(true);
-    expect(result.data).toEqual(cleanData);
   });
 });
 

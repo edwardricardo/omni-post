@@ -1,0 +1,173 @@
+/** One reference per way an edge is made. No entry point loads this file. */
+import './side-effect.js';
+import type { OnlyType } from './only-type.js';
+import { type InlineType } from './inline-type.js';
+import { type MixedType, mixedValue } from './mixed.js';
+import * as members from './namespace-members.js';
+import defaultTarget from './default-target.js';
+import defaultBeside, { type BesideType } from './default-beside-type.js';
+import {} from './empty-list.js';
+export { reexportedValue, type ReexportedType } from './reexported.js';
+export type { TypeReexport } from './type-reexport.js';
+export { type InlineReexport } from './inline-reexport.js';
+export * from './star-target.js';
+
+export type UsesTypes = [OnlyType, InlineType, MixedType];
+export function usesDefault(): number {
+  return defaultTarget() + mixedValue;
+}
+
+export class ShapeBase {
+  overridden(): void {}
+}
+export interface ShapePort {
+  implemented(): void;
+}
+export class ShapeChild extends ShapeBase implements ShapePort {
+  override overridden(): void {}
+  implemented(): void {}
+}
+export interface NarrowPort extends ShapePort {
+  implemented(): void;
+}
+
+export const TABLE = { rowOne: 1, rowTwo: 2 };
+export enum Flavour {
+  Sweet = 'sweet',
+  Sour = 'sour',
+}
+export function receives(..._values: unknown[]): void {}
+export function readsKey(): void {
+  receives(0, TABLE.rowOne);
+}
+export function readsWhole(): void {
+  receives(TABLE, Flavour);
+}
+export function readsMember(): Flavour {
+  return Flavour.Sweet;
+}
+export function readsDynamic(key: string): unknown {
+  return (TABLE as Record<string, number>)[key] ?? TABLE[key as keyof typeof TABLE];
+}
+export function readsComputed(key: string): unknown {
+  // @ts-expect-error the key is any string
+  return TABLE[key];
+}
+export function readsNumeric(position: number): unknown {
+  return NUMBERED[0] ?? NUMBERED[position];
+}
+export const NUMBERED: Record<number, number> = { 0: 1 };
+export function readsBinding({ bound }: BoundSource): void {
+  const { renamed: other } = new BoundSource();
+  bound();
+  other();
+}
+export class BoundSource {
+  bound(): void {}
+  renamed(): void {}
+}
+export function readsNamespace(): number {
+  return members.readMember();
+}
+export function passesNamespace(): void {
+  receives(members);
+}
+export function repeats(): void {
+  localTarget();
+  localTarget();
+}
+export function localTarget(): void {}
+
+export interface ShapeOptions {
+  retries: number;
+  onDone(): void;
+}
+export const FILLED: ShapeOptions = { retries: 1, onDone: () => undefined };
+export function readsDeclared(options: ShapeOptions): number {
+  options.onDone();
+  return options.retries;
+}
+export function providesInline(): void {
+  readsDeclared({ retries: 2, onDone: localTarget });
+}
+export interface UnfilledData {
+  unfilled: number;
+}
+export function readsUnfilled(data: UnfilledData): number {
+  return data.unfilled;
+}
+export function namesMember(member: ShapePort['implemented']): void {
+  member();
+}
+export function shorthand(): unknown {
+  return { localTarget };
+}
+export const NINE = { k1: 1, k2: 2, k3: 3, k4: 4, k5: 5, k6: 6, k7: 7, k8: 8, k9: 9 };
+export function readsNine(key: keyof typeof NINE): number {
+  return NINE[key];
+}
+export function assignsNamed(source: BoundSource): void {
+  let taken: () => void;
+  ({ renamed: taken } = source);
+  taken();
+}
+export const usesBeside: BesideType = defaultBeside;
+export function readsNamespaceKey(): number {
+  return members.MEMBER_TABLE.memberKey;
+}
+export function recurses(): void {
+  recurses();
+}
+export function usesMerged(): number {
+  return MergedPair.pairKey;
+}
+export interface MergedPair {
+  pairData: string;
+}
+export const MergedPair = { pairKey: 1 };
+
+export const POSITIONS = { 0: 'zero', 1: 'one' };
+export function readsPosition(position: number): unknown {
+  // @ts-expect-error the key is any number
+  return POSITIONS[position];
+}
+export function holdsLiteral(_literal: { firstHeld(): void; secondHeld(): void }): void {}
+export function readsLiteral(literal: Parameters<typeof holdsLiteral>[0], key: string): void {
+  // @ts-expect-error the key is any string
+  literal[key]();
+}
+
+declare const shapeBrand: unique symbol;
+export interface Branded {
+  readonly [shapeBrand]: true;
+}
+export class ImplementsClass implements ShapeBase {
+  overridden(): void {}
+}
+export class StaticBase {
+  static made(): void {}
+}
+export class StaticChild extends StaticBase {
+  static override made(): void {}
+}
+export interface HiddenPort {
+  hiddenStep(): void;
+}
+// @ts-expect-error a private member fills no port
+export class PrivateOwn implements HiddenPort {
+  private hiddenStep(): void {}
+}
+export class PrivateBase {
+  private hiddenStep(): void {}
+}
+// @ts-expect-error a private member fills no port
+export class PrivateChild extends PrivateBase implements HiddenPort {}
+export function suppliesClass(): BoundSource {
+  return { bound: localTarget, renamed: localTarget };
+}
+export const DECLARED_ELSEWHERE: DeclaredShape = { declaredMember: () => undefined };
+export function readsRenamed(source: BoundSource): void {
+  const { renamed: bound } = source;
+  bound();
+}
+export { mixedValue as renamedMixed };

@@ -1,0 +1,130 @@
+name	container	expect	flag	why
+liveLeaf		live		called by the planted entry point
+runProof		live		exported by the entry point and called at its top level
+deadLeaf		test-only		a test double is its only caller
+deadA		no-ref		nothing calls it
+deadB		dead-chain		only deadA calls it
+deadC		dead-chain		only deadB calls it
+islandX		dead-chain		only islandY calls it
+islandY		dead-chain		only islandX calls it
+onlyTestCalls		test-only		a test is its only caller
+calleeOfTestOnly		dead-chain		its only caller is reached by a test alone
+send	PlantedAdapter	live		reached through Record<string, PlantedPort>: a port nested in a type
+helperOfSend	PlantedAdapter	live		called by a live method
+unusedMethod	PlantedAdapter	no-ref		nothing calls it
+toJSON	PlantedAdapter	live		the language may call it on a live class
+PlantedAdapter		live		instantiated by live code
+plantedAdapters		live		called by the entry point
+send	PlantedPort	live		called through the port
+save	PlantedRepo	live		called through the port
+save	PlantedRepoImpl	live		implements a called port member, class instantiated
+neverCalled	PlantedRepo	no-ref		no production code calls it; a test double implements it
+neverCalled	PlantedRepoImpl	no-ref		implements a port member nothing calls
+used	PLANTED_KEYS	live		read by the entry point
+unused	PLANTED_KEYS	no-ref		no reader
+one	PLANTED_WHOLE	live		the container is read as a whole
+two	PLANTED_WHOLE	live		the container is read as a whole
+first	PLANTED_HANDLERS	live		the container is indexed with a computed key
+second	PLANTED_HANDLERS	live		the container is indexed with a computed key
+plantedShape		live		KNOWN LIMIT: a member read through a type derived with typeof counts as a read of the const
+plantedTypeSource		type-only		named only through typeof, no member read
+DeadOnlyType		dead-chain		only a dead function names it
+DeadOnlyClass		dead-chain		only a dead function instantiates it
+deadUser		no-ref		nothing calls it
+byString	PLANTED_BY_STRING	live		read with a string literal key
+never	PLANTED_BY_STRING	no-ref		no reader
+viaString	PlantedDirect	live		called with a string literal key
+viaDestructure	PlantedDirect	live		read by a destructuring assignment
+untouched	PlantedDirect	no-ref		nothing calls it
+go	PlantedCtorImpl	live		the class is passed where a constructor of the port is expected
+idle	PlantedCtorImpl	no-ref		nothing calls it
+OnlyAmbientType		live		named by a declaration file of the repository
+pick	PlantedIndexed	live		named by an indexed access type
+skip	PlantedIndexed	no-ref		nothing names it
+plantedEager		no-ref	init-calls	nothing reads it, and its initializer runs a call when the module loads
+cast	CastImpl	live		a cast through unknown into the port carries the implementation
+idleCast	CastImpl	no-ref		nothing calls it
+cast	AnyCastImpl	live		a cast to any into a slot typed with the port carries the implementation
+send	AnonUser	live	anon	a member of an anonymous type literal, called through it
+ping	AnonUser	no-ref	anon	a member of an anonymous type literal nothing calls
+send	AnonSender	live		implements a called member of an anonymous type literal
+idleSend	AnonSender	no-ref		nothing calls it
+ping	AnonPinger	no-ref		implements a member of an anonymous type literal nothing calls
+lazyDefault		live		its module is loaded by an import() whose namespace leaves the expression
+lazyNamed		live		the same: any export of an escaping namespace may be read
+pickedExport		live		destructured from an import()
+notPicked		no-ref		its module is loaded by an import() that destructures another export
+arrowDefault		live		the default export of a module an arrow returns as import() (next/dynamic, React.lazy)
+plantedBrand		live	ambient	a declared unique-symbol brand named in a computed member of a type
+literalOnly	UntypedTarget	no-ref	untyped	read only with a string literal on an untyped receiver: the name is recorded
+loadedUsed		live	test-named	a file named as a test that production loads is production code
+loadedUnused		no-ref	test-named	the same file: nothing calls it
+hook	DynHost	no-ref	anon	an anonymous member written in the constructor: a computed read of the class does not reach it
+alpha	DynHost	live		the class is indexed with a computed key
+beta	DynHost	live		the class is indexed with a computed key
+next	ImplicitHost	no-ref	anon	an anonymous member named like an iterator method: the language rule is for implementations
+left	pickHandler	live	anon	a member of an anonymous type literal read with a computed key
+right	pickHandler	live	anon	the same literal, the same computed read
+unusedOther	pickHandler	no-ref	anon	another literal of the same owner: the computed read does not reach it
+ownsOpts		type-only		a data member of its parameter type is read elsewhere: a type use, it never runs
+ownerOfAnon		type-only		a member of its parameter type is called elsewhere: a call through a type runs nothing of it
+sideEffectTarget		dead-chain		the top-level code of a file production only calls through a type
+limit	PROOF_CONFIG	live		read through the declared member it fills
+label	PROOF_CONFIG	no-ref		nothing reads it
+save2	BaseRepoP	live		inherited implementation of a port member a subclass implements
+idle2	BaseRepoP	no-ref		nothing calls it
+toolUsed		live	tooling-named	a tooling file that production loads is production code
+toolUnused		no-ref	tooling-named	the same file: nothing calls it
+proofTitle	metadata	live		Next.js reads the exported object as a whole
+proofDescription	metadata	live		the same
+lazyKeyOne	LAZY_KEYS	live		a keyed export of an escaping import() namespace is read as a whole
+lazyKeyTwo	LAZY_KEYS	live		the same
+testOnlyHelper		test		a test whose key fills a declared member production reads stays a test: a reference is not a load
+UNUSED_CONFIG		no-ref		a const nothing references, declared with a type whose member production reads
+limit	UNUSED_CONFIG	no-ref		read only through the declared member it fills, and its own const is never reached
+dynOne		live		NS[k]() on a namespace import with k a union of its names
+dynTwo		live		the other name of that union
+wholeOne		live		Object.values(NS) uses the namespace whole
+wholeTwo		live		the namespace used whole reaches every export
+run	DiImpl	live		a class built by a DI factory and resolved as a port it does not implement (the token seam)
+idleDi	DiImpl	no-ref		the token seam links the port's members only
+onSave	JsxProps	live		an instance spread into JSX props is passed where the props type is expected
+otherJsx	JsxProps	no-ref		a member the props type does not name stays out
+plainCK	CK	no-ref		obj[KEY]() with KEY a literal const reaches that member alone
+pbBypassed	PB	port-bypassed		called on the implementation, never through the port
+toolOnly		tooling-only		only a tooling script calls it
+drop	GImpl	no-ref		a member of a generic port nothing calls
+unusedGet	GS	no-ref		a getter nothing reads
+idleStatic	ST	no-ref		a static member nothing calls
+satB	SAT	no-ref		a key of a satisfies object nothing reads
+reAUnused		no-ref		re-exported by export * and imported by nobody
+nsCUnused		no-ref		under export * as ns, read by nobody
+reA		live		read through export *
+nsCUsed		live		read through export * as ns
+total	GS	live		a getter and setter read and written
+make	ST	live		a static member called
+ov		live		an overloaded function called
+satA	SAT	live		a key of a satisfies object called
+go	UA	live		a method called on a union receiver
+go	UB	live		the other member of that union
+put	GImpl	live		a member of a generic port called through the port
+onEvt		live		a callback handed to EventEmitter.on
+mapFn		live		a callback handed to Array.map
+hSave	HImpl	live		the heritage rule alone: implements, no typed variable, passed nowhere
+hOwn	HImpl	no-ref		a member of the class that no port names
+requestTimeout	PLANTED_LIB_OPTS	live		a key a library reads (extern-impl) while only another key is read here
+./augtarget.js		live	augmentation	a module augmentation of production code is a root
+nsUsedA		live		NS.a reads a
+nsUnusedB		no-ref		NS.a reads nothing else of NS
+dynA		live		NS[k] with k of type 'dynA' | 'dynB'
+dynB		live		the other name of that union
+dynC		no-ref		a name the key's type does not include
+toolAndTest		tooling-and-test		a tooling script and a test both use it: never read as a test leftover
+recA	PLANTED_REC	live		a Record const indexed by a union of its keys: the names resolve to the library, so the access reads every key
+recB	PLANTED_REC	live		the other key of that Record
+global	@globalaug.ts	live	augmentation	a global augmentation in a production .ts file is a root
+global	@ambient.d.ts	out:decl	augmentation	the global augmentation of a declaration file is flagged and stays a declaration
+plantedReexportedHook		live		a file Next.js loads by name re-exports it: the framework calls it
+plantedReexportSibling		no-ref		declared beside the re-exported name, and nothing names it
+plantedOpOnly		operation		only a script the tree runs calls it: used, and by no deployable
+plantedOpSibling		no-ref		declared beside it, and nothing calls it

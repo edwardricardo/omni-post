@@ -1,0 +1,52 @@
+/** Anonymous members under a whole or computed read, data members of types, calls through a type, keys of a declared
+ * type, inherited implementations and a tooling file production loads. */
+import type { Port3 } from './port-only.js';
+import { toolUsed } from '../../scripts/planted/tool-loaded.js';
+
+export class DynHost {
+  constructor(private readonly h: { hook(): number }) {}
+  alpha(): number { return 1; }
+  beta(): number { return 2; }
+  call(k: 'alpha' | 'beta'): number { return this[k]() + (this.h ? 0 : 1); }
+}
+export class ImplicitHost {
+  constructor(private readonly it: { next(): number }) {}
+  size(): number { return this.it ? 1 : 0; }
+}
+
+function pickHandler(h: { left(): number; right(): number }, other: { unusedOther(): number }, k: 'left' | 'right'): number {
+  return h[k]() + (other ? 0 : 1);
+}
+
+export function ownsOpts(_opts: { limit: number }): number { return 0; }
+function readsOpts(o: Parameters<typeof ownsOpts>[0]): number { return o.limit; }
+export function ownerOfAnon(_x: { ring(): number }): number { return 0; }
+function ringCaller(r: Parameters<typeof ownerOfAnon>[0]): number { return r.ring(); }
+
+declare function getPort3(): Port3;
+
+export interface ProofConfig {
+  limit: number;
+  label: string;
+}
+export const PROOF_CONFIG: ProofConfig = { limit: 1, label: 'x' };
+export const UNUSED_CONFIG: ProofConfig = { limit: 2, label: 'w' };
+
+export interface Port2 {
+  save2(): number;
+}
+export class BaseRepoP {
+  save2(): number { return 2; }
+  idle2(): number { return 0; }
+}
+export class ChildRepoP extends BaseRepoP implements Port2 {}
+declare function getPort2(): Port2;
+function registerAny<T>(_v: T): void {}
+
+export function runTypesAndKeys(): number {
+  registerAny(new ChildRepoP());
+  return new DynHost({ hook: () => 1 }).call('alpha') + new ImplicitHost({ next: () => 1 }).size() +
+    pickHandler({ left: () => 1, right: () => 2 }, { unusedOther: () => 3 }, 'left') +
+    readsOpts({ limit: 1 }) + ringCaller({ ring: () => 1 }) + getPort3().ping3() + PROOF_CONFIG.limit +
+    getPort2().save2() + toolUsed();
+}

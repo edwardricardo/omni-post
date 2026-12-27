@@ -1,0 +1,7 @@
+import type { FastifyInstance } from "../../../packages/vendor/src/fastify.js";
+
+export async function postRoutes(app: FastifyInstance): Promise<void> {
+  app.get("/posts", async () => []);
+  app.get("/posts/:id", async () => null);
+  app.get("/metrics", async () => "");
+}

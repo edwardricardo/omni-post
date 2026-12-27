@@ -1,0 +1,5 @@
+/** A file Next.js loads by its reserved name: the framework reads what it exports as a whole. */
+export const metadata = { proofTitle: 'x', proofDescription: 'y' };
+export default function ProofLayout(): null {
+  return null;
+}

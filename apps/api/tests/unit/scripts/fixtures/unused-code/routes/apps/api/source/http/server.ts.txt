@@ -1,0 +1,17 @@
+/** The part of a server instance the planted routes use: the reading knows the type by its name. */
+export interface FastifyInstance {
+  get(path: string, ...rest: unknown[]): void;
+  post(path: string, ...rest: unknown[]): void;
+  put(path: string, ...rest: unknown[]): void;
+  patch(path: string, ...rest: unknown[]): void;
+  delete(path: string, ...rest: unknown[]): void;
+  head(path: string, ...rest: unknown[]): void;
+  all(path: string, ...rest: unknown[]): void;
+  route(options: Record<string, unknown>): void;
+  register(plugin: Plugin, options?: { prefix?: string }): Promise<void>;
+}
+
+export type Plugin = (app: FastifyInstance) => Promise<void>;
+
+/** A wrapper a plugin passes through before it is registered. */
+export const wrapPlugin = (plugin: Plugin): Plugin => plugin;

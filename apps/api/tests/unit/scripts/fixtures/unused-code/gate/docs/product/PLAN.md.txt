@@ -1,0 +1,8 @@
+# The plan
+
+## The chain
+
+| #    | Feature           | State  | Closed by |
+| ---- | ----------------- | ------ | --------- |
+| F-01 | The first feature | closed | #980      |
+| F-02 | The next feature  | open   | —         |

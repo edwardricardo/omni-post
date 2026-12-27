@@ -1,0 +1,6 @@
+/** The administration portal's way to the API, under a prefix of its own. */
+const ADMIN_API_BASE = "/api/admin-backend";
+
+export async function http(path: string, init?: RequestInit): Promise<Response> {
+  return fetch(ADMIN_API_BASE + path, { credentials: "include", ...init });
+}

@@ -1,0 +1,2 @@
+/** Re-exported as a type only. */
+export interface TypeReexport { value: number }

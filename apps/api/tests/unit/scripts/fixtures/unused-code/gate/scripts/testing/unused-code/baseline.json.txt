@@ -1,0 +1,10 @@
+{
+  "code": {
+    "apps/api/src/infrastructure/container/types.ts": ["TOKENS.Mailer"],
+    "packages/shared/src/text.ts": ["forgotten"],
+    "packages/core/domain/src/events.ts": ["PostDeleted"]
+  },
+  "event": { "packages/core/domain/src/events.ts": ["PostDeleted"] },
+  "wiring": { "apps/api/src/infrastructure/container/types.ts": ["TOKENS.Mailer"] },
+  "env": { "apps/api/src/index.ts": ["UNDECLARED_FLAG"] }
+}

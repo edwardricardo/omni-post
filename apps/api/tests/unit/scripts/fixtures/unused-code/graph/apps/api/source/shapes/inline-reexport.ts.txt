@@ -1,0 +1,2 @@
+/** Re-exported by a list whose every name is a type. */
+export interface InlineReexport { value: number }

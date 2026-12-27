@@ -1,0 +1,10 @@
+export const TOKENS = {
+  PostStore: Symbol("PostStore"),
+  Mailer: Symbol("Mailer"),
+  Clock: Symbol("Clock"),
+} as const;
+
+export interface Container {
+  register(token: symbol, factory: () => unknown): void;
+  resolve(token: symbol): unknown;
+}

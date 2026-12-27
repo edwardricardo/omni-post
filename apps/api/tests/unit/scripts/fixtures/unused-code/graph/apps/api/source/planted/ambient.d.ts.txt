@@ -1,0 +1,8 @@
+/** A planted declaration file: the type it names is in scope for every file, so it is live. */
+import type { OnlyAmbientType } from './cases.js';
+
+declare global {
+  interface PlantedGlobal {
+    value: OnlyAmbientType;
+  }
+}

@@ -1,0 +1,2 @@
+export function nsCUsed(): number { return 1; }
+export function nsCUnused(): number { return 2; }

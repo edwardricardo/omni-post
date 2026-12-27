@@ -1,0 +1,13 @@
+/** Attributes that make the browser ask the API, and attributes that only navigate. */
+export function Links({ id, verb }: { id: string; verb: string }) {
+  return (
+    <div>
+      <form action="/api/backend/jsx/form" method="post" />
+      <form action="/api/backend/jsx/form-get" />
+      <form action="/api/backend/jsx/form-unread" method={verb} />
+      <button formAction="/api/backend/jsx/button" method="post" />
+      <a href="/jsx/page">page</a>
+      <img src={`/api/backend/jsx/image/${id}`} />
+    </div>
+  );
+}

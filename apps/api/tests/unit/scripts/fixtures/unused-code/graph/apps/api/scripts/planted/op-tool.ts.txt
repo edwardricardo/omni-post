@@ -1,0 +1,4 @@
+/** A script the tree itself runs: the suite names it as an operation root. */
+import { plantedOpOnly } from "../../src/planted/op-target";
+
+plantedOpOnly();

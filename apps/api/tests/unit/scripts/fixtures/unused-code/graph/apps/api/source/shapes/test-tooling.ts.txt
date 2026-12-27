@@ -1,0 +1,2 @@
+/** A file named as a test that only a tooling file loads. */
+export const loadedByTooling = 1;

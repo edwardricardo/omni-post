@@ -1,0 +1,573 @@
+{
+  "code": {
+    "apps/api/src/analytics/analyticsUtils.ts": [
+      "AnalyticsAggregator.calculateGrowthRate",
+      "AnalyticsAggregator.calculateMovingAverage",
+      "AnalyticsAggregator.compareGroups",
+      "AnalyticsAggregator.getDateKey",
+      "AnalyticsAggregator.getWeekNumber",
+      "AnalyticsAggregator.groupByPeriod",
+      "GroupingPeriod",
+      "TimeSeriesDataPoint"
+    ],
+    "apps/api/src/audit/auditService.ts": ["AuditActions.SESSION_REVOKED"],
+    "apps/api/src/billing/GatewaySwitchJobService.ts": ["GatewaySwitchJobService.close"],
+    "apps/api/src/billing/gatewaySwitchProcessor.ts": ["GatewaySwitchProcessor.shutdown"],
+    "apps/api/src/events/EventPublisher.ts": [
+      "RedisEventPublisher.clearDeadLetterQueue",
+      "RedisEventPublisher.getDeadLetterItems",
+      "RedisEventPublisher.shutdown"
+    ],
+    "apps/api/src/events/EventService.ts": ["EventService.shutdown"],
+    "apps/api/src/events/EventStore.ts": ["PostgreSQLEventStore.cleanup"],
+    "apps/api/src/infrastructure/adapters/ExternalNotificationDispatcher.ts": [
+      "ExternalNotificationDispatcher.broadcast"
+    ],
+    "apps/api/src/infrastructure/adapters/RedisBruteForceAdapter.ts": [
+      "RedisBruteForceAdapter.unblockIp",
+      "RedisBruteForceAdapter.unlockAccount"
+    ],
+    "apps/api/src/infrastructure/adapters/TransactionalEmailAdapter.ts": [
+      "TransactionalEmailAdapter.renderNotification",
+      "TransactionalEmailAdapter.sendNotification"
+    ],
+    "apps/api/src/infrastructure/billing/PaddlePaymentAdapter.ts": [
+      "PaddlePaymentAdapter.cancelSubscription"
+    ],
+    "apps/api/src/infrastructure/billing/StripePaymentAdapter.ts": [
+      "StripePaymentAdapter.cancelSubscription"
+    ],
+    "apps/api/src/infrastructure/container/Container.ts": ["resetContainer"],
+    "apps/api/src/infrastructure/container/types.ts": [
+      "TOKENS.DisableReportSharingUseCase",
+      "TOKENS.EnableReportSharingUseCase"
+    ],
+    "apps/api/src/infrastructure/email/templates/emailTemplates.ts": [
+      "ApprovalDecisionProps",
+      "ApprovalRequestedProps",
+      "MENTION_PREVIEW_MAX_LENGTH",
+      "MentionProps",
+      "POST_PREVIEW_MAX_LENGTH",
+      "PlainNotificationProps",
+      "approvalDecisionEmail",
+      "approvalRequestedEmail",
+      "mentionEmail",
+      "plainNotificationEmail"
+    ],
+    "apps/api/src/infrastructure/integration-events/EventSchemaRegistry.ts": [
+      "EventSchemaRegistry.getCurrentVersion",
+      "EventSchemaRegistry.getSchema",
+      "EventSchemaRegistry.hasEventType",
+      "EventSchemaRegistry.validate",
+      "ValidationResult"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaAssetFolderRepository.ts": [
+      "PrismaAssetFolderRepository.delete"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaConversationNoteRepository.ts": [
+      "PrismaConversationNoteRepository.softDelete"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaConversionRepository.ts": [
+      "PrismaConversionRepository.getClient",
+      "PrismaConversionRepository.record"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaCustomerRoleRepository.ts": [
+      "PrismaCustomerRoleRepository.listAll"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaCustomerUserRepository.ts": [
+      "PrismaCustomerUserRepository.findByProjectId"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaExternalNotificationConfigRepository.ts": [
+      "PrismaExternalNotificationConfigRepository.findActiveByProjectAndEvent"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaIntegrationSubscriptionRepository.ts": [
+      "PrismaIntegrationSubscriptionRepository.findByAccountId"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaOidcConfigurationRepository.ts": [
+      "PrismaOidcConfigurationRepository.delete"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaProjectRepository.ts": [
+      "PrismaProjectRepository.findPublishLogsByProjectId"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaRecurringPostRepository.ts": [
+      "PrismaRecurringPostRepository.delete"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaScheduledReportRepository.ts": [
+      "PrismaScheduledReportRepository.findDueReports"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaSocialConversationRepository.ts": [
+      "PrismaSocialConversationRepository.findByProject",
+      "PrismaSocialConversationRepository.toDTO"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaSocialOutboundReplyRepository.ts": [
+      "PrismaSocialOutboundReplyRepository.findBySocialMessage"
+    ],
+    "apps/api/src/infrastructure/repositories/PrismaUsageMetricRepository.ts": [
+      "PrismaUsageMetricRepository.set"
+    ],
+    "apps/api/src/metrics/apiMetrics.ts": [
+      "ApiMetrics.recordDbOperation",
+      "ApiMetrics.recordQueueOperation"
+    ],
+    "apps/api/src/saga/SagaIntegration.ts": ["SagaIntegration.getSagaManager"],
+    "apps/api/src/security/decryptAuditContext.ts": ["setAuthenticatedUserId"],
+    "apps/api/src/security/inputValidation.ts": [
+      "SecureSchemas.channelId",
+      "SecureSchemas.filePath",
+      "SecureSchemas.url"
+    ],
+    "apps/api/src/security/ipAllowlistMiddleware.ts": ["clearAllowlistCache"],
+    "apps/api/src/security/nameDigest/nameDigest.ts": [
+      "DIGEST_BYTES",
+      "DegradedNameRow",
+      "verifyNameDigest"
+    ],
+    "apps/api/src/security/nameDigest/unicodeData.generated.ts": ["UNICODE_DATA_VERSION"],
+    "apps/api/src/services/NotificationBroadcaster.ts": [
+      "NotificationBroadcaster.broadcast",
+      "NotificationBroadcaster.shutdown"
+    ],
+    "apps/client/hooks/api/useAIPromptTemplates/api.ts": ["updateTemplate"],
+    "apps/client/hooks/api/useAIPromptTemplates/mutations.ts": ["useUpdateAIPromptTemplate"],
+    "apps/client/hooks/api/useAIPromptTemplates/types.ts": ["UpdateTemplateInput"],
+    "apps/client/hooks/api/useApprovals.ts": ["submitForReview", "useSubmitForReview"],
+    "apps/client/hooks/api/useAssets/api.ts": ["createAsset", "fetchTags"],
+    "apps/client/hooks/api/useAssets/mutations.ts": ["useCreateAsset"],
+    "apps/client/hooks/api/useAssets/queries.ts": ["useAssetTags"],
+    "apps/client/hooks/api/useAssets/types.ts": ["AssetTagDto", "CreateAssetInput"],
+    "apps/client/hooks/api/useInbox/api.ts": ["assignMessage"],
+    "apps/client/hooks/api/useInbox/mutations.ts": ["useAssignMessage"],
+    "apps/client/hooks/api/useMultiPlatformScheduling.ts": ["useBulkCreateSchedules"],
+    "apps/client/hooks/api/useOnboarding.ts": ["useCompleteStep"],
+    "apps/client/hooks/api/useTasks/api.ts": ["updateTask"],
+    "apps/client/hooks/api/useTasks/mutations.ts": ["useUpdateTask"],
+    "apps/client/hooks/api/useTasks/types.ts": ["UpdateTaskInput"],
+    "apps/client/lib/auth/authApi.ts": [
+      "AuthAPI.requestPasswordReset",
+      "AuthAPI.resendVerificationEmail",
+      "AuthAPI.resetPassword",
+      "AuthAPI.verifyEmail"
+    ],
+    "apps/client/providers/ProjectProvider.tsx": ["ProjectContextValue.setProjectId"],
+    "apps/client/types/multi-platform-scheduling.ts": ["BulkCreateScheduleInput"],
+    "apps/workers/src/metrics/workerMetrics.ts": ["WorkerMetrics.recordRetry"],
+    "infra/prisma/src/extensions/tenantGuard.ts": ["getTenantScopedModels"],
+    "packages/adapters/cache-redis/src/cache-manager.ts": ["RedisCacheManager.close"],
+    "packages/adapters/cache-redis/src/in-memory-session-revocation-adapter.ts": [
+      "InMemorySessionRevocationAdapter",
+      "InMemorySessionRevocationAdapter.isRevoked",
+      "InMemorySessionRevocationAdapter.revoke"
+    ],
+    "packages/adapters/external-apis/src/circuitBreaker.ts": [
+      "ExternalApiCircuitBreaker.clearCache"
+    ],
+    "packages/adapters/fallback-strategies/src/index.ts": ["FallbackManager.close"],
+    "packages/core/ai/src/buildEnhancedSystemPrompt.ts": [
+      "EnhancedPromptInput",
+      "buildEnhancedSystemPrompt"
+    ],
+    "packages/core/custom-reports/src/DisableReportSharingUseCase.ts": [
+      "DisableReportSharingInput",
+      "DisableReportSharingUseCase",
+      "DisableReportSharingUseCase.execute"
+    ],
+    "packages/core/custom-reports/src/EnableReportSharingUseCase.ts": [
+      "EnableReportSharingInput",
+      "EnableReportSharingOutput",
+      "EnableReportSharingUseCase",
+      "EnableReportSharingUseCase.execute"
+    ],
+    "packages/core/domain/src/aggregates/ApprovalRequestAggregate.ts": [
+      "ApprovalRequestAggregate.cancel",
+      "ApprovalRequestCancelled",
+      "ApprovalRequestCancelled.toPayload"
+    ],
+    "packages/core/domain/src/aggregates/PostAggregate.ts": [
+      "PostAggregate.removeMedia",
+      "PostAggregate.unschedule"
+    ],
+    "packages/core/domain/src/aggregates/SocialMessageAggregate.ts": [
+      "SocialMessageAggregate.unassign"
+    ],
+    "packages/core/domain/src/ai/PlatformContentProfile.ts": [
+      "PLATFORM_CONTENT_PROFILES",
+      "PLATFORM_CONTENT_PROFILES.BLUESKY",
+      "PLATFORM_CONTENT_PROFILES.FACEBOOK",
+      "PLATFORM_CONTENT_PROFILES.INSTAGRAM",
+      "PLATFORM_CONTENT_PROFILES.LINKEDIN",
+      "PLATFORM_CONTENT_PROFILES.PINTEREST",
+      "PLATFORM_CONTENT_PROFILES.SNAPCHAT",
+      "PLATFORM_CONTENT_PROFILES.TELEGRAM",
+      "PLATFORM_CONTENT_PROFILES.THREADS",
+      "PLATFORM_CONTENT_PROFILES.TIKTOK",
+      "PLATFORM_CONTENT_PROFILES.X",
+      "PLATFORM_CONTENT_PROFILES.YOUTUBE",
+      "PlatformProfile"
+    ],
+    "packages/core/domain/src/analytics/DimensionRegistry.ts": ["dimensionRegistry.catalog"],
+    "packages/core/domain/src/analytics/MetricRegistry.ts": ["metricRegistry.catalog"],
+    "packages/core/domain/src/entities/Account.ts": [
+      "Account.canAddRecurringPost",
+      "Account.canAddTeamMember",
+      "Account.setSlug"
+    ],
+    "packages/core/domain/src/entities/Campaign.ts": [
+      "Campaign.activate",
+      "Campaign.complete",
+      "Campaign.pause"
+    ],
+    "packages/core/domain/src/entities/Channel.ts": [
+      "Channel.clearReauthFlag",
+      "Channel.markAsExpired",
+      "Channel.recordPublish",
+      "Channel.updateHandle"
+    ],
+    "packages/core/domain/src/entities/CustomerUser.ts": [
+      "CustomerUser.acceptInvitation",
+      "CustomerUser.markEmailVerified",
+      "CustomerUser.reactivate",
+      "CustomerUser.updateName"
+    ],
+    "packages/core/domain/src/entities/Project.ts": [
+      "Project.updateDescription",
+      "Project.updateName"
+    ],
+    "packages/core/domain/src/entities/RecurringPost.ts": ["RecurringPost.activate"],
+    "packages/core/domain/src/entities/TrackedLink.ts": [
+      "TrackedLink.activate",
+      "TrackedLink.deactivate",
+      "TrackedLink.setCampaignId"
+    ],
+    "packages/core/domain/src/events/PostEvents.ts": [
+      "PostMediaRemoved",
+      "PostMediaRemoved.toPayload",
+      "PostPublishingFailed",
+      "PostPublishingFailed.toPayload",
+      "PostUnscheduled",
+      "PostUnscheduled.toPayload"
+    ],
+    "packages/core/domain/src/repositories/AdminSessionRepository.ts": [
+      "ADMIN_SESSION_REVOKE_REASONS.ADMIN_REVOKED",
+      "ADMIN_SESSION_REVOKE_REASONS.USER_REVOKED"
+    ],
+    "packages/core/domain/src/repositories/ConversionRepository.ts": [
+      "ConversionRecordInput",
+      "ConversionRepositoryPort.record"
+    ],
+    "packages/core/domain/src/repositories/CustomerRoleRepository.ts": [
+      "CustomerRoleRepository.listAll"
+    ],
+    "packages/core/domain/src/repositories/ExternalNotificationConfigRepository.ts": [
+      "ExternalNotificationConfigRepository.findActiveByProjectAndEvent"
+    ],
+    "packages/core/domain/src/repositories/IntegrationSubscriptionRepository.ts": [
+      "IntegrationSubscriptionRepository.findByAccountId"
+    ],
+    "packages/core/domain/src/repositories/NotificationMailer.ts": [
+      "EmailNotificationContext",
+      "NotificationMailer.sendNotification"
+    ],
+    "packages/core/domain/src/repositories/ProjectRepository.ts": [
+      "ProjectRepositoryPort.findPublishLogsByProjectId",
+      "PublishLogView"
+    ],
+    "packages/core/domain/src/repositories/ScheduledReportRepository.ts": [
+      "ScheduledReportRepository.findDueReports"
+    ],
+    "packages/core/domain/src/repositories/SocialConversationRepository.ts": [
+      "SocialConversationRepository.findByProject"
+    ],
+    "packages/core/domain/src/repositories/SocialOutboundReplyRepository.ts": [
+      "SocialOutboundReplyRepository.findBySocialMessage"
+    ],
+    "packages/core/domain/src/repositories/UsageMetricRepository.ts": ["UsageMetricRepository.set"],
+    "packages/core/domain/src/value-objects/ApprovalStatus.ts": ["ApprovalStatus.cancelled"],
+    "packages/core/domain/src/value-objects/MediaAttachment.ts": ["MediaAttachment.withAltText"],
+    "packages/core/inbox/src/handlers/InboxEventHandlers.ts": [
+      "InboxEventContext",
+      "InboxEventHandlers.onSocialMessageReceived",
+      "InboxEventHandlers.onSocialMessageReplied"
+    ],
+    "packages/core/notifications/src/SendEmailNotificationService.ts": [
+      "EMAIL_ENABLED_TYPES",
+      "SendEmailNotificationService",
+      "SendEmailNotificationService.send"
+    ],
+    "packages/core/threading/src/threadPlanner.ts": ["validateThreadPlan"],
+    "packages/ports/src/BruteForceProtectionPort.ts": [
+      "BruteForceProtectionPort.unblockIp",
+      "BruteForceProtectionPort.unlockAccount"
+    ],
+    "packages/ports/src/PaymentAdapter.ts": ["PaymentAdapter.cancelSubscription"],
+    "packages/ports/src/StoragePort.ts": ["StoragePort.getMediaMetadata"],
+    "packages/providers/facebook/src/apiClient.ts": ["FacebookApiClient.getBusinessAccount"],
+    "packages/providers/facebook/src/apiClientTypes.ts": ["FacebookBusinessAccount"],
+    "packages/providers/facebook/src/features/stories.ts": [
+      "FacebookStoriesApi.getActiveStories",
+      "FacebookStoriesApi.isStoryActive"
+    ],
+    "packages/providers/pinterest/src/apiClient.ts": [
+      "PinterestApiClient.getBoards",
+      "PinterestBoardResponse",
+      "PinterestBoardsListResponse"
+    ],
+    "packages/providers/telegram/src/apiClient.ts": [
+      "TelegramApiClient.pinChatMessage",
+      "TelegramApiClient.sendDocument"
+    ],
+    "packages/providers/x/src/apiClient.ts": ["XApiClient.deleteTweet"],
+    "packages/providers/youtube/src/apiClient.ts": [
+      "YouTubeApiClient.deleteVideo",
+      "YouTubeApiClient.getVideoDetails",
+      "YouTubeApiClient.updateVideo",
+      "YouTubeApiClient.uploadThumbnail"
+    ],
+    "packages/providers/youtube/src/apiClientTypes.ts": ["YouTubeContentDetails"],
+    "packages/providers/youtube/src/liveStreaming.ts": [
+      "LiveChatMessage",
+      "YouTubeLiveStreamingService.getLiveChatMessages",
+      "YouTubeLiveStreamingService.getLiveStreamStatus",
+      "YouTubeLiveStreamingService.listLiveStreams",
+      "YouTubeLiveStreamingService.mapBroadcastStatus",
+      "YouTubeLiveStreamingService.mapMessageType",
+      "YouTubeLiveStreamingService.sendChatMessage",
+      "YouTubeLiveStreamingService.startLiveStream",
+      "YouTubeLiveStreamingService.stopLiveStream"
+    ],
+    "packages/providers/youtube/src/playlistManager.ts": [
+      "YouTubePlaylistManager.addVideoToPlaylist",
+      "YouTubePlaylistManager.formatTimeOffset",
+      "YouTubePlaylistManager.mapPlaylistItemResponse",
+      "YouTubePlaylistManager.parseTimeOffset",
+      "YouTubePlaylistManager.refreshTokenIfNeeded"
+    ],
+    "packages/providers/youtube/src/playlistTypes.ts": [
+      "PlaylistItem",
+      "circuitBreaker",
+      "registry"
+    ],
+    "packages/shared/src/providers/providerConfig.ts": [
+      "ValidationResult",
+      "validateContentForProvider"
+    ],
+    "packages/shared/src/templates/BaseTemplateEngine.ts": ["BaseTemplateEngine.selectVariant"]
+  },
+  "env": {
+    "infra/prisma/src/client.ts": ["DB_CONNECTION_TIMEOUT", "DB_IDLE_TIMEOUT", "DB_POOL_SIZE"],
+    "packages/adapters/cache-redis/src/cache-manager.ts": ["CACHE_TTL_DEFAULT"],
+    "packages/observability/opentelemetry/src/index.ts": ["npm_package_version"],
+    "packages/providers/instagram/src/mediaProcessor.ts": [
+      "AWS_ACCESS_KEY_ID",
+      "AWS_ENDPOINT",
+      "AWS_REGION",
+      "AWS_S3_BUCKET",
+      "AWS_SECRET_ACCESS_KEY"
+    ]
+  },
+  "event": {
+    "packages/core/domain/src/aggregates/ApprovalRequestAggregate.ts": [
+      "ApprovalLevelAdvanced",
+      "ApprovalRequestCancelled",
+      "ApprovalRequestCreated",
+      "ApprovalRequestResolved"
+    ],
+    "packages/core/domain/src/aggregates/SocialMessageAggregate.ts": [
+      "SocialMessageAssigned",
+      "SocialMessageReplied"
+    ],
+    "packages/core/domain/src/events/PostEvents.ts": [
+      "PostMediaRemoved",
+      "PostPublishingFailed",
+      "PostUnscheduled"
+    ],
+    "packages/core/domain/src/events/ProjectEvents.ts": ["CrisisModeEntered", "CrisisModeExited"]
+  },
+  "route-caller": {
+    "apps/api/src/ai/promptTemplateRoutes.ts": ["PATCH /ai-templates/{id}"],
+    "apps/api/src/approvals/approvalRoutes.ts": ["POST /posts/{postId}/submit-for-review"],
+    "apps/api/src/assets/assetRoutes.ts": [
+      "GET /assets/tags",
+      "PATCH /assets/{id}",
+      "POST /assets"
+    ],
+    "apps/api/src/auth/customerAuthRoutes.ts": ["POST /customer/auth/reset-password"],
+    "apps/api/src/campaigns/campaignRoutes.ts": ["PATCH /campaigns/{id}"],
+    "apps/api/src/channels/channelRoutes.ts": ["PUT /channels/{channelId}"],
+    "apps/api/src/inbox/inboxRoutes.ts": ["PATCH /inbox/messages/{id}/assign"],
+    "apps/api/src/onboarding/onboardingRoutes.ts": ["POST /onboarding/step/{stepKey}/complete"],
+    "apps/api/src/posts/postRoutes.ts": ["PATCH /posts/{id}"],
+    "apps/api/src/projects/projectRoutes.ts": ["POST /accounts/{accountId}/projects"],
+    "apps/api/src/reports/reportRoutes.ts": ["PATCH /reports/{id}"],
+    "apps/api/src/scheduling/schedulingClientRoutes.ts": ["POST /scheduling/slots/bulk"],
+    "apps/api/src/tasks/taskRoutes.ts": ["PATCH /tasks/{id}"]
+  },
+  "route-unnamed": {
+    "apps/api/src/accounts/accountRoutes.ts": [
+      "DELETE /accounts/{accountId}",
+      "DELETE /accounts/{accountId}/hard",
+      "GET /accounts/{accountId}",
+      "POST /accounts/{accountId}/restore",
+      "PUT /accounts/{accountId}"
+    ],
+    "apps/api/src/admin/accountLifecycleRoutes.ts": [
+      "GET /admin/accounts/{accountId}/billing",
+      "PATCH /admin/accounts/{accountId}/grandfathering"
+    ],
+    "apps/api/src/admin/analyticsRoutes.ts": ["PUT /admin/accounts/{id}/settings"],
+    "apps/api/src/admin/auth/adminAuthRoutes.ts": ["POST /admin/auth/password/reset"],
+    "apps/api/src/admin/dashboardRoutes.ts": [
+      "GET /admin/accounts/export",
+      "GET /admin/accounts/summary"
+    ],
+    "apps/api/src/admin/schedulingRoutes.ts": ["POST /admin/posts/{id}/reschedule"],
+    "apps/api/src/ai/aiLocalizedRoutes.ts": [
+      "DELETE /ai/glossary/{id}",
+      "DELETE /ai/style-guide/{id}",
+      "GET /ai/glossary",
+      "GET /ai/style-guide",
+      "POST /ai/generate-localized",
+      "POST /ai/glossary",
+      "POST /ai/style-guide"
+    ],
+    "apps/api/src/analytics/analyticsRoutes.ts": [
+      "GET /export",
+      "GET /threads/compare",
+      "GET /threads/{threadId}/performance"
+    ],
+    "apps/api/src/approvals/approvalRoutes.ts": ["GET /posts/{postId}/approvals"],
+    "apps/api/src/approvals/approvalWorkflowRoutes.ts": [
+      "DELETE /approval-workflows/{id}",
+      "GET /approval-workflows",
+      "GET /approval-workflows/{id}",
+      "PATCH /approval-workflows/{id}",
+      "POST /approval-workflows"
+    ],
+    "apps/api/src/assets/assetRoutes.ts": [
+      "DELETE /assets/tags/{id}",
+      "POST /assets/tags",
+      "POST /assets/{id}/tags"
+    ],
+    "apps/api/src/auth/customerAuthRoutes.ts": ["POST /customer/auth/request-password-reset"],
+    "apps/api/src/auth/mfaRoutes.ts": [
+      "GET /customer/auth/mfa/status",
+      "POST /admin/customers/{userId}/mfa/force-disable",
+      "POST /customer/auth/mfa/disable",
+      "POST /customer/auth/mfa/regenerate-backup-codes",
+      "POST /customer/auth/mfa/setup",
+      "POST /customer/auth/mfa/verify-setup"
+    ],
+    "apps/api/src/auth/oidcRoutes.ts": ["GET /customer/auth/oidc/{accountId}/login"],
+    "apps/api/src/auth/providerOAuth.ts": ["GET /auth/{provider}"],
+    "apps/api/src/billing/adminBillingRoutes.ts": ["GET /admin/billing/invoices"],
+    "apps/api/src/billing/subscriptionRoutes.ts": [
+      "GET /admin/billing/health",
+      "GET /admin/billing/plans",
+      "GET /admin/billing/plans/{tier}",
+      "GET /admin/billing/subscriptions",
+      "GET /admin/billing/trials/expiring",
+      "GET /admin/billing/trials/stats",
+      "POST /admin/billing/accounts/{accountId}/validate-limits"
+    ],
+    "apps/api/src/brand-kit/brandKitRoutes.ts": [
+      "DELETE /brand-kit/{accountId}",
+      "GET /brand-kit/{accountId}",
+      "PUT /brand-kit/{accountId}"
+    ],
+    "apps/api/src/bulk-scheduling/bulkScheduleRoutes.ts": [
+      "GET /bulk-scheduling/batches/{batchId}"
+    ],
+    "apps/api/src/campaigns/campaignRoutes.ts": [
+      "DELETE /campaigns/{id}/posts/{postId}",
+      "POST /campaigns/{id}/posts/{postId}"
+    ],
+    "apps/api/src/channels/channelRoutes.ts": [
+      "DELETE /channels/{channelId}/hard",
+      "POST /channels"
+    ],
+    "apps/api/src/comments/commentRoutes.ts": ["DELETE /comments/{id}", "PATCH /comments/{id}"],
+    "apps/api/src/custom-reports/customReportRoutes.ts": [
+      "DELETE /custom-reports/{id}",
+      "GET /custom-reports",
+      "GET /custom-reports/{id}",
+      "GET /reports/schema",
+      "PATCH /custom-reports/{id}",
+      "POST /custom-reports",
+      "POST /custom-reports/{id}/run"
+    ],
+    "apps/api/src/first-comment/firstCommentRoutes.ts": [
+      "DELETE /posts/{postId}/first-comment",
+      "GET /posts/{postId}/first-comment",
+      "PUT /posts/{postId}/first-comment"
+    ],
+    "apps/api/src/inbox/conversationNoteRoutes.ts": [
+      "DELETE /inbox/conversations/{conversationId}/notes/{noteId}",
+      "GET /inbox/conversations/{id}/notes",
+      "POST /inbox/conversations/{id}/notes"
+    ],
+    "apps/api/src/inbox/inboxRoutes.ts": [
+      "GET /inbox/unread-count",
+      "PATCH /inbox/messages/{id}/archive",
+      "POST /inbox/sync/{channelId}"
+    ],
+    "apps/api/src/integrations/makeRoutes.ts": [
+      "DELETE /make/keys/{id}",
+      "GET /make/keys",
+      "POST /make/keys"
+    ],
+    "apps/api/src/integrations/zapierRoutes.ts": [
+      "DELETE /zapier/keys/{id}",
+      "GET /zapier/keys",
+      "POST /zapier/keys"
+    ],
+    "apps/api/src/links/linkRoutes.ts": [
+      "DELETE /links/{id}",
+      "GET /links/{id}",
+      "GET /links/{id}/stats",
+      "POST /links"
+    ],
+    "apps/api/src/monitoring/cacheStatsRoutes.ts": [
+      "GET /cache/hot-keys",
+      "GET /cache/stats",
+      "POST /cache/flush",
+      "POST /cache/invalidate",
+      "POST /cache/warm"
+    ],
+    "apps/api/src/projects/crisisRoutes.ts": [
+      "DELETE /projects/{projectId}/crisis",
+      "GET /projects/{projectId}/crisis",
+      "POST /projects/{projectId}/crisis"
+    ],
+    "apps/api/src/projects/projectRoutes.ts": [
+      "DELETE /projects/{projectId}",
+      "DELETE /projects/{projectId}/hard",
+      "GET /projects/{projectId}/publish-logs",
+      "POST /projects/{projectId}/restore"
+    ],
+    "apps/api/src/saga/SagaIntegration.ts": [
+      "GET /sagas",
+      "POST /sagas/{sagaId}/compensate",
+      "POST /sagas/{sagaId}/continue"
+    ],
+    "apps/api/src/tasks/taskRoutes.ts": ["GET /tasks/{id}"],
+    "apps/api/src/templates/templateRoutes.ts": [
+      "GET /projects/{projectId}/templates/analytics",
+      "POST /projects/{projectId}/templates/{templateId}/usage"
+    ],
+    "apps/api/src/utm/utmRoutes.ts": ["GET /links/{id}/utm-url", "POST /links/{id}/utm"]
+  },
+  "wiring": {
+    "apps/api/src/infrastructure/container/types.ts": [
+      "TOKENS.ApproveRepurposeVariantUseCase",
+      "TOKENS.ConvertReferralUseCase",
+      "TOKENS.DisableReportSharingUseCase",
+      "TOKENS.EnableReportSharingUseCase",
+      "TOKENS.EventSchemaRegistry",
+      "TOKENS.GetOrCreateReferralCodeUseCase",
+      "TOKENS.GetTopPerformersContextUseCase",
+      "TOKENS.InboxEventHandlers",
+      "TOKENS.NotificationMailer",
+      "TOKENS.RejectRepurposeVariantUseCase",
+      "TOKENS.TrackReferralSignupUseCase"
+    ]
+  }
+}

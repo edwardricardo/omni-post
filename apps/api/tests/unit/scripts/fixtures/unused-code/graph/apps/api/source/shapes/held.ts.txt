@@ -1,0 +1,3 @@
+/** Loaded by an import() held in a variable that is only read by member. */
+export function heldRead(): void {}
+export function heldUnread(): void {}

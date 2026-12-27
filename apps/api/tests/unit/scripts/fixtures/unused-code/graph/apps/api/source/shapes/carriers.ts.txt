@@ -1,0 +1,66 @@
+/** One value per form of the expression that carries it into a slot. No entry point loads this file. */
+import type { MiddlePort, Sink, SlotPort } from './structural.js';
+
+export class ByThis {
+  slot(): void {}
+  passes(): void {
+    takes(this);
+  }
+}
+export class ByCall { slot(): void {} }
+export class ByMember { slot(): void {} }
+export class ByElement { slot(): void {} }
+export class ByAwait { slot(): void {} }
+export class ByParentheses { slot(): void {} }
+export class ByConditional { slot(): void {} }
+export class ByOperator { slot(): void {} }
+export class ByNonNull { slot(): void {} }
+export class ByAssertion { slot(): void {} }
+export class BySatisfies { slot(): void {} }
+export class InDefault { slot(): void {} }
+export class InField { slot(): void {} }
+export class InYield { slot(): void {} }
+export class InKey { slot(): void {} }
+
+declare function takes(port: SlotPort): void;
+declare function takesHeld(holder: { held: SlotPort }): void;
+declare function makes<T>(): T;
+declare function tags(parts: TemplateStringsArray): ByConditional;
+
+export class InOptionalSink { slot(): void {} }
+export class InStaticField { slot(): void {} }
+export const staticHolder: { built: SlotPort } = class {
+  static built = new InStaticField();
+};
+export class InChain { slot(): void {} }
+declare function takesOptionalSink<T extends Sink<SlotPort> | string>(sink: T): void;
+export function constrains(): void {
+  takesOptionalSink(makes<Sink<InOptionalSink>>());
+}
+export function chains(): unknown {
+  return new InChain() as any as MiddlePort as SlotPort;
+}
+export async function carries(flag: boolean, box: { member: ByMember; element: ByElement }): Promise<void> {
+  takes(makes<ByCall>());
+  takes(box.member);
+  takes(box['element']);
+  takes(await makes<Promise<ByAwait>>());
+  // The inner value of these is typed as the slot, so only the outer form carries the class.
+  const parenthesized = makes<ByParentheses>();
+  takes((parenthesized));
+  const second = makes<ByOperator | undefined>();
+  const [third, fourth] = [makes<ByNonNull | undefined>(), makes<unknown>()];
+  takes(flag ? tags`one` : tags`two`);
+  takes(second || second!);
+  takes(third!);
+  takes(fourth as ByAssertion);
+  takes(makes<BySatisfies>() satisfies BySatisfies);
+  takesHeld({ held: new InKey() });
+}
+export function defaults(_port: SlotPort = new InDefault()): void {}
+export class HoldsField {
+  field: SlotPort = new InField();
+}
+export function* yields(): Generator<SlotPort> {
+  yield new InYield();
+}

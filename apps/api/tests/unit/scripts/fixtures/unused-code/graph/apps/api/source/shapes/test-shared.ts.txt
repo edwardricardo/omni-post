@@ -1,0 +1,2 @@
+/** A file named as a test that a portal loads: it stays in the category of its place. */
+export const sharedByPortal = 1;

@@ -1,0 +1,3 @@
+/** Re-exported by name. */
+export const reexportedValue = 1;
+export interface ReexportedType { value: number }

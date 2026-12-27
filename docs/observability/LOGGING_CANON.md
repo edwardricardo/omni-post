@@ -48,7 +48,7 @@ Held by fitness #11: `setInterval(` is in `default-scheduler.ts` and nowhere els
 
 **Cached state shared across pods goes through `CachePort` (`TOKENS.CachePort`). `RedisCacheManager` is built for the composition root and nowhere else, and no class keeps a cache of its own in a `Map`.**
 
-- **Inject `CachePort`, never the manager.** Production binds it to `RedisCacheAdapter`, over the one `RedisCacheManager` (`TOKENS.RedisCacheManager`: an in-process L1, Redis as L2, tags). Its surface is `get`, `set`, `getOrSet`, `delete`, `invalidateByTag`, `has` and `claim`.
+- **Inject `CachePort`, never the manager.** Production binds it to `RedisCacheAdapter`, over the one `RedisCacheManager` (`TOKENS.RedisCacheManager`: an in-process L1, Redis as L2, tags). Its surface is `get`, `set`, `getOrSet`, `delete`, `invalidateByTag` and `claim`.
 - **Cache-aside is `getOrSet(key, factory, options)`**; `get` with `set` only where the caller composes its own flow, such as a write-only counter or a pre-warmed entry.
 - **`claim(key, ttlSeconds)`** is an exclusive claim, such as a per-key throttle, never cache-aside: exactly one caller across every pod wins, and it rejects when Redis cannot decide.
 - **Keys** start with a feature prefix that ends in a colon (`credentials:`, `permissions:`); the manager adds `api:` on the wire.

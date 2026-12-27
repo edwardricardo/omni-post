@@ -40,6 +40,7 @@
     "quality:security": "pnpm audit --audit-level moderate && pnpm licenses list",
     "knip": "knip",
     "check:dead-code": "node scripts/knip-ratchet.mjs",
+    "check:unused-code": "node --max-old-space-size=8192 scripts/testing/unused-code/gate.mjs",
     "check:duplicates": "node scripts/testing/jscpd-baseline-gate.mjs",
     "check:duplicates:update-baseline": "node scripts/testing/jscpd-baseline-gate.mjs --update",
     "check:jsdoc": "node scripts/testing/jsdoc-touched-gate.mjs",

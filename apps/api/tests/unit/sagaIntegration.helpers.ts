@@ -14,7 +14,7 @@ import { vi } from "vitest";
 import { EventStoreEvent } from "@shared/types/events.js";
 import { Command } from "@shared/types/cqrs.js";
 import { ok } from "@shared/types";
-import type { QueuePort, QueueJob, QueueHealth } from "@ports/core";
+import type { JobStatesAggregate, QueuePort, QueueJob, QueueHealth } from "@ports/core";
 import type { Result } from "@shared/types";
 import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import { untilValue } from "@packages/vitest-shared/determinism";
@@ -260,7 +260,8 @@ export function createMockSubscriber(): MockSubscriber {
 
 /**
  * @description A `QueuePort` double that records every enqueued job in `enqueuedJobs`, giving a
- *   job that carries no id a `mock-job-<n>` one, and reports a connected, healthy queue.
+ *   job that carries no id a `mock-job-<n>` one, and reports a connected, healthy queue whose jobs
+ *   are all pending.
  * @returns A fresh double with no enqueued jobs.
  */
 export function createMockQueue(): MockQueue {
@@ -284,6 +285,9 @@ export function createMockQueue(): MockQueue {
         failed: 0,
         consumers: 1,
       });
+    },
+    async getJobStates(jobIds: string[]): Promise<Result<JobStatesAggregate, "CONNECTION_ERROR">> {
+      return ok({ completed: 0, failed: 0, pending: jobIds.length });
     },
   };
 }

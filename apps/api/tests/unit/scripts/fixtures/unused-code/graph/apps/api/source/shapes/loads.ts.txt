@@ -1,0 +1,21 @@
+/** Reads the checker cannot type and loads the graph cannot follow. No entry point loads this file. */
+import missing from 'planted-missing-package';
+import styles from './styles.css';
+
+export function untyped(value: any): unknown {
+  return value.untypedMember + value['untypedMember'] + value['otherUntyped'];
+}
+export async function loadsByName(name: string): Promise<unknown> {
+  const held = await import('./held.js');
+  held.heldRead();
+  const passed = await import('./passed.js');
+  void [missing, styles, passed];
+  return import(`./${name}.js`);
+}
+export const required = require('./held.js');
+export function shadows(held: unknown): unknown {
+  return held;
+}
+export async function loadsInPlace(): Promise<void> {
+  (await import('./member-read.js')).readInPlace();
+}

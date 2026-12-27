@@ -1,0 +1,9 @@
+/** Registrations whose method or path no reading can give. */
+import type { FastifyInstance } from "../http/server.js";
+
+export async function unreadableRoutes(app: FastifyInstance, verb: string): Promise<void> {
+  app.route({ method: verb, url: "/unread/method", handler: async () => ({}) });
+  app.route({ url: "/unread/no-method", handler: async () => ({}) });
+  app.get(verb, { schema: { hide: true } }, async () => ({}));
+  app["delete"]("/unread/indexed", async () => ({}));
+}

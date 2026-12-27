@@ -1,0 +1,2 @@
+export function reA(): number { return 1; }
+export function reAUnused(): number { return 2; }

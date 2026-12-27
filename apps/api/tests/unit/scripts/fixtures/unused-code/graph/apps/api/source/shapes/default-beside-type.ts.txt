@@ -1,0 +1,4 @@
+/** Imported by its default name beside a name that is a type. */
+const beside = 1;
+export default beside;
+export type BesideType = number;

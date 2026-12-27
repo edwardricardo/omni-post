@@ -1,0 +1,26 @@
+export abstract class BaseDomainEvent {
+  abstract readonly eventType: string;
+}
+
+export class PostCreated extends BaseDomainEvent {
+  readonly eventType = "PostCreated";
+}
+
+export class PostDeleted extends BaseDomainEvent {
+  readonly eventType = "PostDeleted";
+}
+
+export class PostArchived extends BaseDomainEvent {
+  readonly eventType = "PostArchived";
+}
+
+export interface EventDispatcher {
+  register(eventType: string, handler: () => void): void;
+}
+
+export const EVENT_NAMES: Readonly<Record<string, string>> = Object.freeze({
+  PostCreated: "post.created",
+  PostArchived: "post.archived",
+});
+
+export const HANDLED_EVENTS: readonly string[] = Object.freeze(Object.keys(EVENT_NAMES));

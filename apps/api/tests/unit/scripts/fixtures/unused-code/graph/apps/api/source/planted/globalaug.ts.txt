@@ -1,0 +1,6 @@
+/** A global augmentation that nothing names: the program applies it to every file it compiles. */
+export {};
+
+declare global {
+  interface PlantedGlobalFlag { planted: true }
+}

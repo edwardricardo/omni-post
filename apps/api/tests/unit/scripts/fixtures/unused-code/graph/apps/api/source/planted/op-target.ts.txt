@@ -1,0 +1,6 @@
+export function plantedOpOnly(): string {
+  return "only a script the tree runs calls it";
+}
+export function plantedOpSibling(): string {
+  return "nothing calls it";
+}
