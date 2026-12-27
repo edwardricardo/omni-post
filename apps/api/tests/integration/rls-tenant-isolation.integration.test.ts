@@ -212,6 +212,11 @@ function normalizePolicyExpr(expr: string): string {
   return expr.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+/** Collapse whitespace runs and keep the case: a quoted identifier is another one in lower case. */
+function collapseWhitespace(expr: string): string {
+  return expr.replace(/\s+/g, " ").trim();
+}
+
 /** Count non-overlapping matches. The source regex is re-built so `lastIndex` never leaks. */
 function countMatches(haystack: string, pattern: RegExp): number {
   return haystack.match(new RegExp(pattern.source, pattern.flags))?.length ?? 0;
@@ -1079,6 +1084,90 @@ describe("Row Level Security — tenant_isolation policy", () => {
         [true, true],
         `the deployed 3-arm policy on "${variants[0]!.tablename}" is not in the canonical ` +
           `form: ${audits.map((a) => a.reason).join(" · ")}`
+      );
+    });
+
+    // The relation above holds on a body that hoists both reads and then compares them the
+    // wrong way round, and on one that adds an arm which reads no setting. Only the whole
+    // body settles what a policy admits, so each clause is compared with one literal, as the
+    // catalog renders it. A table with a USING of its own is declared here with that body,
+    // and its WITH CHECK stays the common one: a wider read never widens a write.
+    const VARIANT_USING: Readonly<Record<string, string>> = {
+      AIPromptTemplate: OBSERVED_WRAPPED_VARIANT,
+    };
+
+    it("every enrolled policy admits its own tenant and the system scope and nothing else, in both clauses", async () => {
+      const installed = new Map((await readEnrolledPolicies()).map((r) => [r.tablename, r]));
+
+      const findings: string[] = [];
+      for (const table of [...getTenantScopedModels()].map(upperFirst).sort()) {
+        const row = installed.get(table);
+        const expected = {
+          USING: VARIANT_USING[table] ?? OBSERVED_WRAPPED,
+          CHECK: OBSERVED_WRAPPED,
+        };
+        if (collapseWhitespace(row?.qual ?? "") !== expected.USING) {
+          findings.push(`"${table}" USING: ${row?.qual ?? "absent"}`);
+        }
+        if (collapseWhitespace(row?.with_check ?? "") !== expected.CHECK) {
+          findings.push(`"${table}" WITH CHECK: ${row?.with_check ?? "absent"}`);
+        }
+      }
+
+      assert.deepStrictEqual(
+        findings,
+        [],
+        `policy clause(s) hold another body than the declared one:\n${findings.join("\n")}`
+      );
+    });
+
+    // PostgreSQL joins the permissive policies of a table with OR, so one more policy, under
+    // any name, undoes the body the test above compares. The whole description of each policy
+    // is compared, so one narrowed to a command or to a role is a finding as well.
+    it("an enrolled table carries the tenant_isolation policy, for every command and role, and no other", async () => {
+      const enrolled = [...getTenantScopedModels()].map(upperFirst).sort();
+      const rows = await prisma.$queryRaw<Array<{ tablename: string; policy: string }>>`
+        SELECT tablename::text AS tablename,
+               concat_ws(' ', policyname, permissive, cmd, roles::text) AS policy
+        FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = ANY(${enrolled}::text[])
+        ORDER BY tablename, policyname
+      `;
+
+      assert.ok(enrolled.length > 0, "guard must enroll at least one model");
+      assert.deepStrictEqual(
+        rows.map((r) => `${r.tablename}: ${r.policy}`).sort(),
+        enrolled.map((table) => `${table}: tenant_isolation PERMISSIVE ALL {public}`).sort()
+      );
+    });
+
+    // A row with no account belongs to no tenant, so the policy hides it from every one of
+    // them. Each table that may hold such a row is declared with the reason it may.
+    const NULLABLE_TENANT_KEY: Readonly<Record<string, string>> = {
+      AIPromptTemplate: "a row with no account is a global system template",
+      BillingEvent: "a gateway event can arrive before its customer is identified",
+      ConsentRecord: "no code writes the table, and its schema leaves the account optional",
+      DsarRequest: "a requester may hold no account, and the request outlives the account",
+      Invoice: "an invoice outlives the account it was issued to",
+      SagaInstance: "a saga whose account could not be established keeps none",
+    };
+
+    it("the tenant key of every enrolled table is NOT NULL, except on the declared ones", async () => {
+      const enrolled = [...getTenantScopedModels()].map(upperFirst);
+      const rows = await prisma.$queryRaw<Array<{ table_name: string; is_nullable: string }>>`
+        SELECT table_name::text AS table_name, is_nullable::text AS is_nullable
+        FROM information_schema.columns
+        WHERE table_schema = 'public' AND column_name = 'accountId'
+          AND table_name = ANY(${enrolled}::text[])
+      `;
+
+      assert.strictEqual(rows.length, enrolled.length, "every enrolled table has a tenant key");
+      assert.deepStrictEqual(
+        rows
+          .filter((r) => r.is_nullable === "YES")
+          .map((r) => r.table_name)
+          .sort(),
+        Object.keys(NULLABLE_TENANT_KEY).sort()
       );
     });
   });
