@@ -574,7 +574,8 @@ decision touches (.nvmrc, the workspace manifests, pnpm-workspace.yaml, the four
   since 2026-11-14, `docker.io/library/node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1`
   and `gcr.io/distroless/nodejs26-debian13@sha256:80631bd2f0e7ef192138a7409013b47d92fd11b8ff3bb35f5c0a65be3ecaea4c`;
   since 2026-12-14, `docker.io/library/node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f`
-  and `gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed`
+  and `gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed`;
+  since 2026-12-29, the runtime alone, `gcr.io/distroless/nodejs26-debian13@sha256:351a33934f885827006929ac6195ad0b6dacd860f039285affa9ff7f23daa578`
 - Node.js 26.15.0: [release notes](https://github.com/nodejs/node/releases/tag/v26.15.0)
 - Node.js 26.13.1: [release notes](https://github.com/nodejs/node/releases/tag/v26.13.1)
 - Node.js 26.12.1: [release notes](https://nodejs.org/en/blog/release/v26.12.1);
