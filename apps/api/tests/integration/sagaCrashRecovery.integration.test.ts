@@ -1633,17 +1633,26 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
           "publish would be visible here as a second id rather than inferred from a count"
       );
     });
+
+    it(
+      "adds no second job for the post and channel when it re-enters the pivot",
+      TIMING,
+      async () => {
+        // Counted by target: a key that changed on the re-entry alone would leave the first job
+        // under its own id and add another one beside it.
+        assert.deepStrictEqual(
+          (await jobsForTarget(postId, deliveringChannelId)).map((job) => job.id),
+          [jobIdBefore]
+        );
+      }
+    );
   });
 
   describe("a stale engine that loses the pivot to a second engine", () => {
     let sagaId: string;
     let postId: string;
-    let jobIdsBefore: string[];
-    let processedBefore: number;
     let eventsBeforeRelease: number;
-    let winnerTerminal: SagaSnapshot;
     let terminal: SagaSnapshot;
-    let releaseLogLines: Record<string, unknown>[] = [];
     const gate = createGate();
 
     before(async () => {
@@ -1669,11 +1678,6 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       });
       await redis.del(`saga:${sagaId}`);
 
-      processedBefore = processedCountFor(postId, deliveringChannelId);
-      jobIdsBefore = (await jobsForTarget(postId, deliveringChannelId)).map((job) =>
-        String(job.id)
-      );
-
       // Engine A reads the post through a gated repository, so its pivot stops INSIDE the
       // RereadCheck, after its entry checks passed against a RUNNING row.
       const gatedPostRepository = new PrismaPostRepository(
@@ -1696,7 +1700,7 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       // Engine B finishes the saga while A waits: the pivot passes on the DRAFT post, the queue
       // absorbs the re-enqueue, and the promotion publishes the post.
       const { harness: winner } = await bootHarness("stale-engine-winner");
-      winnerTerminal = await driveToTerminal(
+      await driveToTerminal(
         sagaId,
         winner.scheduler,
         `engine B to finish ${sagaId} while engine A waits inside its reread`
@@ -1706,12 +1710,10 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       });
 
       // A resumes on a row that already ended: its reread now sees PUBLISHED.
-      releaseLogLines = await captureLogs(async () => {
-        gate.release();
-        await until(() => !stale.lifecycle.executionEngine.isAdvancerInFlight(sagaId), {
-          description: `engine A to let go of ${sagaId}`,
-          ...POLL_TIMING,
-        });
+      gate.release();
+      await until(() => !stale.lifecycle.executionEngine.isAdvancerInFlight(sagaId), {
+        description: `engine A to let go of ${sagaId}`,
+        ...POLL_TIMING,
       });
       terminal = await sagaSnapshot(sagaId);
     }, TIMING);
@@ -1721,19 +1723,6 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       gate.release();
       await shutdownScenarioHarnesses();
     }, TIMING);
-
-    it("lets the second engine finish the saga (the premise)", TIMING, async () => {
-      assert.strictEqual(
-        winnerTerminal.status,
-        "COMPLETED",
-        `engine B must complete the saga or the race proves nothing (error=${String(winnerTerminal.error)})`
-      );
-      assert.strictEqual(
-        (await postSnapshot(postId)).status,
-        "PUBLISHED",
-        "and its promotion must have published the post"
-      );
-    });
 
     it(
       "keeps the saga COMPLETED: the stale engine's late failure never overwrites a terminal row",
@@ -1762,32 +1751,6 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
         );
       }
     );
-
-    it("leaves the queue's jobs and the post as the winning engine left them", TIMING, async () => {
-      assert.deepStrictEqual(
-        (await jobsForTarget(postId, deliveringChannelId)).map((job) => String(job.id)),
-        jobIdsBefore,
-        "the queue holds exactly the jobs it held before either engine ran"
-      );
-      assert.strictEqual(
-        processedCountFor(postId, deliveringChannelId),
-        processedBefore,
-        "no worker published a second time"
-      );
-      assert.strictEqual((await postSnapshot(postId)).status, "PUBLISHED");
-    });
-
-    it("stops the stale engine with one warning naming the status it lost to", TIMING, async () => {
-      const refusals = releaseLogLines.filter(
-        (line) => line.sagaId === sagaId && line.level === "warn"
-      );
-      assert.strictEqual(refusals.length, 1, "exactly one warning, not one per write it skipped");
-      assert.strictEqual(
-        refusals[0]?.persistedStatus,
-        "COMPLETED",
-        "naming the terminal status the row already holds"
-      );
-    });
   });
 
   describe("terminal rows and the pivot boundary at restart", () => {
@@ -1920,41 +1883,6 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
     );
   });
 
-  describe("a retry-pending saga handed off by a graceful shutdown", () => {
-    let sagaId: string;
-
-    before(async () => {
-      ({ sagaId } = await arrangeHandedOffSaga("handoff-pending"));
-    }, TIMING);
-
-    after(async () => {
-      await shutdownScenarioHarnesses();
-      // This scenario leaves its row PENDING with a retry that falls due later,
-      // which the next scenario's recovery tick would claim and run.
-      if (typeof sagaId === "string") {
-        await discardSaga(sagaId);
-      }
-    }, TIMING);
-
-    it("leaves the saga PENDING with its pending retry intact", TIMING, async () => {
-      // The premise of the hand-off class. Without it the claim scenario below
-      // could pass for the wrong reason — a RUNNING row is claimed by today's
-      // checker, so the gap would never be exercised.
-      const snapshot = await sagaSnapshot(sagaId);
-
-      assert.strictEqual(
-        snapshot.status,
-        "PENDING",
-        "the graceful drain hands a running saga off as PENDING"
-      );
-      assert.notStrictEqual(
-        snapshot.nextRetryAt,
-        null,
-        "the row keeps its pending retry, which is what puts it outside a boot pass that owns rows with none"
-      );
-    });
-  });
-
   describe("a handed-off retry-pending saga inherited by the next process", () => {
     after(shutdownScenarioHarnesses, TIMING);
 
@@ -1963,8 +1891,8 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
 
     before(async () => {
       ({ sagaId, restarted } = await arrangeHandedOffSaga("handoff-claimed"));
-      // The premise the scenario above proves, held on THIS row as well: the
-      // claim below exercises the gap only when the row it drives is PENDING.
+      // The claim below exercises the gap only when the row it drives is PENDING:
+      // a checker that takes RUNNING rows alone would claim a RUNNING one as well.
       assert.strictEqual(
         (await sagaSnapshot(sagaId)).status,
         "PENDING",

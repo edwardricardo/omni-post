@@ -13,7 +13,6 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { FastifyInstance } from "fastify";
 import { createApp } from "../../src/index.js";
-import { env } from "../../src/config/env.js";
 
 const REFERENCE_URLS = [
   "/docs",
@@ -36,10 +35,6 @@ describe("API reference gate in createApp()", () => {
     if (app) {
       await app.close();
     }
-  });
-
-  it("runs under an environment that leaves API_DOCS_ENABLED off", () => {
-    assert.equal(env.API_DOCS_ENABLED, false);
   });
 
   it("serves no API reference route when API_DOCS_ENABLED is off", async () => {

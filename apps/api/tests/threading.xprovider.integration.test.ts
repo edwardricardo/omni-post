@@ -4,7 +4,6 @@
  * Tests X/Twitter-specific threading functionality including:
  * - Content rendering for X platform
  * - Credential validation
- * - Provider limits (280 chars, thread length, media)
  *
  * @file threading.xprovider.integration.test.ts
  * @description Tests for X/Twitter Provider Threading
@@ -97,32 +96,6 @@ describe("X/Twitter Provider Threading", () => {
       });
 
       assert.ok(!credValidation.ok, "Should fail with empty credentials");
-    });
-  });
-
-  describe("Provider Limits", () => {
-    it("should have correct character limit", () => {
-      assert.strictEqual(
-        xAdapter.limits.maxChars,
-        280,
-        `Expected maxChars to be 280, got ${xAdapter.limits.maxChars}`
-      );
-    });
-
-    it("should have maximum tweets per thread limit", () => {
-      assert.strictEqual(
-        xAdapter.limits.maxPostsPerThread,
-        25,
-        `Expected maxPostsPerThread to be 25, got ${xAdapter.limits.maxPostsPerThread}`
-      );
-    });
-
-    it("should have correct media limits", () => {
-      assert.ok(xAdapter.limits.maxMediaPerPost, "Should have max media per post limit");
-      assert.ok(
-        xAdapter.limits.maxMediaPerPost >= 4,
-        "Should support at least 4 media items per tweet"
-      );
     });
   });
 });

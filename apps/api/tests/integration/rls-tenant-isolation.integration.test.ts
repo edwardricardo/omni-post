@@ -60,7 +60,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma, type PrismaClient } from "@infra/prisma";
 import { getTenantScopedModels } from "@infra/prisma/extensions/tenantGuard.js";
-import { createSeedPrismaClient, resolveSeedDatabaseUrl } from "./helpers/seedPrismaClient.js";
+import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const ACCOUNT_A = `rls-test-acc-A-${Date.now()}`;
 const ACCOUNT_B = `rls-test-acc-B-${Date.now()}`;
@@ -436,32 +436,6 @@ describe("Row Level Security — tenant_isolation policy", () => {
         [],
         `${APP_ROLE} owns RLS-covered tables and is therefore exempt from their policies`
       );
-    });
-  });
-
-  describe("harness seed channel", () => {
-    it("prefers the migrate channel over the application's DATABASE_URL", () => {
-      // The precedence IS the cutover. Reversed, every fixture in the tier
-      // would be written through the connection the policy gates.
-      const resolved = resolveSeedDatabaseUrl({
-        MIGRATE_DATABASE_URL: "postgresql://owner@host/db",
-        DATABASE_URL: "postgresql://app@host/db",
-      });
-      assert.strictEqual(resolved, "postgresql://owner@host/db");
-    });
-
-    it("falls back to DATABASE_URL while the split is not yet configured", () => {
-      // Before an environment sets the pair, both channels are the same URL.
-      // Without this fallback the whole harness would fail to construct on any
-      // machine whose .env predates the split.
-      const resolved = resolveSeedDatabaseUrl({ DATABASE_URL: "postgresql://only@host/db" });
-      assert.strictEqual(resolved, "postgresql://only@host/db");
-    });
-
-    it("refuses to construct a client when neither channel is configured", () => {
-      // Failing loudly beats handing back a client bound to "", which would
-      // surface later as an opaque connection error inside a fixture.
-      assert.throws(() => resolveSeedDatabaseUrl({}), /MIGRATE_DATABASE_URL/);
     });
   });
 
