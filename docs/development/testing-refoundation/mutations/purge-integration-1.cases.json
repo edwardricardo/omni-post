@@ -1,0 +1,322 @@
+[
+  {
+    "id": "mention-own-account",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/mentionIngest.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::persists a normalized mention with nullable enrichment fields"
+    ],
+    "subject": "packages/adapters/db-prisma/src/MentionRepository.ts",
+    "search": "        tx.mention.create({",
+    "replace": "        this.prisma.mention.create({",
+    "scope": ["apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts"],
+    "note": "A mention is written on the connection that is bound to its account: on another one row security refuses it. The mocked repository suite cannot tell the two connections apart, and the base block wrote through the owner channel."
+  },
+  {
+    "id": "mention-repeated",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/mentionIngest.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::rejects a duplicate (provider, externalId) — the idempotency backstop"
+    ],
+    "subject": "packages/adapters/db-prisma/src/MentionRepository.ts",
+    "search": "externalId: mention.externalId,",
+    "replace": "externalId: mention.id.value,",
+    "scope": ["apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts"],
+    "note": "A row is keyed by the provider's own identifier, or the unique index never meets a repeated item. The mocked repository suite reads no written column, and the base block wrote the key itself."
+  },
+  {
+    "id": "mention-probe-scope",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/mentionIngest.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::findFirst-then-create dedup (worker pattern) yields a single row"
+    ],
+    "subject": "packages/adapters/db-prisma/src/MentionRepository.ts",
+    "search": "      tx.mention.findFirst({",
+    "replace": "      this.prisma.mention.findFirst({",
+    "scope": ["apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts"],
+    "note": "The probe reads on the connection that is bound to the system scope: on another one it sees no row and an ingested item reads as new. The base block defined the probe inside the test."
+  },
+  {
+    "id": "mention-attribution",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/mentionIngest.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::stores tracked-term attribution + sentiment when later enriched"
+    ],
+    "subject": "packages/adapters/db-prisma/src/MentionRepository.ts",
+    "search": "            ...(mention.trackedTermId !== null && { trackedTermId: mention.trackedTermId }),\n",
+    "replace": "",
+    "scope": ["apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts"],
+    "note": "The mention keeps the tracked term it was found by, which share of voice reads. The base block wrote the column itself."
+  },
+  {
+    "id": "saga-reread-before-enqueue",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::produces no second job and no second publish for the same post and channel"
+    ],
+    "subject": "apps/api/src/saga/SagaManagerExecution.ts",
+    "search": "stepResult = blocked ?? (await step.execute(instance.context));",
+    "replace": "const executed = await step.execute(instance.context);\n          stepResult = blocked ?? executed;",
+    "scope": [
+      "apps/api/tests/unit/saga/sagaBootResume.test.ts",
+      "apps/api/tests/unit/saga/sagaCompensationWalk.test.ts",
+      "apps/api/tests/unit/saga/sagaContextInvariants.static.test.ts",
+      "apps/api/tests/unit/saga/sagaPersistence.column.test.ts",
+      "apps/api/tests/unit/saga/sagaStepOutcome.test.ts",
+      "apps/api/tests/unit/saga/sagaWaitPollRearmDurability.test.ts",
+      "apps/api/tests/unit/sagaCompensation.test.ts",
+      "apps/api/tests/unit/sagaExecution.terminal-guard.test.ts",
+      "apps/api/tests/unit/sagaManager.execution.test.ts"
+    ],
+    "note": "The reread stops the step before it enqueues. The base block kept the first job, whose id absorbs a second one."
+  },
+  {
+    "id": "retention-floor",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/deletionRecordRetentionFloor.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/deletionRecordRetentionFloor.integration.test.ts::never computes a retainUntil below the floor the database would enforce"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/deletionRecordRetention.ts",
+    "search": "retainUntil.setUTCFullYear(retainUntil.getUTCFullYear() + years);",
+    "replace": "retainUntil.setUTCDate(retainUntil.getUTCDate() + Math.round(years * 365.25));",
+    "scope": ["apps/api/tests/unit/infrastructure/repositories/deletionRecordRetention.test.ts"],
+    "note": "A window counted in average years ends a day short of the floor when it crosses 29 February, on dates the unit suite does not try. The base block repeated the year arithmetic in SQL and never called the function."
+  },
+  {
+    "id": "sentry-listed-headers",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sentryRequestPayload.integration.test.ts::sends nothing of ${place}"
+    ],
+    "subject": "packages/observability/opentelemetry/src/sentryDataCollection.ts",
+    "search": "request: { allow: [\"accept-language\",",
+    "replace": "request: { allow: [\"host\", \"accept-language\",",
+    "scope": [
+      "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts",
+      "apps/api/tests/unit/observability/sentryInit.test.ts"
+    ],
+    "note": "Only the listed headers keep their value. The SDK hides the authorization header whatever the list says, so an absent token held nothing of the list."
+  },
+  {
+    "id": "redirect-limit-namespace",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/trackedLinkTenantIsolation.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/trackedLinkTenantIsolation.integration.test.ts::the /r namespace is rate-limited by the trusted socket peer, not a spoofable header"
+    ],
+    "subject": "apps/api/src/links/linkRoutes.ts",
+    "search": "createNamespacedRateLimitPreHandler(\n    httpRateLimiter,\n    \"redirect\",\n    RateLimitConfigs.REDIRECT\n  );",
+    "replace": "(\n    await import(\"../security/httpRateLimitPreHandler.js\")\n  ).createHttpRateLimitPreHandler(httpRateLimiter, {\n    defaultConfig: RateLimitConfigs.REDIRECT,\n    rules: [],\n  });",
+    "note": "The redirect takes the limiter whose bucket spans every short code of a caller, not the one with a bucket per path. The base block repeated one short code, which either refuses."
+  },
+  {
+    "id": "x-limit-chars",
+    "kind": "deletion",
+    "test": "apps/api/tests/threading.xprovider.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/threading.xprovider.integration.test.ts::should have correct character limit"
+    ],
+    "subject": "packages/providers/x/src/XAdapter.ts",
+    "search": "maxChars: 280,",
+    "replace": "maxChars: 2800,",
+    "scope": ["packages/providers/x/tests/XAdapter.test.ts"],
+    "note": "A post of X holds 280 characters. The provider's own suite states the limit."
+  },
+  {
+    "id": "x-limit-thread",
+    "kind": "deletion",
+    "test": "apps/api/tests/threading.xprovider.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/threading.xprovider.integration.test.ts::should have maximum tweets per thread limit"
+    ],
+    "subject": "packages/providers/x/src/XAdapter.ts",
+    "search": "maxPostsPerThread: 25,",
+    "replace": "maxPostsPerThread: 250,",
+    "scope": ["packages/providers/x/tests/XAdapter.test.ts"],
+    "note": "A thread of X holds 25 posts. The provider's own suite states the limit."
+  },
+  {
+    "id": "x-limit-media",
+    "kind": "deletion",
+    "test": "apps/api/tests/threading.xprovider.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/threading.xprovider.integration.test.ts::should have correct media limits"
+    ],
+    "subject": "packages/providers/x/src/XAdapter.ts",
+    "search": "maxMediaPerPost: 4,",
+    "replace": "maxMediaPerPost: 1,",
+    "scope": ["packages/providers/x/tests/XAdapter.test.ts"],
+    "note": "A post of X holds four media. The provider's own suite states the number, not a lower bound."
+  },
+  {
+    "id": "reference-flag",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/apiReferenceGate.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/apiReferenceGate.integration.test.ts::runs under an environment that leaves API_DOCS_ENABLED off"
+    ],
+    "subject": "apps/api/src/config/env.ts",
+    "search": "API_DOCS_ENABLED: boolFromString.default(false),",
+    "replace": "API_DOCS_ENABLED: boolFromString.default(true),",
+    "scope": ["apps/api/tests/unit/config/env.test.ts"],
+    "note": "A deployment that sets nothing serves no reference. The next block asks the routes themselves."
+  },
+  {
+    "id": "second-engine-finishes",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::lets the second engine finish the saga (the premise)"
+    ],
+    "subject": "packages/shared/src/saga.ts",
+    "search": "data: { outcome: { channels: outcome.value } },",
+    "replace": "data: {\n          outcome: { channels: outcome.value },\n          expectedVersion: (context.stepData[\"create-post\"] as CreateStepData | undefined)?.version,\n        },",
+    "note": "The promotion carries no version read before the pivot, or a saga entered again dies on it. The block after this one needs the second engine to have finished, and so does the draft scenario."
+  },
+  {
+    "id": "second-engine-queue",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves the queue's jobs and the post as the winning engine left them"
+    ],
+    "subject": "packages/adapters/queue-bullmq/src/queue-adapter.ts",
+    "search": "const opts: { jobId: string; delay?: number } = { jobId: job.dedupeKey };",
+    "replace": "const opts: { jobId?: string; delay?: number } = {};",
+    "note": "A publish job is keyed, so entering the pivot again adds none. The draft scenario counts the jobs of the post and channel."
+  },
+  {
+    "id": "stale-engine-warning",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::stops the stale engine with one warning naming the status it lost to"
+    ],
+    "subject": "apps/api/src/saga/SagaManagerExecution.ts",
+    "search": "logger.warn(\n      { sagaId, persistedStatus },",
+    "replace": "logger.info(\n      { sagaId, persistedStatus },",
+    "scope": ["apps/api/tests/unit/saga/sagaStepOutcome.test.ts"],
+    "note": "An engine that lost its row says which ending it met. The unit suite asks it at the step's write and at the failure's."
+  },
+  {
+    "id": "handed-off-pending",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves the saga PENDING with its pending retry intact"
+    ],
+    "subject": "apps/api/src/saga/SagaManagerLifecycle.ts",
+    "search": "instance.status = \"PENDING\";",
+    "replace": "instance.status = \"RUNNING\";",
+    "note": "A drain hands a running saga off as PENDING. The scenario after it holds that on the row it drives."
+  },
+  {
+    "id": "promotion-error",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts::returns an error Result rather than reporting a publication it did not commit"
+    ],
+    "subject": "packages/core/posts/src/CompletePostPublishingUseCase.ts",
+    "search": "if (!saveResult.ok) {\n      // Narrowed",
+    "replace": "if (!saveResult.ok && isVersionConflict(saveResult.error)) {\n      // Narrowed",
+    "scope": ["packages/core/posts/tests/unit/CompletePostPublishingUseCase.test.ts"],
+    "note": "A save that failed is an error of the promotion. The scenario requires it before it reads the row, and the unit suite asks it alone."
+  },
+  {
+    "id": "promotion-not-applied",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts::answers the terminal state without applying anything a second time"
+    ],
+    "subject": "packages/core/posts/src/CompletePostPublishingUseCase.ts",
+    "search": "applied: false,",
+    "replace": "applied: true,",
+    "scope": ["packages/core/posts/tests/unit/CompletePostPublishingUseCase.test.ts"],
+    "note": "A post already published is answered as not applied again. The unit suite asks it for a current and for a stale version."
+  },
+  {
+    "id": "promotion-timestamp",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts::preserves the original publication timestamp, measurably"
+    ],
+    "subject": "packages/core/posts/src/CompletePostPublishingUseCase.ts",
+    "search": "return this.idempotentAnswer(post);",
+    "replace": "await this.postRepository.save(post);\n      return this.idempotentAnswer(post);",
+    "scope": ["packages/core/posts/tests/unit/CompletePostPublishingUseCase.test.ts"],
+    "note": "A post already published is not saved again. The redelivered completion holds it on the row."
+  },
+  {
+    "id": "promotion-events",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/sagaPublishNowPromotion.integration.test.ts::writes no second event for the second application"
+    ],
+    "subject": "packages/core/posts/src/CompletePostPublishingUseCase.ts",
+    "search": "    if (post.isPublished) {\n      return this.idempotentAnswer(post);\n    }\n",
+    "replace": "",
+    "scope": ["packages/core/posts/tests/unit/CompletePostPublishingUseCase.test.ts"],
+    "note": "A post already published is answered before anything else. The redelivered completion holds the outbox."
+  },
+  {
+    "id": "readback-member",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/projectMemberTenantIsolation.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/projectMemberTenantIsolation.integration.test.ts::every seeded membership row satisfies accountId === Project.accountId"
+    ],
+    "subject": "infra/prisma/src/extensions/tenantGuard.ts",
+    "search": "if (typeof existing === \"string\" && existing !== ctxAccountId) {",
+    "replace": "if (typeof existing === \"string\" && existing === \"\") {",
+    "note": "A membership is written under the account of the request, and another one is refused. The block before it asks that of the create and counts the rows it leaves."
+  },
+  {
+    "id": "seed-channel-fallback",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::falls back to DATABASE_URL while the split is not yet configured"
+    ],
+    "subject": "apps/api/tests/integration/helpers/seedPrismaClient.ts",
+    "search": "const url = env.MIGRATE_DATABASE_URL || env.DATABASE_URL;",
+    "replace": "const url = env.MIGRATE_DATABASE_URL;",
+    "scope": ["apps/api/tests/unit/helpers/seedPrismaClient.resolution.test.ts"],
+    "note": "With no owner channel the fixtures take the application's. The unit suite of the helper asks it with the empty value the example file ships."
+  },
+  {
+    "id": "seed-channel-precedence",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::prefers the migrate channel over the application's DATABASE_URL"
+    ],
+    "subject": "apps/api/tests/integration/helpers/seedPrismaClient.ts",
+    "search": "const url = env.MIGRATE_DATABASE_URL || env.DATABASE_URL;",
+    "replace": "const url = env.DATABASE_URL || env.MIGRATE_DATABASE_URL;",
+    "scope": ["apps/api/tests/unit/helpers/seedPrismaClient.resolution.test.ts"],
+    "note": "Fixtures are written through the owner channel first. The unit suite of the helper asks it."
+  },
+  {
+    "id": "seed-channel-refusal",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::refuses to construct a client when neither channel is configured"
+    ],
+    "subject": "apps/api/tests/integration/helpers/seedPrismaClient.ts",
+    "search": "  if (!url) {",
+    "replace": "  if (url === null) {",
+    "scope": ["apps/api/tests/unit/helpers/seedPrismaClient.resolution.test.ts"],
+    "note": "With neither channel the helper refuses. The unit suite of the helper asks it with two empty values."
+  }
+]
