@@ -362,7 +362,7 @@ A pass that moves a package the portals' build uses (`pnpm why <name> --filter @
 | @typescript-eslint/eslint-plugin | 8.76.0  | TypeScript lint rules; moves with the parser as one pair    |
 | prettier                         | 3.10.3  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
-| lint-staged                      | 17.7.0  | Pre-commit staged file linting                              |
+| lint-staged                      | 17.7.1  | Pre-commit staged file linting                              |
 | knip                             | 6.52.0  | Dead code detection                                         |
 | dependency-cruiser               | 18.9.1  | Architecture rules and circular dependency detection        |
 | jscpd                            | 5.4.3   | Copy-paste detection                                        |

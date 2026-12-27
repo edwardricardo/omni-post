@@ -99,7 +99,7 @@
     "jiti": "2.7.0",
     "jscpd": "5.4.3",
     "knip": "6.52.0",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "msw": "catalog:",
     "prettier": "3.10.3",
     "react": "catalog:",
