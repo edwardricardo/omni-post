@@ -3439,7 +3439,7 @@
   },
   "packages/providers/youtube/src/apiClient.ts": {
     "errors/no-inline-error": {
-      "count": 19
+      "count": 16
     }
   },
   "packages/providers/youtube/src/liveStreaming.ts": {
