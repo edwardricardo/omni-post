@@ -120,11 +120,10 @@ describe("The required password change on a migrated database", { concurrency: 1
     openApp = undefined;
   }, TIMING);
 
-  /** The fixture client, after asserting the migration ran. */
+  /** The fixture client. Raises, with the migration's own output, when the database is not ready. */
   function migrated(): PrismaClient {
-    assert.ok(database, "the scratch database was created");
-    database.assertMigrated();
-    assert.ok(scratch, "a client of the scratch database was built");
+    if (!database || !scratch) throw new Error("the scratch database was not created");
+    if (database.migrationFailure !== undefined) throw new Error(database.migrationFailure);
     return scratch;
   }
 
