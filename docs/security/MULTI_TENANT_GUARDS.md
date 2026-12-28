@@ -1634,7 +1634,7 @@ mode here is otherwise silent:
 
 | Signal                                            | What it answers                                                                                                                                                                         |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `worker_mention_channel_unresolved_total{reason}` | mention jobs that ingested nothing: `not_found_in_scope`, `no_adapter`, `invalid_scope` — the job succeeds, so nothing else alerts                                                      |
+| `worker_mention_channel_unresolved_total{reason}` | mention jobs that ingested nothing: `not_found_in_scope`, `no_adapter`, `scope_missing` — the job succeeds, so nothing else alerts                                                      |
 | `worker_publish_errors_total{error_type}`         | `credentials_lookup_scope_missing` (the job named no tenant; no retry passes) vs `credentials_lookup_failed` (a database fault; a retry may pass) — neither is reported as `auth_error` |
 
 The `ChannelAuthFailureRecorder`'s P2025 swallow logs at WARN with

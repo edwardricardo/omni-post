@@ -17,7 +17,7 @@ export const MENTION_CHANNEL_UNRESOLVED_REASONS = {
   /** The channel resolved but its provider has no ingest adapter. */
   noAdapter: "no_adapter",
   /** The job payload carried no usable tenant scope — malformed, never retryable. */
-  invalidScope: "invalid_scope",
+  scopeMissing: "scope_missing",
 } as const;
 
 /**
@@ -37,7 +37,7 @@ export const MENTION_CREDENTIALS_FAILED_REASONS = {
   /** The stored envelope does not decrypt with the keys the workers hold: an operator's fault. */
   unreadable: "unreadable",
   /** The lookup named no tenant: the job is malformed, and no retry passes. */
-  invalidScope: "invalid_scope",
+  scopeMissing: "scope_missing",
   /** The lookup itself failed, or answered a code the job does not know: a retry may pass. */
   lookupFailed: "lookup_failed",
 } as const;
