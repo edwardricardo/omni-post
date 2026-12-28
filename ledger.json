@@ -79912,7 +79912,7 @@
           "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f28439559e016d44a247e2725a7531d0267a69aad99c186abc06e681a63099c6"
+          "bodyHash": "599d8693c83742729cc83e53083ec70b22e78f163ce4d9bd0226de05e667c278"
         }
       ],
       "verdict": "ADJUDICATE",
@@ -91111,11 +91111,11 @@
           "bodyHash": "28335697bb6e7cc6a5ab7caba319ea048a4e368272f23063ca83d2b472cdbd82"
         },
         {
-          "id": "apps/workers/tests/mentionIngestWorker.tenantScope.test.ts::never queries and counts the skip as invalid_scope",
+          "id": "apps/workers/tests/mentionIngestWorker.tenantScope.test.ts::never queries and counts the skip as scope_missing",
           "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c6fe87c2df6a9fdce41012d786462151e330fd40bc30b2b6b7c43db654bfb82f"
+          "bodyHash": "7320321f5362f6b656990bd1f2ab8a9e0be71871dd5005296756364ae094e2df"
         }
       ],
       "verdict": "KEEP",
