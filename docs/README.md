@@ -115,21 +115,22 @@ The route reference is generated: [`apps/api/route-table.json`](../apps/api/rout
 
 ## Features
 
-| Document                                                                                | What it covers                                                                                                 |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [Provider Capabilities](features/provider-capabilities.md)                              | Capability matrix, per-provider details, authentication, rate limits, the adapter interface, adding a provider |
-| [Billing Gateways](features/billing-gateways.md)                                        | Payment gateways and country routing                                                                           |
-| [Media Storage](features/media-storage.md)                                              | Storage configuration, private access, health and upload limits                                                |
-| [Bulk Scheduling Redesign](features/bulk-scheduling-redesign.md)                        | Post targeting model and bulk scheduling                                                                       |
-| [Templates](features/templates.md)                                                      | Template engine, A/B testing, versioning                                                                       |
-| [Tenant Isolation Composite FK](features/tenant-isolation-composite-fk/proposal.md)     | Tenant isolation by construction: denormalized `accountId` with composite foreign keys                         |
-| [Tenant Context at Boundaries](features/tenant-context-at-boundaries/proposal.md)       | Tenant context established at entry boundaries instead of per-call system-context wraps                        |
-| [Tenant Context Coverage Harness](features/tenant-context-coverage-harness/proposal.md) | Runtime harness that finds every surface reaching the tenant guard with no bound context                       |
-| [Project-Scoped Tenant Guard](features/project-scoped-tenant-guard/rollout-plan.md)     | Sequential guard rollout to the 9 `projectId`-only models, ranked by importance and complexity                 |
-| [Audit Actor Polymorphism](features/audit-actor-polymorphism/proposal.md)               | Audit rows attributed to an admin, customer or system actor, so customer rows are no longer dropped            |
-| [Saga Engine Terminal Hygiene](features/saga-engine-terminal-hygiene/proposal.md)       | Saga terminal states that tell the truth about compensation, and recovery that owns every row                  |
-| [Rate-Limit Integrity](features/auth-rate-limit-integrity/proposal.md)                  | Rate-limit buckets keyed by client IP, matched route and method; per-principal keying stated as intent only    |
-| [Principal-Derived Authority](features/principal-derived-authority/proposal.md)         | Authority derived from the authenticated principal, never from client-controlled input                         |
+| Document                                                                                | What it covers                                                                                                                              |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AI models by task](features/ai-models-by-task.md)                                      | Which AI model writes, searches the web, reads or creates images, creates video and translates; what each provider keeps; models that leave |
+| [Provider Capabilities](features/provider-capabilities.md)                              | Capability matrix, per-provider details, authentication, rate limits, the adapter interface, adding a provider                              |
+| [Billing Gateways](features/billing-gateways.md)                                        | Payment gateways and country routing                                                                                                        |
+| [Media Storage](features/media-storage.md)                                              | Storage configuration, private access, health and upload limits                                                                             |
+| [Bulk Scheduling Redesign](features/bulk-scheduling-redesign.md)                        | Post targeting model and bulk scheduling                                                                                                    |
+| [Templates](features/templates.md)                                                      | Template engine, A/B testing, versioning                                                                                                    |
+| [Tenant Isolation Composite FK](features/tenant-isolation-composite-fk/proposal.md)     | Tenant isolation by construction: denormalized `accountId` with composite foreign keys                                                      |
+| [Tenant Context at Boundaries](features/tenant-context-at-boundaries/proposal.md)       | Tenant context established at entry boundaries instead of per-call system-context wraps                                                     |
+| [Tenant Context Coverage Harness](features/tenant-context-coverage-harness/proposal.md) | Runtime harness that finds every surface reaching the tenant guard with no bound context                                                    |
+| [Project-Scoped Tenant Guard](features/project-scoped-tenant-guard/rollout-plan.md)     | Sequential guard rollout to the 9 `projectId`-only models, ranked by importance and complexity                                              |
+| [Audit Actor Polymorphism](features/audit-actor-polymorphism/proposal.md)               | Audit rows attributed to an admin, customer or system actor, so customer rows are no longer dropped                                         |
+| [Saga Engine Terminal Hygiene](features/saga-engine-terminal-hygiene/proposal.md)       | Saga terminal states that tell the truth about compensation, and recovery that owns every row                                               |
+| [Rate-Limit Integrity](features/auth-rate-limit-integrity/proposal.md)                  | Rate-limit buckets keyed by client IP, matched route and method; per-principal keying stated as intent only                                 |
+| [Principal-Derived Authority](features/principal-derived-authority/proposal.md)         | Authority derived from the authenticated principal, never from client-controlled input                                                      |
 
 ## Product and plan
 
