@@ -391,7 +391,7 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       cqrsBus,
       redis,
       sagaSubscriber: subscriber,
-      queue: producer(),
+      queues: { forQueue: () => producer() },
       scheduler,
       projectRepository,
       channelRepository,

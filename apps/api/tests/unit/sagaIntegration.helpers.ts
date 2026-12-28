@@ -390,7 +390,7 @@ export async function buildIntegration(): Promise<{
     cqrsBus: mockCQRSBus as any,
     redis: mockRedis as any,
     sagaSubscriber: mockSubscriber as any,
-    queue: mockQueue,
+    queues: publishQueues(mockQueue),
     scheduler: new NoopBackgroundTaskScheduler(),
     projectRepository: createMockProjectRepo() as any,
     channelRepository: createMockChannelRepo() as any,
@@ -476,6 +476,21 @@ export function makeStartRequest(
 export const passthroughReply = { send: (data: any) => data };
 
 /**
+ * @description The queues an integration is given: the publish queue alone, so one that asks for
+ * another ends its test.
+ * @param queue - The double behind the publish queue.
+ * @returns The queues, by name.
+ */
+export function publishQueues<Q>(queue: Q): { forQueue(queueName: string): Q } {
+  return {
+    forQueue: (queueName) => {
+      if (queueName !== "publish") throw new Error(`the saga asked for the queue ${queueName}`);
+      return queue;
+    },
+  };
+}
+
+/**
  * @description The queue double the integration enqueues on, reached through a documented cast: the harness
  * builds it inside `buildIntegration` and hands back no reference, and the integration keeps its
  * configuration private.
@@ -483,7 +498,8 @@ export const passthroughReply = { send: (data: any) => data };
  * @returns Its queue double, with the jobs enqueued so far.
  */
 export function queueOf(integration: SagaIntegration): MockQueue {
-  return (integration as unknown as { config: { queue: MockQueue } }).config.queue;
+  type Held = { config: { queues: ReturnType<typeof publishQueues<MockQueue>> } };
+  return (integration as unknown as Held).config.queues.forQueue("publish");
 }
 
 /** The statuses a saga never leaves. */

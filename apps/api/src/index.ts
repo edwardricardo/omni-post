@@ -703,7 +703,7 @@ async function createApp(): Promise<FastifyInstance> {
     ...(sagaCQRSBus && { cqrsBus: sagaCQRSBus }),
     redis,
     sagaSubscriber: container.resolve<Redis>(TOKENS.SagaSubscriberConnection),
-    queue: queueAdapter,
+    queues: queueRegistry,
     scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
     projectRepository: container.resolve(TOKENS.ProjectRepository),
     channelRepository: container.resolve(TOKENS.ChannelRepository),

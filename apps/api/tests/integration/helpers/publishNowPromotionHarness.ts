@@ -355,7 +355,7 @@ export class PublishNowPromotionHarness {
       cqrsBus,
       redis: this.redis,
       sagaSubscriber: subscriber,
-      queue: this.queue,
+      queues: { forQueue: () => this.queue },
       scheduler: new NoopBackgroundTaskScheduler(),
       projectRepository: this.projectRepository,
       channelRepository: this.channelRepository,

@@ -25,6 +25,7 @@ import {
   createMockSubscriber,
   createMockPrisma,
   createMockQueue,
+  publishQueues,
   type MockFastifyInstance,
   type MockEventService,
   type MockCQRSBus,
@@ -79,7 +80,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(mockQueue),
       scheduler,
     });
 
@@ -99,7 +100,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(mockQueue),
       scheduler,
     });
 
@@ -119,7 +120,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(mockQueue),
       scheduler,
     });
 
@@ -138,7 +139,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(mockQueue),
       scheduler,
     });
 
@@ -183,7 +184,7 @@ describe("SagaIntegration - Saga Definition Registration", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(mockQueue),
       scheduler,
     });
   });

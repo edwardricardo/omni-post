@@ -20,4 +20,9 @@ export {
   BullMQQueuePortRegistry,
   type BullMQQueuePortRegistryOptions,
 } from "./queue-port-registry.js";
-export { QUEUE_NAMES, PUBLISH_PIPELINE_QUEUES, type QueueName } from "./constants.js";
+export {
+  QUEUE_NAMES,
+  PUBLISH_PIPELINE_QUEUES,
+  type PublishPipelineQueueName,
+  type QueueName,
+} from "./constants.js";

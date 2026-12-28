@@ -237,7 +237,7 @@ describe("Saga compensation recovery (MERGE-BLOCKING)", { concurrency: 1 }, () =
       cqrsBus,
       redis,
       sagaSubscriber: subscriber,
-      queue: queueAdapter!,
+      queues: { forQueue: () => queueAdapter! },
       scheduler,
       projectRepository,
       channelRepository,

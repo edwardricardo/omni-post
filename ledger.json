@@ -2,7 +2,7 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1228,
+      "total": 1229,
       "byShape": {
         "test": 977,
         "integration-test": 92,
@@ -10,24 +10,24 @@
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 126,
+        "helper": 127,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1098,
+        "KEEP": 1099,
         "ADJUDICATE": 74,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1220,
+      "machine": 1221,
       "confirmed": 8,
-      "total": 1228
+      "total": 1229
     },
     "blocks": {
-      "total": 12893,
+      "total": 12892,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12698
+        "BEHAVIOURAL": 12697
       }
     },
     "deleted": {
@@ -53147,56 +53147,20 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "path": "apps/api/tests/unit/saga/publishPipelineQueues.type-test.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
       "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::finds every source the assertions read",
-          "line": 147,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3e5e8d7c9c077ce33c3cb254077cd27a396f4de3ef6f39fb7b37f6bf1b1cc124"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::blanks comments and literals without blanking code",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "592acd00ceb4772572dfd1f9a108e005a17e02379ce1c15e23e3a6e64d88ec8f"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::lists every queue the publish pipeline enqueues to",
-          "line": 163,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8259d038f6c4dcf6506cb2f922da30f3016ba68b712b56ede2ffda0e51fe0459"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::keeps the pipeline's only publish producer inside the constant",
-          "line": 176,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "14a2c231cd768d4f7a48ca45b91bbe48138daa8a0ed14e787bdc5312090077fd"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::registers exactly one consumer-presence checker per queue in the constant",
-          "line": 189,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7315d9d94788fe34dd1b1d9286a6f513a55ef3acc171683024df6ee6a4893a4"
-        }
-      ],
+      "blockCount": 0,
+      "blocks": [],
       "verdict": "KEEP",
-      "basis": "behavioural",
+      "basis": "imported",
       "status": "machine",
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": null
+      "importers": 1
     },
     {
       "path": "apps/api/tests/unit/saga/publishQueueUnattendedAlert.static.test.ts",
@@ -55824,35 +55788,35 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register saga definitions during initialization",
-          "line": 74,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ad1fd549dfdbcf8682afc8c96c8bd51f9b5099edd368c370ab7ad18cc9e015ad"
+          "bodyHash": "221c5ee3699841ade72eed355906666c8afd0def5fc3ec180864d116d8b65b41"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register API routes during initialization",
-          "line": 94,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5cc63493700a55ca7b5aacdde149c433a4254f6bddc1b684b406751136b29380"
+          "bodyHash": "fe9f58965b937cc563409e381e83906e760a43f92c476f98a1aa0a0d13f43de7"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register monitoring routes during initialization",
-          "line": 114,
+          "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c6169d238d5ab2e792040c1bf6175f366e3dd20b95e1cd6a4d6b031a04ed335e"
+          "bodyHash": "4a2343b9596fec7fa1caa7c596383f9319f3a108c536eebccbca820e32bedf2b"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::uses the injected sagaSubscriber for pub/sub (no self-constructed connection) (R11)",
-          "line": 133,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "64277a9bddc26ab5cb6cf99d8a467854e612a9cda382b091ed56966448e57138"
+          "bodyHash": "0f3b937e8ae2fea0969ac1b5f6e1bde12295ed9d28b8940ed544008883a23745"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register post publishing saga definition",
-          "line": 195,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af439514a4335393e24987b0cb3ba54516ec3eebadc56fddb35b07df82c11a7e"
@@ -92056,6 +92020,55 @@
       "status": "machine",
       "sliceId": null,
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/workers/tests/unit/publishConsumers.unit.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/workers/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::names one dependency for each queue of the pipeline",
+          "line": 36,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9502d1b92e41f57559506a87c772b80d3fcf6867cd8217175e31fe6d7d8437f7"
+        },
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::is ready while every queue of the pipeline has a consumer",
+          "line": 42,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "009af86667f8e7b1a35eb71c3586ccdf432b5e5ee0d90f8b64a3296888e5c935"
+        },
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::is not ready, and names it, when nothing consumes %s",
+          "line": 51,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6748556288b8d17a6d010cfc73976acdbabdad5e55595e552f3e5c381ed03bd4"
+        },
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::reports the whole process unhealthy when a queue has no consumer",
+          "line": 66,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1e118af089a0e879bd76781966f73261f7081f86253a89d5cc7239ffd5800a7e"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "publishConsumers",
+        "module": "apps/workers/src/health/publishConsumers.ts",
+        "imported": true
+      },
       "duplicate": null,
       "importers": null
     },

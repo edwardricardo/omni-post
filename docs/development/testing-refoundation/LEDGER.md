@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1228  |
+| Files                   | 1229  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
-| KEEP                    | 1098  |
+| KEEP                    | 1099  |
 | ADJUDICATE              | 74    |
 | unmeasured              | 0     |
-| Machine rows            | 1220  |
+| Machine rows            | 1221  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12893 |
+| Blocks                  | 12892 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -910,7 +910,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/realtimeAnalytics.test.ts`                                                    | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/recurring/RecurrenceScheduler.test.ts`                                        | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/retention/DeletionRecordDegrader.test.ts`                                     | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts`                                    | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/saga/publishPipelineQueues.type-test.ts`                                      | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/saga/publishQueueUnattendedAlert.static.test.ts`                              | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/saga/runTestsGate.behavior.test.ts`                                           | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/saga/runTestsGate.static.test.ts`                                             | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
@@ -1207,6 +1207,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/unit/healthConnection.unit.test.ts`                                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/healthRequestHandler.unit.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/mentionCredentials.unit.test.ts`                                          | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/unit/publishConsumers.unit.test.ts`                                            | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/publishWorker.drain-order.test.ts`                                        | test             | 1      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/unit/publishWorker.unit.test.ts`                                               | test             | 11     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/workers/tests/unit/readiness.unit.test.ts`                                                   | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
