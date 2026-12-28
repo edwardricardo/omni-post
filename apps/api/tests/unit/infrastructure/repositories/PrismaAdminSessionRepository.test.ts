@@ -10,14 +10,9 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PrismaUnitOfWork } from "@adapters/db-prisma";
+import { NO_TENANT, makeClientsWithTransaction } from "../../helpers/transactionalClients.js";
 
 vi.mock("@infra/prisma", () => ({ Prisma: {} }));
-
-/** A tenant provider that reports no context, so the Unit of Work binds no GUC. */
-const NO_TENANT: ConstructorParameters<typeof PrismaUnitOfWork>[1] = {
-  getTenantContext: () => undefined,
-  getSystemContext: () => undefined,
-};
 
 const { PrismaAdminSessionRepository } =
   await import("../../../../src/infrastructure/repositories/PrismaAdminSessionRepository.js");
@@ -57,17 +52,12 @@ describe("PrismaAdminSessionRepository", () => {
 });
 
 describe("PrismaAdminSessionRepository inside a unit of work", () => {
-  let base: MockPrisma & { $transaction: ReturnType<typeof vi.fn> };
+  let base: ReturnType<typeof makeClientsWithTransaction<MockPrisma>>["base"];
   let tx: MockPrisma;
   let repo: InstanceType<typeof PrismaAdminSessionRepository>;
 
   beforeEach(() => {
-    tx = makePrisma();
-    // Prisma hands an interactive transaction its own client: a call on `tx` ran inside it.
-    base = {
-      ...makePrisma(),
-      $transaction: vi.fn(async (work: (client: MockPrisma) => Promise<unknown>) => work(tx)),
-    };
+    ({ base, tx } = makeClientsWithTransaction(makePrisma));
     repo = new PrismaAdminSessionRepository(base as never);
   });
 

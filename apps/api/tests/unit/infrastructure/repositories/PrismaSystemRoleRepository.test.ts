@@ -19,6 +19,7 @@ import {
   SYSTEM_ROLE_CONFLICT_CODE,
   type SystemRoleDefinition,
 } from "@core/domain";
+import { NO_TENANT, makeClientsWithTransaction } from "../../helpers/transactionalClients.js";
 
 vi.mock("@infra/prisma", () => ({ Prisma: {} }));
 
@@ -55,7 +56,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * @param where - The place, named in the failure.
  * @returns The value as a record, after refusing any key outside `allowed`.
  */
-function readOnly(value: unknown, allowed: readonly string[], where: string) {
+function withOnlyKeys(value: unknown, allowed: readonly string[], where: string) {
   if (!isRecord(value)) throw new Error(`${where} is not an object`);
   const unknownKeys = Object.keys(value).filter((key) => !allowed.includes(key));
   if (unknownKeys.length > 0) {
@@ -93,7 +94,7 @@ function toStoredRole(
 function permissionRows(data: unknown): string[] {
   if (!Array.isArray(data)) throw new Error("createMany.data is not an array");
   return data.map((row) => {
-    const { permission } = readOnly(row, ["permission"], "createMany row");
+    const { permission } = withOnlyKeys(row, ["permission"], "createMany row");
     if (typeof permission !== "string") throw new Error("createMany row has no permission");
     return permission;
   });
@@ -125,7 +126,7 @@ function makeRoleStore(order: NestedOrder, seed?: StoreSeed) {
   }
 
   function applyPermissions(roleId: string, nested: unknown): void {
-    const { deleteMany, createMany } = readOnly(
+    const { deleteMany, createMany } = withOnlyKeys(
       nested,
       ["deleteMany", "createMany"],
       "permissions"
@@ -134,10 +135,10 @@ function makeRoleStore(order: NestedOrder, seed?: StoreSeed) {
     const remove = () => {
       if (deleteMany === undefined) return;
       // With no filter, Prisma's nested `deleteMany: {}` deletes every related row.
-      const { permission } = readOnly(deleteMany, ["permission"], "deleteMany");
+      const { permission } = withOnlyKeys(deleteMany, ["permission"], "deleteMany");
       let kept: unknown[] = [];
       if (permission !== undefined) {
-        const { notIn } = readOnly(permission, ["notIn"], "deleteMany.permission");
+        const { notIn } = withOnlyKeys(permission, ["notIn"], "deleteMany.permission");
         if (!Array.isArray(notIn)) throw new Error("deleteMany.permission.notIn is not an array");
         kept = notIn;
       }
@@ -149,7 +150,7 @@ function makeRoleStore(order: NestedOrder, seed?: StoreSeed) {
     };
     const insert = () => {
       if (createMany === undefined) return;
-      const envelope = readOnly(createMany, ["data", "skipDuplicates"], "createMany");
+      const envelope = withOnlyKeys(createMany, ["data", "skipDuplicates"], "createMany");
       for (const permission of permissionRows(envelope.data)) {
         if (held.has(permission)) {
           if (envelope.skipDuplicates !== true) {
@@ -167,19 +168,19 @@ function makeRoleStore(order: NestedOrder, seed?: StoreSeed) {
   }
 
   const upsert = vi.fn(async (args: unknown) => {
-    const { where, create, update } = readOnly(
+    const { where, create, update } = withOnlyKeys(
       args,
       ["where", "create", "update", "select"],
       "upsert"
     );
-    const { id } = readOnly(where, ["id"], "where");
+    const { id } = withOnlyKeys(where, ["id"], "where");
     if (typeof id !== "string") throw new Error("where.id is not a string");
     const existing = roles.get(id);
     const scalars = ["name", "description", "level", "isSystem", "isActive", "permissions"];
     const branch =
       existing === undefined
-        ? readOnly(create, ["id", ...scalars], "create")
-        : readOnly(update, scalars, "update");
+        ? withOnlyKeys(create, ["id", ...scalars], "create")
+        : withOnlyKeys(update, scalars, "update");
     const { permissions, id: createdId, ...fields } = branch;
     if (existing === undefined && createdId !== id) throw new Error("create.id is not where.id");
     roles.set(id, toStoredRole(id, fields, existing));
@@ -190,21 +191,12 @@ function makeRoleStore(order: NestedOrder, seed?: StoreSeed) {
   return { client: { role: { upsert } }, roles, grants, changes };
 }
 
-/** A base client and the second double its `$transaction` hands to the callback. */
+/** The base client and the transaction's, each with a `role.upsert` that writes nothing. */
 function makeTransactionalClients() {
-  const tx = { role: { upsert: vi.fn(async () => ({ id: DEFINITION.id })) } };
-  const base = {
+  return makeClientsWithTransaction(() => ({
     role: { upsert: vi.fn(async () => ({ id: DEFINITION.id })) },
-    $transaction: vi.fn(async (work: (client: typeof tx) => Promise<unknown>) => work(tx)),
-  };
-  return { base, tx };
+  }));
 }
-
-/** A tenant provider that reports no context, so the Unit of Work binds no GUC. */
-const NO_TENANT: ConstructorParameters<typeof PrismaUnitOfWork>[1] = {
-  getTenantContext: () => undefined,
-  getSystemContext: () => undefined,
-};
 
 /** A system role's definition; its permissions overlap the seeded role's on one value. */
 const DEFINITION: SystemRoleDefinition = {

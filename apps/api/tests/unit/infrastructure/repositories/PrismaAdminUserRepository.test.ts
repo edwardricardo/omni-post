@@ -14,6 +14,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { PrismaUnitOfWork } from "@adapters/db-prisma";
 import { RepositoryFailureError, REPOSITORY_FAILURE_CODE } from "@core/domain";
+import { NO_TENANT, makeClientsWithTransaction } from "../../helpers/transactionalClients.js";
 
 vi.mock("@infra/prisma", () => ({ Prisma: {} }));
 
@@ -176,26 +177,10 @@ function makeAdminUserClient(): AdminUserClientDouble {
   return { adminUser: { findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() } };
 }
 
-/**
- * A base client whose `$transaction` hands its callback a second double, as Prisma hands an
- * interactive transaction its own client: a call that lands on `tx` ran inside the transaction.
- */
+/** The base client and the transaction's, each with the `adminUser` delegate above. */
 function makeTransactionalClients() {
-  const tx = makeAdminUserClient();
-  const base = {
-    ...makeAdminUserClient(),
-    $transaction: vi.fn(async (work: (client: AdminUserClientDouble) => Promise<unknown>) =>
-      work(tx)
-    ),
-  };
-  return { base, tx };
+  return makeClientsWithTransaction(makeAdminUserClient);
 }
-
-/** A tenant provider that reports no context, so the Unit of Work binds no GUC. */
-const NO_TENANT: ConstructorParameters<typeof PrismaUnitOfWork>[1] = {
-  getTenantContext: () => undefined,
-  getSystemContext: () => undefined,
-};
 
 /** The fields every creation in this suite gives; each case adds what it is about. */
 const CREATE_INPUT = {
