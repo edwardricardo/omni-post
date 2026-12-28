@@ -243,7 +243,7 @@ describe("evaluateSeedChannelCredentials and the kernel's own refusals", () => {
     const verdict = evaluateSeedChannelCredentials(makeSeedEnvironment());
 
     if (verdict.allowed) assert.fail("the environment was accepted");
-    assert.match(verdict.reason, /\bPLATFORM_ENCRYPTION_KEY\b/);
     expectNoKeyIn(verdict.reason, [SEED_KEY_BASE64]);
+    assert.match(verdict.reason, /\bPLATFORM_ENCRYPTION_KEY\b/);
   });
 });
