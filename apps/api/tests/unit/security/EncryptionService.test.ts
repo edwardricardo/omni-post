@@ -14,6 +14,7 @@ import type {
   EncryptedValue,
   EncryptionContext,
 } from "../../../src/security/EncryptionService.js";
+import { expectNoKeyIn } from "../helpers/encryptionKeys.js";
 
 const VALID_KEY = randomBytes(32).toString("base64");
 const OTHER_KEY = randomBytes(32).toString("base64");
@@ -70,26 +71,6 @@ function openStoredFormat(
     decipher.update(Buffer.from(value.encryptedValue, "base64")),
     decipher.final(),
   ]).toString("utf8");
-}
-
-/**
- * Every spelling a key's bytes take when an object holding them is printed: base64 and
- * hex, the spaced hex of `inspect` and the byte list of `JSON.stringify`.
- */
-function printedFormsOf(keyBase64: string): readonly string[] {
-  const bytes = Buffer.from(keyBase64, "base64");
-  return [
-    keyBase64,
-    bytes.toString("hex"),
-    Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(" "),
-    bytes.join(","),
-  ];
-}
-
-function expectNoKeyIn(text: string, keysBase64: readonly string[]): void {
-  for (const form of keysBase64.flatMap(printedFormsOf)) {
-    expect(text).not.toContain(form);
-  }
 }
 
 /** The message `act` throws; the test fails when it throws nothing. */

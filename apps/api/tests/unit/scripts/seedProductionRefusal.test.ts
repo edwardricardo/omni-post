@@ -81,8 +81,8 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import assert from "node:assert/strict";
 import { findMonorepoRoot } from "@packages/vitest-shared";
-import { createEncryptionKeyRing } from "@shared/types/channelCredentialsCrypto.js";
 import { afterEach, describe, it } from "vitest";
+import { kernelRefusalOf } from "../helpers/encryptionKeys.js";
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 const PRISMA_DIR = path.join(REPO_ROOT, "infra", "prisma");
@@ -453,28 +453,18 @@ describe("the development seed's channel credentials module under a production e
 const SHORT_KEY = Buffer.alloc(16, 0x5a).toString("base64");
 const WELL_FORMED_KEY = Buffer.alloc(32, 0x5a).toString("base64");
 
-/**
- * What the shared kernel's ring builder says when it refuses `key` as the active key, taken by
- * calling it, so this suite holds no copy of the kernel's wording.
- */
-function kernelRefusalOf(key: string): string {
-  try {
-    createEncryptionKeyRing({ activeKeyBase64: key, activeVersion: 1, priorKeys: new Map() });
-  } catch (error: unknown) {
-    return error instanceof Error ? error.message : String(error);
-  }
-  return assert.fail("the kernel's ring builder accepted a key this case expects it to refuse");
-}
-
 /** The reason the seed gives for a key version that is not an integer of 1 or more. */
 const KEY_VERSION_REASON =
   "The development seed stamps channel credentials with PLATFORM_ENCRYPTION_KEY_VERSION, which must be an integer of 1 or more, or unset for the first version.";
 
 /**
  * The outcome of a run outside production that the seed refuses with `reason`: exit code 1, the
- * reason alone on stderr, nothing on stdout, no connection, and no output that holds the key.
+ * reason alone on stderr, nothing on stdout, no connection, and no output that holds the key. The
+ * reason a case compares with can come from the module that wrote it, so this also holds that it
+ * names the variable an operator has to correct.
  */
 function refusedForKeyRun(reason: string): Record<string, unknown> {
+  assert.match(reason, /\bPLATFORM_ENCRYPTION_KEY(_VERSION)?\b/);
   return {
     code: 1,
     killed: false,
