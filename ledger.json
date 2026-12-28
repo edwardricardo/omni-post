@@ -29143,53 +29143,53 @@
       "blockCount": 7,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::registers each task once, at its interval, and no other",
-          "line": 114,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::registers each task once, at its interval, with no option, and no other",
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d03d3562eaaa0a52068f2feae1276572c3b1b9b8b3faba69f9d6f153e0dcfa68"
+          "bodyHash": "d9254abb8e5574c6ddeb921422d8dac5386e07441481f9c4064d5d6d6e079150"
         },
         {
           "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::runs %s under a system scope that names it and starts its own work",
-          "line": 123,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c852fa2ac5b25be2200a26b6aff0ab4d695b0ecf81b3a822d15ad6b9a3aa1d85"
         },
         {
           "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::leaves no system scope bound once a task ends",
-          "line": 134,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eef20e3f46ac6ddbd81dbbb01c5c015bb82921ab00754c1dd1b98c42812a4a28"
         },
         {
           "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reports the error when the work of %s fails",
-          "line": 142,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7d97e428e39ec9c033c6826a0d6d8dd309706f753ef739da868bcdab59d5fe63"
+          "bodyHash": "509445bab0c8cb31725f3e7bf701100c578b0e8e102b9306afe0b7cec8798c82"
         },
         {
           "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::writes no warning when the work of %s succeeds",
-          "line": 151,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e343e3bf8e23f80ff32aaff69d7c981044f6f6c9e6f232ccfcd2079559c9324e"
         },
         {
           "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reports how many deletion records it degraded, flagged and failed",
-          "line": 159,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a132dcae56dbcf75d9807c01fe677fab8071a208a84cf4e6144ca362d3988341"
         },
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::hands the scheduler an error the work raises",
-          "line": 169,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::hands the scheduler the error the work of %s raises",
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e597cd5e92fc79a5bc8f6ea7d3e744e9956f58a4093dd22ee577edbdb5c9e4d1"
+          "bodyHash": "ef131bbb8b4b799a6edd3c0494560c809321643aff10a7d86a74d600fc0f67db"
         }
       ],
       "verdict": "KEEP",

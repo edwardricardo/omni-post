@@ -34,44 +34,36 @@ const scheduler = new NoopBackgroundTaskScheduler();
 const logger = { info: vi.fn(), warn: vi.fn() };
 let sweeps: Sweep[] = [];
 
-/** Records the call and the scope it was made under, and answers `answer`. */
-function record<T>(work: string, input: unknown, answer: T): Promise<T> {
-  sweeps.push({ work, input, scope: getSystemContext()?.reason });
-  return Promise.resolve(answer);
+/** What the work of the tasks does when a test starts it: `answer` where it can fail, or a raise. */
+interface Outcome {
+  readonly answer?: Result<object, Error>;
+  readonly raise?: Error;
 }
 
-/**
- * The work the tasks start, each piece answering `answer` where it can fail.
- * @param answer - What every use case returns.
- * @param overrides - The pieces a test replaces.
- */
-function makeDeps(
-  answer: Result<object, Error> = ok({}),
-  overrides: Partial<RecurringTaskDeps> = {}
-): RecurringTaskDeps {
+/** Builds the work the tasks start; every call is recorded with the scope it was made under. */
+function makeDeps({ answer = ok({}), raise }: Outcome = {}): RecurringTaskDeps {
+  const record = async <T>(work: string, input: unknown, value: T): Promise<T> => {
+    sweeps.push({ work, input, scope: getSystemContext()?.reason });
+    if (raise !== undefined) throw raise;
+    return value;
+  };
   const useCase = (work: string) => ({
     execute: (input: unknown) => record(work, input, answer),
   });
   return {
     scheduler,
     logger,
-    dataRetention: {
-      runRetentionCleanup: () =>
-        record("dataRetention", undefined, { auditLogsDeleted: 0, expiredDsarRequests: 0 }),
-    },
+    dataRetention: { runRetentionCleanup: () => record("dataRetention", undefined, undefined) },
     deletionRecordDegrader: {
       degrade: () =>
         record("deletionRecordDegrader", undefined, { degraded: 3, flagged: 2, failed: 1 }),
     },
-    subscriptions: {
-      processAutoRenewals: () => record("subscriptions", undefined, answer),
-    },
+    subscriptions: { processAutoRenewals: () => record("subscriptions", undefined, answer) },
     dispatchInboxSync: useCase("dispatchInboxSync"),
     dispatchMentionSearch: useCase("dispatchMentionSearch"),
     dispatchAnalyticsIngestion: useCase("dispatchAnalyticsIngestion"),
     dispatchDetectRepurpose: useCase("dispatchDetectRepurpose"),
     dispatchDetectTrends: useCase("dispatchDetectTrends"),
-    ...overrides,
   };
 }
 
@@ -111,13 +103,14 @@ describe("the recurring tasks of the API process", () => {
     sweeps = [];
   });
 
-  it("registers each task once, at its interval, and no other", () => {
+  it("registers each task once, at its interval, with no option, and no other", () => {
     registerRecurringTasks(makeDeps());
 
     const registered = scheduler
       .getActiveTasks()
-      .map((id) => [id, scheduler.getTaskMetadata(id)?.intervalMs]);
-    expect(registered).toEqual(TASKS.map(([id, intervalMs]) => [id, intervalMs]));
+      .map((id) => scheduler.getTaskMetadata(id))
+      .map((task) => [task?.id, task?.intervalMs, task?.options]);
+    expect(registered).toEqual(TASKS.map(([id, intervalMs]) => [id, intervalMs, undefined]));
   });
 
   it.each(TASKS)(
@@ -141,7 +134,7 @@ describe("the recurring tasks of the API process", () => {
 
   it.each(WARNINGS)("reports the error when the work of %s fails", async (id, message) => {
     const error = new Error("the sweep could not read its accounts");
-    registerRecurringTasks(makeDeps(err(error)));
+    registerRecurringTasks(makeDeps({ answer: err(error) }));
 
     await scheduler.triggerTask(id);
 
@@ -166,14 +159,10 @@ describe("the recurring tasks of the API process", () => {
     ]);
   });
 
-  it("hands the scheduler an error the work raises", async () => {
-    const error = new Error("the database is gone");
-    registerRecurringTasks(
-      makeDeps(ok({}), {
-        dataRetention: { runRetentionCleanup: () => Promise.reject(error) },
-      })
-    );
+  it.each(TASKS)("hands the scheduler the error the work of %s raises", async (id) => {
+    const raise = new Error("the database is gone");
+    registerRecurringTasks(makeDeps({ raise }));
 
-    await expect(scheduler.triggerTask("data-retention-cleanup")).rejects.toBe(error);
+    await expect(scheduler.triggerTask(id)).rejects.toBe(raise);
   });
 });
