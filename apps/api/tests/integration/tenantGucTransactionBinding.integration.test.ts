@@ -56,7 +56,7 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import { Prisma, createTestPrismaClient, type PrismaClient } from "@infra/prisma";
 import {
   tenantGuardCheck,
@@ -70,11 +70,14 @@ import {
 } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { PostAggregate, ProjectId, TrackedLink } from "@core/domain/index.js";
 import { PrismaPostRepository, PrismaUnitOfWork } from "@adapters/db-prisma";
+import { registerRecurringTasks } from "../../src/bootstrap/recurringTasks.js";
+import { createLogger } from "../../src/lib/logger.js";
 import { PrismaCrisisProjectRepository } from "../../src/infrastructure/repositories/PrismaCrisisProjectRepository.js";
 import { PrismaTrackedLinkRepository } from "../../src/infrastructure/repositories/PrismaTrackedLinkRepository.js";
 import {
   ambientTenantContextProvider,
   withTenantContext,
+  getSystemContext,
 } from "../../src/security/tenantContext.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import { assertAppRoleSession, createAppRoleClient } from "./helpers/appRoleClient.js";
@@ -449,36 +452,39 @@ describe("a repository write inside a unit of work runs on the transaction's con
 });
 
 describe("scheduler tick tenant scope — node:test pin", () => {
-  // Second, collector-independent pin for the bound-scope invariant on the bootstrap's
-  // recurring ticks. The exhaustive gate (exact spans, per-tick reason naming) lives in
-  // tests/unit/bootstrap/schedulerTickTenantScope.test.ts under the vitest tier; that tier's
-  // reachability rests on its config's include globs, so this batch — explicitly named in
-  // run-tests.sh and therefore held by fitness #30 — pins the CLASS-level invariant too. A
-  // vitest include regression now disables one of two guards, not the only one.
-  it("every scheduler.register tick in the bootstrap declares a system: scope within its callback window", () => {
-    const bootstrapUrl = new URL("../../src/index.ts", import.meta.url);
-    const lines = readFileSync(bootstrapUrl, "utf8").split("\n");
-    const MINIMUM_TICKS = 9;
-    const WINDOW = 8;
-    const unscoped: string[] = [];
-    let ticks = 0;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i] ?? "";
-      if (!line.includes("scheduler.register(") || line.trimStart().startsWith("//")) continue;
-      ticks += 1;
-      const window = lines.slice(i, i + WINDOW).join("\n");
-      if (!window.includes('withSystemContext("system:')) {
-        unscoped.push(`src/index.ts:${i + 1}: ${line.trim()}`);
-      }
+  // The vitest tier runs each task on its own (tests/unit/bootstrap/schedulerTickTenantScope.test.ts)
+  // and its reachability rests on that config's include globs. This batch is named in run-tests.sh
+  // and held by fitness #30, so an include regression disables one of two guards, not the only one.
+  it("runs every recurring task of the process under a system scope that names it", async () => {
+    const scheduler = new NoopBackgroundTaskScheduler();
+    const scopes: (string | undefined)[] = [];
+    const seen = <T>(answer: T): Promise<T> => {
+      scopes.push(getSystemContext()?.reason);
+      return Promise.resolve(answer);
+    };
+    const dispatcher = { execute: () => seen({ ok: true as const }) };
+    registerRecurringTasks({
+      scheduler,
+      logger: createLogger("recurring-tasks-pin"),
+      dataRetention: { runRetentionCleanup: () => seen(undefined) },
+      deletionRecordDegrader: { degrade: () => seen({ degraded: 0, flagged: 0, failed: 0 }) },
+      subscriptions: { processAutoRenewals: () => seen({ ok: true as const }) },
+      dispatchInboxSync: dispatcher,
+      dispatchMentionSearch: dispatcher,
+      dispatchAnalyticsIngestion: dispatcher,
+      dispatchDetectRepurpose: dispatcher,
+      dispatchDetectTrends: dispatcher,
+    });
+    const taskIds = scheduler.getActiveTasks();
+
+    for (const taskId of taskIds) {
+      await scheduler.triggerTask(taskId);
     }
-    assert.ok(
-      ticks >= MINIMUM_TICKS,
-      `non-vacuity floor: found ${ticks} scheduler.register ticks against a floor of ${MINIMUM_TICKS} — the call shape moved and this scan stopped seeing it`
-    );
+
+    assert.equal(taskIds.length, 9);
     assert.deepEqual(
-      unscoped,
-      [],
-      'every recurring tick must declare its cross-account sweep via withSystemContext("system:...") inside its callback'
+      scopes,
+      taskIds.map((taskId) => `system:${taskId}`)
     );
   });
 });

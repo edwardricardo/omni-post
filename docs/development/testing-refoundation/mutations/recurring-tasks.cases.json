@@ -1,0 +1,29 @@
+[
+  {
+    "id": "recurring-tasks-01-the-scan-of-the-bootstrap-text",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::still sees the recurring ticks the bootstrap registers",
+      "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reads a task id for every registration it found",
+      "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::wraps every tick body in a declared system scope",
+      "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::names each tick in its own scope reason instead of inheriting a neighbour's"
+    ],
+    "subject": "apps/api/src/bootstrap/recurringTasks.ts",
+    "search": "withSystemContext(`system:${taskId}`, sweep)",
+    "replace": "sweep()",
+    "note": "The recurring tasks moved out of the start-up function into a module a test can call. The deleted blocks read the text of src/index.ts, which registers no task now, so on the new code the floor of nine registrations is red. The blocks that replace them run each task and read the scope it ran under."
+  },
+  {
+    "id": "recurring-tasks-02-the-second-pin-in-the-integration-tier",
+    "kind": "deletion",
+    "test": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::every scheduler.register tick in the bootstrap declares a system: scope within its callback window"
+    ],
+    "subject": "apps/api/src/bootstrap/recurringTasks.ts",
+    "search": "withSystemContext(`system:${taskId}`, sweep)",
+    "replace": "sweep()",
+    "note": "The same scan in the integration tier, over the same text. The block that replaces it runs every registered task and compares the scope of each with its id."
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "base": "4fe157c7a41af46d571191db072da1595da2beb2",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b3b6b450a52da658ecc7b4ccca74a71bc04ca32c4519f4585769b5f337ad056d",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::names each tick in its own scope reason instead of inheriting a neighbour's"
+        },
+        {
+          "bodyHash": {
+            "base": "293c714b7f89f3e8a81414b47a76d29c7ba36c808ce071109ed8c670bbf3ece3",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reads a task id for every registration it found"
+        },
+        {
+          "bodyHash": {
+            "base": "fa0732f71d41a121a251caaad4ff78d59a8745b7675284b687e7013768269377",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::still sees the recurring ticks the bootstrap registers"
+        },
+        {
+          "bodyHash": {
+            "base": "3b50c9031ede8d666138ab75984d5c5b895ce7db7e29786c3ae5fe9f7aec96e0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::wraps every tick body in a declared system scope"
+        }
+      ],
+      "id": "recurring-tasks-01-the-scan-of-the-bootstrap-text",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::bootstrap scheduler ticks declare their tenant scope > still sees the recurring ticks the bootstrap registers"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts"],
+        "head": ["apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c38ef70fdbd20ad5105be8507439eb907ca7a222f131329c32c939ddb0781107",
+            "head": null
+          },
+          "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::every scheduler.register tick in the bootstrap declares a system: scope within its callback window"
+        }
+      ],
+      "id": "recurring-tasks-02-the-second-pin-in-the-integration-tier",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::scheduler tick tenant scope — node:test pin > every scheduler.register tick in the bootstrap declares a system: scope within its callback window"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts"],
+        "head": ["apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

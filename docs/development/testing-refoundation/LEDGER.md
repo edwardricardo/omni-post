@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1220  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12890 |
+| Blocks                  | 12893 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -678,7 +678,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/billing/gatewaySwitchProcessor.test.ts`                                       | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/billing/subscription/SubscriptionService.test.ts`                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/billingService.test.ts`                                                       | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts`                                   | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts`                                   | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/bulk-scheduling/BulkScheduleDispatchEventHandler.test.ts`                     | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/bulk-scheduling/BulkScheduleReconciliationService.test.ts`                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/bulk-scheduling/bulkScheduleRoutes.test.ts`                                   | test             | 15     | 0          | KEEP       | machine                         | behavioural          |

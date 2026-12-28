@@ -40,18 +40,10 @@ Legend:
 
 ## Scheduled enforcement
 
-The data-retention task is registered in
-`apps/api/src/index.ts:896-903` (the outbox has its own hourly `OutboxCleaner`,
-started at `:853`):
-
-```typescript
-scheduler.register(
-  "data-retention-cleanup",
-  () =>
-    withSystemContext("system:data-retention-cleanup", () => dataRetention.runRetentionCleanup()),
-  24 * 60 * 60 * 1000 // every 24h
-);
-```
+The data-retention task is registered by `registerRecurringTasks`
+(`apps/api/src/bootstrap/recurringTasks.ts`), which runs it once a day under the
+system scope `system:data-retention-cleanup`. The outbox has its own hourly
+`OutboxCleaner`, started in `apps/api/src/index.ts`.
 
 | Property       | Value                                                                                        |
 | -------------- | -------------------------------------------------------------------------------------------- |

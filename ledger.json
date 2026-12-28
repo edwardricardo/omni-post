@@ -27,7 +27,7 @@
       "total": 1228
     },
     "blocks": {
-      "total": 12890,
+      "total": 12893,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12695
+        "BEHAVIOURAL": 12698
       }
     },
     "deleted": {
@@ -10588,45 +10588,45 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::rolls the post back when the nested content write fails inside the repository transaction",
-          "line": 199,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f487af5386d4a236ccca31aec7fe676478a8a20b5b612dba013f44290de999b"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::keeps operations inside the repository transaction on that transaction's connection",
-          "line": 227,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84b1d9d629bc8dfb08326a913eeefe62d9a91b0236c30fa851c3af14d0bf44e9"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::rolls the unit of work back together with every write issued inside it",
-          "line": 266,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b09591e1e1429d9c804d7c367e1adf84c31c290ed4e065a32c410a365d2e9160"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::persists a crisis-mode change through the unit of work instead of failing the tenant policy",
-          "line": 378,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d509bf3322250a358f3b528dacd79afb6241ee1004481c5aa56958799b61ceca"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::persists a tracked link through the unit of work instead of failing the tenant policy",
-          "line": 420,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "85c62b5c168610b3be65d8e6ed3e7222b03e577f62e876ad8139b1bb7b3adb5a"
         },
         {
-          "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::every scheduler.register tick in the bootstrap declares a system: scope within its callback window",
+          "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::runs every recurring task of the process under a system scope that names it",
           "line": 458,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c38ef70fdbd20ad5105be8507439eb907ca7a222f131329c32c939ddb0781107"
+          "bodyHash": "7c8df059ed16747ce297636167e75fb0958f834dabb8845491a1303204035ac4"
         }
       ],
       "verdict": "KEEP",
@@ -29140,35 +29140,56 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 7,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::still sees the recurring ticks the bootstrap registers",
-          "line": 177,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::registers each task once, at its interval, and no other",
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fa0732f71d41a121a251caaad4ff78d59a8745b7675284b687e7013768269377"
+          "bodyHash": "d03d3562eaaa0a52068f2feae1276572c3b1b9b8b3faba69f9d6f153e0dcfa68"
         },
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reads a task id for every registration it found",
-          "line": 181,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::runs %s under a system scope that names it and starts its own work",
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "293c714b7f89f3e8a81414b47a76d29c7ba36c808ce071109ed8c670bbf3ece3"
+          "bodyHash": "c852fa2ac5b25be2200a26b6aff0ab4d695b0ecf81b3a822d15ad6b9a3aa1d85"
         },
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::wraps every tick body in a declared system scope",
-          "line": 190,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::leaves no system scope bound once a task ends",
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3b50c9031ede8d666138ab75984d5c5b895ce7db7e29786c3ae5fe9f7aec96e0"
+          "bodyHash": "eef20e3f46ac6ddbd81dbbb01c5c015bb82921ab00754c1dd1b98c42812a4a28"
         },
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::names each tick in its own scope reason instead of inheriting a neighbour's",
-          "line": 205,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reports the error when the work of %s fails",
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b3b6b450a52da658ecc7b4ccca74a71bc04ca32c4519f4585769b5f337ad056d"
+          "bodyHash": "7d97e428e39ec9c033c6826a0d6d8dd309706f753ef739da868bcdab59d5fe63"
+        },
+        {
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::writes no warning when the work of %s succeeds",
+          "line": 151,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e343e3bf8e23f80ff32aaff69d7c981044f6f6c9e6f232ccfcd2079559c9324e"
+        },
+        {
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reports how many deletion records it degraded, flagged and failed",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a132dcae56dbcf75d9807c01fe677fab8071a208a84cf4e6144ca362d3988341"
+        },
+        {
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::hands the scheduler an error the work raises",
+          "line": 169,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e597cd5e92fc79a5bc8f6ea7d3e744e9956f58a4093dd22ee577edbdb5c9e4d1"
         }
       ],
       "verdict": "KEEP",
