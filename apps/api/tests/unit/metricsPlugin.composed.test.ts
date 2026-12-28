@@ -16,7 +16,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { Registry, type Metric } from "prom-client";
 import { until } from "@packages/vitest-shared/determinism";
 import { ApiMetrics } from "../../src/metrics/apiMetrics.js";
-import { metricsPlugin } from "../../src/middleware/metricsMiddleware.js";
+import { metricsPlugin } from "../../src/middleware/metricsPlugin.js";
 import { createCorrelationId } from "../../src/lib/errors/correlationId.js";
 import { createErrorHandler, createNotFoundHandler } from "../../src/lib/errors/errorHandler.js";
 import { SecurityManager } from "../../src/security/securityHeaders.js";
