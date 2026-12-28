@@ -513,6 +513,27 @@ describe("pull-image: the source that serves the image", () => {
     }
   );
 
+  it("names the spawn error's message, and retries after a pause, when the error carries no code", async () => {
+    const uncoded: DockerResult = {
+      ...makeSpawnFailure("unused"),
+      error: new Error("the call raised with no code"),
+    };
+
+    const run = await runInProcess([OFFICIAL], [uncoded]);
+
+    expect(run.code).toBe(0);
+    expect(run.err).toEqual([
+      attemptText(
+        OFFICIAL,
+        "1 of 3",
+        MIRROR,
+        "docker call failed (the call raised with no code)",
+        "next attempt in 5 s"
+      ),
+    ]);
+    expect(run.io.wait.mock.calls).toEqual([[DEFAULT_PAUSE_MS]]);
+  });
+
   it("pauses for the largest wait whose longest pause is exactly what a timer takes", async () => {
     const run = await runInProcess(
       [
