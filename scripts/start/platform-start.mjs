@@ -786,6 +786,19 @@ function readIfPresent(file) {
 }
 
 /**
+ * @function refusedNameProblems
+ * @description The problem of each name an environment sets that the API refuses while it is set.
+ * @param {string} source - What sets the names, as the operator knows it.
+ * @param {Record<string, string | undefined>} values - The environment it sets.
+ * @returns {string[]} One line per name, with what to do instead and never its value.
+ */
+function refusedNameProblems(source, values) {
+  return refusedKeys(values).map(
+    ({ key, instead }) => `${source} sets ${key}, which the API refuses while it is set: ${instead}`
+  );
+}
+
+/**
  * @function readServicesEnvironment
  * @description Reads the environment file, when there is one, and settles the host port each
  *   service is published on. Every problem is collected and returned rather than thrown, so the
@@ -804,10 +817,7 @@ function readServicesEnvironment(file) {
       ? []
       : [
           ...missingKeys(values).map((key) => `${file} lacks ${key}`),
-          ...refusedKeys(values).map(
-            ({ key, instead }) =>
-              `${file} sets ${key}, which the API refuses while it is set: ${instead}`
-          ),
+          ...refusedNameProblems(file, values),
         ];
   const ports = { Postgres: DEFAULT_POSTGRES_HOST_PORT, Redis: DEFAULT_REDIS_HOST_PORT };
   for (const name of /** @type {const} */ (["Postgres", "Redis"])) {
@@ -918,11 +928,7 @@ function prepareEnvironment(file, portals) {
   const { values, ports, problems } = readServicesEnvironment(file);
   // The API receives the calling shell's variables but those the file owns (`shellEnvironment`),
   // so a name it refuses that the shell sets would stop it only at its own boot.
-  for (const { key, instead } of refusedKeys(process.env)) {
-    problems.push(
-      `the calling shell sets ${key}, which the API refuses while it is set: ${instead}`
-    );
-  }
+  problems.push(...refusedNameProblems("the calling shell", process.env));
   const api = apiPort(process.env.PORT, values?.PORT);
   if (api === null) problems.push(`PORT=${process.env.PORT ?? values?.PORT} is not a port`);
   const workers = workersPort(process.env.METRICS_PORT, values?.METRICS_PORT);

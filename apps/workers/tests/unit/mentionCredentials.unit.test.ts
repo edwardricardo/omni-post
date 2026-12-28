@@ -145,7 +145,7 @@ const FAILURES_THAT_MARK_NOTHING = [
   },
   {
     failure: RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING),
-    reason: "invalid_scope",
+    reason: "scope_missing",
     operation: "search",
   },
   {

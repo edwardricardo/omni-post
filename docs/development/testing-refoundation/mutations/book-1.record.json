@@ -1,0 +1,55 @@
+{
+  "base": "81f1af2a7d42f52056ea8b8311fa124388ca183b",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "9d9aada473fcf31defa32215b985a2979f1446415ae4a011c2c209b80a6f8d34",
+            "head": "126374462e04f176baedc8d4fe1516fe0578e0e84187a1080ae5f29757c6fde3"
+          },
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::should include latency in health check"
+        }
+      ],
+      "id": "health-latency-of-a-registered-provider",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerRegistry.test.ts::Provider Registry - Health Checking > should include latency in health check"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/providerRegistry.test.ts"],
+        "head": ["apps/api/tests/unit/providerRegistry.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "5b54f9d6f51784f0cb75573425db78d69c36420f947deffaadb6067bed5bcc56",
+            "head": "ead5f00d6f2024bbefa405f30f510db073fbf38160ee90ba76620cb5e2ea1d4b"
+          },
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::should return health status for registered provider"
+        }
+      ],
+      "id": "health-verdict-of-a-registered-provider",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/providerRegistry.test.ts::Provider Registry - Health Checking > should return health status for registered provider"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/providerRegistry.test.ts"],
+        "head": ["apps/api/tests/unit/providerRegistry.test.ts"]
+      },
+      "verdict": "GAIN"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

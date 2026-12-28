@@ -1,0 +1,26 @@
+[
+  {
+    "id": "health-verdict-of-a-registered-provider",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerRegistry.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerRegistry.test.ts::should return health status for registered provider"
+    ],
+    "subject": "apps/api/src/providers/providerRegistry.ts",
+    "search": "return { healthy: true, latency };",
+    "replace": "return { healthy: false, latency };",
+    "note": "An adapter that answers is healthy. The base block accepted either verdict, so it passed whatever the check said."
+  },
+  {
+    "id": "health-latency-of-a-registered-provider",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/providerRegistry.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerRegistry.test.ts::should include latency in health check"
+    ],
+    "subject": "apps/api/src/providers/providerRegistry.ts",
+    "search": "return { healthy: true, latency };",
+    "replace": "return { healthy: true };",
+    "note": "The verdict carries how long the adapter took. The base block accepted a verdict with no latency."
+  }
+]

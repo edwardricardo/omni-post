@@ -25,6 +25,7 @@ import {
 } from "@shared/types/channelCredentialsCrypto.js";
 import { ChannelCredentialsCrypto } from "../../../src/security/ChannelCredentialsCrypto.js";
 import { EncryptionService } from "../../../src/security/EncryptionService.js";
+import { expectNoKeyIn } from "../helpers/encryptionKeys.js";
 
 const KEY = randomBytes(32).toString("base64");
 const OTHER_KEY = randomBytes(32).toString("base64");
@@ -38,26 +39,6 @@ function ringWith(key: string, version = 1): EncryptionKeyRing {
     activeVersion: version,
     priorKeys: new Map(),
   });
-}
-
-/**
- * Every spelling a key's bytes take when an object holding them is printed: base64 and
- * hex, the spaced hex of `inspect` and the byte list of `JSON.stringify`.
- */
-function printedFormsOf(keyBase64: string): readonly string[] {
-  const bytes = Buffer.from(keyBase64, "base64");
-  return [
-    keyBase64,
-    bytes.toString("hex"),
-    Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(" "),
-    bytes.join(","),
-  ];
-}
-
-function expectNoKeyIn(text: string, keysBase64: readonly string[]): void {
-  for (const form of keysBase64.flatMap(printedFormsOf)) {
-    expect(text).not.toContain(form);
-  }
 }
 
 /** The message `act` throws; the test fails when it throws nothing. */

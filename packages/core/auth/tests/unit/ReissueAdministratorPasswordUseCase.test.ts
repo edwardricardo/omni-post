@@ -253,6 +253,8 @@ function makeHarness(options: HarnessOptions = {}): Harness {
       if (options.replaceAnswer !== undefined) {
         return options.replaceAnswer;
       }
+      // The predicate of `PrismaAdminUserRepository.replaceSingleUsePassword`, whose own suite
+      // holds it: a column added to one is added to the other.
       if (
         row === null ||
         row.id !== replacement.id ||

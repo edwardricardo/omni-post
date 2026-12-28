@@ -7,7 +7,9 @@
  *   viewport's width, the one `MOBILE_VIEWPORT_WIDTH` names for the stories. It also pins
  *   `tokenColor`, which the portals' stories run in Chromium: jsdom resolves custom properties
  *   too and, as the specification requires, leaves a probe whose token holds no colour on the
- *   colour it inherits, so the refusal of such a token is pinned here as well. The suite sits in the admin's unit suite because `@packages/ui`, the package that owns the
+ *   colour it inherits, so the refusal of such a token is pinned here as well.
+ *
+ *   The suite sits in the admin's unit suite because `@packages/ui`, the package that owns the
  *   module, has no unit runner of its own.
  * @layer infrastructure
  */
@@ -200,6 +202,18 @@ describe("tokenColor", () => {
 
     expect(() => tokenColor(label, "--size")).toThrow(
       "The token --size does not hold a colour where the element renders"
+    );
+  });
+
+  it.each([
+    { value: "currentcolor", why: "takes the colour of the wrapper it is read in" },
+    { value: "rgb(1, 2, 3)", why: "is the colour of that wrapper" },
+  ])("throws naming the token when its value is $value, which $why", ({ value }) => {
+    const label = renderScope();
+    screen.getByTestId("scope").style.setProperty("--limit", value);
+
+    expect(() => tokenColor(label, "--limit")).toThrow(
+      "The token --limit does not hold a colour where the element renders"
     );
   });
 

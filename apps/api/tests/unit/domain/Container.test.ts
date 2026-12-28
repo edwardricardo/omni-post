@@ -106,6 +106,18 @@ describe("Container", () => {
       expect(container.tryResolve(token)).toBeUndefined();
     });
 
+    it("keeps the instance a token already holds when undefined is refused for it", () => {
+      const held = { name: "held" };
+      container.registerInstance(TOKENS.PostRepository, held);
+
+      expect(() => {
+        // canon-exception: test-fixture
+        container.registerInstance(TOKENS.PostRepository, undefined as never);
+      }).toThrow(/Cannot register undefined as an instance/);
+
+      expect(container.resolve(TOKENS.PostRepository)).toBe(held);
+    });
+
     it("should keep resolving a real object and null to the registered value", () => {
       const instance = { name: "test" };
       const nullToken = Symbol.for("NullInstance");

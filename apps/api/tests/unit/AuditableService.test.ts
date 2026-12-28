@@ -166,6 +166,30 @@ describe("AuditableService", () => {
       const row = repo.rows[0]!;
       expect(row.accountId).toBe("acc-1");
     });
+
+    it("stores an account action that names a failure as failed, with its code", async () => {
+      await service.logAccount(auditActor.admin("admin-1"), {
+        accountId: "acc-1",
+        action: "SUBSCRIPTION_UPGRADE",
+        category: "BILLING",
+        failure: "PAYMENT_REFUSED",
+      });
+
+      expect(repo.rows).toHaveLength(1);
+      expect(repo.rows[0]).toMatchObject({ success: false, error: "PAYMENT_REFUSED" });
+    });
+  });
+
+  describe("logSecurityEvent", () => {
+    it("stores a security event that names a failure as failed, with its code", async () => {
+      await service.logSecurity(auditActor.admin("admin-1"), "acc-1", {
+        action: "MFA_VERIFICATION_FAILED",
+        failure: "INVALID_TOKEN",
+      });
+
+      expect(repo.rows).toHaveLength(1);
+      expect(repo.rows[0]).toMatchObject({ success: false, error: "INVALID_TOKEN" });
+    });
   });
 
   describe("actor discriminated union mapping", () => {

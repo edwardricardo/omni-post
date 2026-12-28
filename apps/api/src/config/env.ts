@@ -586,14 +586,17 @@ function proxyTrustIssues(values: Readonly<Record<string, unknown>>): SchemaIssu
   return [];
 }
 
+/** A parsed name-digest key ring. */
+type NameDigestRing = Parameters<typeof firstMissingRingVersion>[0];
+
 /**
- * The name-digest key ring as its own schema accepted it. The two ring rules read it here rather
- * than on the field because both are about the ring AS A WHOLE, and the second one needs the
- * pointer, which a per-key schema cannot see.
+ * The name-digest key ring of the environment, or undefined when its own schema refuses it. The two
+ * ring rules take it parsed, rather than on the field, because both are about the ring AS A WHOLE,
+ * and the second one needs the pointer, which a per-key schema cannot see.
  */
-function keyRingOf(
-  values: Readonly<Record<string, unknown>>
-): Parameters<typeof firstMissingRingVersion>[0] | undefined {
+function keyRingOf(runtimeEnv: Record<string, string | undefined>): NameDigestRing | undefined {
+  const values = parsedVariables(["DELETION_NAME_DIGEST_KEY_RING"], runtimeEnv);
+  if (values === undefined) return undefined;
   const source = values["DELETION_NAME_DIGEST_KEY_RING"];
   const ring = parseNameDigestKeyRing(typeof source === "string" ? source : "");
   return ring.ok ? ring.ring : undefined;
@@ -603,8 +606,10 @@ function keyRingOf(
  * The ring is append-only: a generation removed from it cannot verify the rows still pinned to it,
  * and those rows can never be re-digested, so a gap refuses to boot.
  */
-function keyRingGapIssues(values: Readonly<Record<string, unknown>>): SchemaIssue[] {
-  const ring = keyRingOf(values);
+function keyRingGapIssues(
+  _values: Readonly<Record<string, unknown>>,
+  ring: NameDigestRing | undefined
+): SchemaIssue[] {
   const missing = ring === undefined ? undefined : firstMissingRingVersion(ring);
   if (missing === undefined) return [];
   return [
@@ -620,8 +625,10 @@ function keyRingGapIssues(values: Readonly<Record<string, unknown>>): SchemaIssu
 }
 
 /** New digests are computed under the active version, so it names an entry of the ring. */
-function activeVersionIssues(values: Readonly<Record<string, unknown>>): SchemaIssue[] {
-  const ring = keyRingOf(values);
+function activeVersionIssues(
+  values: Readonly<Record<string, unknown>>,
+  ring: NameDigestRing | undefined
+): SchemaIssue[] {
   const active = values["DELETION_NAME_DIGEST_ACTIVE_VERSION"];
   if (ring === undefined || typeof active !== "number" || ring.has(active)) return [];
   return [
@@ -639,11 +646,14 @@ function activeVersionIssues(values: Readonly<Record<string, unknown>>): SchemaI
  * The rules over the whole environment, each with the declared variables it reads. Per-key schemas
  * cannot see each other, so each rule reads its variables through their own schemas and runs only
  * when every one of them passes: it never reasons about a value already refused, and it runs
- * whatever the other variables did.
+ * whatever the other variables did. The key ring is parsed once and handed to every rule.
  */
 const WHOLE_ENVIRONMENT_RULES: ReadonlyArray<{
   readonly reads: readonly DeclaredVariable[];
-  readonly issues: (values: Readonly<Record<string, unknown>>) => SchemaIssue[];
+  readonly issues: (
+    values: Readonly<Record<string, unknown>>,
+    ring: NameDigestRing | undefined
+  ) => SchemaIssue[];
 }> = [
   { reads: ["TRUSTED_PROXY_MODE", "TRUSTED_PROXY_RANGES"], issues: proxyTrustIssues },
   { reads: ["DELETION_NAME_DIGEST_KEY_RING"], issues: keyRingGapIssues },
@@ -655,9 +665,10 @@ const WHOLE_ENVIRONMENT_RULES: ReadonlyArray<{
 
 /** The issues of the rules over the whole environment, then those of the removed variables. */
 function environmentWideIssues(runtimeEnv: Record<string, string | undefined>): SchemaIssue[] {
+  const ring = keyRingOf(runtimeEnv);
   const ruleIssues = WHOLE_ENVIRONMENT_RULES.flatMap(({ reads, issues }) => {
     const values = parsedVariables(reads, runtimeEnv);
-    return values === undefined ? [] : issues(values);
+    return values === undefined ? [] : issues(values, ring);
   });
   return [...ruleIssues, ...removedVariableIssues(runtimeEnv)];
 }

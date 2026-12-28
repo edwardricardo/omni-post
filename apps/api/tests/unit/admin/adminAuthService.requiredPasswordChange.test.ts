@@ -85,7 +85,13 @@ beforeAll(async () => {
   };
 });
 
-type Delegate = Record<string, (args: Record<string, unknown>) => Promise<unknown>>;
+type DelegateMethod = (args: Record<string, unknown>) => Promise<unknown>;
+
+/** The operations of the stateful fake that the harness wraps. */
+interface WrappedDelegates {
+  readonly adminUser: Record<"findUnique", DelegateMethod>;
+  readonly adminSession: Record<"updateMany" | "findMany", DelegateMethod>;
+}
 
 interface Harness {
   readonly fake: StatefulAdminUserPrismaFake;
@@ -139,13 +145,13 @@ function makeHarness(
   const sessionCalls: string[] = [];
   const lookups = { count: 0 };
   let afterLookup: (() => void) | null = null;
-  const inner = fake.client as unknown as { adminUser: Delegate; adminSession: Delegate };
+  const inner = fake.client as unknown as WrappedDelegates;
   const client = {
     adminUser: {
       ...inner.adminUser,
       findUnique: async (args: Record<string, unknown>) => {
         lookups.count += 1;
-        const found = await inner.adminUser.findUnique?.(args);
+        const found = await inner.adminUser.findUnique(args);
         if (afterLookup) {
           const hook = afterLookup;
           afterLookup = null;
@@ -158,11 +164,11 @@ function makeHarness(
       ...inner.adminSession,
       updateMany: async (args: Record<string, unknown>) => {
         sessionCalls.push("updateMany");
-        return inner.adminSession.updateMany?.(args);
+        return inner.adminSession.updateMany(args);
       },
       findMany: async (args: Record<string, unknown>) => {
         sessionCalls.push("findMany");
-        return inner.adminSession.findMany?.(args);
+        return inner.adminSession.findMany(args);
       },
       create: async (args: Record<string, unknown>) => {
         sessionCalls.push("create");

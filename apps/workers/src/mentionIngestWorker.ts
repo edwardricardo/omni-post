@@ -28,11 +28,11 @@ import {
 import { handleProviderAuthError } from "./lib/handleProviderAuthError.js";
 import {
   CREDENTIAL_FAILURE_KINDS,
+  CredentialResolver,
   classifyCredentialFailure,
   type CredentialFailureKind,
 } from "./services/CredentialResolver.js";
 import { ChannelAuthFailureRecorder } from "./services/ChannelAuthFailureRecorder.js";
-import { CredentialResolver } from "./services/CredentialResolver.js";
 import { createBuiltInAdapters } from "@providers/built-in";
 import type { Provider, PrismaClient } from "@infra/prisma";
 import { setTenantGuc } from "@infra/prisma/extensions/tenantGuc.js";
@@ -85,7 +85,7 @@ const MENTION_CREDENTIALS_FAILED_REASON_BY_KIND: Readonly<
   >
 > = {
   [CREDENTIAL_FAILURE_KINDS.unreadable]: MENTION_CREDENTIALS_FAILED_REASONS.unreadable,
-  [CREDENTIAL_FAILURE_KINDS.scopeMissing]: MENTION_CREDENTIALS_FAILED_REASONS.invalidScope,
+  [CREDENTIAL_FAILURE_KINDS.scopeMissing]: MENTION_CREDENTIALS_FAILED_REASONS.scopeMissing,
   [CREDENTIAL_FAILURE_KINDS.lookupFailed]: MENTION_CREDENTIALS_FAILED_REASONS.lookupFailed,
 };
 
@@ -131,7 +131,7 @@ export async function resolveChannelAdapter(
   // from a `where` — so an unguarded scope would widen this lookup to every
   // tenant's channels instead of failing.
   if (typeof accountId !== "string" || accountId.length === 0) {
-    mentionChannelUnresolved.inc({ reason: MENTION_CHANNEL_UNRESOLVED_REASONS.invalidScope });
+    mentionChannelUnresolved.inc({ reason: MENTION_CHANNEL_UNRESOLVED_REASONS.scopeMissing });
     logger.warn({ channelId }, "Mention job carries no tenant scope, skipping");
     return undefined;
   }

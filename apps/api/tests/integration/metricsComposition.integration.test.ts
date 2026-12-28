@@ -7,7 +7,8 @@
  *              series under its pattern; an unmatched path adds to the `unmatched` series and leaves
  *              no part of itself in the exposition; and the error body of an unmatched path carries
  *              the server's own request id as its correlation id, none of the ids the client's
- *              headers chose. The app sends no request id on a response, so a root `onResponse`
+ *              headers chose, and the id the app generates for a request comes from none of its
+ *              headers, whatever their names. The app sends no request id on a response, so a root `onResponse`
  *              hook the file adds before `ready()` records each request's id; once it has run for a
  *              request, every root `onResponse` hook of the app has run for it too. Each case reads
  *              the series before and after its requests, since every request of the file adds to
@@ -20,6 +21,11 @@ import assert from "node:assert/strict";
 import type { FastifyInstance } from "fastify";
 import { untilValue } from "@packages/vitest-shared/determinism";
 import { createApp } from "../../src/index.js";
+import {
+  CLIENT_CHOSEN_ID,
+  idGivenWhenEveryHeaderNamesOne,
+  makeClientIdHeaders,
+} from "../unit/helpers/clientRequestIds.js";
 
 const REQUESTS = "api_http_requests_total";
 const POST_ROUTE_PATTERN = "/posts/:id";
@@ -30,6 +36,8 @@ const POST_ID_TEXT = /metrics-composition-(first|second)-post/;
 const UNMATCHED_PATH = "/metrics-composition-nowhere/unknown-segment-71?probe=query-value-71";
 const UNMATCHED_PATH_TEXT = /metrics-composition-nowhere|unknown-segment-71|query-value-71/;
 const CORRELATION_PATH = "/metrics-composition-correlation";
+/** A random UUID, the shape of every id the server generates. */
+const SERVER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** A sample line of the text exposition format: the family, the label set and the value. */
 const SAMPLE_LINE = /^([a-zA-Z_:][a-zA-Z0-9_:]*)\{([^}]*)\} (\S+)$/;
@@ -77,21 +85,6 @@ async function expositionOf(app: FastifyInstance): Promise<string> {
   const response = await app.inject({ method: "GET", url: "/metrics" });
   assert.equal(response.statusCode, 200, "the app serves its metrics at GET /metrics");
   return response.body;
-}
-
-/**
- * Request id headers a client chose, each a well-formed UUID as the server's own ids are, so the
- * case does not pass because of a value's shape.
- */
-function makeClientIdHeaders(
-  overrides: Readonly<Record<string, string>> = {}
-): Record<string, string> {
-  return {
-    "x-correlation-id": "00000000-0000-4000-8000-00000000c001",
-    "x-request-id": "00000000-0000-4000-8000-00000000c002",
-    "request-id": "00000000-0000-4000-8000-00000000c003",
-    ...overrides,
-  };
 }
 
 describe("HTTP metrics of createApp()", () => {
@@ -172,5 +165,14 @@ describe("HTTP metrics of createApp()", () => {
       Object.values(headers).filter((value) => value === correlationId),
       []
     );
+  });
+
+  it("generates the request id itself when every header of the request, whatever its name, holds an id the client chose", () => {
+    assert.ok(app, "createApp() returned an app");
+
+    const id = idGivenWhenEveryHeaderNamesOne(app);
+
+    assert.notEqual(id, CLIENT_CHOSEN_ID);
+    assert.match(id, SERVER_ID);
   });
 });

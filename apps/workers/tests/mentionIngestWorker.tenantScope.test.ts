@@ -129,7 +129,7 @@ describe("mentionIngestWorker — tenant-scoped channel lookup", () => {
   });
 
   describe("job with no usable tenant scope", () => {
-    it("never queries and counts the skip as invalid_scope", async () => {
+    it("never queries and counts the skip as scope_missing", async () => {
       const { prisma, finds } = createScopedMockPrisma(OWNER_ACCOUNT_ID);
 
       const resolved = await resolveChannelAdapter(
@@ -144,7 +144,7 @@ describe("mentionIngestWorker — tenant-scoped channel lookup", () => {
       expect(finds).toStrictEqual([]);
       expect(await readUnresolvedCounter()).toStrictEqual([
         {
-          labels: { reason: MENTION_CHANNEL_UNRESOLVED_REASONS.invalidScope },
+          labels: { reason: MENTION_CHANNEL_UNRESOLVED_REASONS.scopeMissing },
           value: 1,
         },
       ]);

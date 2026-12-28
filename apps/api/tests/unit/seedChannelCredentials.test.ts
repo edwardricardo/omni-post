@@ -13,7 +13,8 @@
  *   any other input, the verdict is a refusal whose reason is the builder's own message, which
  *   names the variable and carries nothing of the value. The expected message is taken by calling
  *   the builder in the case, so this suite holds no copy of the kernel's wording. The builder is a
- *   spy that runs the real builder unless a case plants another error in it.
+ *   spy that runs the real builder unless a case plants another error in it. A value the builder
+ *   raises that is no `Error` gives a fixed reason, which holds nothing of the key.
  * @layer infrastructure
  */
 
@@ -30,6 +31,7 @@ import {
   evaluateSeedChannelCredentials,
   type SeedChannelCredentialsEnvironment,
 } from "../../../../infra/prisma/src/seedChannelCredentials.js";
+import { expectNoKeyIn, kernelRefusalOf } from "./helpers/encryptionKeys.js";
 
 vi.mock("@shared/types/channelCredentialsCrypto.js", async (importOriginal) => {
   const kernel = await importOriginal<typeof Kernel>();
@@ -45,19 +47,6 @@ const SEED_CREDENTIALS = { token: "seed-test-token" } as const;
 /** The channel every case writes an envelope for, and the one it must not decrypt for. */
 const CHANNEL_ID = "seed-test-channel";
 const OTHER_CHANNEL_ID = "seed-test-other-channel";
-
-/**
- * What the kernel's ring builder says when it refuses `key` as the active key, taken by calling it,
- * with an absent key given as the empty string, as the module gives it.
- */
-function kernelRefusalOf(key: string | undefined): string {
-  try {
-    createEncryptionKeyRing({ activeKeyBase64: key ?? "", activeVersion: 1, priorKeys: new Map() });
-  } catch (error: unknown) {
-    return error instanceof Error ? error.message : String(error);
-  }
-  return assert.fail("the kernel's ring builder accepted a key this case expects it to refuse");
-}
 
 /** The reason a version that is not an integer of 1 or more is refused with. */
 const VERSION_REASON =
@@ -243,5 +232,18 @@ describe("evaluateSeedChannelCredentials and the kernel's own refusals", () => {
       { verdict, builderCalls: vi.mocked(createEncryptionKeyRing).mock.calls.length },
       { verdict: { allowed: false, reason: KERNEL_REFUSAL_OF_ANOTHER_INPUT }, builderCalls: 1 }
     );
+  });
+
+  it("refuses with a reason that names the variable and holds no part of the key when the kernel raises a value that is not an Error", () => {
+    const raised: unknown = `could not read ${SEED_KEY_BASE64}`;
+    vi.mocked(createEncryptionKeyRing).mockImplementationOnce(() => {
+      throw raised;
+    });
+
+    const verdict = evaluateSeedChannelCredentials(makeSeedEnvironment());
+
+    if (verdict.allowed) assert.fail("the environment was accepted");
+    expectNoKeyIn(verdict.reason, [SEED_KEY_BASE64]);
+    assert.match(verdict.reason, /\bPLATFORM_ENCRYPTION_KEY\b/);
   });
 });

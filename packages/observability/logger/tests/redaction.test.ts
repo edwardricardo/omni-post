@@ -3,13 +3,12 @@
  * @description Tests that the packages' base logger redacts with the shared list: a
  *              credentials object written through `createLogger(name)` reaches the
  *              destination with every credential field masked and every other field as
- *              written (ADR-0034, decision 8), and that an error logged under `err` reaches it
- *              with its type, message and stack.
+ *              written (ADR-0034, decision 8).
  * @layer infrastructure
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import pino from "pino";
-import { createLogger, createThrottledErrorListener } from "../src/index.js";
+import { createThrottledErrorListener } from "../src/index.js";
+import { captureFromFactory } from "./captureFromFactory.js";
 
 const MASK = "[REDACTED]";
 
@@ -44,35 +43,6 @@ const HELD_FIELDS = {
   authorization: "Bearer fake",
   cookie: "session=fake",
 } as const;
-
-interface Capture {
-  readonly log: pino.Logger;
-  readonly lines: () => Record<string, unknown>[];
-}
-
-/**
- * Builds a logger through the public factory and captures the serialized lines its
- * destination receives, so the assertions read what an operator would read. The level
- * is pinned to `info` so the result does not depend on `LOG_LEVEL`.
- */
-function captureFromFactory(name: string): Capture {
-  const log = createLogger(name);
-  log.level = "info";
-  const destination = Reflect.get(log, pino.symbols.streamSym) as
-    { write(line: string): boolean } | undefined;
-  // `pino.symbols` is pino's exported extension surface; a pino that stops exposing the
-  // destination there must fail here, by name, and not as an empty capture.
-  if (typeof destination?.write !== "function") {
-    throw new Error(
-      "pino.symbols.streamSym no longer resolves the logger's destination: update this capture before trusting the assertions"
-    );
-  }
-  const write = vi.spyOn(destination, "write").mockImplementation(() => true);
-  return {
-    log,
-    lines: () => write.mock.calls.map(([line]) => JSON.parse(line) as Record<string, unknown>),
-  };
-}
 
 /** Maps every key of `fields` to the mask, the shape a fully redacted entry takes. */
 function masked(fields: Record<string, unknown>): Record<string, string> {
@@ -194,23 +164,6 @@ describe("createLogger redaction", () => {
     expect(rest).toEqual([]);
     expect(JSON.stringify(entry)).not.toContain(COMMAND_ARG_MARKER);
     expect((entry?.err as { command?: unknown } | undefined)?.command).toBe("auth");
-  });
-
-  it("writes a failure line's error under err with its type, message and stack, beside its code and the line's own fields", () => {
-    const { log, lines } = captureFromFactory("redaction-failure-line");
-    const error = new Error("the provider refused the post");
-
-    log.error({ code: "INTERNAL_ERROR", err: error, jobId: "job-1" }, "Publish job failed");
-
-    const [entry, ...rest] = lines();
-    expect(rest).toEqual([]);
-    expect(entry).toMatchObject({
-      code: "INTERNAL_ERROR",
-      jobId: "job-1",
-      msg: "Publish job failed",
-      err: { type: "Error", message: "the provider refused the post", stack: error.stack },
-    });
-    expect(entry).not.toHaveProperty("error");
   });
 });
 

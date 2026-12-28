@@ -8,7 +8,8 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, afterAll, expect } from "vitest";
+import { Socket } from "node:net";
+import { describe, it, beforeAll, beforeEach, afterAll, afterEach, expect, vi } from "vitest";
 import { ProviderRegistryService } from "../../src/providers/providerRegistry.js";
 import { getOfferedProviderNames } from "@shared/types";
 
@@ -112,10 +113,27 @@ describe("Provider Registry - Health Checking", () => {
     testRegistry = new ProviderRegistryService();
   });
 
+  // Every client of Node, `fetch` included, opens its connection here.
+  beforeEach(() => {
+    vi.spyOn(Socket.prototype, "connect").mockImplementation(() => {
+      throw new Error("a health check opened a connection");
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("opens no connection while it checks every provider, since the credentials it sends are empty", async () => {
+    await testRegistry.checkAllProvidersHealth();
+
+    expect(vi.mocked(Socket.prototype.connect).mock.calls).toEqual([]);
+  });
+
   it("should return health status for registered provider", async () => {
     const health = await testRegistry.checkProviderHealth("x");
 
-    expect(health.healthy === true || health.healthy === false).toBeTruthy();
+    expect(health.healthy).toBe(true);
   });
 
   it("should return unhealthy for unknown provider", async () => {
@@ -128,7 +146,7 @@ describe("Provider Registry - Health Checking", () => {
   it("should include latency in health check", async () => {
     const health = await testRegistry.checkProviderHealth("x");
 
-    expect(typeof health.latency === "number" || health.latency === undefined).toBeTruthy();
+    expect(health.latency).toBeGreaterThanOrEqual(0);
   });
 
   it("should check all providers health", async () => {

@@ -1,5 +1,5 @@
 /**
- * @file metricsMiddleware.ts
+ * @file metricsPlugin.ts
  * @description The API's HTTP metrics plugin: root hooks that count every request a route or the
  *              not-found handler answers, once, by method, route pattern and status, with the
  *              duration Fastify measured for it, and that keep the in-flight gauge. A label never
@@ -32,13 +32,13 @@ export function routeLabelOf(request: FastifyRequest): string {
 }
 
 /**
- * @function createMetricsMiddleware
+ * @function createMetricsHooks
  * @description Builds the two hooks of the metrics plugin.
  * @param apiMetrics - The metrics the hooks record on
  * @returns `onRequest`, which counts the request in flight until its response closes, and
  *          `onResponse`, which records the answered request once
  */
-export function createMetricsMiddleware(apiMetrics: ApiMetrics) {
+export function createMetricsHooks(apiMetrics: ApiMetrics) {
   return {
     onRequest: (_request: FastifyRequest, reply: FastifyReply, done: HookHandlerDoneFunction) => {
       // `close` fires once per response, after it finished or when the client went away first,
@@ -69,7 +69,7 @@ export function createMetricsMiddleware(apiMetrics: ApiMetrics) {
  */
 export const metricsPlugin = fp<MetricsPluginOptions>(
   async (fastify, { apiMetrics }) => {
-    const hooks = createMetricsMiddleware(apiMetrics);
+    const hooks = createMetricsHooks(apiMetrics);
     fastify.addHook("onRequest", hooks.onRequest);
     fastify.addHook("onResponse", hooks.onResponse);
   },

@@ -1,5 +1,5 @@
 /**
- * @file metricsMiddleware.test.ts
+ * @file metricsPlugin.test.ts
  * @description The hooks of the HTTP metrics plugin, called directly: `onRequest` counts a request
  *              in flight until its response closes and sets no correlation id; `onResponse` records
  *              the answered request once, labelled by its route pattern or by the fixed word of an
@@ -12,10 +12,10 @@
 import { EventEmitter } from "node:events";
 import { describe, it, beforeEach, expect } from "vitest";
 import {
-  createMetricsMiddleware,
+  createMetricsHooks,
   routeLabelOf,
   UNMATCHED_ROUTE_LABEL,
-} from "../../src/middleware/metricsMiddleware.js";
+} from "../../src/middleware/metricsPlugin.js";
 import { ApiMetrics } from "../../src/metrics/apiMetrics.js";
 import * as promClient from "prom-client";
 import type { FastifyRequest, FastifyReply } from "fastify";
@@ -86,7 +86,7 @@ function createMockDone() {
 
 let metricsRegistry: promClient.Registry;
 let apiMetrics: ApiMetrics;
-let middleware: ReturnType<typeof createMetricsMiddleware>;
+let middleware: ReturnType<typeof createMetricsHooks>;
 
 async function inFlight(): Promise<number> {
   const [sample] = await samplesOf(apiMetrics.metrics.httpRequestsInFlight);
@@ -102,11 +102,11 @@ function answer(request: FastifyRequest, reply: MockReply): void {
 // Main Test Suite
 // ============================================================================
 
-describe("metricsMiddleware Tests", () => {
+describe("the hooks of the HTTP metrics plugin", () => {
   beforeEach(() => {
     metricsRegistry = new promClient.Registry();
     apiMetrics = new ApiMetrics(metricsRegistry);
-    middleware = createMetricsMiddleware(apiMetrics);
+    middleware = createMetricsHooks(apiMetrics);
   });
 
   // ============================================================================

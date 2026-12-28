@@ -43,7 +43,10 @@ const PASSWORD_HASH = "$argon2id$v=19$m=65536,t=3,p=4$Zml4dHVyZS1zYWx0$Zml4dHVyZ
 const CREATED_ADMIN_ID = "admin-uuid-001";
 const FIXED_DATE = new Date("2024-01-01T00:00:00Z");
 
-/** What each refusal and failure reports: the registry's code, category and status, and its text. */
+/**
+ * What each refusal and failure reports: the registry's code, category and status, and its text.
+ * The texts are written out and not read from the registry, so a change of wording fails here.
+ */
 const FAILURES = {
   invalidEmail: {
     code: "ADMINISTRATOR_EMAIL_INVALID",
@@ -162,8 +165,8 @@ const JOURNAL = {
 /** What the doubles answer; an absent key takes the answer of a database that has no administrator. */
 interface HarnessOptions {
   readonly addressAccepted?: boolean;
-  readonly generateFailure?: Error;
-  readonly hashFailure?: Error;
+  readonly generateFailure?: unknown;
+  readonly hashFailure?: unknown;
   readonly roleSave?: Result<void, SystemRoleConflictError | RepositoryFailureError>;
   readonly existsAny?: Result<boolean, RepositoryFailureError>;
   /** A value `save` raises instead of returning its `Result`. */
@@ -173,7 +176,7 @@ interface HarnessOptions {
   readonly createFailure?: unknown;
   /** A value the audit write raises. */
   readonly auditRaise?: unknown;
-  readonly commitFailure?: Error;
+  readonly commitFailure?: unknown;
 }
 
 /** The use case wired to in-memory doubles, and what each double recorded. */
@@ -738,6 +741,44 @@ describe("CreateFirstAdministratorUseCase", () => {
         expect(inspect(error, { depth: null, showHidden: true })).not.toContain(
           SINGLE_USE_PASSWORD
         );
+      }
+    );
+
+    it.each([
+      {
+        call: "drawing the password",
+        failure: FAILURES.generateFailed,
+        raise: (raised: unknown): HarnessOptions => ({ generateFailure: raised }),
+      },
+      {
+        call: "hashing the password",
+        failure: FAILURES.hashFailed,
+        raise: (raised: unknown): HarnessOptions => ({ hashFailure: raised }),
+      },
+      {
+        call: "the audit write",
+        failure: FAILURES.auditFailed,
+        raise: (raised: unknown): HarnessOptions => ({ auditRaise: raised }),
+      },
+      {
+        call: "the commit",
+        failure: FAILURES.transactionFailed,
+        raise: (raised: unknown): HarnessOptions => ({ commitFailure: raised }),
+      },
+    ])(
+      "returns $failure.code whose cause names only the type when $call raises a value that is not an Error",
+      async ({ failure, raise }) => {
+        const raised = { detail: "raised without a class" };
+        const harness = makeHarness(raise(raised));
+
+        const result = await harness.useCase.execute({ email: OPERATOR_EMAIL });
+
+        const error = expectFailure(result);
+        expect(readingOf(error)).toEqual(failure);
+        expect(error.originalError?.message).toBe(
+          "A value that is not an Error was raised, of type object"
+        );
+        expect(inspect(error, { depth: null, showHidden: true })).not.toContain(raised.detail);
       }
     );
 

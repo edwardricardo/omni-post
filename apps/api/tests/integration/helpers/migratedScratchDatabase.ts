@@ -139,6 +139,11 @@ export interface MigratedScratchDatabase {
    */
   assertMigrated(): void;
   /**
+   * Why the migration did not exit 0, with its own output, or `undefined` when it did. A suite
+   * whose fixtures build on the database raises it, where `assertMigrated` asserts it in a case.
+   */
+  readonly migrationFailure: string | undefined;
+  /**
    * Removes every row of every table of the database but Prisma's record of the migrations it
    * applied, and starts again the sequences those tables' columns own. No migration inserts a
    * row of the application, so the database then holds what the migration left, whatever a case
@@ -192,6 +197,22 @@ export function emptyingStatement(database: string): string {
 }
 
 /**
+ * Why the migration of `name` did not exit 0, with its output, or `undefined` when it did. A child
+ * that never started, or that its limit stopped, has no status: the reason is in its error or its
+ * signal, and its output may be missing.
+ */
+function migrationFailureOf(name: string, migration: ProcessOutcome): string | undefined {
+  if (migration.status === 0) return undefined;
+  const outcome = [
+    `status ${String(migration.status)}`,
+    ...(migration.signal ? [`signal ${migration.signal}`] : []),
+    ...(migration.error ? [migration.error.message] : []),
+  ].join(", ");
+  const output = [migration.stdout, migration.stderr].filter(Boolean).join("\n");
+  return `the migration of ${name} ended with ${outcome}:\n${output}`;
+}
+
+/**
  * @function createMigratedScratchDatabase
  * @description Creates an empty database named after `prefix` and a random suffix on the owner
  *   channel's server, and applies every migration to it in a process group of its own, which ends
@@ -227,25 +248,15 @@ export async function createMigratedScratchDatabase(
     }
   );
   const scratch = createTestPrismaClient(url);
+  const migrationFailure = migrationFailureOf(name, migration);
 
   return {
     name,
     url,
     owner,
+    migrationFailure,
     assertMigrated() {
-      // A child that never started, or that its limit stopped, has no status: the reason is in its
-      // error or its signal, and its output may be missing.
-      const outcome = [
-        `status ${String(migration.status)}`,
-        ...(migration.signal ? [`signal ${migration.signal}`] : []),
-        ...(migration.error ? [migration.error.message] : []),
-      ].join(", ");
-      const output = [migration.stdout, migration.stderr].filter(Boolean).join("\n");
-      assert.equal(
-        migration.status,
-        0,
-        `the migration of ${name} ended with ${outcome}:\n${output}`
-      );
+      assert.equal(migrationFailure, undefined, migrationFailure);
     },
     async empty() {
       await scratch.$executeRawUnsafe(emptyingStatement(name));

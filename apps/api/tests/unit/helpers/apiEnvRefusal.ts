@@ -4,17 +4,22 @@
  *   real `parseApiEnv` with an environment of their own: the module loaded with an environment its
  *   schema accepts, what a parse raises, read by the fields every reader of a registered error relies
  *   on, the refusal's own message and the schema's text it carries as its cause. The error is read by
- *   its fields, never by its class: each load brings its own copy of the registry.
+ *   its fields, never by its class: each load brings its own copy of the registry. It also runs a
+ *   call with the streams captured, for the cases that hold that a refusal writes nothing.
  *
  *   `apps/api/src/config/env.ts` calls `process.loadEnvFile()` when it is first imported, so the
  *   suite that loads it here neutralises that call with its own hoisted spy, the only kind that runs
  *   before the import.
  * @layer infrastructure
  */
+import { vi } from "vitest";
 import { makeApiEnv, withEnvironment } from "./publicAddressEnv.js";
 
+/** The API's environment module. */
+export type ApiEnvModule = typeof import("../../../src/config/env.js");
+
 /** The real `parseApiEnv`, as the environment module exports it. */
-export type ParseApiEnv = typeof import("../../../src/config/env.js").parseApiEnv;
+export type ParseApiEnv = ApiEnvModule["parseApiEnv"];
 
 /** The fields every reader of a registered error relies on. */
 export interface RefusalFields {
@@ -35,13 +40,21 @@ export function causeText(refusal: RefusalFields | undefined): string {
 }
 
 /**
+ * @function loadApiEnvModule
+ * @description Loads the environment module afresh with an environment its schema accepts.
+ * @returns The module.
+ */
+export async function loadApiEnvModule(): Promise<ApiEnvModule> {
+  return withEnvironment(makeApiEnv(), () => import("../../../src/config/env.js"));
+}
+
+/**
  * @function loadParseApiEnv
  * @description Loads the environment module afresh with an environment its schema accepts.
  * @returns The module's `parseApiEnv`.
  */
 export async function loadParseApiEnv(): Promise<ParseApiEnv> {
-  const module = await withEnvironment(makeApiEnv(), () => import("../../../src/config/env.js"));
-  return module.parseApiEnv;
+  return (await loadApiEnvModule()).parseApiEnv;
 }
 
 /**
@@ -71,4 +84,38 @@ export function refusalUnder(
  */
 export function refusedMessage(variables: readonly string[]): string {
   return `The environment was refused: these variables are missing or not valid: ${variables.join(", ")}`;
+}
+
+/** The console methods a refusal could write through, besides the two streams themselves. */
+const CONSOLE_METHODS = ["log", "info", "warn", "error", "debug"] as const;
+
+/**
+ * @function writtenDuring
+ * @description Runs `act` with standard output, standard error and the console methods captured, then
+ *   restores them. Each capture appends to the list it returns, which survives the restore that
+ *   clears a spy's own record of its calls.
+ * @param act - What runs while the streams are captured.
+ * @returns What `act` returned, and every chunk written meanwhile.
+ */
+export function writtenDuring<T>(act: () => T): { result: T; written: string[] } {
+  const written: string[] = [];
+  const capture = (...chunks: unknown[]): void => {
+    written.push(chunks.map(String).join(" "));
+  };
+  const spies = [
+    vi.spyOn(process.stdout, "write").mockImplementation((chunk: unknown) => {
+      capture(chunk);
+      return true;
+    }),
+    vi.spyOn(process.stderr, "write").mockImplementation((chunk: unknown) => {
+      capture(chunk);
+      return true;
+    }),
+    ...CONSOLE_METHODS.map((method) => vi.spyOn(console, method).mockImplementation(capture)),
+  ];
+  try {
+    return { result: act(), written };
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
 }

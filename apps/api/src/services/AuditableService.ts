@@ -96,6 +96,8 @@ export interface UserActionOptions {
   details?: Record<string, unknown>;
   ipAddress?: string;
   userAgent?: string;
+  /** The code of the refusal or failure, stored as `AuditLogEntry.failure` says. */
+  failure?: string;
 }
 
 export interface AccountActionOptions extends UserActionOptions {
@@ -145,6 +147,7 @@ export abstract class AuditableService extends BaseService {
       ...(options.details !== undefined && { details: options.details }),
       ...(options.ipAddress !== undefined && { ipAddress: options.ipAddress }),
       ...(options.userAgent !== undefined && { userAgent: options.userAgent }),
+      ...(options.failure !== undefined && { failure: options.failure }),
     };
 
     await this.writeAuditLog(entry);

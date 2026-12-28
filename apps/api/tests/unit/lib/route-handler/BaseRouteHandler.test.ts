@@ -448,6 +448,17 @@ describe("BaseRouteHandler - legacy reply helpers", () => {
     expect(handler.errorLines).toStrictEqual([{ message: "Not here", meta: undefined }]);
   });
 
+  it("sendError answers a body with no details member, and logs the details as given, when they are no object", () => {
+    const { ctx, answer } = makeRecordingContext();
+
+    handler.testSendError(ctx, 409, "Held elsewhere", "the row moved");
+
+    expect(answer).toStrictEqual({ status: 409, body: { ok: false, error: "Held elsewhere" } });
+    expect(handler.errorLines).toStrictEqual([
+      { message: "Held elsewhere", meta: "the row moved" },
+    ]);
+  });
+
   it("handleUnexpectedError answers 500 with a fixed text that holds nothing of the thrown value, and logs that value", () => {
     const { ctx, answer } = makeRecordingContext();
     const thrown = new Error("connection to 10.0.0.5 refused");

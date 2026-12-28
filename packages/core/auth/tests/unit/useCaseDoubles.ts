@@ -32,7 +32,7 @@ export const TRANSACTION_JOURNAL = {
 export function makeJournalingUnitOfWork(
   journal: string[],
   outcomes: Array<Result<unknown, unknown>>,
-  commitFailure?: Error
+  commitFailure?: unknown
 ): UnitOfWork {
   return {
     async executeInTransaction<T>(fn: () => Promise<T>): Promise<T> {

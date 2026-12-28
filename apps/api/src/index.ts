@@ -81,7 +81,7 @@ import { logger } from "./lib/logger.js";
 import { ApiMetrics } from "./metrics/apiMetrics.js";
 import { setPublishQueueHealthProvider } from "./metrics/sagaRecoveryMetrics.js";
 import { setDeletionRecordOverdueProvider } from "./metrics/deletionMetrics.js";
-import { metricsPlugin } from "./middleware/metricsMiddleware.js";
+import { metricsPlugin } from "./middleware/metricsPlugin.js";
 import { QUEUE_NAMES, createBullMQConsumerAdapter } from "@adapters/queue-bullmq";
 import type { CachePort, AgentOrchestrationPort } from "@ports/core";
 import { processRepurposeGenerateJob } from "./ai/consumers/repurposeGenerateHandler.js";
