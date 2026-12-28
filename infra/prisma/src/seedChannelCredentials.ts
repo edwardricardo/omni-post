@@ -37,6 +37,13 @@ const DEFAULT_KEY_VERSION = 1;
 const REFUSED_KEY_VERSION_REASON =
   "The development seed stamps channel credentials with PLATFORM_ENCRYPTION_KEY_VERSION, which must be an integer of 1 or more, or unset for the first version.";
 
+/**
+ * The reason given when the ring builder raises a value that is not an `Error`: fixed text, since
+ * nothing bounds what such a value holds, and it was raised while the key was being read.
+ */
+const UNREADABLE_REFUSAL_REASON =
+  "The development seed could not build a key ring from PLATFORM_ENCRYPTION_KEY: the cipher module raised a value that is not an Error.";
+
 /** The variables of the environment the rule reads. */
 export interface SeedChannelCredentialsEnvironment {
   readonly PLATFORM_ENCRYPTION_KEY?: string | undefined;
@@ -75,7 +82,8 @@ function readKeyVersion(raw: string | undefined): number | undefined {
  *   the channel's id, or a refusal. A version that is not an integer of 1 or more is refused with
  *   this module's fixed reason. Every other refusal is the kernel's: the key, an absent one as the
  *   empty string, and the version go to the kernel's ring builder, with no prior key since the seed
- *   only writes, and when the builder throws, its message, unchanged, is the reason. A refusal
+ *   only writes, and when the builder throws, its message, unchanged, is the reason, or a fixed
+ *   text when what it raised is not an `Error` and so has no message. A refusal
  *   names the variable and holds no part of its value.
  * @param environment - The environment to read, such as `process.env`.
  * @returns `{ allowed: true, encryptChannelCredentials }`, or `{ allowed: false, reason }`; it
@@ -96,7 +104,8 @@ export function evaluateSeedChannelCredentials(
     });
   } catch (error: unknown) {
     // The kernel is the one place that says what a key must be: its message is the reason.
-    return { allowed: false, reason: error instanceof Error ? error.message : String(error) };
+    const reason = error instanceof Error ? error.message : UNREADABLE_REFUSAL_REASON;
+    return { allowed: false, reason };
   }
   return {
     allowed: true,
