@@ -4,12 +4,16 @@
  *   request id from `createCorrelationId`, the metrics plugin registered on the root ahead of the
  *   error and not-found handlers, the security headers, a root `onRequest` guard that answers one
  *   route before its handler runs, and the routes in a prefixed plugin of their own. Requests go
- *   through `app.inject`; the cases read the registry the plugin records on and the lines the app
+ *   through `app.inject`, but for the one a client abandons, which needs a connection to destroy; the
+ *   cases read the registry the plugin records on and the lines the app
  *   logs. The env module is replaced by a double holding the values the error path and
  *   the logger read when they load, so the composition does not depend on the environment the suite
  *   runs in.
  * @layer infrastructure
  */
+import { once } from "node:events";
+import { request as httpRequest } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import Fastify from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -21,6 +25,11 @@ import { createCorrelationId } from "../../src/lib/errors/correlationId.js";
 import { createErrorHandler, createNotFoundHandler } from "../../src/lib/errors/errorHandler.js";
 import { SecurityManager } from "../../src/security/securityHeaders.js";
 import { samplesOf, type Sample } from "./apiMetrics.test-helpers.js";
+import {
+  CLIENT_CHOSEN_ID,
+  idGivenWhenEveryHeaderNamesOne,
+  makeClientIdHeaders,
+} from "./helpers/clientRequestIds.js";
 
 const { envDouble } = vi.hoisted(() => ({
   envDouble: { NODE_ENV: "test", LOG_LEVEL: "silent", TRUSTED_PROXY_MODE: "socket-only" },
@@ -32,6 +41,9 @@ const ROUTE_PATTERN = "/v1/items/:id";
 const FAILING_ROUTE = "/v1/failure";
 const HANDED_TO_NOT_FOUND_ROUTE = "/v1/handed-to-not-found";
 const REFUSED_ROUTE_PATTERN = "/v1/refused/:id";
+const HELD_ROUTE = "/v1/held";
+/** A random UUID, the shape of every id the server generates. */
+const SERVER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const UNMATCHED_LABEL = "unmatched";
 const REQUESTS = "api_http_requests_total";
 const DURATION = "api_http_request_duration_seconds";
@@ -64,21 +76,6 @@ async function inFlightOf(registry: Registry): Promise<number> {
   return sample?.value ?? 0;
 }
 
-/**
- * Request id headers a client chose, each a well-formed UUID as the server's own ids are, so no
- * case passes because of a value's shape.
- */
-function makeClientIdHeaders(
-  overrides: Readonly<Record<string, string>> = {}
-): Record<string, string> {
-  return {
-    "x-correlation-id": "00000000-0000-4000-8000-00000000c001",
-    "x-request-id": "00000000-0000-4000-8000-00000000c002",
-    "request-id": "00000000-0000-4000-8000-00000000c003",
-    ...overrides,
-  };
-}
-
 /** Builds the app as the entry point composes the metrics plugin, with routes of its own. */
 async function composeApp() {
   const lines: LogLine[] = [];
@@ -94,6 +91,11 @@ async function composeApp() {
     },
   }).withTypeProvider<ZodTypeProvider>();
   const registry = new Registry();
+  /** Lets the handler of the held route answer. */
+  let release = (): void => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const apiMetrics = new ApiMetrics(registry);
 
   await app.register(metricsPlugin, { apiMetrics });
@@ -116,12 +118,16 @@ async function composeApp() {
       });
       routes.get("/in-flight", async () => ({ inFlight: await inFlightOf(registry) }));
       routes.get("/handed-to-not-found", async (_request, reply) => reply.callNotFound());
+      routes.get("/held", async () => {
+        await released;
+        return { held: true };
+      });
       routes.get("/refused/:id", async () => ({ refused: false }));
     },
     { prefix: "/v1" }
   );
   await app.ready();
-  return { app, registry, lines };
+  return { app, registry, lines, release };
 }
 
 describe("the API's HTTP metrics over the composed app", () => {
@@ -132,6 +138,7 @@ describe("the API's HTTP metrics over the composed app", () => {
   });
 
   afterEach(async () => {
+    composed.release();
     await composed.app.close();
   });
 
@@ -234,6 +241,13 @@ describe("the API's HTTP metrics over the composed app", () => {
     expect(Object.values(headers)).not.toContain(correlationId);
   });
 
+  it("generates the request id itself when every header of the request, whatever its name, holds an id the client chose", () => {
+    const id = idGivenWhenEveryHeaderNamesOne(composed.app);
+
+    expect(id).not.toBe(CLIENT_CHOSEN_ID);
+    expect(id).toMatch(SERVER_ID);
+  });
+
   it("records one request labelled unmatched when the path is registered for another method only, with no part of the path in a label", async () => {
     await composed.app.inject({ method: "DELETE", url: "/v1/items/item-of-another-method" });
 
@@ -273,5 +287,24 @@ describe("the API's HTTP metrics over the composed app", () => {
     await until(async () => (await inFlightOf(composed.registry)) === 0, {
       description: "the in-flight gauge to read 0 once the response closed",
     });
+  });
+
+  it("releases a request from flight when the client drops the connection while its handler runs", async () => {
+    await composed.app.listen({ host: "127.0.0.1", port: 0 });
+    const { port } = composed.app.server.address() as AddressInfo;
+    const abandoned = httpRequest({ host: "127.0.0.1", port, path: HELD_ROUTE });
+    const dropped = once(abandoned, "error");
+    abandoned.end();
+    await until(async () => (await inFlightOf(composed.registry)) === 1, {
+      description: "the held request to be in flight",
+    });
+
+    abandoned.destroy(new Error("the client went away"));
+    await dropped;
+
+    await until(async () => (await inFlightOf(composed.registry)) === 0, {
+      description: "the in-flight gauge to read 0 while the handler still runs",
+    });
+    expect(await inFlightOf(composed.registry)).toBe(0);
   });
 });
