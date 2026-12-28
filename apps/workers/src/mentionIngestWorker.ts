@@ -28,11 +28,11 @@ import {
 import { handleProviderAuthError } from "./lib/handleProviderAuthError.js";
 import {
   CREDENTIAL_FAILURE_KINDS,
+  CredentialResolver,
   classifyCredentialFailure,
   type CredentialFailureKind,
 } from "./services/CredentialResolver.js";
 import { ChannelAuthFailureRecorder } from "./services/ChannelAuthFailureRecorder.js";
-import { CredentialResolver } from "./services/CredentialResolver.js";
 import { createBuiltInAdapters } from "@providers/built-in";
 import type { Provider, PrismaClient } from "@infra/prisma";
 import { setTenantGuc } from "@infra/prisma/extensions/tenantGuc.js";
