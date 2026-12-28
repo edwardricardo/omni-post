@@ -621,7 +621,7 @@
     "reason": "Zapier or Make calls it with an integration key.",
     "evidence": {
       "file": "docs/product/plan/areas.md",
-      "text": "An automation platform creates a draft post or creates and schedules a post"
+      "text": "An automation platform creates a post, with its date or without it, as a draft that a person approves"
     }
   },
   {
@@ -631,7 +631,7 @@
     "reason": "Zapier or Make calls it with an integration key.",
     "evidence": {
       "file": "docs/product/plan/areas.md",
-      "text": "An automation platform creates a draft post or creates and schedules a post"
+      "text": "An automation platform creates a post, with its date or without it, as a draft that a person approves"
     }
   },
   {
@@ -671,7 +671,7 @@
     "reason": "Zapier or Make calls it with an integration key.",
     "evidence": {
       "file": "docs/product/plan/areas.md",
-      "text": "An automation platform creates a draft post or creates and schedules a post"
+      "text": "An automation platform creates a post, with its date or without it, as a draft that a person approves"
     }
   },
   {
@@ -681,7 +681,7 @@
     "reason": "Zapier or Make calls it with an integration key.",
     "evidence": {
       "file": "docs/product/plan/areas.md",
-      "text": "An automation platform creates a draft post or creates and schedules a post"
+      "text": "An automation platform creates a post, with its date or without it, as a draft that a person approves"
     }
   },
   {
