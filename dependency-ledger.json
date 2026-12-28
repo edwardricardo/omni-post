@@ -2725,7 +2725,7 @@
         "runtime-import": {
           "production": [
             "apps/api/src/middleware/autoCacheMiddleware.ts",
-            "apps/api/src/middleware/metricsMiddleware.ts"
+            "apps/api/src/middleware/metricsPlugin.ts"
           ]
         }
       }

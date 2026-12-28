@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1218,
+      "total": 1227,
       "byShape": {
-        "test": 971,
+        "test": 976,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 122,
+        "helper": 126,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1090,
-        "ADJUDICATE": 72,
+        "KEEP": 1097,
+        "ADJUDICATE": 74,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1210,
+      "machine": 1219,
       "confirmed": 8,
-      "total": 1218
+      "total": 1227
     },
     "blocks": {
-      "total": 12853,
+      "total": 12868,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12658
+        "BEHAVIOURAL": 12673
       }
     },
     "deleted": {
@@ -168,7 +168,7 @@
         "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts",
         "apps/api/tests/unit/cacheStatsRoutes.test.ts",
         "apps/api/tests/unit/healthRoutes.test.ts",
-        "apps/api/tests/unit/metricsMiddleware.test.ts"
+        "apps/api/tests/unit/metricsPlugin.test.ts"
       ],
       "deleted": {
         "files": 0,
@@ -3255,109 +3255,116 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 16,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::wraps the story in the light theme's class when the theme global is light",
-          "line": 86,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "101826971a289b896ada2659980cf7fa584d5360c1839b9b1294f57c59ad1551"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::wraps the story in the portal's default theme when the theme global is not a theme",
-          "line": 93,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29a2e7f953f3d2ff8bfafe2f9cd01d9b77c6fd40f7100fa670ce66431083ede9"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::hands the provider the locale and the catalog whose file name ends in it when the locale is declared",
-          "line": 102,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1850d7cdf29604f4153538bb4db36e1b5f8dd687b67228c03b1f38ea0440b7ae"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::hands the provider the routing's default locale and its catalog when the locale is not declared",
-          "line": 109,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "750099b3007509500e5e766002e35c34167cc2e8e07ab9d9b636db2ab2a8f8b7"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::hands the provider an empty catalog when the declared locale has none",
-          "line": 116,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc8a6c69c5cbdb8aecebb88cfa1505f955051b35fb81819c02d90b5a45df3a80"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::starts every story in the portal's default theme and the routing's default locale",
-          "line": 124,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3cf169b8a2dec7d1110e378aa9bfc452ce41b01502d3e1da031c2768b44980cd"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::gives the mobile viewport the width the stories compare the window's width with, in pixels",
-          "line": 128,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1cb1a33635037b1b4185080bf450e82bc1674483b2ecd3782dd78de7fa6f7a0d"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::offers every locale of the routing, each named in its own language",
-          "line": 135,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "033d4a850f7622749356e4d26066443dfb99c70a398eeacfc3d834ea73f3d7f3"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::offers exactly the themes the decorator renders in, each with its label and icon",
-          "line": 143,
+          "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5407e4c8351770a21c113e85d48052b5fd64d16b6b81792f6c4b61818b9c7bd7"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::returns the colour a token resolves to where the element renders, not the element's own",
-          "line": 169,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f1e9ab5c2b307a40e8d27078b3e6fdb974a3fdd469ce0f1fb87c76d63c1ef3c"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::returns the token's colour when the element is drawn in that same colour",
-          "line": 175,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b1e7371caa0bc0293ab32a0fd26d98749a46cd4e3e8e212daec5a447118d965"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::leaves the element's content as it found it after reading the token",
-          "line": 181,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12af96f749687739be58c64c7d37ee33b71245f726a4ccaf43dda214c547617b"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::throws naming the token when the token is not defined where the element renders",
-          "line": 190,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81609606ea01bea914c4d1cb958aef3f51b93e4a8f3d79c17f21bd06aa5cdcb1"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::throws naming the token when the token's value is not a colour",
-          "line": 198,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67c4047d1f8a64d38cf57bc51a5548d532421a5504a9d17176acab1783ea8b9f"
         },
         {
+          "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::throws naming the token when its value is $value, which $why",
+          "line": 208,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aa83dd6ceeee6147b957633f1245d6658d0e1c4fddecef8e64ec28865c22192a"
+        },
+        {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::leaves the element's content as it found it after refusing a token that holds no colour",
-          "line": 206,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b94be82b4e630d6c79d85819597ff39aa13880883a5fa66c7a59902464b67ae8"
@@ -4587,49 +4594,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts::refuses a wrong current password with 401 and changes nothing",
-          "line": 230,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d66c6e26425e77df9f934df665acf3912fef2f25e4b38b6ecec3e59ee8afff65"
         },
         {
           "id": "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts::replaces the single-use password with the new one, clears the mark, leaves lastLoginAt null and opens no session",
-          "line": 241,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da142894c2eeeaf158f8bf72792fcbf49719c6af235018126f2ad85271a536f5"
         },
         {
           "id": "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts::refuses a second change as not required, with the new password as the current one, and changes nothing",
-          "line": 262,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "262eeb77619e5daadb0727f79214d1d12b9f841faacfc0a9b3e42cf5e603272c"
         },
         {
           "id": "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts::stores exactly one of two new passwords and refuses the other as a concurrent modification, when two changes run at once",
-          "line": 282,
+          "line": 281,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a0219b11475ebb4a30eea44873a1476c25366f09671d0a62ea8343e5d2156160"
         },
         {
           "id": "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts::refuses the single-use password at the sign-in with 403 and no cookie, recording only the refusal, opening no session and leaving the row as it was",
-          "line": 346,
+          "line": 345,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54bbd75d54c9698519308400f2fa62f7a71a861b30e6aecf1b382df7d1b2a130"
         },
         {
           "id": "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts::signs in with the new password once it is changed, opening a session and setting lastLoginAt, and refuses the single-use one",
-          "line": 381,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01b8a5d96919f28370433f5a958eb76fa9d3b4f7086b3ea378b549b5d8abc054"
         }
       ],
-      "verdict": "ADJUDICATE",
-      "basis": "opaque",
+      "verdict": "KEEP",
+      "basis": "behavioural",
       "status": "machine",
       "sliceId": null,
       "subject": null,
@@ -7044,28 +7051,35 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/integration/metricsComposition.integration.test.ts::adds the requests of two parameter values of one route to one series under its pattern",
-          "line": 123,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90aedf65e693a01d20e0c1c40731ce9f8901deac0af25383b8a86851c4f89d18"
         },
         {
           "id": "apps/api/tests/integration/metricsComposition.integration.test.ts::adds an unmatched path to the unmatched series and leaves no part of the path in the exposition",
-          "line": 144,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed414283fbf3efa90bb57f4ecebbe427db3f3da78f045326a3698749df2df1e2"
         },
         {
           "id": "apps/api/tests/integration/metricsComposition.integration.test.ts::answers an unmatched path with the server's own request id as the body's correlation id, none of the ids the client's headers chose",
-          "line": 161,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "776b7c81d778e71b868fa521e9c5cc200c9b18917ac8200bab34d3d037cecc6b"
+        },
+        {
+          "id": "apps/api/tests/integration/metricsComposition.integration.test.ts::generates the request id itself when every header of the request, whatever its name, holds an id the client chose",
+          "line": 170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2913cafbfe4ae48b3c40fab38090d378de9327a705d46d8e7a68cf47d59fcef6"
         }
       ],
       "verdict": "KEEP",
@@ -12196,7 +12210,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 13,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "apps/api/tests/unit/AuditableService.test.ts::persists the entry through the port with category/severity folded into details",
@@ -12241,50 +12255,64 @@
           "bodyHash": "aedcd85a7cac1e402ea799f981aed34cd93a5a9674735b1dff799bebf4ddc827"
         },
         {
+          "id": "apps/api/tests/unit/AuditableService.test.ts::stores an account action that names a failure as failed, with its code",
+          "line": 170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "29d581d10a8755476ce69dd5d5ca81cc166d4fa1a7cf73cb1c862b23e9d707e0"
+        },
+        {
+          "id": "apps/api/tests/unit/AuditableService.test.ts::stores a security event that names a failure as failed, with its code",
+          "line": 184,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ae7101e58f518693bf347ab9b919ce430b18eea0102f2909e2156df901aa3243"
+        },
+        {
           "id": "apps/api/tests/unit/AuditableService.test.ts::ADMIN actor → userId set, customerUserId null, actorType ADMIN",
-          "line": 172,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d415391f35d87af636d55c9e69cdc2b8795894968988d82d53ad9fd52f8055f"
         },
         {
           "id": "apps/api/tests/unit/AuditableService.test.ts::CUSTOMER actor → customerUserId set, userId null, actorType CUSTOMER, accountId carried",
-          "line": 184,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3805d69bfa12f3708901ff29521441b4f6561c95a3794302180486f135891e1"
         },
         {
           "id": "apps/api/tests/unit/AuditableService.test.ts::CUSTOMER actor without an explicit entry accountId falls back to the actor's accountId",
-          "line": 197,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4076d452ff08d1c804cc2748af7694ca98501dea99d243046660457c2be79b99"
         },
         {
           "id": "apps/api/tests/unit/AuditableService.test.ts::CUSTOMER actor with a differing entry accountId → the entry accountId wins",
-          "line": 210,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c82283a978db76a9948e54c923151d044b5f277532c49fd8c3d8e12123756f13"
         },
         {
           "id": "apps/api/tests/unit/AuditableService.test.ts::SYSTEM actor → both FKs null, actorType SYSTEM",
-          "line": 225,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8318462e7919b15e66955bd69dac5a439b3e865588d4074d48bbf4a7f62f2c4"
         },
         {
           "id": "apps/api/tests/unit/AuditableService.test.ts::admin write produces a create-input byte-identical to pre-change plus additive actorType",
-          "line": 238,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b7c42e5647b21975458045842c2d4bac95d53a670a807ee10306cab5b9abbe46"
         },
         {
           "id": "apps/api/tests/unit/AuditableService.test.ts::does not throw when the audit write fails (audit must not break the caller)",
-          "line": 269,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b224d1746b69d89ae0185d51c7840b8b56ce14e1d701bd50abfe8ecfc5e628c8"
@@ -14204,287 +14232,287 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns ACCOUNT_LOCKED without a lookup when the brute-force gate reports an account lockout",
-          "line": 252,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "37c2afc715ae4590fd985785d2b8524e8c3c1ea112861dcba0c458cc00371741"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns RATE_LIMIT_EXCEEDED without a lookup when the gate refuses for another reason",
-          "line": 273,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "581515fc8c70f3ba74dfb3840e3d2c2bdaf8fe3aae75e0569ce43600e104ef70"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::waits the delay the gate asks for before the lookup",
-          "line": 285,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5eb9a2778e256887e9b25553fa1cb6ac40b94b5c3c2148956583abe37716745a"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns INVALID_CREDENTIALS and records USER_NOT_FOUND for an unknown e-mail",
-          "line": 303,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d70effb344f44b87bad0ce22463225cef74b968a77831d19722fb22a05334c7c"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::finds the administrator by the normalized e-mail, so a typed variant reaches the password check",
-          "line": 321,
+          "line": 327,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d220e413cdfb45a533734521116fc838a44894692dd7f21cc666ff91b42a28aa"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns ACCOUNT_LOCKED for a manual lock and records no failed attempt",
-          "line": 332,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "71000b5fc251eedef3bb4059c4d25b67345a9efbb5d59e7966cdc5e4ad09012f"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns ACCOUNT_INACTIVE and records ACCOUNT_INACTIVE for a deactivated administrator",
-          "line": 345,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7e5fa0b4e9b59353c4b846bba310aa7f796b7909f2413859e04c39acbaffd9e3"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns INVALID_CREDENTIALS, records INVALID_PASSWORD and writes no security event for a wrong password",
-          "line": 357,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a70a2de067485a0939d81a446ce7b1e983b2c7d2b3c70e3d4c282f530a635336"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns MFA_REQUIRED without verifying a code or recording a failure when the second factor is missing",
-          "line": 372,
+          "line": 378,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a857914aa5559dcc1cd3038e7139d0c945cb2c17446a9c5029728f786f36516"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns MFA_INVALID and records MFA_INVALID when the second factor's code is refused",
-          "line": 382,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "37cd3ec9a8259dbda2e2d4b8036f324310f973235ccf0f5e5f1566bff0f06479"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::opens one session, writes lastLoginAt and clears the counters with the checked attempt once every check passes",
-          "line": 404,
+          "line": 410,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e9b1e90e0e31280b4becc613395eee9a338a0dbec4ccdd02299c543d5667cf4f"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses the right password with PASSWORD_CHANGE_REQUIRED, records the refusal and runs nothing a sign-in runs after its checks",
-          "line": 498,
+          "line": 504,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e280041c2818aeb4e0bfe3ab6020bfef7331dfa3fb7069b0e0f7fccbbdbe3a1"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses with PASSWORD_CHANGE_REQUIRED after the second factor's code verifies, once",
-          "line": 514,
+          "line": 520,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "421da391c7dc42060a89f4db9f4b50e7bc41bb2ae2a0fdf8ecbf043e15f136b5"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::asks for the missing second factor without saying the password must be changed",
-          "line": 535,
+          "line": 541,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "748d0544951b1eaff213d308fe58eba5dcc66090e2185a437b617b987d20a48c"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::answers a wrong password with INVALID_CREDENTIALS and records INVALID_PASSWORD, as for any administrator",
-          "line": 545,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4340b1241d71cd35dff31ae2e108798648d5a7d4dad9354981ddfbdd4fe48828"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::replaces the password and clears the mark in one guarded write, revokes every session and opens none",
-          "line": 566,
+          "line": 572,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "776ca4744dcc5b58ec72d0fff4458692ecb50149f0dafbe0ca81494f8c6c795a"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::stores the change as a successful PASSWORD_CHANGED audit row and clears the counters with the checked attempt",
-          "line": 612,
+          "line": 618,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63e6d4cc205b34eedca4443af399b25a804234fc648edcd69fffa5c02c9af7c7"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses an administrator whose password is not marked for a change, recording no failed attempt",
-          "line": 637,
+          "line": 643,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0f060bd054604734ddc10c0e5998a3e94cc087bb176e9bf37d9704478353eed"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses a wrong current password with INVALID_CREDENTIALS, recording the failed attempt and no security event",
-          "line": 654,
+          "line": 660,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c87827d58ce2fb4c0753d2412dc1ed873bd732dcd127b35c2c43f15930db41e3"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses an unknown e-mail with INVALID_CREDENTIALS, records USER_NOT_FOUND and names no administrator in an event",
-          "line": 671,
+          "line": 677,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d74ff52ff589b960d90b447719575f6e4fe990efe57b937213ecb8bb6f3e19f0"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses a deactivated administrator with ACCOUNT_INACTIVE and writes nothing",
-          "line": 690,
+          "line": 696,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66e4307d2bfaae650d54af2506c76cdec769c5ba641904f8e5d42eab52ece078"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses a manually locked administrator with ACCOUNT_LOCKED and writes nothing",
-          "line": 706,
+          "line": 712,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa59a11df4cb8f008d351a66696fcd4b4e4820b9ac271cf8acb2f5d55012c1cb"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses before any lookup when the brute-force gate locks the account",
-          "line": 719,
+          "line": 725,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b25f076ec3aace423c85db6dae1564be28fb2944e3105a7f740604ec9d4f8dd"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::asks for the second factor when the administrator has one and no code was given",
-          "line": 742,
+          "line": 748,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab4973bf322e334154acf83aee33733499dac17887781d34d361db7f9fd4d36e"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses a second-factor code the service refuses, with MFA_INVALID and its failure recorded",
-          "line": 755,
+          "line": 761,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e0dfb14e97569abe50cb4a7114d19ec7b5d66d9179a169dde63606180c5674f"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::replaces the password when the second factor's code verifies",
-          "line": 771,
+          "line": 777,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d10ea1b2fe9365e8c718ea2c18962529b8c9aa0d5425226d97b57c245a7112f5"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses a new password the policy refuses with PASSWORD_TOO_WEAK and writes nothing",
-          "line": 787,
+          "line": 793,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48aba4a1cccb09eabeeffd923e32bf831dc6d6fca084109788f2f4209113e31d"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses the current password as the new one with PASSWORD_REUSED and writes nothing",
-          "line": 800,
+          "line": 806,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "37836949e7f9229e49238b9ab343b5a9ed52dbbe08480b3cb758a81fde05d0d9"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses a recent password with PASSWORD_REUSED and writes nothing",
-          "line": 814,
+          "line": 820,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad73e984bdbc2260954538f5dfc6ea8a31e5f8b2d00040fcc5948eb8a1e985b6"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::accepts a password older than the reuse window, the window the authenticated change applies",
-          "line": 826,
+          "line": 832,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e138ae568660720c05d38f757d74924cd69ed484522699ec553f1bd6ce8f5eb7"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns CONCURRENT_MODIFICATION and writes nothing when the mark was cleared after the read",
-          "line": 843,
+          "line": 849,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ef1e70027631660c325e1e51f0de47ae208f1451c59f6032aedda4d7ef3d69c"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns CONCURRENT_MODIFICATION and keeps the other writer's hash when the hash moved after the read",
-          "line": 861,
+          "line": 867,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1aea68a58ad6e9d3f1b4d43cea5a3a3195ba7dd00602c84a0f6139062aa5439"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns CONCURRENT_MODIFICATION and writes nothing when the history moved after the read",
-          "line": 877,
+          "line": 883,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e16c43fa5afbfc5b924dfbdbc8d386c5e2d35607e307b13b00d2e01b660c01b"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns CONCURRENT_MODIFICATION and writes nothing when the second factor was enabled after the read",
-          "line": 894,
+          "line": 900,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e407c3e514c104af9ed923828f228e27a0fbb03f5bce80eac81416ca8b631693"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns CONCURRENT_MODIFICATION and writes nothing when the second factor was disabled after the read",
-          "line": 912,
+          "line": 918,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d92fb5b0692fca3aab668e74b2dc997e803999f263e9657c12dfa6f52dd4f781"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::returns CONCURRENT_MODIFICATION and writes nothing when the administrator was deactivated after the read",
-          "line": 931,
+          "line": 937,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac4a21e9288e06c93f227845960e7614c9d7a99bee8df1faac474de60a883ce1"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::answers ACCOUNT_LOCKED, not ACCOUNT_INACTIVE, for a locked and deactivated administrator, recording no failed attempt",
-          "line": 954,
+          "line": 960,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1004fac7dbebf9569133bf6ee3ec1d73b103515d6d84c189583292a06db84878"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::answers ACCOUNT_INACTIVE for a deactivated administrator before the password is verified",
-          "line": 966,
+          "line": 972,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "319de378b280af7ed9d5f20dee1fffd0db8fb97ed7d3c3321448488ee70a10d5"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::verifies the password before it asks for a missing second factor",
-          "line": 977,
+          "line": 983,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14a963bf7607563fcf79fbec6448c2edf0a60de3d45b8e3015693c3966fd5d14"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::refuses a new password the policy refuses without verifying the second factor, so its code is not spent",
-          "line": 988,
+          "line": 994,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bac8c29ca12d640b4d99d135dbbd93e79f874ed484d58afe90ec7fa21727fddf"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts::answers PASSWORD_TOO_WEAK for a weak new password with a wrong current password, before any lookup or recorded attempt",
-          "line": 999,
+          "line": 1005,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3bee161396c2a4a55a0dc16c4b497878662c8cd00872ed4eb7c74fb9dd78af9a"
@@ -14876,6 +14904,41 @@
       "subject": {
         "stem": "PasswordService",
         "module": "apps/api/src/admin/auth/PasswordService.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/admin/auth/SessionManager.maxSessions.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/admin/auth/SessionManager.maxSessions.test.ts::ends the least recently used session, with its reason, when the administrator holds the maximum",
+          "line": 49,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f33e8f6313f54f3955c2c87c9448063a42b86e097268cf509053540858f957ee"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/auth/SessionManager.maxSessions.test.ts::ends no session when an expired one is what reaches the maximum",
+          "line": 61,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7d0a22239a6eefa8d6dac246b524accaa4f409982e83d38031b3a712cd10ddf5"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "SessionManager",
+        "module": "apps/api/src/admin/auth/SessionManager.ts",
         "imported": true
       },
       "duplicate": null,
@@ -31484,96 +31547,154 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts::covers every name the schema retires, and no other",
+          "line": 72,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "24af68734651ffd5847e874735b284cdd993299d6f9c54a382e3d6e252f9ad85"
+        },
+        {
+          "id": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts::names %s beside the declared variables that fail their own rule, and never its value",
+          "line": 76,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "520a09f8564f1d25dd997afacd2e1a15532887fc7f277716429c64fa0d32e0f9"
+        },
+        {
+          "id": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts::names a retired name beside a variable that a rule over the whole environment refuses",
+          "line": 97,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "11f83d3791419789a35126a31ad56bafd28d8437497a7123bdb08dd864e35ff9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/config/retiredApiAddress.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/config/retiredApiAddress.test.ts::refuses APP_BASE_URL set alone, saying its value belongs in API_BASE_URL, and carries the value nowhere",
+          "line": 51,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c01f8e48e2d0b5053bad0eddbfc69b38941a722d1a5b91f7da05daf00a08180a"
+        },
+        {
+          "id": "apps/api/tests/unit/config/retiredApiAddress.test.ts::takes APP_BASE_URL set to %j as unset, as for every other retired name",
+          "line": 68,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a928f222bc13fba7f6d19e039d43d68c6cae7982d9ae82c55f1cf1403b4bfcd6"
+        },
+        {
+          "id": "apps/api/tests/unit/config/retiredApiAddress.test.ts::names APP_BASE_URL beside a variable that a rule over the whole environment refuses",
+          "line": 77,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "24624fb2983fbd8b1727729441696c2544fd8fe9d4bff6df359aa81edd85ecc1"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/config/retiredSecrets.test.ts",
       "shape": "test",
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::accepts an environment without OAUTH_ENCRYPTION_KEY, and gives no such variable",
-          "line": 136,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "296cb8eb2135167d3ae7484a81e963703ca88b20e819d1df18259ad053c2c132"
         },
         {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::accepts an environment without SHADOW_DATABASE_URL, and gives it as unset",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9cb4809efa8cedb40da92d88120b7b62d6a72a93a18a579351e057acd5cdf949"
-        },
-        {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::gives SHADOW_DATABASE_URL as the environment wrote it when it is set",
-          "line": 155,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2f8f22be36eefbe82fae625bfd7770c3a7914eedc0d97ddcac9109dc99037d69"
-        },
-        {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::refuses a SHADOW_DATABASE_URL that is not a URL, naming it and never its value",
-          "line": 163,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "90df4fe14d47a76989f346486823685fa9217f67df28d441b57ac8486cbc2ea5"
-        },
-        {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::refuses $variable set alone, naming it and its constraint and never its value",
-          "line": 191,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7bb45ae5f6dd15cc74ec686e4527bce8de946bfbe2209e59bab182115264c2b"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::writes nothing to standard output or standard error while it refuses $variable",
-          "line": 208,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7182a71bbbbf3d95b5321f7cfb1ba954fb99c435e9d6118b1732efb17fb75b07"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::takes $variable set to $value as unset, as for every other retired name",
-          "line": 223,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeb1869caa808a51a398ccf95af3614f8490a32fdfc87d061525483d01c34878"
-        },
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/config/shadowDatabaseUrl.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
         {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::refuses APP_BASE_URL set alone, saying its value belongs in API_BASE_URL, and carries the value nowhere",
-          "line": 246,
+          "id": "apps/api/tests/unit/config/shadowDatabaseUrl.test.ts::accepts an environment without SHADOW_DATABASE_URL, and gives it as unset",
+          "line": 37,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c01f8e48e2d0b5053bad0eddbfc69b38941a722d1a5b91f7da05daf00a08180a"
+          "bodyHash": "9cb4809efa8cedb40da92d88120b7b62d6a72a93a18a579351e057acd5cdf949"
         },
         {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::takes APP_BASE_URL set to %j as unset, as for every other retired name",
-          "line": 263,
+          "id": "apps/api/tests/unit/config/shadowDatabaseUrl.test.ts::gives SHADOW_DATABASE_URL as the environment wrote it when it is set",
+          "line": 46,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a928f222bc13fba7f6d19e039d43d68c6cae7982d9ae82c55f1cf1403b4bfcd6"
+          "bodyHash": "2f8f22be36eefbe82fae625bfd7770c3a7914eedc0d97ddcac9109dc99037d69"
         },
         {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::names APP_BASE_URL beside a variable that a rule over the whole environment refuses",
-          "line": 272,
+          "id": "apps/api/tests/unit/config/shadowDatabaseUrl.test.ts::refuses a SHADOW_DATABASE_URL that is not a URL, naming it and never its value",
+          "line": 54,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "24624fb2983fbd8b1727729441696c2544fd8fe9d4bff6df359aa81edd85ecc1"
-        },
-        {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::names %s beside the declared variables that fail their own rule, and never its value",
-          "line": 300,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "520a09f8564f1d25dd997afacd2e1a15532887fc7f277716429c64fa0d32e0f9"
-        },
-        {
-          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::names a retired name beside a variable that a rule over the whole environment refuses",
-          "line": 321,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "11f83d3791419789a35126a31ad56bafd28d8437497a7123bdb08dd864e35ff9"
+          "bodyHash": "90df4fe14d47a76989f346486823685fa9217f67df28d441b57ac8486cbc2ea5"
         }
       ],
       "verdict": "KEEP",
@@ -32787,7 +32908,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 17,
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::should register and resolve a service",
@@ -32839,64 +32960,71 @@
           "bodyHash": "4ca686184f9e70f38b6398c6feeb30a3f102381f69cb3ba4cd7f676f2cf31079"
         },
         {
-          "id": "apps/api/tests/unit/domain/Container.test.ts::should keep resolving a real object and null to the registered value",
+          "id": "apps/api/tests/unit/domain/Container.test.ts::keeps the instance a token already holds when undefined is refused for it",
           "line": 109,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ac569da93d36a6758c806d110e1e3ad2758b3dba6d66926a2264cf7f2e0fac8c"
+        },
+        {
+          "id": "apps/api/tests/unit/domain/Container.test.ts::should keep resolving a real object and null to the registered value",
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42266bfa111124fa7e5e0bc6c05337f72bf6c70f96c9aa2915cd0bdbb7cb1d3c"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::should return service if registered",
-          "line": 122,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc260674a45f591691122f6017bd28701bc5c11ed6c388238a85e204887c5762"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::returns undefined for a singleton that has never been resolved (no construction)",
-          "line": 132,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bba4b4bce2bbae8354db0ee2e3ae3cc5a54572d8abe985e8ffeb32fe62359763"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::returns the cached instance after the singleton has been resolved",
-          "line": 147,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4986444b7ffa43ccce63661cd50dcd6853468812838a96754593c3020c44435"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::returns the registered instance for registerInstance even before resolve",
-          "line": 158,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "453e49037baaf45d046b6329e315c51a7d749451f3114212cac07ff5018120d5"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::returns undefined for a transient registration (never cached)",
-          "line": 165,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d2fed5522b519f0ee89e825fe613836fa339977430063c5caa6ee89558ae3376"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::returns undefined for an unregistered token",
-          "line": 173,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "764817b4397ab6c39aa341909827435662874bca0e49ed578fb39e36a3baad7c"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::should return same container instance",
-          "line": 185,
+          "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d910c24f69cedcc4863446344097fbe3aa796a1e6facff7bb05d844f302a229d"
         },
         {
           "id": "apps/api/tests/unit/domain/Container.test.ts::should create new container after reset",
-          "line": 194,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7355d737562f7d1301dd3e3ca96eedd13b8226cd27b9eec01630bd710e6112f"
@@ -39482,7 +39610,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 3
+      "importers": 6
     },
     {
       "path": "apps/api/tests/unit/helpers/caseScope.test.ts",
@@ -39535,6 +39663,38 @@
       "subject": null,
       "duplicate": null,
       "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/clientRequestIds.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 2
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/encryptionKeys.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 4
     },
     {
       "path": "apps/api/tests/unit/helpers/factories.ts",
@@ -39721,7 +39881,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 12
+      "importers": 15
     },
     {
       "path": "apps/api/tests/unit/helpers/seedCustomerRoles.ts",
@@ -39839,7 +39999,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 4
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/helpers/statefulCustomerUserPrismaFake.ts",
@@ -39994,6 +40154,22 @@
       "subject": null,
       "duplicate": null,
       "importers": 8
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/transactionalClients.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 4
     },
     {
       "path": "apps/api/tests/unit/helpers/whereOf.ts",
@@ -44441,14 +44617,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminSessionRepository.test.ts::revokeAllForUser deactivates active sessions, stores the reason on each, and returns the count",
-          "line": 48,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d212e05516fb1716697a18d60d6b3a45e097127bf0c40996cfde30af0b49b8f"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminSessionRepository.test.ts::returns the count of the transaction's client, and writes nothing through the base client, when revokeAllForUser runs inside an open unit of work",
-          "line": 74,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7eb364e75ca92420c17712569923f395cb4fff6a191fb8f312d6afa24766e97"
@@ -44476,133 +44652,133 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findById returns a public DTO with NO credential columns",
-          "line": 98,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08c24ea881970dca43e1ddadc8a0289a4221ec2c065915214907ea0e7115ca03"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findByEmail returns a public DTO with NO credential columns",
-          "line": 111,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63350768c4adedb66df8e0600fb928d70d5277275bf1a90a85720736cbf6e832"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findByRoleId strips credentials",
-          "line": 123,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c849ae42ddc71135554751faca399b019a919e7afa20b5befa3180129867d183"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::findCredentialsByEmail lowercases the email and returns credentials",
-          "line": 130,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5d138bc336f920ecb89baad354204d13733332c14df8a1c174289d1c03d07ea"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::create returns a public DTO with NO credential columns",
-          "line": 140,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aedece4d4352d2bd52307ccf1e61444a418da923dddac1e3bcba0c8bdb3b95d0"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::update returns a public DTO and clears mfaSecret via null",
-          "line": 152,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "539c51795c8dd29844fe0a1958dcd93ba86e449d56ac75c3e9a79508e0372b07"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns false when no administrator row exists, from a query that filters on nothing",
-          "line": 217,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f5cb754875d18bea2258e1f8bac40a493507c47007e9e687a6b195faa1cb70bd"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns true when an administrator row exists",
-          "line": 229,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1eb92c719c8c2bb979407f64f437e02368b3ee20947a97922f73a44151b698b"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the answer of the transaction's client when called inside an open unit of work",
-          "line": 238,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ab516f6b5c4d5e419fa51336d0aa99608814f5e955d004078806db7907f92aa"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the answer of the base client when no unit of work is open",
-          "line": 251,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f2478d4b1ada10225601041c050598f4969c28392ef572e702b2ee411cc9561"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns a RepositoryFailureError whose cause is the client's own error when the client fails",
-          "line": 261,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "250d1ff14e1141e86e0a449322467a9bac9877d92272f9773d2edc5b7968fbd2"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the administrator created with mustChangePassword written when the input gives it",
-          "line": 289,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0fe18b7372bb63edbb8626a717446201065b59477fc3746c39a4ba52f4fb9efc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the administrator created with no mustChangePassword key sent when the input omits it",
-          "line": 308,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70e132a0392721518cf53bb988eaa87e3e580d9e1ddf68c5aa53413c5ef5bdbc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the administrator created by the transaction's client when called inside an open unit of work",
-          "line": 324,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "737beee9df1f276f5bb6ef580fc1ea51213b9935920c28fdda523943b1af66e6"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns true after one update guarded by the id, the hash and the reset token as read, the mark, no sign-in date and an active administrator, writing the hash and the change date and clearing the pending reset",
-          "line": 361,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d759a2109e2a6056e5b572e8689a429699b87c5412b82ebd094f17e2fc79597"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::guards on an empty reset token when none was read",
-          "line": 388,
+          "line": 373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0e429781e0ea71870552fd9e57a32e747d63a76d0c141a2d2453f3ad9fa5f44"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns false when the guard matches no row",
-          "line": 403,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14bf6487cff2821e5f3214f4b819677f4a10f863d92cbfe06b716d2ca4b8214d"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns the answer of the transaction's client when called inside an open unit of work #2",
-          "line": 412,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79a747054907b9ea18700b5e73fd954475e38e72910595248cfd16c0a440de0c"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts::returns a RepositoryFailureError whose cause is the client's own error when the client fails #2",
-          "line": 423,
+          "line": 408,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e310a29c1505381411e2b44f74bc3ac2b323ea6ce497cfc5cfec996642ee75c"
@@ -44679,35 +44855,35 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAuditLogRepository.test.ts::create writes action/details/success and omits absent optional columns",
-          "line": 52,
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a031750f74e4420e0672bf7aaa8ed286925ee5676f4bd7d3e61252d4a6669cc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAuditLogRepository.test.ts::create includes optional columns when provided",
-          "line": 69,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4fae53077b32297372e7d7df68cf9240f3f78abde9e801b0c515b1346d1c0674"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAuditLogRepository.test.ts::create omits accountId when not provided (searchability is best-effort)",
-          "line": 91,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0df4918e6666c667242ae8824581279c088ffbe7ed8133c0988b0802ee623f1f"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAuditLogRepository.test.ts::create always writes actorType and maps customerUserId for a customer actor",
-          "line": 102,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e857f76f7382c6919b2038c3fc799d71d17fa51e37e875e0599407e3ba24348"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaAuditLogRepository.test.ts::writes the entry once through the transaction's client, and never through the base client, when create runs inside an open unit of work",
-          "line": 133,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02a12ce44615da172ca38f4615eab5a8daac7cd9c5d3d73daf4c536d90b82c42"
@@ -45428,84 +45604,84 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns ok with the definition's fields and exactly its permissions when the role does not exist",
-          "line": 257,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56485ef95107ed24d789a89d0c384e702e8b687ce30f384225cb587bea87eef0"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns ok with the definition's fields and exactly its permissions when the role held others (%s)",
-          "line": 271,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f61fef74873625e7b1e0dd5a77fbbd3fe18f6674df5a520f516c28dec1633ff4"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns ok with the role active again when the role was deactivated",
-          "line": 288,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65e8db258b3279e40d68a51d927089e5698f78ecd23faaf6315d2aa716c468df"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns ok and deletes or inserts no row when the role already holds the definition (%s)",
-          "line": 302,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9db77e4ceb8a3e2e678cde4750920a1a0eb671c61a169e960215c6514ec378e"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns ok from the transaction's client when called inside an open unit of work",
-          "line": 322,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c08d87178690fa08ee85b569f440f4bf961f684ee0d6831e3c4fa573c46d3436"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns ok from the base client when no unit of work is open",
-          "line": 335,
+          "line": 327,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6561d161842e54b087e747509fade7e800c03e1b07e47d6e113cc37af2290185"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns a SystemRoleConflictError naming the key another writer holds when the store refuses $index",
-          "line": 347,
+          "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "234a4879df740764397b20271fc57c7b09e07449c0d903e7b7e1dcc4933540f9"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns a SystemRoleConflictError naming the key when the driver names the columns $fields instead of the index",
-          "line": 379,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "772e6deb8c44994313b3503a4f8faf2360cdc70a4feb6c15abef91a4ea31be64"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns a SystemRoleConflictError whose cause names only the type when the violation is not an Error",
-          "line": 407,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab98f5ae86d850c6de9cd2416d9b3272c68dadf42411824fcd35d7da36ad7095"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns a RepositoryFailureError for a unique violation of a constraint that is not the role's",
-          "line": 429,
+          "line": 421,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a2442a92422ddc4f2eeeb35fe882d50bb509eab23f832c1a8baab3861b553494"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns a RepositoryFailureError whose cause is the client's own error when the client fails otherwise",
-          "line": 443,
+          "line": 435,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04d8a87c973f075b3f1ac7d2b016b3930588cb004fac2a8cbee86e79060b7aba"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts::returns a RepositoryFailureError whose cause names only the type when the client rejects with a non-Error",
-          "line": 460,
+          "line": 452,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1094802d51507df6269d59267f9ba3e1ca6dca840db78d0c07b8cdb386214f8b"
@@ -48804,7 +48980,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 45,
+      "blockCount": 46,
       "blocks": [
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map invalid_grant to 401",
@@ -48982,141 +49158,148 @@
           "bodyHash": "ad282fb3ea548c3ed71be44e60f6c81d4973fd9e01b9488dcac1abdfaab39f5b"
         },
         {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handleUnexpectedError answers 500 with a fixed text that holds nothing of the thrown value, and logs that value",
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::sendError answers a body with no details member, and logs the details as given, when they are no object",
           "line": 451,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "09ee93be0a9c04b17c836f4e9bf932459f67d14755a072bd737715f6007f1682"
+        },
+        {
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handleUnexpectedError answers 500 with a fixed text that holds nothing of the thrown value, and logs that value",
+          "line": 462,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "204dfc7a6b7421430e189ad2afe3ee9892205a7dd548e0af455c6a438ad0ca9b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid UUID",
-          "line": 473,
+          "line": 484,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d2f4c105c43c3524e5cc81013c04678a729a81adb16acab1f4d864369bd51fa"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-UUID string",
-          "line": 477,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00e0e9be23886ad5bedeba8a41ddf26e5e02f8217fae92204f501ff80b5aed64"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects empty string",
-          "line": 482,
+          "line": 493,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d1168ee3879608aaf7440631942cf968ea33ae2ef1fa4ddd72546d2d1ba17d2"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_grant → 401, non-retryable",
-          "line": 503,
+          "line": 514,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0b35db0ccf1ce8d0bd95848a5192434d6d87d57ffe16405954fe01c1e0b0c89"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_token → 401, non-retryable",
-          "line": 510,
+          "line": 521,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d64ce0b7a51f1b0d38702f67dcd45b537476bdec0ac6f7136e8f73a34175cc4c"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_code_verifier → 400, non-retryable",
-          "line": 516,
+          "line": 527,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f99fd89dfda7caf60bf2c8d04c6db5b1511c97f83b76c30228905c3d636efed"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::insufficient_scope → 403, non-retryable",
-          "line": 526,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5aeff055610c3df61df5ee3670622a7345f6ced3d596cbfb11a9c63b87c417f8"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_request → 400, non-retryable",
-          "line": 532,
+          "line": 543,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f609f99e85cd38e6ae92ae6a92c13155757155ec29b625d56206908230989a55"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::server_error → 503, retryable",
-          "line": 537,
+          "line": 548,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40db917571614332dbf64af9f3a2e2e59cfd428787b7ed6173e55995051bb0e3"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::temporarily_unavailable → 503, retryable",
-          "line": 543,
+          "line": 554,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "429e36fba1077b27941237aa3068de63d1bf7531657a58192b3f289ea585a878"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rate_limit_exceeded → 429, retryable",
-          "line": 553,
+          "line": 564,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47faa87baa35f3cfc970a0cfe525e1d2c9395dfa8e5d86dba4bb45cf702b65f5"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::network_timeout → 504, retryable",
-          "line": 564,
+          "line": 575,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ecefb10100936d9d33907b2b5302ea41adbfd122291e009c5e98f29feb3a774"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_state → 400, non-retryable",
-          "line": 570,
+          "line": 581,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b50317ee25ad5b5218c1d2cbd124c104853a0c940dc27ea82c7b4bb1e16ff059"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::includes provider in metadata",
-          "line": 576,
+          "line": 587,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "032d4de2a700544a85c01317fe3db3d83b48516e76f5241a6ba6193a82dacdf5"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::includes accountId in metadata when provided",
-          "line": 585,
+          "line": 596,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ed3f2dfee6f6d73926db1e89a9435c118b4c819e485b7a4e557045836887c6e"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::omits accountId from metadata when not provided",
-          "line": 594,
+          "line": 605,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e8b2bf0639d76a4dd54e0345ed3b6d850bac2aac7241f6dbe3fc382914ef182"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::includes error details from original error message",
-          "line": 602,
+          "line": 613,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ddd9b0a209d9d8ad94a72d870af3ef740c1e13f1b4ea6ce62ef876863ebe6dd"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles non-Error objects",
-          "line": 611,
+          "line": 622,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3c997aec163b61f97255676e181940794b07eff16a6bbb33501db6bc8f6d18f"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::retryable override from context takes precedence",
-          "line": 616,
+          "line": 627,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "595d887d3fe273e2bf3dd0f982e336c3fd7faeaa7c0973be191be5de4ae39ce8"
@@ -49477,7 +49660,126 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/metricsMiddleware.test.ts",
+      "path": "apps/api/tests/unit/metricsPlugin.composed.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 14,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request and one duration labelled by the route pattern when a registered route answers",
+          "line": 145,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a1c16c1e4337cacfa2bc0d686661f66350665e9f491db20671e3ef62bcc9d547"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request and one duration labelled unmatched when no route matches, with no part of the path in a label",
+          "line": 156,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9dcb2b505d7fd8ac27546f223105265cb0d430b0a8903db1bed6452b9a11b235"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::labels two URLs of one route and a URL with a query string by the one route pattern",
+          "line": 170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9395d2195ede455f1c394b9fe3104be6680dc75145ddedd8948af8c62af59171"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::counts a failed request once as a request and once as an error of its route",
+          "line": 180,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bcb640059324334d7a44bda5ed47181bb1f6a9e976f910e70bfbdec66d291147"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::observes the duration the request's completion line reports and answers with a positive X-Response-Time",
+          "line": 195,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "22f1d21eb073e44f2b42ac65df386e7b029f0414b41cbfa586a03758d31de253"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers a failed route with the request id as the body's correlation id, the id its lines carry",
+          "line": 210,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c8f21d16422031a387051f543793a138604f4463cd38d6b548bba71eb3312f6d"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers an unmatched path with the request id as the body's correlation id, the id its lines carry",
+          "line": 220,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fcbfc661a57e12cf06f20f597ae2ae80b6f2fcc7454c27498eb5e002f4942d6c"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers a failed route with the server's own request id as the body's correlation id, none of the ids the client's headers chose",
+          "line": 231,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fc96d0b6275c16099a6f364fe3d424d0cd5e9917b88884ec78302dbd5d4ee151"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::generates the request id itself when every header of the request, whatever its name, holds an id the client chose",
+          "line": 244,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0c69d8eb7f03e59f1af1aef30235b99f66a9e61fc782b501e2ad87c714fd5279"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled unmatched when the path is registered for another method only, with no part of the path in a label",
+          "line": 251,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ec3ae132f100a6eba67484f81f7540b3285f721891f83c988b181d2371b76f1c"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled unmatched when a route's handler hands the request to the not-found handler, with no part of the path in a label",
+          "line": 262,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3570b6d9545a5c7ed0b78829e329df1fa6e12d71717abbb507297fe2bf246e87"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled by its route pattern and releases it from flight when a root onRequest hook refuses it before its handler",
+          "line": 271,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "16bf8eba1f34477e98e023a1df4a3115d0c9b1d58c750c4418daccced9d42077"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::counts a request in flight while its handler runs and releases it once its response closes",
+          "line": 283,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f8a11ac390ca05c6bc95464fba86b5ab02d35efb23098216d0e5398ecfbcca1a"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::releases a request from flight when the client drops the connection while its handler runs",
+          "line": 292,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d4fcf8745e8c2655f9d63b9bac5918e81feb6a825defc29dcb5c1564176f4594"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "metricsPlugin",
+        "module": "apps/api/src/middleware/metricsPlugin.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/metricsPlugin.test.ts",
       "shape": "test",
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
@@ -49485,126 +49787,126 @@
       "blockCount": 18,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts the request in flight and sets no correlation id of its own",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::counts the request in flight and sets no correlation id of its own",
           "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f4cc891dd529f886acf19da43d6471b510e2c4fc98067f308c03a2c7e77819b"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a POST request in flight until its response closes",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::counts a POST request in flight until its response closes",
           "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc481387a6d0daecac831bdc14f72245eb40ae03bacbdf1b7d85a1436be67af1"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a PUT request in flight until its response closes",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::counts a PUT request in flight until its response closes",
           "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c139910b7c8b720e392954b52a4e95004413cb4fa52884ce9a080e935ad5928"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a DELETE request in flight until its response closes",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::counts a DELETE request in flight until its response closes",
           "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fca32ec9602de3f9c20251f79891e657eaf5ace0dec93ca054b69c892d9b6944"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::records the response size when the content-length header is present",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::records the response size when the content-length header is present",
           "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01e34693e438f0ae40c9a098a0321872d1fb0280146bf896e2c7750bc9856d51"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::records a 201 as one request of its route and no error",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::records a 201 as one request of its route and no error",
           "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12b016662db4123d3b41dd034a8c39ab44f2632ea8eb737b1db0dd3ff0b77ed0"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::records a 204 as one request of its route and no error",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::records a 204 as one request of its route and no error",
           "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "961a99139bd982291caa8a3bf55043fe5b4b841d529743d61a2ec34e56a2c941"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::observes the duration Fastify measured for the reply, in seconds",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::observes the duration Fastify measured for the reply, in seconds",
           "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "092a533c87c5b968c33e1d2c208c49620435cee1a1e3ce2bd5db16f10a5ab657"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a 400 once as a client error of its route",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::counts a 400 once as a client error of its route",
           "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b230e9063798a69fc95c349545dbc36ee2ee42b0da058f8cbac4a07d812d03fd"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a 429 once as a client error of its route",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::counts a 429 once as a client error of its route",
           "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23283980e62646dcf0bc348511a02d1e6bd77514e5960837297120f813954a79"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a 500 once as a server error of its route",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::counts a 500 once as a server error of its route",
           "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a8c35e53c5ae275badd52ae5debe8719f0f91f392855ed789d26aa7f0bdc346"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::categorizes a 422 as a client error",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::categorizes a 422 as a client error",
           "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c023ab7130dab8a23985fc3269683a7eb7c154371a55e20426d9bb74bfe6bf24"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::categorizes a 504 as a server error",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::categorizes a 504 as a server error",
           "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91f1809322cdbb549381792d873abc7c71891bf6cfb2f38972189958bf6980d1"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels a matched request by its route pattern",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::labels a matched request by its route pattern",
           "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ad6dcdca08bfddb385cc0082fe072f9af732771ba87c22f812d10f33db46ac5"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels a request no route matched with the fixed word, not its URL",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::labels a request no route matched with the fixed word, not its URL",
           "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8da9bd7da77792731d6691854809008fce739cde9caf5ff584062d279815470"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels an unmatched URL that carries a query string with the fixed word",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::labels an unmatched URL that carries a query string with the fixed word",
           "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "57ba4f98c40e3c78665cd0cf06b81893dd3b461383ec3520a635d3536159acb5"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels the root route by its pattern",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::labels the root route by its pattern",
           "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf71349f0b2ed1f5b12ee4121bdbc3a07f9c70fa6e76046ab18cfc21dd250b1b"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels an unmatched URL with a complex query string with the fixed word",
+          "id": "apps/api/tests/unit/metricsPlugin.test.ts::labels an unmatched URL with a complex query string with the fixed word",
           "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
@@ -49616,111 +49918,10 @@
       "status": "machine",
       "sliceId": "2.8.2b",
       "subject": {
-        "stem": "metricsMiddleware",
-        "module": "apps/api/src/middleware/metricsMiddleware.ts",
+        "stem": "metricsPlugin",
+        "module": "apps/api/src/middleware/metricsPlugin.ts",
         "imported": true
       },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/metricsPlugin.composed.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 12,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request and one duration labelled by the route pattern when a registered route answers",
-          "line": 138,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a1c16c1e4337cacfa2bc0d686661f66350665e9f491db20671e3ef62bcc9d547"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request and one duration labelled unmatched when no route matches, with no part of the path in a label",
-          "line": 149,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9dcb2b505d7fd8ac27546f223105265cb0d430b0a8903db1bed6452b9a11b235"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::labels two URLs of one route and a URL with a query string by the one route pattern",
-          "line": 163,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9395d2195ede455f1c394b9fe3104be6680dc75145ddedd8948af8c62af59171"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::counts a failed request once as a request and once as an error of its route",
-          "line": 173,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bcb640059324334d7a44bda5ed47181bb1f6a9e976f910e70bfbdec66d291147"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::observes the duration the request's completion line reports and answers with a positive X-Response-Time",
-          "line": 188,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "22f1d21eb073e44f2b42ac65df386e7b029f0414b41cbfa586a03758d31de253"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers a failed route with the request id as the body's correlation id, the id its lines carry",
-          "line": 203,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c8f21d16422031a387051f543793a138604f4463cd38d6b548bba71eb3312f6d"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers an unmatched path with the request id as the body's correlation id, the id its lines carry",
-          "line": 213,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fcbfc661a57e12cf06f20f597ae2ae80b6f2fcc7454c27498eb5e002f4942d6c"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers a failed route with the server's own request id as the body's correlation id, none of the ids the client's headers chose",
-          "line": 224,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fc96d0b6275c16099a6f364fe3d424d0cd5e9917b88884ec78302dbd5d4ee151"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled unmatched when the path is registered for another method only, with no part of the path in a label",
-          "line": 237,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ec3ae132f100a6eba67484f81f7540b3285f721891f83c988b181d2371b76f1c"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled unmatched when a route's handler hands the request to the not-found handler, with no part of the path in a label",
-          "line": 248,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3570b6d9545a5c7ed0b78829e329df1fa6e12d71717abbb507297fe2bf246e87"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled by its route pattern and releases it from flight when a root onRequest hook refuses it before its handler",
-          "line": 257,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "16bf8eba1f34477e98e023a1df4a3115d0c9b1d58c750c4418daccced9d42077"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::counts a request in flight while its handler runs and releases it once its response closes",
-          "line": 269,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f8a11ac390ca05c6bc95464fba86b5ab02d35efb23098216d0e5398ecfbcca1a"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -51817,81 +52018,88 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should initialize with built-in providers",
-          "line": 28,
+          "line": 29,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f57eb8490d9e95d19dbdf8db12c495080d8015f5b833a1f347dbe29584a0bd57"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::holds an adapter for every Platform the catalog offers and for no other",
-          "line": 35,
+          "line": 36,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67011891becb7edf4c613ffc45d26380bc80410d4e38d6b36abe63be7e655954"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered",
-          "line": 42,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c694a3aef435e1953db2e562724af6af7fba692909d3fe414da3630f2379447"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return providers with adapters",
-          "line": 55,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9353704401e7cdcefbf9a6eeb33aaba4a3ed8f3b9c80b3b8170e769cf31eccda"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::offers for mention search exactly the Platforms whose adapter searches mentions",
-          "line": 62,
+          "line": 63,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6d75fd30461be5602c3c0260f1ae1bdc7ee1b4fb7b8e73a54d0c581ea61d76e6"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::follows the registered adapter: a Platform leaves the mention search with an adapter that cannot search, and enters with one that can",
-          "line": 68,
+          "line": 69,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4127277b8d5f434808096336c133bbd21c03b17b6e8138b05c0965349f84966f"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::keeps TikTok in the catalog as coming soon, beside the active X",
-          "line": 94,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b500ff4de45f85775b33b304c40f3de4d704d17b6aa9057277ed9b698d7831d9"
         },
         {
-          "id": "apps/api/tests/unit/providerRegistry.test.ts::should return health status for registered provider",
-          "line": 115,
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::opens no connection while it checks every provider, since the credentials it sends are empty",
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5b54f9d6f51784f0cb75573425db78d69c36420f947deffaadb6067bed5bcc56"
+          "bodyHash": "b0ba1efa96d5c739d4f7026ec1f68d186ee17bf24fb7ced652b967ee37123ee3"
+        },
+        {
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::should return health status for registered provider",
+          "line": 133,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ead5f00d6f2024bbefa405f30f510db073fbf38160ee90ba76620cb5e2ea1d4b"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return unhealthy for unknown provider",
-          "line": 121,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed1dcec8f5ad6135cf549cbdc2c30096820397a0d87e8a951134e2a8cdf78207"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should include latency in health check",
-          "line": 128,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9d9aada473fcf31defa32215b985a2979f1446415ae4a011c2c209b80a6f8d34"
+          "bodyHash": "126374462e04f176baedc8d4fe1516fe0578e0e84187a1080ae5f29757c6fde3"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should check all providers health",
-          "line": 134,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "135e78bd60a5219c60d883162e925165a48e2c4ac0ba0723a0ffeb61602f3379"
@@ -71637,7 +71845,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 19,
+      "blockCount": 20,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::returns exit 0 and tags $image under the asked reference when the mirror serves it at $atMirror",
@@ -71696,78 +71904,85 @@
           "bodyHash": "92c0e2ca952ac20adec76d7428278bd659d7cb95042e58ab3dcce1c2785d814f"
         },
         {
-          "id": "apps/api/tests/unit/scripts/pullImage.test.ts::pauses for the largest wait whose longest pause is exactly what a timer takes",
+          "id": "apps/api/tests/unit/scripts/pullImage.test.ts::names the spawn error's message, and retries after a pause, when the error carries no code",
           "line": 516,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "36878aa82f07bbcb6e2b3d63553c7fce3c65945634010bc10e70ef409b4c2a41"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/pullImage.test.ts::pauses for the largest wait whose longest pause is exactly what a timer takes",
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cdc9d0a4733a3c317944ffecdd2738ae87cbae5abb8818f51eec02e8e2ac278"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::takes any wait with one attempt, which never pauses",
-          "line": 539,
+          "line": 560,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "708e56a5273987e7561a4baae5b8adbb07a2f1f1d6de481c0793eadcffc307c9"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::bounds each call by the longest bound a timer takes",
-          "line": 560,
+          "line": 581,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7aa48b0c6dee23d2cedc0a4c6f5d0e3cebbd8c91692ec13641c624d87b308a4e"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::reports, for a refused pull, the last line docker wrote on its error stream",
-          "line": 574,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b093d9873f87f00192342c3b61196080bd589073c44a767840554b07e70acd7f"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::returns exit 1 naming the image after the one attempt at each source the command line names fails",
-          "line": 594,
+          "line": 615,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c28ecba0c565eae74bbaf65b939ac8024c4d0c6c83703a89bc5d3ba99b08c4c"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::names the source that served the image when the sources and the attempts come from the command line",
-          "line": 620,
+          "line": 641,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9dc84bef0e8cb34a8ebbbe58f67155eadf71cc3cafb57f195822e88ba519ec0"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::ends an attempt that gives no answer within its bound and counts it as failed",
-          "line": 657,
+          "line": 678,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5ed8ed6de879e86ff73b995ef4e1b99a7e674470b2af0eb3496b498c6546aa0"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::counts a pull from the mirror whose tag fails as a failed attempt",
-          "line": 677,
+          "line": 698,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2917ac691f3fadb2fc85f60ff8f06b561257710e40218de13e90e35beb230008"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::pulls an image whose path at Docker Hub is exactly Docker's limit of 255 characters",
-          "line": 699,
+          "line": 720,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbb6c42ab48ec5e751b8fb74cecd86679e781210430fc996d177ad9e5df0ba81"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::returns exit 2 with the usage and calls no docker when given $name",
-          "line": 717,
+          "line": 738,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "286d7c43659400b12bee525726ef137c82eadb0e2929e5326358b3f81600e7bd"
         },
         {
           "id": "apps/api/tests/unit/scripts/pullImage.test.ts::returns exit 2 with the usage and calls no docker when given an option it does not take",
-          "line": 814,
+          "line": 835,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45960a93bf3e34633219748dcfd26b4085a3f3ecc081672d92983bb7f2ab5e13"
@@ -72911,14 +73126,14 @@
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the kernel's message for the key, no connection and no output holding the key, when the key does not decode to 32 bytes",
-          "line": 491,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "923978a794c50e53ebb7c325c884079722249645c8681295577c74d2b0b5b398"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the version's reason, no connection and no output holding the key, when the key version is 0",
-          "line": 514,
+          "line": 504,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "20f08d1fd1dabaeee676948608f8f1131f629b7cc435f6eb9ab8926a0f0a8604"
@@ -75285,231 +75500,231 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when active key is empty",
-          "line": 122,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c983b57162db050d37297bf053ea9ecc27021a0102602b3da8ccd0b98864e6c4"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when key is wrong length (not 32 bytes)",
-          "line": 128,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23269d409dab029a22a93637858c4683db0ee08aeba854fb0b562850102f0e98"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::initializes successfully with valid 32-byte base64 key",
-          "line": 135,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9c3158df61ce11eadc1843ff1d901fac2fd2af55d167d7989faa8b8ed246b3b"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::rejects a prior key with wrong length",
-          "line": 141,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffc46fa4c3627ee241a263ed30fa16db2d38c2b6ada9251b256091402878467b"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::refuses a prior key filed under the active version that differs from the active key",
-          "line": 149,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "787aa9f2260d4cd304ecb17a431cfd0f2d2c983838ee4784a3c5916bf450a60e"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::shows none of its keys when serialised or inspected",
-          "line": 162,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f3029a71725be41bf974e2593020478b755c8c80d532fa9431dbe0b2f39d78d"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::stamps the active keyVersion on every new ciphertext",
-          "line": 181,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be119d0c0a51a5c75808722846811d3280d227274df7e2884a149c021c464fac"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::produces different ciphertext for the same plaintext + same context (unique IV)",
-          "line": 187,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50f27c45314f8100713ddfcdbc950564d68666c9e14d55562462d9a7fa320f9a"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::produces different IV on every call",
-          "line": 194,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cca6b5330ba6bfd8aea48f918c1d8c6bf929b3385ca6a1a1cc9a070f656248d9"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::encrypted value is base64 encoded",
-          "line": 201,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf5261291400e6b32251d4f8b05fcd08a7f82bae52158b220ba76aa1ff1d0480"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::produces a 16-byte (128-bit) auth tag",
-          "line": 209,
+          "line": 190,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf5211547758fc4e1b6014cc0168de71245dc62b60859855c3eaa084412b0379"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypts to original plaintext when context matches",
-          "line": 218,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "957790b82c2df4d4810059359b1c9f97d61bbf8d75e58b58645c045409a1cfc5"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when authTag is tampered",
-          "line": 225,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "36873f140703f2c89fb6490d32d7c0971c1e99c68924d3229f86e6ba8b7318a3"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when iv is tampered",
-          "line": 235,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea2985e638b1d30e00dc45b16cbccfb563bab6a67b3ab0116f9a9d759f5ffabc"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws with wrong encryption key",
-          "line": 245,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c2be83c85fbd478fc50466e4bcc206ea76f51bd8ac5c431db2521d8dbf90832"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when keyVersion is unknown (no prior key configured)",
-          "line": 255,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "93ab37a449e1a33d458faf135617d5cc033aa9c79195ba2677947f33860a10bb"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::names the missing variable and no script when the keyVersion is unknown",
-          "line": 266,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "171cc6485646f47ca8a4098d9129a41d98091692c0267e7084bcea5e79340da0"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::round-trips correctly for special characters and unicode",
-          "line": 280,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f386f7d517844964fad8843325e7b96882553a303801cccf62a8515115019b68"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypt with DIFFERENT fieldName fails (AAD mismatch)",
-          "line": 288,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e3f60811483202cc67853e463cdf49e24c2632f0bd8f6f8e291932d2e290724"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypt with DIFFERENT recordId fails (AAD mismatch)",
-          "line": 295,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3bcb648665eee8c5cd7a0130167801f77384dfef1f78c4ea30656f5b5c02b25"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::ciphertext from Channel.credentials cannot be replayed as OidcConfiguration.clientSecret",
-          "line": 302,
+          "line": 283,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3df0b2965eae7a22bfe56dbaf86753c97ccbb2dc6483dcc4f6aa17c655307bec"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::`caller` is NOT bound as AAD — re-grouping caller names doesn't break decryption",
-          "line": 317,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12f08c92e44753552b9ecda8d3cca34726e7a3e3a1211849c34bcab58e08059a"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::calls auditPort.logCredentialDecrypt with success: true on successful decrypt",
-          "line": 326,
+          "line": 307,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b75082d243b15303a7c5f5e8ed104c3082b4fafccaea473ee22f6444b156b40d"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::calls auditPort.logCredentialDecrypt with success: false on AAD mismatch",
-          "line": 345,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b9e6badc5c8eb0c7fba6f5d7cb17e0560e56977354625d9f7e1bc803260f6a1"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::does NOT include the plaintext anywhere in the audit event (ASVS V16.2.5)",
-          "line": 364,
+          "line": 345,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01dce5bb717b4a83d371147b19bc080e93d3ab0605f8e8f7250d2e9e304986c4"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::audit failure does not break decrypt (fire-and-forget)",
-          "line": 378,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3700664d2a1587af89f6f07492ecf063e918aca60b4a8b46b7d58c4a54275f1d"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::works with no audit port wired (back-compat)",
-          "line": 394,
+          "line": 375,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d08fa52c027309c8eeb02795efc8af0d9b9b1666970b4338d94255e61dbd88d8"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::reports a failure with the thrown message alone, holding no key and no plaintext",
-          "line": 400,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dad7bb14ded9beb76b98985785383aeb8707ba9a80aee6493fde21cb8739774a"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypts what Node's cipher writes in the stored format for $fieldName",
-          "line": 425,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3accc0fd0b13b724e9deac892400f78f72dd6894299de34932b14a654db0811f"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::writes what Node's cipher reads in the stored format for $fieldName",
-          "line": 435,
+          "line": 416,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "020314897b94376156a78050f0e572119c14879075773b3437110e64f82f243a"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypts a v1 ciphertext after rotating to v2 active when v1 is in priorKeys",
-          "line": 449,
+          "line": 430,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09d2b47648ef7b81dede4e5f1368da532e8c8584424cd559314ae08495f569a8"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::once a prior key is dropped, ciphertexts at that version no longer decrypt",
-          "line": 465,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1374037e16fdddc547f00244580d461fe963a0e1d73cc06b0b020d1d77307226"
         }
       ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
       "status": "machine",
       "sliceId": "2.8.4",
       "subject": {
@@ -75732,147 +75947,147 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::decrypts an envelope for the channel id it was encrypted for",
-          "line": 82,
+          "line": 63,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9119d7365f70396fb64a1c188fb52b5e4c4e5aff631005c4037454fa563010f4"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an envelope decrypted for another channel id",
-          "line": 88,
+          "line": 69,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50fa0adc914044d523f8904c29153e24337e0849e172c37b34a0e07dfc97648d"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an envelope encrypted without the AAD",
-          "line": 96,
+          "line": 77,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2600e0be50789d75fef1ea643bcbf478e86bb7fe8594225b020971d285ca8ea3"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::binds the field name, the unit separator and the record id as UTF-8",
-          "line": 118,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6a7cc20ca60d6a287ff30ce93d916b8fc9e971e122a093829f2265a7a8cff5f"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a decrypted plaintext that is not JSON without quoting it",
-          "line": 127,
+          "line": 108,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70d508e97d3a0f6596039e186c35ff6e1a782d534fd427ec9151c0b95ab2cf88"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::stamps the ring's active version on a new envelope",
-          "line": 152,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b80ccb382e4871cd38c729a71ab61b53a25c62c32b8282b9a281af8892db582"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::decrypts an envelope of a prior version with that version's key",
-          "line": 158,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "626c7892005e4f1493093643d99ac2e1d8b6392b9c72083b68ab22065fd21712"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an unknown key version loudly instead of trying another key",
-          "line": 169,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "296a64549b73e2d7ca5cc87ee2060e3c7a129b8c48c502e749b6cf733e3d2d9f"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an active or a prior key that does not decode to 32 bytes",
-          "line": 180,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ebb46ca1d0bdeb5bfcbed1692cf695ec5409b9eab581c4873fb185e237a5aa1"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::accepts a prior key filed under the active version that holds the active key, once",
-          "line": 193,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eec5ee0bcbd8311033c1fec806ad269fbaa0ee2eac28137ed70284738c97cdd8"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a prior key filed under the active version that differs from the active key",
-          "line": 205,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e1e69e58751ae5bf346069f1973389f7ea8117f7232f6a7b2800341d307cc8c"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a prior key of the wrong length filed under the active version by the length rule",
-          "line": 220,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc4a72a4c43eee7759b06fd7bc24d85f99c26bc66db0776bfa274469bcd27082"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an active version of %s, naming its variable and not the value",
-          "line": 234,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d323b04a71847860b3250c217b5e3765507cccfad3b40b35e4b64003dfc7a96"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a prior key filed under version %s, naming its variable",
-          "line": 243,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d14de7655bf451206dc51a5cf68acafde56da7e95b5f41d88d0d54ef95ef1a9a"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::is frozen, so its active version cannot be reassigned",
-          "line": 261,
+          "line": 242,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "214e61ac098d83d822e06cf6a93c139d485c91fee756587ff616dec8e2589f2d"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::shows its versions and none of its keys when serialised or inspected",
-          "line": 273,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc1d82031749aeee3424910f64b7efa41fd79fd6e4442b44853864ab790f7774"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a ring it did not build, to encrypt and to decrypt, naming no key",
-          "line": 292,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6d8754261b12e34616e623c19f4aa5750afb98bfbad556035cc9394f9e2aeca"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a structured clone of a ring it built, to encrypt and to decrypt",
-          "line": 309,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "618c425780082d0c1a1b263d7297e3b07498c1a6ca744d4dc77ffc28d0892919"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::decrypts what the API's ChannelCredentialsCrypto writes for the same channel",
-          "line": 328,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03cfd7c790a277221256e984a5528e0d5283d4c3ae1e9af375d3b9b91b92523a"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::writes what the API's ChannelCredentialsCrypto reads for the same channel",
-          "line": 334,
+          "line": 315,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0246ee88847091d5dcd0c19726278583ca264a6c549f4af034278eaf8219d393"
         }
       ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
       "status": "machine",
       "sliceId": null,
       "subject": {
@@ -79655,46 +79870,53 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 2 when the environment gives it, and the envelope decrypts for its own channel only",
-          "line": 111,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "175f51cda45aa3ba88a42b1f05e6e9dfac3877e706c493e860191e9c2bd65e24"
         },
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::refuses a key the kernel refuses with the kernel's own message, and a version below 1 or not an integer with fixed text, each naming its variable",
-          "line": 129,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb63548094f11e66d34befb0e331552697c960e8d41d531c50483ffceb324d59"
         },
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::gives the verdict and the number the API's and the workers' schema give, for every raw version",
-          "line": 175,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e383bdedc50c193cda758309050ce085d11bcf4f67f10027fb7c641fe1418e7b"
         },
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 1 when the environment gives no version",
-          "line": 214,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c0feb53bf8711a0cc8d01da6105d5ec88e20282ea4b63b715f34caf1aa1ac2f"
         },
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::refuses with the kernel's own message, unchanged, when the kernel refuses a well-formed key for another reason",
-          "line": 235,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ec2863c41ffd8c57b6591c85610ec52a030e31e46f4394531198e836412dfb0"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::refuses with a reason that names the variable and holds no part of the key when the kernel raises a value that is not an Error",
+          "line": 237,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f28439559e016d44a247e2725a7531d0267a69aad99c186abc06e681a63099c6"
         }
       ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
       "status": "machine",
       "sliceId": null,
       "subject": {
@@ -96233,165 +96455,172 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/core/auth/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 23,
+      "blockCount": 24,
       "blocks": [
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns the created administrator and its single-use password when the e-mail is valid",
-          "line": 348,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c071ef8f716c073794d56da55d653f0654f8648ab33fd52882f1120cb48a548"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns success after writing, inside the transaction, one system audit record of the creation that names its task and holds no secret",
-          "line": 372,
+          "line": 375,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5653a27c5fe835f9a860febc7489f4eb195e155367390a80d2bab683db6f5f1d"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns success after writing the role with exactly the definition it was given",
-          "line": 394,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "554b2d28844752e3c016c21997a93198050c4f1ce8562682b5f31098b1260404"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns success after creating the administrator with the role's id, the hash of the generated password and mustChangePassword true",
-          "line": 405,
+          "line": 408,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32d3bf46f213640bfb8b1cfe9c092af271ebfcb46f2981efd45b54c4f11c57d0"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns the administrator named $name, after asking the rule about '$stored', when the e-mail is '$email'",
-          "line": 424,
+          "line": 427,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "510d292ef57499220b0469c285c5abaf5a433cbad0cb0ff6f03bcae8b53cad43"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::refuses with ADMINISTRATOR_ALREADY_EXISTS, a conflict, from inside the transaction when an administrator exists",
-          "line": 469,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "609e2f0431e7b5b909317e64939d04488b546460395dcecfe41c1b732e15dab8"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::refuses with ADMINISTRATION_ROLE_WRITTEN_BY_ANOTHER_RUN, a conflict with its own message, when another run holds the role's id",
-          "line": 488,
+          "line": 491,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea961484985a71777875a7956f6b0b9298fba3b1cb54c08e246ef5c5b49a7a66"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::refuses with ADMINISTRATION_ROLE_NAME_HELD, a conflict with the message of a lasting refusal, when a role of the same name holds another id",
-          "line": 506,
+          "line": 509,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a73636ccd40453c85c9e0443c6bffb3c74b962e23032b9ed144baec1faaec838"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns ADMINISTRATION_ROLE_WRITE_FAILED, an internal failure carrying the repository's error, when the role write fails",
-          "line": 526,
+          "line": 529,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "71daa608baba3eb438d633ac6ae62369660714fedd77328fb88c22a7460d3a99"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns ADMINISTRATOR_EXISTENCE_READ_FAILED, an internal failure carrying the repository's error, when reading whether an administrator exists fails",
-          "line": 548,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "debf31104ec3656d1278d636210fc1365195aae8ceadbac6228b668475fae80d"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns ADMINISTRATOR_CREATE_FAILED, an internal failure carrying the raised error, from inside the transaction, when creating the administrator fails",
-          "line": 570,
+          "line": 573,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e04c830b605e8bd9d0d7a6eb4df015a12c4933d57051ae582469ef09a27b378"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns ADMINISTRATOR_CREATE_FAILED whose cause names only the type when creating the administrator raises a value that is not an Error",
-          "line": 589,
+          "line": 592,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1d784db561ea97d8f762f4f039fb063523dc78c0c9b47fadd530239fc9af038"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns SINGLE_USE_PASSWORD_HASH_FAILED, an internal failure carrying the hasher's error, before any transaction, when hashing fails",
-          "line": 612,
+          "line": 615,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af4079d842a1e0ead23a0dc59451f7748e18eca4421d687bfbe9bd8fd3ac3c78"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns SINGLE_USE_PASSWORD_GENERATE_FAILED, an internal failure carrying the generator's error, before hashing, when drawing the password fails",
-          "line": 627,
+          "line": 630,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31f09f98779aa340989b098becb443f5601f4f4f50014613b9f072ca82294f2a"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns FIRST_ADMINISTRATOR_OUTCOME_UNKNOWN, an internal failure carrying the raised error, when the transaction itself fails",
-          "line": 641,
+          "line": 644,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be18eb98f22d47db7a13cb067615ecdf398c56e831f74d426572350ed5ed89a3"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns FIRST_ADMINISTRATOR_AUDIT_WRITE_FAILED, an internal failure carrying the raised error, as the outcome of the transaction's work, after the role and the administrator were written in it, when the audit write fails",
-          "line": 660,
+          "line": 663,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0b6076242050b14f2b703672385bf08df1d16dafbcd3ae45d7d61346ae09f01"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::writes no audit record when $outcome",
-          "line": 681,
+          "line": 684,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e282a7498f6beeb84d475343d5f90996c601edc87e657d15335e77118320163"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns SINGLE_USE_PASSWORD_STEP_RAISED, an internal failure, from inside the transaction, rolled back, when $call raises instead of returning its Result",
-          "line": 705,
+          "line": 708,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ab30cd99de3fd8c3b72befc226eb95956f9a81c9bf2a867d776131630ae8fdb"
         },
         {
+          "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns $failure.code whose cause names only the type when $call raises a value that is not an Error",
+          "line": 747,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0a2ef782c219ca3c7aeba1f29f98e757ce85decd243e0e42e013ed79e963c04b"
+        },
+        {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns SINGLE_USE_PASSWORD_STEP_RAISED from inside the transaction, rolled back, whose cause names only the type when the role write raises a value that is not an Error",
-          "line": 744,
+          "line": 785,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f876fee0ae1bf4c697a98ea534fec4ef5850a6987d4b2cf593b94e8a9f71ac3"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::refuses with ADMINISTRATOR_EMAIL_INVALID, a validation failure, touching no other port, when the sign-in's rule refuses the normalized address",
-          "line": 770,
+          "line": 811,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f3f940e9c0fb34dbf6ef3f867cf78d44531a3024da37f5909ab8cf9c4aec4a2d"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::refuses with ADMINISTRATOR_EMAIL_HAS_NO_LOCAL_PART, a validation failure, touching no other port, when the rule accepts '$email', which has no local part",
-          "line": 782,
+          "line": 823,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b6a74cce652fdb40e048ef8a0e86b3e9ec2e92d3383ba029235c5b40313cd58"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns an error that holds the password nowhere when $outcome",
-          "line": 799,
+          "line": 840,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6aff2760c9d1a6c12ac8cb1eb70454c2fe09dc7c64d4438d8856353f0eb6c2ce"
         },
         {
           "id": "packages/core/auth/tests/unit/CreateFirstAdministratorUseCase.test.ts::returns the password under the key password and nowhere else in the output when the administrator is created",
-          "line": 848,
+          "line": 889,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4c87afc12673da1604a6b742e65f8d9ac912e7e5fb208303cc0543a3b1abe2f"
@@ -96545,98 +96774,98 @@
       "blocks": [
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns the new single-use password once, after replacing the hash as read, ending every session and writing one system audit record",
-          "line": 346,
+          "line": 348,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22cac3c95b9b30d46ed6e2a55b1f7dec6d38f8b0cc9884c11d9fa35023d4838e"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns the password under the key password and nowhere else, and writes it to no port",
-          "line": 384,
+          "line": 386,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "847aea9a05ea4988db5703b3bf4669663d15b34e308529ab88bb2ed9756e8f8d"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::refuses with $failure.code, $failure.category, and its own message, drawing no password and writing nothing, when $reason",
-          "line": 405,
+          "line": 407,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4da2565961c029b7f5550f626ac195c46e35ebe6c2bed7fd2b814fe124f43953"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::refuses as signed in, not as unmarked, when the administrator has signed in and is no longer marked",
-          "line": 444,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eea1afc874f2aa7c27a26520c3c260358d2ae9c9395ddb66e24cf14a09cad25b"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::refuses as unmarked, not as deactivated, when the administrator is deactivated and no longer marked, since reactivating it would not make it eligible",
-          "line": 455,
+          "line": 457,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2a594288546c88ceb8e737054a57fc64f2321e287af25c56d7b364474097b55"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns PASSWORD_REISSUE_REFUSED_CHANGED_SINCE_READ, a conflict, rolled back, ending no session and writing no audit record, when the guarded write matches no row",
-          "line": 468,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db60b5dd78a771503e229fa86cc70cf840295141a9370ffb94869ea3ce55fcb3"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns PASSWORD_REISSUE_REFUSED_CHANGED_SINCE_READ, leaving the stored hash and reset token as they are, ending no session and writing no audit record, when a password reset was requested between the read and the write",
-          "line": 487,
+          "line": 489,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd26ea8278fea84520352f8c27f51186ce39db38a25f9fe20ac522506e445aba"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns PASSWORD_REISSUE_REFUSED_CHANGED_SINCE_READ, leaving the stored hash as it is, ending no session and writing no audit record, when the administrator was deactivated between the read and the write",
-          "line": 512,
+          "line": 514,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ac58fb0d186b32ac3ac743c9658df04c114a89d81f5b6da0a4783a8822335ff"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns ADMINISTRATOR_READ_FAILED, an internal failure carrying the raised error, drawing no password, when reading the administrator raises",
-          "line": 531,
+          "line": 533,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d689be3cd7df9a8dfa98ce6c107d5da7c036e31107a8d58048adfd4509088cb9"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns $failure.code, an internal failure, before any transaction when $step fails",
-          "line": 543,
+          "line": 545,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed90a0f0e34df1d815364c21fe328c5b81ebf5d73ff17419414cb0b5f377a6ab"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns SINGLE_USE_PASSWORD_REPLACE_FAILED, an internal failure carrying the repository's error, rolled back, when the guarded write fails",
-          "line": 576,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61d7dac9a258596f608720f8ef038df5628a3383aa8f8123435be749a544ff90"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns $failure.code, an internal failure, as the failed outcome of the transaction's work, after its earlier writes in it, when $step",
-          "line": 597,
+          "line": 599,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83c65e0c4698d5111c87f45ee65b87c0ce857b494999f06cf707ffaa6b74fb74"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns SINGLE_USE_PASSWORD_REPLACE_FAILED whose cause names only the type when the guarded write raises a value that is not an Error",
-          "line": 641,
+          "line": 643,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd71711c0e98e27936fa3cbcce9f954e45184d704c23c610ada666a7356cf4f8"
         },
         {
           "id": "packages/core/auth/tests/unit/ReissueAdministratorPasswordUseCase.test.ts::returns PASSWORD_REISSUE_OUTCOME_UNKNOWN, an internal failure with the message of an unknown outcome, when the transaction itself fails",
-          "line": 655,
+          "line": 657,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6e9b2246db88e9a2f78cc08d1c9a97afc7241595ec627c834adac3096a74e2b"
@@ -102886,6 +103115,22 @@
       "importers": null
     },
     {
+      "path": "packages/observability/logger/tests/captureFromFactory.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 2
+    },
+    {
       "path": "packages/observability/logger/tests/createLogger.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -102924,68 +103169,85 @@
       "importers": null
     },
     {
+      "path": "packages/observability/logger/tests/errorSerialization.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/observability/logger/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "packages/observability/logger/tests/errorSerialization.test.ts::writes a failure line's error under err with its type, message and stack, beside its code and the line's own fields",
+          "line": 15,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "935cd570d2f52da1de4492fa115e4d2f67c00f3681be3cd1d397afb5d63b1ca9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "packages/observability/logger/tests/redaction.test.ts",
       "shape": "test",
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/logger/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks every credential field the shared list adds when they are logged at the top level",
-          "line": 92,
+          "line": 62,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8b3c9b93a28d2636b00e414f17c06a1a067e87527f12ac50360ebd4076c07e7"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks one entry of each nested form when the credentials sit below the top level",
-          "line": 102,
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "912c5581622be51fce72304c15aa1e2b3dc27f384a2d3e1d61fc1fbf62cbf19e"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the fields the list held before decision 8 when they are logged",
-          "line": 120,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee900967de7357ceeca44e1484324b63f68e217fc7b3268426816fd2c3974dc2"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::writes a field that is not sensitive as given when it sits beside credentials",
-          "line": 142,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ada78103cc355ff5745028e81bcd324cd825dd0bada96a6d70e491f50ce4b657"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the arguments of the command an error carries, under every key an error is logged",
-          "line": 161,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1346735651ee865a8eef9a1504c9102ad65f100115bcde82946d754cbe2e1c6"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the command arguments three levels down: a deeper error, an array of errors, an AggregateError",
-          "line": 177,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a8cce56a827db73415464c18d5041e108bdaa1948ec7b8f25f8794232d5fd94"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::writes no command argument when the throttled listener logs an error",
-          "line": 188,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9799acab5b7e9b914285357f6884b7c1198b086acd908665f24cb66145adac6e"
-        },
-        {
-          "id": "packages/observability/logger/tests/redaction.test.ts::writes a failure line's error under err with its type, message and stack, beside its code and the line's own fields",
-          "line": 199,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "935cd570d2f52da1de4492fa115e4d2f67c00f3681be3cd1d397afb5d63b1ca9"
         }
       ],
       "verdict": "KEEP",
