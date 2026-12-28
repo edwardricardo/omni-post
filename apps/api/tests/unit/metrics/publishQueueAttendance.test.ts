@@ -70,11 +70,15 @@ describe("publish queue attendance series", () => {
   });
 
   it("does not fail the scrape when the provider throws", async () => {
+    // The gauge rests on the sentinel, so a real count comes first: without it, a scrape that wrote
+    // nothing would read the same as one that wrote "unknown".
+    setPublishQueueHealthProvider(async () => ok(health(2, 0)));
+    await scrape("publish_queue_consumers");
     setPublishQueueHealthProvider(async (): Promise<Result<QueueHealth, "CONNECTION_ERROR">> => {
       throw new Error("redis gone");
     });
 
-    await expect(scrape("publish_queue_consumers")).resolves.toBeDefined();
+    expect(await scrape("publish_queue_consumers")).toBe(PUBLISH_QUEUE_UNKNOWN_CONSUMERS);
   });
 
   it("reports unknown once the provider is detached, so a dead API cannot read as attended", async () => {

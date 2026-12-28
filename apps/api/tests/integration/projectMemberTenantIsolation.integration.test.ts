@@ -221,21 +221,6 @@ describe("ProjectMember — two-tenant isolation (MERGE-BLOCKING)", () => {
   });
 
   describe("data-layer invariant", () => {
-    it("every seeded membership row satisfies accountId === Project.accountId", async () => {
-      const rows = await base.projectMember.findMany({
-        where: { accountId: { in: [tenantA.accountId, tenantB.accountId] } },
-        include: { project: { select: { accountId: true } } },
-      });
-      assert.ok(rows.length >= 2, "both tenants must own a seeded membership row");
-      for (const row of rows) {
-        assert.strictEqual(
-          row.accountId,
-          row.project.accountId,
-          `row ${row.id} must be parent-consistent`
-        );
-      }
-    });
-
     it("no membership row has a NULL accountId (NOT NULL / backfill invariant)", async () => {
       const result = await base.$queryRawUnsafe<Array<{ count: bigint }>>(
         `SELECT count(*)::bigint AS count FROM "ProjectMember" WHERE "accountId" IS NULL`

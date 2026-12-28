@@ -127,62 +127,67 @@ describe("TemplateService - Get Templates", () => {
     const findMany = mockPrismaMethod(prisma.template, "findMany");
     mocks.push(findMany);
 
-    findMany.mockImplementationOnce((args: any) => {
-      expect(args.where.platforms).toStrictEqual({ has: "LINKEDIN" });
-      return Promise.resolve([]);
-    });
+    findMany.mockResolvedValueOnce([]);
 
-    await service.getTemplates("project-123", { platform: "LINKEDIN" });
+    const result = await service.getTemplates("project-123", { platform: "LINKEDIN" });
+
+    expect(result.ok).toBe(true);
+    expect(findMany.mock.calls[0]?.[0].where.platforms).toStrictEqual({ has: "LINKEDIN" });
   });
 
   it("should filter templates by tags", async () => {
     const findMany = mockPrismaMethod(prisma.template, "findMany");
     mocks.push(findMany);
 
-    findMany.mockImplementationOnce((args: any) => {
-      expect(args.where.tags).toStrictEqual({ hasSome: ["tag1", "tag2"] });
-      return Promise.resolve([]);
-    });
+    findMany.mockResolvedValueOnce([]);
 
-    await service.getTemplates("project-123", { tags: ["tag1", "tag2"] });
+    const result = await service.getTemplates("project-123", { tags: ["tag1", "tag2"] });
+
+    expect(result.ok).toBe(true);
+    expect(findMany.mock.calls[0]?.[0].where.tags).toStrictEqual({ hasSome: ["tag1", "tag2"] });
   });
 
   it("should search templates by name and content", async () => {
     const findMany = mockPrismaMethod(prisma.template, "findMany");
     mocks.push(findMany);
 
-    findMany.mockImplementationOnce((args: any) => {
-      expect(args.where.OR).toBeTruthy();
-      expect(args.where.OR.length).toBe(3);
-      return Promise.resolve([]);
-    });
+    findMany.mockResolvedValueOnce([]);
 
-    await service.getTemplates("project-123", { search: "keyword" });
+    const result = await service.getTemplates("project-123", { search: "keyword" });
+
+    expect(result.ok).toBe(true);
+    expect(findMany.mock.calls[0]?.[0].where.OR).toStrictEqual([
+      { name: { contains: "keyword", mode: "insensitive" } },
+      { description: { contains: "keyword", mode: "insensitive" } },
+      { content: { contains: "keyword", mode: "insensitive" } },
+    ]);
   });
 
   it("should apply pagination limits", async () => {
     const findMany = mockPrismaMethod(prisma.template, "findMany");
     mocks.push(findMany);
 
-    findMany.mockImplementationOnce((args: any) => {
-      expect(args.take).toBe(10);
-      expect(args.skip).toBe(20);
-      return Promise.resolve([]);
-    });
+    findMany.mockResolvedValueOnce([]);
 
-    await service.getTemplates("project-123", {}, { limit: 10, offset: 20 });
+    const result = await service.getTemplates("project-123", {}, { limit: 10, offset: 20 });
+
+    expect(result.ok).toBe(true);
+    expect(findMany.mock.calls[0]?.[0]).toMatchObject({ take: 10, skip: 20 });
   });
 
   it("should exclude deleted templates", async () => {
     const findMany = mockPrismaMethod(prisma.template, "findMany");
     mocks.push(findMany);
 
-    findMany.mockImplementationOnce((args: any) => {
-      expect(args.where.deletedAt).toBe(null);
-      return Promise.resolve([]);
-    });
+    findMany.mockResolvedValueOnce([]);
 
-    await service.getTemplates("project-123");
+    const result = await service.getTemplates("project-123");
+
+    expect(result.ok).toBe(true);
+    expect(findMany.mock.calls[0]?.[0].where).toStrictEqual({
+      projectId: "project-123",
+      deletedAt: null,
+    });
   });
 });
 
@@ -249,12 +254,16 @@ describe("TemplateService - Get Template", () => {
     const findFirst = mockPrismaMethod(prisma.template, "findFirst");
     mocks.push(findFirst);
 
-    findFirst.mockImplementationOnce((args: any) => {
-      expect(args.where.projectId).toBe("project-123");
-      return Promise.resolve(null);
-    });
+    findFirst.mockResolvedValueOnce(null);
 
-    await service.getTemplate("project-123", "template-456");
+    const result = await service.getTemplate("project-123", "template-456");
+
+    expect(result.ok).toBe(true);
+    expect(findFirst.mock.calls[0]?.[0].where).toStrictEqual({
+      id: "template-456",
+      projectId: "project-123",
+      deletedAt: null,
+    });
   });
 });
 
@@ -503,9 +512,8 @@ describe("TemplateService - Update Template", () => {
 
     findFirst.mockImplementationOnce(() => Promise.resolve({ id: "template-1", version: 3 }));
 
-    update.mockImplementationOnce((args: any) => {
-      expect(args.data.version).toBe(4);
-      return Promise.resolve({
+    update.mockImplementationOnce(() =>
+      Promise.resolve({
         id: "template-1",
         name: "Template",
         category: "social",
@@ -518,10 +526,15 @@ describe("TemplateService - Update Template", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
         versions: [],
-      });
+      })
+    );
+
+    const result = await service.updateTemplate("project-123", "template-1", {
+      content: "New content",
     });
 
-    await service.updateTemplate("project-123", "template-1", { content: "New content" });
+    expect(result.ok).toBe(true);
+    expect(update.mock.calls[0]?.[0].data.version).toBe(4);
   });
 
   it("should return null for non-existent template", async () => {

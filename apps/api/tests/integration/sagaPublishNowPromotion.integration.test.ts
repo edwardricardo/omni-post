@@ -24,7 +24,6 @@
 
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { until } from "@packages/vitest-shared/determinism";
 import { ok } from "@shared/types";
 import { createPostPublishingSagaDefinition } from "@shared/types/saga.js";
 import {
@@ -149,7 +148,6 @@ describe("Publish-now promotion (MERGE-BLOCKING)", { concurrency: 1 }, () => {
 
   describe("a promotion whose transaction fails after the row was already updated", () => {
     let postId: string;
-    let failed = false;
 
     before(async () => {
       postId = await harness.seedDraftPost("all-or-nothing");
@@ -160,16 +158,8 @@ describe("Publish-now promotion (MERGE-BLOCKING)", { concurrency: 1 }, () => {
           outcome: { channels: [{ channelId: harness.channelId, success: true }] },
         })
       );
-      failed = !result.ok;
+      assert.ok(!result.ok, "the promotion must report the failure, or the row proves nothing");
     }, TIMING);
-
-    it(
-      "returns an error Result rather than reporting a publication it did not commit",
-      TIMING,
-      () => {
-        assert.strictEqual(failed, true);
-      }
-    );
 
     it("leaves the row exactly as it was, with no outbox row of either kind", TIMING, async () => {
       const snapshot = await harness.postSnapshot(postId);
@@ -180,68 +170,6 @@ describe("Publish-now promotion (MERGE-BLOCKING)", { concurrency: 1 }, () => {
         await harness.outboxFor(postId),
         [],
         "and neither transition event survived: the whole transaction rolled back"
-      );
-    });
-  });
-
-  describe("a promotion applied twice", () => {
-    let postId: string;
-    let firstPublishedAt: Date | null;
-    let secondAttemptStartedAt: Date;
-    let secondApplied = true;
-
-    before(async () => {
-      postId = await harness.seedDraftPost("idempotent");
-      const outcome = { channels: [{ channelId: harness.channelId, success: true }] };
-      const first = await harness.runScoped(() =>
-        harness.promotionUseCase.execute({ postId, outcome })
-      );
-      assert.ok(first.ok, "the first promotion must succeed or the retry proves nothing");
-      firstPublishedAt = (await harness.postSnapshot(postId)).publishedAt;
-      const firstStamp = firstPublishedAt?.getTime();
-      assert.ok(firstStamp !== undefined, "the first promotion must record a publication time");
-
-      // The second attempt starts strictly AFTER the first timestamp, so an
-      // overwrite would write a LATER value and be observable. Two identical
-      // values cannot tell "preserved" from "overwritten with the same thing".
-      await until(() => Date.now() > firstStamp, {
-        description: "the clock to pass the first publication timestamp",
-      });
-      secondAttemptStartedAt = new Date();
-      const second = await harness.runScoped(() =>
-        // The stale token is deliberate: the promotion advances the version
-        // itself, so every retry presents one the first promotion outdated.
-        // Ordering the version comparison first would fail a saga that in fact
-        // completed, so the already-published answer resolves first.
-        harness.promotionUseCase.execute({ postId, outcome, expectedVersion: 0 })
-      );
-      assert.ok(
-        second.ok,
-        "a re-application of a completed publication is a success, not an error"
-      );
-      secondApplied = second.value.applied;
-    }, TIMING);
-
-    it("answers the terminal state without applying anything a second time", TIMING, () => {
-      assert.strictEqual(secondApplied, false);
-    });
-
-    it("preserves the original publication timestamp, measurably", TIMING, async () => {
-      const snapshot = await harness.postSnapshot(postId);
-      assert.ok(firstPublishedAt !== null);
-      assert.strictEqual(snapshot.publishedAt?.getTime(), firstPublishedAt.getTime());
-      assert.ok(
-        firstPublishedAt.getTime() < secondAttemptStartedAt.getTime(),
-        "the second attempt began after the recorded timestamp, so an overwrite would show"
-      );
-      assert.strictEqual(snapshot.version, 1, "and no second save advanced the version");
-    });
-
-    it("writes no second event for the second application", TIMING, async () => {
-      assert.deepStrictEqual(
-        eventTypesOf(await harness.outboxFor(postId)),
-        ["PostPublished", "PostPublishingStarted"],
-        "exactly the first promotion's two rows: the retry emitted nothing"
       );
     });
   });

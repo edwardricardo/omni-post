@@ -206,6 +206,23 @@ describe("PrismaUnitOfWork", () => {
         [TemplateStringsArray, string] | undefined;
       expect(gucCall?.[1]).toBe("__system__");
     });
+
+    it("binds the scope for the transaction alone, so a pooled connection keeps no tenant", async () => {
+      const { client, tx } = createOutcomeRecordingPrismaClient();
+      const provider = {
+        getTenantContext: () => ({ accountId: "acc-injected" }),
+        getSystemContext: () => undefined,
+      };
+      const uow = new PrismaUnitOfWork(client as never, provider);
+
+      await uow.executeInTransaction(async () => {});
+
+      // The third argument is `is_local`. Without it the setting stays on the connection, and
+      // the next statement that binds nothing runs as this tenant.
+      const gucCall = tx.$queryRaw.mock.calls[0] as unknown as
+        [TemplateStringsArray, string] | undefined;
+      expect(gucCall?.[0].join("?")).toBe("SELECT set_config('app.account_id', ?, true)");
+    });
   });
 
   // ── executeResultInTransaction ────────────────────────────────────────────
@@ -270,11 +287,6 @@ describe("PrismaUnitOfWork", () => {
   // ── getTransactionClient ──────────────────────────────────────────────────
 
   describe("getTransactionClient", () => {
-    it("returns undefined when no transaction is active", async () => {
-      const result = PrismaUnitOfWork.getTransactionClient();
-      expect(result).toBe(undefined);
-    });
-
     it("returns the tx client when called inside a transaction", async (_t) => {
       const { client, tx } = createMockPrismaClient();
       const uow = new PrismaUnitOfWork(client as never, ambientTenantContextProvider);

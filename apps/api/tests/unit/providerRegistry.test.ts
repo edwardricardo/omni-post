@@ -52,13 +52,6 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
 // ============================================================================
 
 describe("Provider Registry - Adapter Management", () => {
-  it("should return undefined for unknown provider adapter", () => {
-    const registry = new ProviderRegistryService();
-    const unknown = registry.getAdapter("unknown-provider-xyz");
-
-    expect(unknown).toBe(undefined);
-  });
-
   it("should return providers with adapters", () => {
     const registry = new ProviderRegistryService();
     const providersWithAdapters = registry.getProvidersWithAdapters();

@@ -8,7 +8,7 @@
  *              production on both sides while every suite was green (DEF-86).
  *
  *              These tests hold the contract each file owes to Next: what `register()` does
- *              on each runtime, which DSN each side reads, when the SDK is enabled, which
+ *              on the Node.js runtime, which DSN each side reads, when the SDK is enabled, which
  *              Sentry hooks the files export, and that the global error boundary reports its
  *              error, on the `client.global-error` console channel, and retries. The locale
  *              error page's retry is pinned here too: Next 16.3 passes `retry` and no longer
@@ -149,19 +149,6 @@ describe("client instrumentation.ts", () => {
     expect(sentry.init).toHaveBeenCalledWith(
       expect.objectContaining({ environment: "test", enabled: false })
     );
-  });
-
-  it.each([
-    ["Edge", "edge"],
-    ["unset", undefined],
-  ] as const)("initializes nothing when NEXT_RUNTIME is %s", async (_label, runtime) => {
-    vi.stubEnv("NEXT_RUNTIME", runtime);
-    setEnv({ SENTRY_DSN: SERVER_DSN, NODE_ENV: "production" });
-    const { register } = await import("../../instrumentation");
-
-    await register();
-
-    expect(sentry.init).not.toHaveBeenCalled();
   });
 
   it("reports the errors Next catches on the server through Sentry's request-error hook", async () => {

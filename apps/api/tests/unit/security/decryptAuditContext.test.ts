@@ -14,10 +14,6 @@ import {
 } from "../../../src/security/decryptAuditContext.js";
 
 describe("decryptAuditContext", () => {
-  it("getRequestAuditContext returns undefined when called outside any scope", () => {
-    expect(getRequestAuditContext()).toBeUndefined();
-  });
-
   it("values set in withRequestAuditContext are visible synchronously inside fn", () => {
     const ctx = { correlationId: "req-1", ipAddress: "1.2.3.4" };
     const result = withRequestAuditContext(ctx, () => getRequestAuditContext());

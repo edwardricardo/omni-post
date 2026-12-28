@@ -246,7 +246,18 @@ describe("PlatformCredentialService", () => {
     });
 
     it("does NOT call decrypt", async () => {
-      await service.listConfiguredGroups();
+      // Configured groups with a stored envelope each, so a listing that opened them would show.
+      (repo.listGroupsWithActiveCredentials as ReturnType<typeof vi.fn>).mockResolvedValue(
+        ok(["STRIPE", "RESEND"])
+      );
+      (repo.findGroupCredentials as ReturnType<typeof vi.fn>).mockResolvedValue(
+        ok({ secretKey: { encryptedValue: "e", iv: "i", authTag: "t", keyVersion: 1 } })
+      );
+
+      const result = await service.listConfiguredGroups();
+
+      expect(result.ok).toBe(true);
+      expect(repo.findGroupCredentials).not.toHaveBeenCalled();
       expect(encryption.decrypt).not.toHaveBeenCalled();
     });
   });

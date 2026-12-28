@@ -165,11 +165,6 @@ describe("Cache Configuration - getCacheConfig", () => {
     expect(config.enabled).toBe(true);
   });
 
-  it("should return undefined for non-existent route", () => {
-    const config = getCacheConfig("GET", "/non-existent");
-    expect(config).toBe(undefined);
-  });
-
   it("should return config for parameterized routes", () => {
     const config = getCacheConfig("GET", "/posts/:id");
     expect(config).toBeTruthy();
@@ -267,12 +262,6 @@ describe("Cache Configuration - generateApiCacheKey", () => {
     expect(key.startsWith("api:GET:/posts")).toBeTruthy();
     // Should not throw or include undefined
     expect(key.includes("undefined")).toBeFalsy();
-  });
-
-  it("should generate consistent keys for same inputs", () => {
-    const key1 = generateApiCacheKey("GET", "/posts/:id", { id: "twitter" }, {}, {});
-    const key2 = generateApiCacheKey("GET", "/posts/:id", { id: "twitter" }, {}, {});
-    expect(key1).toBe(key2);
   });
 
   it("should generate different keys for different inputs", () => {

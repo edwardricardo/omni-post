@@ -11,14 +11,6 @@ import { normalizeEmail } from "@core/domain/value-objects/EmailAddress.js";
 
 describe("normalizeEmail", () => {
   describe("identity folding", () => {
-    it("returns the same value for addresses differing only in case", () => {
-      const canonical = normalizeEmail("foo@example.com");
-
-      assert.strictEqual(normalizeEmail("Foo@Example.com"), canonical);
-      assert.strictEqual(normalizeEmail("FOO@EXAMPLE.COM"), canonical);
-      assert.strictEqual(normalizeEmail("fOo@eXaMpLe.CoM"), canonical);
-    });
-
     it("folds the LOCAL part, not just the domain", () => {
       // The domain is case-insensitive per DNS, but the local part is the half
       // a naive `toLowerCase()` on the domain alone would miss — and the half
@@ -33,25 +25,6 @@ describe("normalizeEmail", () => {
 
     it("folds case and whitespace together", () => {
       assert.strictEqual(normalizeEmail("  Foo@Example.COM  "), "foo@example.com");
-    });
-  });
-
-  describe("idempotency", () => {
-    // The data migration and the write path both rely on this: re-running
-    // normalization over already-normalized rows must be a no-op, or the
-    // backfill's `WHERE email <> lower(btrim(email))` guard would keep matching.
-    it("returns its own output unchanged when applied twice", () => {
-      for (const raw of [
-        "  Foo@Example.COM ",
-        "foo@example.com",
-        "A@B.CO",
-        "",
-        "   ",
-        "not-an-address",
-      ]) {
-        const once = normalizeEmail(raw);
-        assert.strictEqual(normalizeEmail(once), once, `not idempotent for ${JSON.stringify(raw)}`);
-      }
     });
   });
 

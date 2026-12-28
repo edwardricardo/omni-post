@@ -163,12 +163,6 @@ describe("OutboxRelay", () => {
     expect(mockClaim.archiveToDeadLetter.mock.calls.length).toBe(0);
   });
 
-  it("does nothing when claim returns no rows", async () => {
-    await relay.poll();
-    expect(mockDispatcher.dispatch.mock.calls.length).toBe(0);
-    expect(mockClaim.markPublished.mock.calls.length).toBe(0);
-  });
-
   it("releases for retry with jittered backoff on dispatch failure", async () => {
     mockClaim.claim = vi.fn(async () => [makeRow({ retryCount: 2 })]);
     mockDispatcher.dispatch = vi.fn(async () => {

@@ -58,15 +58,23 @@ describe("PerplexityProvider - Availability Checks", () => {
   });
 
   it("should send correct request format for availability check", async (_t) => {
+    // The provider answers false to anything thrown while it asks, so the request is read after the call.
+    const requestBodies: string[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (_url: string, options: any) => {
-      const body = JSON.parse(options.body);
-      expect(body.model).toBe("llama-3.1-sonar-small-128k-online");
-      expect(body.messages[0].content).toBe("Hi");
-      expect(body.max_tokens).toBe(10);
+      requestBodies.push(options.body);
       return { ok: true, json: async () => ({}) };
     });
 
-    await provider.isAvailable();
+    const available = await provider.isAvailable();
+
+    expect(available).toBe(true);
+    expect(requestBodies.map((body) => JSON.parse(body))).toStrictEqual([
+      {
+        model: "llama-3.1-sonar-small-128k-online",
+        messages: [{ role: "user", content: "Hi" }],
+        max_tokens: 10,
+      },
+    ]);
   });
 });
 

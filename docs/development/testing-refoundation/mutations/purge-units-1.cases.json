@@ -1,0 +1,400 @@
+[
+  {
+    "id": "template-project-boundary",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.crud.test.ts",
+    "blocks": ["apps/api/tests/unit/templateService.crud.test.ts::should filter by project ID"],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "            id: templateId,\n            projectId,\n",
+    "replace": "            id: templateId,\n",
+    "note": "A template is read inside its project; without the project in the query, an id of another project answers."
+  },
+  {
+    "id": "template-list-hides-deleted",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.crud.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/templateService.crud.test.ts::should exclude deleted templates"
+    ],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "          projectId,\n          deletedAt: null,\n        };",
+    "replace": "          projectId,\n        };",
+    "note": "A deleted template leaves the list of its project."
+  },
+  {
+    "id": "template-filter-platform",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.crud.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/templateService.crud.test.ts::should filter templates by platform"
+    ],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "has: filters.platform,",
+    "replace": "equals: [filters.platform],",
+    "note": "A template written for several Platforms answers the filter of each; equality keeps only the ones written for that one alone."
+  },
+  {
+    "id": "template-filter-tags",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.crud.test.ts",
+    "blocks": ["apps/api/tests/unit/templateService.crud.test.ts::should filter templates by tags"],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "hasSome: filters.tags,",
+    "replace": "hasEvery: filters.tags,",
+    "note": "The tag filter matches any of the tags given, not all of them."
+  },
+  {
+    "id": "template-search-fields",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.crud.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/templateService.crud.test.ts::should search templates by name and content"
+    ],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "            { description: { contains: filters.search, mode: \"insensitive\" } },\n            { content:",
+    "replace": "            { description: { contains: filters.search } },\n            { content:",
+    "note": "The search ignores case in each of its three fields."
+  },
+  {
+    "id": "template-pagination",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.crud.test.ts",
+    "blocks": ["apps/api/tests/unit/templateService.crud.test.ts::should apply pagination limits"],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "skip: pagination.offset,",
+    "replace": "skip: pagination.offset * pagination.limit,",
+    "note": "The offset counts rows; read as a page number it skips rows nobody asked to skip."
+  },
+  {
+    "id": "template-version-increment",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.crud.test.ts",
+    "blocks": ["apps/api/tests/unit/templateService.crud.test.ts::should increment version number"],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "version: (existingTemplate.version || 0) + 1,",
+    "replace": "version: existingTemplate.version || 1,",
+    "note": "Each edit raises the version of the template."
+  },
+  {
+    "id": "template-copy-name",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/templateService.versions.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/templateService.versions.test.ts::should use custom name for duplicate"
+    ],
+    "subject": "apps/api/src/templates/templateService.ts",
+    "search": "name: newName || `${originalTemplate.name} (Copy)`,",
+    "replace": "name: `${originalTemplate.name} (Copy)`,",
+    "note": "The copy carries the name the caller chose."
+  },
+  {
+    "id": "credential-listing-opens-nothing",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/security/PlatformCredentialService.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/security/PlatformCredentialService.test.ts::does NOT call decrypt"
+    ],
+    "subject": "packages/core/security/src/PlatformCredentialService.ts",
+    "search": "    return ok(listed.value);\n",
+    "replace": "    for (const group of listed.value) {\n      const stored = await this.credentialRepo.findGroupCredentials(group);\n      if (!stored.ok) continue;\n      for (const [key, envelope] of Object.entries(stored.value)) {\n        this.encryption.decrypt(envelope, {\n          fieldName: \"PlatformCredential\",\n          recordId: `${group}:${key}`,\n          caller: \"PlatformCredentialService.listConfiguredGroups\",\n        });\n      }\n    }\n    return ok(listed.value);\n",
+    "note": "Listing the configured groups says which exist; checking that each still opens would decrypt every secret on every listing."
+  },
+  {
+    "id": "perplexity-availability-request",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/ai/perplexity.init.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/perplexity.init.test.ts::should send correct request format for availability check"
+    ],
+    "subject": "apps/api/src/ai/providers/perplexity.ts",
+    "search": "max_tokens: 10,",
+    "replace": "maxTokens: 10,",
+    "note": "A misspelled parameter leaves the availability request without its token bound."
+  },
+  {
+    "id": "publish-queue-throwing-provider",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/metrics/publishQueueAttendance.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/metrics/publishQueueAttendance.test.ts::does not fail the scrape when the provider throws"
+    ],
+    "subject": "apps/api/src/metrics/sagaRecoveryMetrics.ts",
+    "search": "      // is the honest value here, and it is the value that keeps the alert quiet.\n      this.set(PUBLISH_QUEUE_UNKNOWN_CONSUMERS);\n",
+    "replace": "      // is the honest value here, and it is the value that keeps the alert quiet.\n",
+    "note": "A provider that throws reads as unknown, never as the last count."
+  },
+  {
+    "id": "notification-mailer-failure-sends-once",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/application/sendEmailNotification.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/application/sendEmailNotification.test.ts::does not throw when the mailer fails"
+    ],
+    "subject": "packages/core/notifications/src/SendEmailNotificationService.ts",
+    "search": "await this.mailer.sendNotification(ctx);",
+    "replace": "await this.mailer.sendNotification(ctx).catch(() => this.mailer.sendNotification(ctx));",
+    "note": "A failed delivery ends there; a second attempt can send the same e-mail twice."
+  },
+  {
+    "id": "analytics-handshake-is-no-event",
+    "kind": "rewrite",
+    "test": "apps/client/tests/integration/useAnalyticsRealtime.test.tsx",
+    "blocks": [
+      "apps/client/tests/integration/useAnalyticsRealtime.test.tsx::ignores the connected handshake and absolute snapshots (no delta)"
+    ],
+    "subject": "apps/client/hooks/useAnalyticsRealtime.ts",
+    "search": "        if (!metricEvent || !metricEvent.metrics || !metricEvent.postId) return;\n\n        setLastEventAt(Date.now());\n",
+    "replace": "        setLastEventAt(Date.now());\n\n        if (!metricEvent || !metricEvent.metrics || !metricEvent.postId) return;\n",
+    "note": "The handshake of the stream carries no metric, so it is not the last event."
+  },
+  {
+    "id": "container-try-resolve-unregistered",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/Container.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/Container.test.ts::should return undefined if not registered"
+    ],
+    "subject": "apps/api/src/infrastructure/container/Container.ts",
+    "search": "    try {\n      return this.resolve<T>(token);\n    } catch {\n      return undefined;\n    }\n",
+    "replace": "    return this.resolve<T>(token);\n",
+    "note": "A token nothing registered answers undefined through tryResolve, and raises through resolve alone."
+  },
+  {
+    "id": "unit-of-work-no-active-transaction",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/infrastructure/PrismaUnitOfWork.test.ts::returns undefined when no transaction is active"
+    ],
+    "subject": "packages/adapters/db-prisma/src/unitofwork/PrismaUnitOfWork.ts",
+    "search": "    return txStorage.getStore();\n",
+    "replace": "    const client = txStorage.getStore();\n    if (!client) throw new Error(\"No transaction is active\");\n    return client;\n",
+    "note": "Outside a transaction a repository reads undefined and uses its own client; the kept block reads it after a transaction ended."
+  },
+  {
+    "id": "customer-user-mfa-columns",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts::leaves the MFA columns alone when every command runs in turn"
+    ],
+    "subject": "apps/api/src/infrastructure/repositories/PrismaCustomerUserRepository.ts",
+    "search": "updateOneLiveRow(\"deactivate\", userId, { isActive: false })",
+    "replace": "updateOneLiveRow(\"deactivate\", userId, { isActive: false, mfaEnabled: false })",
+    "note": "The commands of this repository write no MFA column; the kept block compares the whole row after each command."
+  },
+  {
+    "id": "route-handler-log-info",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logInfo does not throw",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logInfo accepts optional meta object"
+    ],
+    "subject": "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
+    "search": "    logger.info({\n      route: this.routeName,\n      method: ctx.request.method,\n      url: ctx.request.url,\n      userId: ctx.userId,\n      tenantId: ctx.tenantId,",
+    "replace": "    logger.info({\n      route: this.routeName,\n      method: ctx.request.method,\n      url: ctx.request.url,\n      userId: ctx.userId,\n      tenantId: ctx.tenantId!.slice(0, 8),",
+    "scope": ["apps/api/tests/unit/templateRoutes.crud.test.ts"],
+    "note": "A log line never breaks the request it describes: a context with no tenant is logged as it is."
+  },
+  {
+    "id": "route-handler-log-error",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logError does not throw",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logError accepts optional meta object"
+    ],
+    "subject": "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
+    "search": "    logger.error({\n      route: this.routeName,\n      method: ctx.request.method,\n      url: ctx.request.url,\n      userId: ctx.userId,\n      tenantId: ctx.tenantId,",
+    "replace": "    logger.error({\n      route: this.routeName,\n      method: ctx.request.method,\n      url: ctx.request.url,\n      userId: ctx.userId,\n      tenantId: ctx.tenantId!.slice(0, 8),",
+    "scope": ["apps/api/tests/unit/templateRoutes.crud.test.ts"],
+    "note": "A log line never breaks the request it describes: a context with no tenant is logged as it is."
+  },
+  {
+    "id": "outbox-relay-dispatches-claimed-rows-alone",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/outbox/OutboxRelay.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/outbox/OutboxRelay.test.ts::does nothing when claim returns no rows"
+    ],
+    "subject": "apps/api/src/infrastructure/outbox/OutboxRelay.ts",
+    "search": "      for (const row of claimed) {\n        await this.processClaimed(row);\n",
+    "replace": "      for (let index = 0; index <= claimed.length; index++) {\n        await this.processClaimed(claimed[index]!);\n",
+    "note": "The relay handles the rows it claimed and no other; one step past the last is one step past the first of an empty claim."
+  },
+  {
+    "id": "audit-context-outside-scope",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/security/decryptAuditContext.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/security/decryptAuditContext.test.ts::getRequestAuditContext returns undefined when called outside any scope"
+    ],
+    "subject": "apps/api/src/security/decryptAuditContext.ts",
+    "search": "  return storage.getStore();\n",
+    "replace": "  return storage.getStore() ?? {};\n",
+    "note": "A caller tells a request from system work by the absence of the context."
+  },
+  {
+    "id": "provider-registry-unknown-id",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/providerRegistry.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerRegistry.test.ts::should return undefined for unknown provider adapter"
+    ],
+    "subject": "apps/api/src/providers/providerRegistry.ts",
+    "search": "    return this.adapters.get(id);\n",
+    "replace": "    const adapter = this.adapters.get(id);\n    if (!adapter) throw new Error(`No adapter is registered for ${id}`);\n    return adapter;\n",
+    "note": "An id with no adapter answers undefined; the kept block asks for a Platform of the catalog that has none."
+  },
+  {
+    "id": "cache-config-unknown-route",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/cacheConfig.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/cacheConfig.test.ts::should return undefined for non-existent route"
+    ],
+    "subject": "apps/api/src/lib/cache/cacheConfig.ts",
+    "search": "  return CACHE_CONFIG[key];\n",
+    "replace": "  return CACHE_CONFIG[key] ?? { enabled: false, ttl: 0, tags: [], varyBy: [] };\n",
+    "note": "A route with no rule has no configuration, which is what gives it its plain key."
+  },
+  {
+    "id": "cache-key-repeats-for-the-same-request",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/cacheConfig.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/cacheConfig.test.ts::should generate consistent keys for same inputs"
+    ],
+    "subject": "apps/api/src/lib/cache/cacheConfig.ts",
+    "search": "value ? digestHeaderValue(value) : ABSENT_HEADER_MARK",
+    "replace": "value ? digestHeaderValue(value) : crypto.randomUUID()",
+    "scope": ["apps/api/tests/unit/autoCacheMiddleware.invalidation-config.test.ts"],
+    "note": "Two equal requests share one key; the kept block pins the exact segment of a request with no credentials."
+  },
+  {
+    "id": "admin-health-answers-directly",
+    "kind": "deletion",
+    "test": "apps/admin/tests/unit/api/health.test.ts",
+    "blocks": [
+      "apps/admin/tests/unit/api/health.test.ts::returns its response directly, so an awaited backend call cannot be added silently"
+    ],
+    "subject": "apps/admin/app/api/health/route.ts",
+    "search": "export function GET(): NextResponse {\n",
+    "replace": "export async function GET(): Promise<NextResponse> {\n  await Promise.resolve();\n",
+    "note": "The liveness probe waits on nothing; the kept block reads the status of what the handler returns, unawaited."
+  },
+  {
+    "id": "admin-instrumentation-node-runtime-alone",
+    "kind": "deletion",
+    "test": "apps/admin/tests/unit/instrumentation.test.ts",
+    "blocks": [
+      "apps/admin/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s"
+    ],
+    "subject": "packages/observability/sentry-next/src/server.ts",
+    "search": "      if (process.env.NEXT_RUNTIME !== \"nodejs\") return;\n",
+    "replace": "",
+    "scope": ["packages/observability/sentry-next/tests/server.test.ts"],
+    "note": "The shared package initializes Sentry on the Node.js runtime alone, and its own suite holds it for the Edge runtime and for none."
+  },
+  {
+    "id": "client-health-answers-directly",
+    "kind": "deletion",
+    "test": "apps/client/tests/unit/api/health.test.ts",
+    "blocks": [
+      "apps/client/tests/unit/api/health.test.ts::returns its response directly, so an awaited backend call cannot be added silently"
+    ],
+    "subject": "apps/client/app/api/health/route.ts",
+    "search": "export function GET(): NextResponse {\n",
+    "replace": "export async function GET(): Promise<NextResponse> {\n  await Promise.resolve();\n",
+    "note": "The liveness probe waits on nothing; the kept block reads the status of what the handler returns, unawaited."
+  },
+  {
+    "id": "client-instrumentation-node-runtime-alone",
+    "kind": "deletion",
+    "test": "apps/client/tests/unit/instrumentation.test.ts",
+    "blocks": [
+      "apps/client/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s"
+    ],
+    "subject": "packages/observability/sentry-next/src/server.ts",
+    "search": "      if (process.env.NEXT_RUNTIME !== \"nodejs\") return;\n",
+    "replace": "",
+    "scope": ["packages/observability/sentry-next/tests/server.test.ts"],
+    "note": "The shared package initializes Sentry on the Node.js runtime alone, and its own suite holds it for the Edge runtime and for none."
+  },
+  {
+    "id": "l1-cache-missing-key",
+    "kind": "deletion",
+    "test": "packages/adapters/cache-redis/tests/l1-cache.test.ts",
+    "blocks": [
+      "packages/adapters/cache-redis/tests/l1-cache.test.ts::get() returns undefined on empty cache"
+    ],
+    "subject": "packages/adapters/cache-redis/src/l1-cache.ts",
+    "search": "    return this.l1Cache.get(key);\n",
+    "replace": "    const item = this.l1Cache.get(key);\n    if (!item) throw new Error(`L1 holds no entry for ${key}`);\n    return item;\n",
+    "note": "A key L1 does not hold answers undefined; the kept blocks read a deleted, a cleared and an expired key."
+  },
+  {
+    "id": "bulk-row-event-aggregate-is-the-item",
+    "kind": "deletion",
+    "test": "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts",
+    "blocks": [
+      "packages/core/bulk-scheduling/tests/unit/BulkScheduleRowConfirmed.test.ts::aggregateId equals itemId"
+    ],
+    "subject": "packages/core/bulk-scheduling/src/events/BulkScheduleRowConfirmed.ts",
+    "search": "    readonly aggregateId: string,\n    /** The batch UUID. */\n    readonly batchId: string,\n",
+    "replace": "    readonly batchId: string,\n    /** The batch UUID. */\n    readonly aggregateId: string,\n",
+    "scope": ["packages/core/bulk-scheduling/tests/unit/ConfirmBulkScheduleUseCase.test.ts"],
+    "note": "The aggregate of the event is the item, not its batch: two strings side by side that the compiler cannot tell apart."
+  },
+  {
+    "id": "email-identity-ignores-case",
+    "kind": "deletion",
+    "test": "packages/core/domain/tests/unit/EmailAddress.test.ts",
+    "blocks": [
+      "packages/core/domain/tests/unit/EmailAddress.test.ts::returns the same value for addresses differing only in case"
+    ],
+    "subject": "packages/core/domain/src/value-objects/EmailAddress.ts",
+    "search": "  return email.trim().toLowerCase();\n",
+    "replace": "  const at = email.trim().lastIndexOf(\"@\");\n  return email.trim().slice(0, at) + email.trim().slice(at).toLowerCase();\n",
+    "note": "The case of the whole address is folded, its local part included."
+  },
+  {
+    "id": "email-normalization-repeats",
+    "kind": "deletion",
+    "test": "packages/core/domain/tests/unit/EmailAddress.test.ts",
+    "blocks": [
+      "packages/core/domain/tests/unit/EmailAddress.test.ts::returns its own output unchanged when applied twice"
+    ],
+    "subject": "packages/core/domain/src/value-objects/EmailAddress.ts",
+    "search": "  return email.trim().toLowerCase();\n",
+    "replace": "  return email.replace(/^\\s|\\s$/g, \"\").toLowerCase();\n",
+    "scope": ["packages/core/domain/tests/unit/value-objects.property.test.ts"],
+    "note": "One pass takes all the padding, so a second finds nothing to change."
+  },
+  {
+    "id": "provider-host-is-matched-whole",
+    "kind": "deletion",
+    "test": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
+    "blocks": [
+      "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::sets no provider attribute on the client span of a host that only starts with a provider host"
+    ],
+    "subject": "packages/observability/opentelemetry/src/providerSpanAttributes.ts",
+    "search": "  return hostName === undefined ? undefined : PROVIDER_SPAN_ATTRIBUTES_BY_HOST_NAME.get(hostName);\n",
+    "replace": "  if (hostName === undefined) return undefined;\n  return [...PROVIDER_SPAN_ATTRIBUTES_BY_HOST_NAME].find(([known]) => hostName.startsWith(known))?.[1];\n",
+    "scope": ["packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts"],
+    "note": "A host is a provider only when it equals one of its names."
+  },
+  {
+    "id": "outgoing-request-has-a-client-span",
+    "kind": "deletion",
+    "test": "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
+    "blocks": [
+      "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts::starts exactly one client span for an outgoing request to a path other than /health and /metrics"
+    ],
+    "subject": "packages/observability/opentelemetry/src/index.ts",
+    "search": "          return path.includes(\"/health\") || path.includes(\"/metrics\");\n",
+    "replace": "          return !path.includes(\"/health\") && !path.includes(\"/metrics\");\n",
+    "note": "The filter leaves out the two internal paths and no other."
+  }
+]

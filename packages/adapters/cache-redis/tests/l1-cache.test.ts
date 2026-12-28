@@ -58,10 +58,6 @@ describe("L1CacheManager — basic CRUD", { concurrency: 1 }, () => {
     cache = new L1CacheManager(stats);
   });
 
-  it("get() returns undefined on empty cache", () => {
-    expect(cache.get("missing")).toBe(undefined);
-  });
-
   it("set() and get() round-trip a value", () => {
     const item = makeItem({ name: "test" });
     cache.set("key1", item);

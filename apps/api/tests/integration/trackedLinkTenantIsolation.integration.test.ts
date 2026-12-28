@@ -360,11 +360,12 @@ describe("TrackedLink — two-tenant isolation (MERGE-BLOCKING)", () => {
       // client-controlled `X-Forwarded-For` — so the bucket is driven by
       // `remoteAddress`, not the header (that is the N-SEC-2 invariant).
       const ip = "203.0.113.77";
-      // Exhaust the bucket: `cap` allowed hits from one socket peer.
+      // Every hit names another short code, as a caller guessing them does: a bucket per
+      // path would give each guess a fresh allowance and never fill.
       for (let i = 0; i < cap; i++) {
         const res = await app.inject({
           method: "GET",
-          url: `/r/${tenantA.shortCode}`,
+          url: `/r/guess-${i}`,
           remoteAddress: ip,
         });
         assert.notStrictEqual(
@@ -397,6 +398,13 @@ describe("TrackedLink — two-tenant isolation (MERGE-BLOCKING)", () => {
         429,
         "a spoofed X-Forwarded-For must not escape the socket-keyed bucket"
       );
+      // The bucket belongs to the peer that filled it, never to the whole namespace.
+      const neighbour = await app.inject({
+        method: "GET",
+        url: `/r/${tenantA.shortCode}`,
+        remoteAddress: "203.0.113.78",
+      });
+      assert.strictEqual(neighbour.statusCode, 302, "another peer keeps its own allowance");
     });
   });
 
