@@ -1,8 +1,8 @@
 /**
  * @file statefulAdminUserPrismaFake.ts
  * @description Map-backed fake of the Prisma `adminUser` and `adminSession`
- *   delegates, built so the REAL `PasswordService` can be constructed over it and
- *   execute its actual predicate and write construction against real stored state.
+ *   delegates, built so the REAL services can be constructed over it and execute
+ *   their actual predicate and write construction against real stored state.
  *
  *   It fakes the CLIENT, never a repository. A repository double records which
  *   methods a flow called, and that recording stays green whether the row ends up
@@ -325,6 +325,38 @@ function recordNotFoundError(operation: string): Error & { code: string } {
   return error;
 }
 
+/**
+ * Sort rows by the one column an `orderBy` names. A form the fake cannot evaluate, and a column
+ * whose values have no order, throw: rows in insertion order would pass for sorted ones.
+ */
+function sortRows(
+  rows: Record<string, unknown>[],
+  orderBy: unknown,
+  columns: ReadonlySet<string>,
+  model: string
+): Record<string, unknown>[] {
+  if (orderBy === undefined) return rows;
+  const terms = Object.entries(orderBy as Record<string, unknown>);
+  const [term] = terms;
+  if (!term || terms.length !== 1 || !columns.has(term[0])) {
+    return fail(`unsupported orderBy in a ${model} read: ${JSON.stringify(orderBy)}`);
+  }
+  const [column, direction] = term;
+  if (direction !== "asc" && direction !== "desc") {
+    return fail(`unsupported direction for "${column}" in a ${model} orderBy`);
+  }
+  const sign = direction === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const left = comparable(a[column]);
+    const right = comparable(b[column]);
+    if (left === undefined || right === undefined) {
+      return fail(`column "${column}" of ${model} holds a value with no order`);
+    }
+    if (left === right) return 0;
+    return left > right ? sign : -sign;
+  });
+}
+
 /** The harness handed back to a suite. */
 export interface StatefulAdminUserPrismaFake {
   /** Pass this to `new PasswordService(fake.client)`. */
@@ -520,16 +552,25 @@ export function createStatefulAdminUserPrismaFake(): StatefulAdminUserPrismaFake
     },
   };
 
+  const selectSessions = (where: Record<string, unknown> | undefined): Record<string, unknown>[] =>
+    [...sessions.values()].filter((row) =>
+      matchesWhere(row, where, ADMIN_SESSION_COLUMNS, "adminSession")
+    );
+
   const adminSession = {
-    updateMany: async (args: Record<string, unknown>): Promise<{ count: number }> => {
-      const matched = [...sessions.values()].filter((row) =>
-        matchesWhere(
-          row,
-          args.where as Record<string, unknown> | undefined,
-          ADMIN_SESSION_COLUMNS,
-          "adminSession"
-        )
+    findMany: async (args: Record<string, unknown>): Promise<unknown[]> => {
+      const { where, orderBy, select, ...unmodelled } = args;
+      if (Object.keys(unmodelled).length > 0) {
+        return fail(`unsupported adminSession.findMany arguments: ${Object.keys(unmodelled)}`);
+      }
+      const matched = selectSessions(where as Record<string, unknown> | undefined);
+      return sortRows(matched, orderBy, ADMIN_SESSION_COLUMNS, "adminSession").map((row) =>
+        project(row, select, ADMIN_SESSION_COLUMNS, "adminSession")
       );
+    },
+
+    updateMany: async (args: Record<string, unknown>): Promise<{ count: number }> => {
+      const matched = selectSessions(args.where as Record<string, unknown> | undefined);
       for (const row of matched) {
         const next = applyData(
           row,
