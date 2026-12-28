@@ -105,9 +105,9 @@ const TOKEN_PROBE_SENTINEL = "rgb(1, 2, 3)";
  *              element cannot pass by itself: the token is read on a probe inside a wrapper drawn
  *              in a sentinel colour, and a token that is not defined there, or whose value is no
  *              colour (invalid at computed-value time, so the probe inherits the wrapper's
- *              colour), is an error. The sentinel's limit: a token whose value is the sentinel,
- *              `rgb(1, 2, 3)`, or `currentcolor`, which takes the wrapper's colour, is refused
- *              too. Whatever was appended to the element is removed before the function returns
+ *              colour), is an error. The limit of that: a token whose value is
+ *              `TOKEN_PROBE_SENTINEL`, or `currentcolor`, which takes the wrapper's colour, is
+ *              refused too. Whatever was appended to the element is removed before the function returns
  *              or throws.
  * @param element - The element whose theme scope resolves the token
  * @param token - The custom property's name, such as `--error`
