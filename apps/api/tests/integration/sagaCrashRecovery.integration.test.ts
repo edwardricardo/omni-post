@@ -94,6 +94,7 @@ import { PrismaProjectRepository } from "../../src/infrastructure/repositories/P
 import { ChannelCredentialsCrypto } from "../../src/security/ChannelCredentialsCrypto.js";
 import { EncryptionService } from "../../src/security/EncryptionService.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
+import { publishQueues } from "../unit/helpers/publishQueues.js";
 import {
   CreatePostCommandHandler,
   UpdatePostCommandHandler,
@@ -391,7 +392,7 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       cqrsBus,
       redis,
       sagaSubscriber: subscriber,
-      queues: { forQueue: () => producer() },
+      queues: publishQueues(producer),
       scheduler,
       projectRepository,
       channelRepository,

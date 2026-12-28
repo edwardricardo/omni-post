@@ -77,6 +77,7 @@ import { PrismaProjectRepository } from "../../src/infrastructure/repositories/P
 import { ChannelCredentialsCrypto } from "../../src/security/ChannelCredentialsCrypto.js";
 import { EncryptionService } from "../../src/security/EncryptionService.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
+import { publishQueues } from "../unit/helpers/publishQueues.js";
 
 const TAG = `saga-comp-${Date.now()}`;
 const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
@@ -237,7 +238,7 @@ describe("Saga compensation recovery (MERGE-BLOCKING)", { concurrency: 1 }, () =
       cqrsBus,
       redis,
       sagaSubscriber: subscriber,
-      queues: { forQueue: () => queueAdapter! },
+      queues: publishQueues(() => queueAdapter!),
       scheduler,
       projectRepository,
       channelRepository,

@@ -20,6 +20,7 @@ import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler
 import { untilValue } from "@packages/vitest-shared/determinism";
 import { SagaIntegration } from "../../src/saga/SagaIntegration.js";
 import { sagaRowWrites, type SagaRowWrites } from "./sagaManager.test-helpers.js";
+import { publishQueues } from "./helpers/publishQueues.js";
 
 export const TEST_CUSTOMER_ID = "11111111-1111-4111-8111-111111111111";
 export const TEST_ACCOUNT_ID = "22222222-2222-4222-8222-222222222222";
@@ -390,7 +391,7 @@ export async function buildIntegration(): Promise<{
     cqrsBus: mockCQRSBus as any,
     redis: mockRedis as any,
     sagaSubscriber: mockSubscriber as any,
-    queues: publishQueues(mockQueue),
+    queues: publishQueues(() => mockQueue),
     scheduler: new NoopBackgroundTaskScheduler(),
     projectRepository: createMockProjectRepo() as any,
     channelRepository: createMockChannelRepo() as any,
@@ -474,21 +475,6 @@ export function makeStartRequest(
 
 /** Minimal reply stub that returns whatever is sent. */
 export const passthroughReply = { send: (data: any) => data };
-
-/**
- * @description The queues an integration is given: the publish queue alone, so one that asks for
- * another ends its test.
- * @param queue - The double behind the publish queue.
- * @returns The queues, by name.
- */
-export function publishQueues<Q>(queue: Q): { forQueue(queueName: string): Q } {
-  return {
-    forQueue: (queueName) => {
-      if (queueName !== "publish") throw new Error(`the saga asked for the queue ${queueName}`);
-      return queue;
-    },
-  };
-}
 
 /**
  * @description The queue double the integration enqueues on, reached through a documented cast: the harness

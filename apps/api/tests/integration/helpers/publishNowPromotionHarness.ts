@@ -41,6 +41,7 @@ import {
   withTenantContext,
 } from "../../../src/security/tenantContext.js";
 import { SagaIntegration } from "../../../src/saga/SagaIntegration.js";
+import { publishQueues } from "../../unit/helpers/publishQueues.js";
 import type { SagaManagerImpl } from "../../../src/saga/SagaManager.js";
 import { CQRSBusImpl } from "../../../src/cqrs/CQRSBus.js";
 import { EventService } from "../../../src/events/EventService.js";
@@ -355,7 +356,7 @@ export class PublishNowPromotionHarness {
       cqrsBus,
       redis: this.redis,
       sagaSubscriber: subscriber,
-      queues: { forQueue: () => this.queue },
+      queues: publishQueues(() => this.queue),
       scheduler: new NoopBackgroundTaskScheduler(),
       projectRepository: this.projectRepository,
       channelRepository: this.channelRepository,

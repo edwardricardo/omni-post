@@ -6,13 +6,13 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1229  |
+| Files                   | 1230  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
-| KEEP                    | 1099  |
+| KEEP                    | 1100  |
 | ADJUDICATE              | 74    |
 | unmeasured              | 0     |
-| Machine rows            | 1221  |
+| Machine rows            | 1222  |
 | Confirmed rows          | 8     |
 | Blocks                  | 12892 |
 | Blocks with a criterion | 191   |
@@ -762,6 +762,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/helpers/processState.test.ts`                                                 | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/helpers/processState.ts`                                                      | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/publicAddressEnv.ts`                                                  | helper           | 0      | 0          | KEEP       | machine                         | imported             |
+| `apps/api/tests/unit/helpers/publishQueues.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/seedCustomerRoles.ts`                                                 | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/seedPrismaClient.resolution.test.ts`                                  | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/helpers/seedSystemRoles.ts`                                                   | helper           | 0      | 0          | KEEP       | machine                         | imported             |
