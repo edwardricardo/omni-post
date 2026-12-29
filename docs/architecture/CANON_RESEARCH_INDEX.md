@@ -187,6 +187,33 @@ External sources validated per batch. Consult it BEFORE any new research, to avo
 
 ---
 
+## Social networks and AI providers
+
+### What the AI providers do with the data sent through their API
+
+- **URLs:** https://developers.openai.com/api/docs/guides/your-data ·
+  https://www.anthropic.com/legal/commercial-terms · https://aistudio.google.com/docs/terms ·
+  https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service
+- **Read on:** 2026-12-28.
+- **Summary:** none trains on the data of a paid API unless the customer opts in; the unpaid use of Gemini does, and
+  people may read it. OpenAI and Anthropic keep up to 30 days, Gemini 55, and Perplexity states no number. Zero
+  retention is an agreement that is asked for and never the default.
+- **Inference, not a quote:** LinkedIn allows 48 hours for what its members write, so 30 or 55 days at a provider go
+  past it.
+- **Consumed by:** the plan rows AI-MODELS-BY-TASK and AI-ROUTING-LEAVES-ANTHROPIC-OUT.
+
+### Limits of a post that Google Business, LinkedIn and Facebook do not publish
+
+- **URLs:** https://support.google.com/business/answer/6103862 · https://support.google.com/business/answer/7390603
+- **Read on:** 2026-12-28.
+- **Summary:** Google gives no number for the text of a post; its sizes of photos and videos are stated for the profile
+  and not for posts. LinkedIn's posts page states no maximum of text, and the 3,000 characters stand in the page of an
+  older interface. Facebook states 10 MB for a photo and no maximum of photos nor of text. The values the product
+  uses are the ones competing products apply, each kept with its origin and its date, and changed without a release.
+- **Consumed by:** the plan row COMPOSER-SHOWS-NO-PER-NETWORK-VALIDATION-RESULT.
+
+---
+
 ## Verification Audit Log
 
 ### Verification-by-fetch 2026-05-04 (retroactive)

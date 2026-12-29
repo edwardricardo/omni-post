@@ -8,6 +8,8 @@
 - **Supersedes**: — (no accepted ADR; it takes the number and the place of the narrower "ADR-0034 — channel
   credentials, one cipher" that DEF-29 PR 2 planned under its task T-2.4 and never wrote, see Context)
 - **Superseded by**: —
+- **Amended**: 2026-12-10 and 2026-12-11 (two slices leave) and 2026-12-28 — no typed credential of a customer is kept
+  (§Amendment of 2026-12-28).
 - **Related**: [ADR-0025](ADR-0025-payment-gateway-selection-and-country-routing.md) (gateways configured in Admin,
   decision 2), [ADR-0028](ADR-0028-storage-configuration-and-media-access.md) (storage configured in Admin, decisions
   2, 3, 8 and 9), [ADR-0022](ADR-0022-rls-enforcement-posture.md) (RLS posture; cites the AAD-bound channel cipher),
@@ -456,6 +458,27 @@ table:
    decide that, and the Maintainer was told of it on 2026-12-11, in the message that carried decision D132.
 3. **The requirement stays in the plan.** Decision D130 decided no design for it: scoped keys for a customer's own
    scripts remain the plan row PUBAPI-1, on the `IntegrationApiKey` pattern, as decision 11 above states.
+
+## Amendment of 2026-12-28: no key or password typed by a customer is kept
+
+The Product Owner's decision of 2026-12-28. The Bluesky identifier and app password, and the Telegram bot token and
+chat id, that decision 1 counts among the credentials of class T stay above as they were decided. What the decision
+changes:
+
+1. **Every network connects with its button.** No key or password of a customer's account is kept anywhere in the
+   product, and the routes that create or change a channel refuse typed credentials for every network.
+2. **Bluesky connects by its authorization**, which the network recommends, from the first version of its connection.
+   The product keeps only a permission the customer can withdraw, encrypted on the seam like every other of class T,
+   and never the app password. The interim that the same decision named, a typed app password used once in memory, is
+   not built, because it contradicts point 1. The authorization needs a public https address that serves the client's metadata and keys, DPoP, PAR
+   and PKCE, one lock per account for the renewal across pods, and the account's own host, resolved from its handle.
+3. **Telegram connects through a bot of the customer's own**, created from the product's manager bot with Telegram's
+   managed bots and added by the customer as administrator of the channel, so nobody types a key: the manager bot reads
+   the token, which stays of class T, encrypted, and can replace it.
+4. **Rows that hold an app password** are replaced when the customer reconnects. No production data exists today.
+
+What stays: a revocable permission, encrypted, is always kept, because without it nothing can be published at a
+scheduled hour.
 
 ## Legal impact
 

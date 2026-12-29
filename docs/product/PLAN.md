@@ -1,8 +1,11 @@
 # The plan
 
 OmniPost is, in the Product Owner's words of 2026-11-25, "a manager, creator and planner of content
-for social networks". Its scope is everything the networks' APIs allow, by hand and with AI;
-whatever the AI model or its provider, "the functionalities must be the same".
+for social networks". Its scope is everything the networks' APIs allow to a product like ours, by hand and with AI;
+whatever the AI model or its provider, "the functionalities must be the same". By the decisions of 2026-12-28 the
+functions stay the same and the models that serve each one do not: a task shows only the models that can do it, and
+nothing read from Snapchat goes to an outside AI
+([With AI and without it](#with-ai-and-without-it)).
 
 This is the one plan for the whole product and, in the Product Owner's words, "the non-negotiable
 guide" of what the product is. It holds everything the product must do, ordered by dependency: for
@@ -50,7 +53,11 @@ Every feature carries one level, in its `Need` field or column.
 | Waste of time | It returns little or lies outside the product's focus. It does not enter the plan.         |
 
 A rule gives the level. It counts how many of ten competing products offer the feature, in a
-comparison of May 2026 repeated on 2026-11-26 with a source and a date for every finding:
+comparison of May 2026 repeated on 2026-11-26 with a source and a date for every finding. From 2026-12-28 the
+counts are made over the ten of the comparison of 2026-12-27: Buffer, Hootsuite, Later, Metricool, Agorapulse,
+Sprout Social, Loomly, Sendible, Vista Social and ContentStudio. A count is a floor, because "not found" does not
+mean "does not have it", so a level never goes down only because the new count is lower: when the turn of that row
+comes, each of the ten is looked up again.
 
 - 8 or more: Mandatory when the feature is itself a core job, Commonplace when it is not. The core
   jobs are to sign in, connect an account, create content by hand and with AI, schedule, publish,
@@ -132,6 +139,103 @@ same way.
   the id and each other part takes a new one.
 - Vocabulary (ADR-0031): Organization, Workspace, Member, Channel, Platform.
 
+## What every function on a Platform obeys
+
+Decided by the Product Owner on 2026-12-27 and 2026-12-28, after the plan was read against the official
+documentation of the twelve Platforms. A row applies these rules without repeating them. A row that departs from one
+says which decision of the Product Owner makes the exception.
+
+### One Platform at a time
+
+- A product is one whole Platform: connect, publish, schedule, comments and results. Each is finished before the next
+  one is built, and sending the same content to several Platforms comes after them, adding one at a time.
+- The opening to the public waits until several Platforms are ready. Until then the product is used by pilot
+  customers: chosen ones, who know it is not open yet.
+- No Platform opens to the public on its starting quota or without the review its functions need. Google Business is
+  the exception: its approval is enough, and more quota is asked for from 70 % of average use, with even traffic, which
+  is when Google grants it.
+
+### Built as if every Platform had already approved
+
+- "It is built all the same, on the premise that every provider will be 100% operative at some point, after asking
+  for every approval and passing the audits" (the Product Owner's words, translated). An approval, a review, an
+  audit, an allowlist, a pilot programme, a contract or a larger quota is a request that
+  PENDING-APPROVALS-OF-THE-PLATFORMS lists; it is never a condition of the scope, the design or the order of a
+  function.
+- What an interface offers to nobody, or to no company of our kind, is not built.
+- What a Platform forbids and its interface allows is built and starts turned off. Turning it on takes two people and
+  the written permission of that Platform, which is kept.
+
+### When a Platform has not answered, or says no
+
+- A request is one of two kinds. A permission is needed when the thing cannot be done, or is forbidden, without it: the
+  function stays off until it is granted. A clarification is asked for when the Platform neither forbids nor allows
+  the thing: the function works meanwhile, with the product's own reading of the rule written down and a switch that
+  turns it off at once.
+- A function that waits for a permission has its tab built in its place, with the mark "To be approved": what was
+  asked for, to whom, when, and its state (to ask, asked, approved, refused). The administrators of OmniPost and the
+  pilot customers see it; the public sees the tab once it is approved. When it is approved the mark leaves and the
+  function is turned on with no change of code.
+- When the answer is no, the function is off for everybody. The mark changes to "Refused", with the date and the
+  answer, and only the administrators of OmniPost see it; the customer reads the Platform in the line at the foot of
+  the page, with the reason. Whoever was using the function is told before it is turned off, and the substitute that
+  its row names, where there is one, is turned on by itself.
+- A refused function is never removed, so that it can be asked for again. Its code stays, turned off, with its row in
+  the plan, and does not count as unused code.
+- Silence is never a yes. A request with no answer in 30 days is sent again, and a refused one is asked again when the
+  Platform changes its rules.
+
+### Where a function lives
+
+- A function that several Platforms have, or that another one could add, is one page with a tab for each Platform
+  (listening, analytics, hashtags, trends, lives). When it is not clear whether another could add it, it goes here.
+- A function of one Platform by its nature lives in the section of that Platform (the boards of Pinterest, the
+  business profile of Google).
+- Daily work that crosses every Platform is one list with a filter by Platform (inbox, calendar, approvals), and each
+  item shows only the actions its Platform allows.
+- The tabs are those of the Platforms the customer connected that have the function. The connected ones without it have
+  no tab: one line at the foot names them, with the reason. A tab shows only what its Platform gives, with no disabled
+  button.
+- Figures of different Platforms are never added up or mixed. Comparing the customer's own Platforms is one more tab
+  of the analytics, "Compare", which adds nothing up. What is added up is the product's own: clicks on its links,
+  posts made, messages answered.
+- Each Platform declares its functions in one place (FUNCTIONS-OF-EACH-PLATFORM-DECLARED-ONCE). What a customer sees
+  comes from there and from the record of the connected account (CONNECTED-ACCOUNT-RECORD): its type or level, the
+  permissions granted, the role of the person who connected and the requirements of the Platform it meets. The record
+  is refreshed once a day, less often on X, and whenever the Platform refuses something for lack of permission; the
+  administrators of OmniPost see it too. What is missing is explained with the step to get it.
+
+### How the product talks to a Platform, and to the customer about it
+
+- Where a Platform has a webhook for something, the webhook is used. Asking on a schedule is for what has none, and the
+  backup of what has one. The figures of a post come from the scheduled reading; the one exception is the final
+  figures of an Instagram story, which arrive by webhook.
+- The customer is told what each Platform allows, what it does not and how to go on (NOTICE-OF-WHAT-A-PLATFORM-ALLOWS).
+- When the product stops something because a Platform forbids it, the notice names the rule with its link, in a friendly
+  tone, and warns that insisting may lead to the suspension of the service on that Platform. Each notice is recorded.
+  What the product stops is not a fault of the customer; what a Platform refuses, or complains about, after a notice
+  may open a case (CASES-OF-BREACH).
+- The labels of the product are written in English. The other languages are decided apart.
+
+### With AI and without it
+
+- No function needs the AI to be finished: each has its whole way by hand or by fixed rules, and one that would have no
+  such way is not designed like that. The AI is an aid that the customer turns on and off by Workspace, by function
+  and by Platform. Turning it off loses no data. A text or an image made by AI says so to the Member.
+- What the customer writes may go to any of the AI providers the product works with (AI-MODELS-BY-TASK lists them).
+  What other people write (comments, messages, mentions and their images) goes only to a provider under a
+  zero-retention agreement, by which it keeps no copy except of what it flags for abuse.
+- Each task shows only the models that can do it, and when none can it says why.
+- Nothing read from Snapchat (posts, images, figures, messages) goes to an outside AI until Snap allows it in writing: for Snapchat the AI writes only
+  from what the customer wrote in the product.
+
+### What a function is sold as, and what it leaves when it closes
+
+- A row added to the plan from 2026-12-28 on says whether its function is included in the price, an add-on paid apart,
+  or to decide.
+- A function closes with its capability sheet, and one with no sheet is not sold
+  (CAPABILITY-SHEET-OF-EVERY-CLOSED-FUNCTION).
+
 ## What the product does not build
 
 Unless the ideal customer profile changes, the product builds none of these and no item is opened for them:
@@ -180,24 +284,25 @@ Unless the ideal customer profile changes, the product builds none of these and 
 | F-19 | The platform runs in its hosting for the pilots (prerequisite: GDPR-PROCESS)      | MISSING | 3              | open   | —         |
 
 The order of the Platforms: Bluesky proves the chain first, then X (F-18), Facebook, YouTube, Instagram, TikTok,
-and then, by rising complexity, Telegram, LinkedIn, Threads, Pinterest, Snapchat. YouTube is the first that
+and then, by rising complexity, Telegram, LinkedIn, Threads, Pinterest, Snapchat, and Google Business last, until
+the new order is decided (the Product Owner, 2026-12-28). YouTube is the first that
 needs a media file, and takes video, so attaching a media file to a post comes before it.
 
 ## Areas outside the chain
 
 | Area                                                         | Features | End to end today | Items attached | Refoundation units |
 | ------------------------------------------------------------ | -------- | ---------------- | -------------- | ------------------ |
-| A-TEAM Members, roles and access                             | 27       | 1                | 33             | 0                  |
-| A-BILLING An Organization's billing                          | 25       | 8                | 27             | 0                  |
-| A-CONTENT Content tools                                      | 29       | 0                | 63             | 0                  |
+| A-TEAM Members, roles and access                             | 27       | 1                | 36             | 0                  |
+| A-BILLING An Organization's billing                          | 25       | 8                | 30             | 0                  |
+| A-CONTENT Content tools                                      | 29       | 0                | 66             | 0                  |
 | A-SCHEDULING Scheduling beyond one post                      | 16       | 2                | 24             | 0                  |
-| A-AI AI assistance                                           | 21       | 4                | 34             | 1                  |
-| A-ANALYTICS Analytics and reports beyond the basic dashboard | 18       | 0                | 26             | 0                  |
-| A-ENGAGE Inbox and outside integrations                      | 32       | 0                | 52             | 0                  |
-| A-PLATFORMS The ten Platforms other than Bluesky             | 36       | 0                | 41             | 1                  |
-| A-SYNDICATION Content syndication                            | 6        | 0                | 5              | 0                  |
+| A-AI AI assistance                                           | 20       | 4                | 36             | 1                  |
+| A-ANALYTICS Analytics and reports beyond the basic dashboard | 20       | 0                | 36             | 0                  |
+| A-ENGAGE Inbox and outside integrations                      | 34       | 0                | 71             | 0                  |
+| A-PLATFORMS The eleven Platforms other than Bluesky          | 40       | 0                | 50             | 1                  |
+| A-SYNDICATION Content syndication                            | 6        | 0                | 14             | 0                  |
 | A-ADMIN-OPS Administrator operations outside the base        | 24       | 6                | 42             | 0                  |
-| Total                                                        | 234      | 21               | 347            |                    |
+| Total                                                        | 241      | 21               | 405            |                    |
 
 ## Order of the first slices
 

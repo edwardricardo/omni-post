@@ -7,6 +7,7 @@
 - **Informed**: —
 - **Supersedes**: —
 - **Superseded by**: —
+- **Amended**: 2026-12-28 — the surcharge of X with its allowances, and two add-ons (§Amendment of 2026-12-28).
 - **Related**: [ADR-0031](ADR-0031-domain-vocabulary.md) (the vocabulary used here),
   [ADR-0024](ADR-0024-billing-currency-and-price-catalog.md) (one hand-set price list per currency),
   [ADR-0025](ADR-0025-payment-gateway-selection-and-country-routing.md) (the gateway an
@@ -399,6 +400,33 @@ Starter $25.
 - **The client's pricing page is rebuilt** to ask the API for quotes.
 - **The documents use the new vocabulary while the code keeps the old names** until the rename of
   ADR-0031 lands.
+
+## Amendment of 2026-12-28: the surcharge of X and two add-ons
+
+The Product Owner's decisions of 2026-12-27 and 2026-12-28. Decision 1 above prices every channel alike and knows no
+allowance of one network; it stays as it was decided for every platform, X included, and what follows is added to it.
+
+1. **X carries a surcharge.** X charges the owner of the developer application for each post and each reading, not the
+   owner of the account, so its cost is passed on: each X account pays a fixed monthly surcharge beside its price per
+   channel. Its amounts keep a margin and are set later, with the price of X's Enterprise contract in hand; whether the
+   volume and term multipliers of decision 1 apply to it is decided with them.
+2. **The surcharge includes three separate allowances**: publishing, inbox and listening. At 80 % of one the customer
+   is told; at 100 % it stops, and goes on only with a prepaid balance the customer loads. An automatic recharge is
+   optional, born off, with a monthly cap the customer sets.
+3. **The accounts of employees are not channels.** An employee's account that only shares the company's posts is not
+   billed as a connected channel. The function is an add-on for each company, by ranges of number of employees, at a
+   price set later.
+4. **More image analysis is an add-on.** Listening includes an allowance of images analysed for each month and
+   workspace, 1,000 to start with, and more are bought apart. It does not take from the 10,000 AI tokens per channel
+   of "Initial values".
+5. **Recurring posts have no cap by plan.** The caps of the trial and of the free plan (decisions 11 and 12) stay, by
+   configuration.
+6. **How it meets the bundles.** Decisions 3 and 15 and the rejected limits of use per bundle speak of bundles and of
+   channel items. The surcharge is a second price rule with its own subscription item, and how the allowances and the
+   prepaid balance are billed is decided with the amounts.
+
+The amounts are not decided. The work is in the plan rows X-SURCHARGE-ALLOWANCES-AND-BALANCE,
+EMPLOYEE-SHARING-ADD-ON and IMAGE-ANALYSIS-ADD-ON.
 
 ## Open points
 

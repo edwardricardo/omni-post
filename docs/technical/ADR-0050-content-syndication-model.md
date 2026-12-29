@@ -7,7 +7,8 @@
 - **Informed**: Maintainer
 - **Supersedes**: —
 - **Superseded by**: —
-- **Amended**: 2026-12-26 — the content profile per Platform (`PlatformContentProfile`, §Context) left the tree in #1187.
+- **Amended**: 2026-12-26 — the content profile per Platform (`PlatformContentProfile`, §Context) left the tree in #1187; 2026-12-28 — which
+  networks can be an origin by import, and how a post is chosen (§Amendment of 2026-12-28).
 - **Related**: [ADR-0016](ADR-0016-channel-canonical-post-targeting.md) (one canonical post sent to
   Channels, the Platform taken from the Channel); [ADR-0028](ADR-0028-storage-configuration-and-media-access.md)
   and [ADR-0029](ADR-0029-media-upload-limits.md) (where the master file is kept and how large it
@@ -256,6 +257,32 @@ SY-01 takes the several Channels that F-15 and F-16 leave for later.
   Interesting (1), SY-05 Nice to have (4). By D7, SY-03 takes the level of its part offered by 4 of
   10 (Nice to have) and SY-06 that of its part offered by 5 (Necessary). Each count, with its
   products and pages, is in the area A-SYNDICATION.
+
+## Amendment of 2026-12-28: the origins each network allows, and who confirms
+
+The Product Owner's decisions of 2026-12-28, after the terms and the documentation of the twelve networks were read.
+D3, decisions 3, 5, 6 and 8 and the table under [References](#references) stay above as they were decided. What
+changes:
+
+1. **Any network is still an origin, by one of two doors.** By import: Facebook, Bluesky, Telegram, Instagram (with
+   the prior permission of Meta), X, Threads and Google Business (the three with the permission of the owner of the
+   account; what is read from Google Business is kept 30 days at most), and YouTube, of which only the texts are imported. By the uploaded original file, with the link kept
+   as a reference: TikTok, Pinterest, LinkedIn and Snapchat. This replaces, in that table, every entry of those
+   four other than the upload: the automatic origin of a LinkedIn page and of a member in the European Economic Area,
+   the text of TikTok by polling, the automatic origin of Snapchat for an allowlisted partner, and Pinterest by its
+   link. What is published from the product is copied to any network,
+   because its original is already here.
+2. **For a video the original file is asked for almost always**, since what a network returns is encoded again;
+   Telegram returns the file that was posted.
+3. **The import starts from the list of posts of the customer's own connected accounts.** Pasting a link only looks
+   for the post in that list. A post of an account that is not connected is not copied.
+4. **Confirming.** The screen shows every final post and one button approves the whole. On Pinterest each Pin has its
+   own box, born unmarked, with no "select all". A post whose text or media changes after the approval is approved
+   again, only that one.
+5. **Google Business joins the networks of the table**, which had eleven.
+
+The work is in the plan rows of area A-SYNDICATION. Asked of LinkedIn and Snapchat in writing: whether their limit
+holds for the customer's own posts too.
 
 ## Legal impact
 
