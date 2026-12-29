@@ -602,7 +602,6 @@ accepted from a caller.
 | `PrismaPostRepository.doCreate` (post + content + media)       | `Project.accountId`, resolved in the same transaction through the guarded client                |
 | `PrismaPostRepository.doUpdate` (content upsert, media upsert) | the `accountId` returned by the `Post` update itself                                            |
 | `PrismaApproveVariantAdapter.createDraftPost`                  | the resolved `Project` row's `accountId`                                                        |
-| `packages/adapters/db-prisma` `createPost` (worker-side)       | `Project.accountId`, read inside the transaction                                                |
 | Nested relation creates (`contents: { create: … }`)            | supplied by Prisma from the composite relation — a nested child cannot name a tenant of its own |
 | `infra/prisma/seed.ts`                                         | writes no trio rows (verified, zero matches)                                                    |
 | `scripts/rls-ab-measurement.ts` (evidence harness)             | the seeded tenant id, identical for parent and child by construction                            |
@@ -1610,13 +1609,14 @@ pooled connection. It is the worker-side mirror of the `set_config` seam
 `PrismaUnitOfWork.executeInTransaction` owns for API transactions, and it accepts
 the `'__system__'` sentinel only for flows canonically authorized as cross-tenant.
 `SYSTEM_TENANT_SCOPE` is exported from `tenantGuc.ts` so the sentinel has one
-definition. Two worker reads bind it: the liveness read of a post's project and
-account in `PostRepository.getPostById`, and the lookup of a mention by provider
-and external id across tenants in `MentionRepository.findByProviderExternalId`.
+definition. One worker read binds it: the lookup of a mention by provider and
+external id across tenants in `MentionRepository.findByProviderExternalId`.
 
 | Worker call site                                     | Scope source                                      | Enforcement                                                                                                                                                                  |
 | ---------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ChannelRepository.getChannelsByIds(ids, accountId)` | job payload (see below)                           | `$transaction` → `setTenantGuc` → `findMany({ id: { in: ids }, accountId })`                                                                                                 |
+| `PostRepository.getPostById(id, accountId)`          | job payload                                       | `readUnderTenant`: post, content and media, then the project, in one bound transaction; `accountId` in the predicate of both. A foreign tenant reads `NOT_FOUND`             |
+| `ThreadRepository.createThread(input, accountId)`    | job payload                                       | `readUnderTenant` on the thread's post, with the `accountId` predicate, before anything is written: `Thread` and `Tweet` carry no tenant of their own                        |
 | `ChannelAuthFailureRecorder.record(..., accountId)`  | job payload                                       | `setTenantGuc` first in the existing `$transaction`; `update({ where: { id, accountId } })` — a foreign tenant matches no row (P2025), swallowed as a no-op (404-equivalent) |
 | `mentionIngestWorker.resolveChannelAdapter`          | `job.accountId` (mention jobs already carried it) | `setTenantGuc` + `accountId` predicate                                                                                                                                       |
 
@@ -1624,10 +1624,11 @@ and external id across tenants in `MentionRepository.findByProviderExternalId`.
 (`job.data as MentionJob`, `job.payload as {...}`), so TypeScript cannot
 guarantee a tenant actually arrived. Prisma DROPS an `undefined` from a `where`,
 which would turn `{ id: { in: ids }, accountId: undefined }` into a query across
-every tenant — and then decrypt what it returns. `getChannelsByIds` and
-`resolveChannelAdapter` therefore assert a non-empty identifier before querying
-and return their own error shape, and the publish handler refuses a job whose
-payload names no tenant before it reads a channel (see below).
+every tenant — and then decrypt what it returns. `getChannelsByIds`,
+`getPostById`, `createThread` and `resolveChannelAdapter` therefore assert a
+non-empty identifier before querying and return their own error shape, and the
+publish handler refuses a job whose payload names no tenant before it reads its
+post (see below).
 
 **Observability of the tenant-scope path.** Two signals, because every failure
 mode here is otherwise silent:
@@ -1654,12 +1655,11 @@ The payload's `accountId` is required, and it is the job's one source of a
 tenant: the worker never derives a tenant from the channel. A payload that names
 none — absent, not a string, or blanks only, which only a malformed job holds,
 since a queue's data is not typed at run time — is refused with
-`CREDENTIALS_LOOKUP_SCOPE_MISSING` once its post has loaded and rendered, before
-its RUNNING row. The refusal writes an ERR `publish_log` row with the code and
+`CREDENTIALS_LOOKUP_SCOPE_MISSING` before its post is read. The refusal writes an ERR `publish_log` row with the code and
 moves three counters: `worker_publish_errors_total` and
 `worker_errors_by_type_total`, both under the error type
 `credentials_lookup_scope_missing`, and `omnipost_posts_publish_failed_total`.
-It reads no channel and calls no provider.
+It reads no post and no channel, and calls no provider.
 
 No retry can pass such a job, yet it rejects like any failed job, so the queue
 runs it again while attempts remain. Each attempt rewrites the job's one
@@ -1667,17 +1667,17 @@ runs it again while attempts remain. Each attempt rewrites the job's one
 counters once more: one such job leaves one row, and its counters count
 attempts, not jobs.
 
-The handler checks the tenant after five earlier exits. A job that names no
+The handler checks the tenant after two earlier exits. A job that names no
 tenant and takes one of them ends without that code:
 
 - an unknown provider: the job fails with an error of its own;
-- a prior `OK` row for its dedupe key: the job ends as a success;
-- a soft-deleted post, project or account: the job ends as a success;
-- a post that is not found or cannot be read: the job fails with an error of its
-  own;
-- a post that does not render: the job fails with an error of its own.
+- a prior `OK` row for its dedupe key: the job ends as a success.
 
-None of the five reads a channel or calls a provider.
+Neither reads a post or a channel, or calls a provider.
+
+The post is then read under the job's tenant, so a job whose post belongs to
+another tenant fails as a post that is not found: nothing of that post is read
+and no provider is called.
 
 **Where the mention worker's scope comes from.** Mention jobs carry `accountId`
 from one producer, `DispatchMentionSearchUseCase` (scheduled search), which reads
@@ -1736,8 +1736,9 @@ exception and an ADR.
 
 **Enforcement:** the MERGE-BLOCKING two-tenant regression
 `apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts` drives the real
-worker collaborators over a real database: an own-tenant job publishes with its
-own credentials; a job pairing a channel with a foreign `accountId` fails AUTH
+worker collaborators over a real database, connected as the application's role: an own-tenant
+job publishes with its own credentials, as a single post and as a thread; a job whose post is
+of another tenant publishes nothing; a job pairing a channel with a foreign `accountId` fails AUTH
 with the provider never invoked, **nothing decrypted**, no plaintext in the error
 log and the victim's reauth state untouched; a job whose payload names no tenant
 is refused with one ERR row carrying `CREDENTIALS_LOOKUP_SCOPE_MISSING`, nothing

@@ -36,6 +36,7 @@ function makeTrackedMockClient() {
     const fakeTx = {
       $executeRaw: transactionExecuteRaw,
       channel: { findMany: channelFindMany },
+      post: { findUnique: postFindUnique },
     };
     return fn(fakeTx);
   });
@@ -142,7 +143,7 @@ describe("sub-repo DI contract — injected client threading", () => {
     it("getPostById — uses INJECTED client, not global", async () => {
       const { client, spies } = makeTrackedMockClient();
       const repo = createPostRepository(client);
-      await repo.getPostById("post-1");
+      await repo.getPostById("post-1", "acc-1");
       expect(spies.postFindUnique).toHaveBeenCalledTimes(1);
     });
   });
@@ -221,6 +222,48 @@ describe("sub-repo DI contract — injected client threading", () => {
   });
 
   describe("ThreadRepository", () => {
+    it("createThread — creates the thread once the post is found under the caller's tenant", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      spies.postFindUnique.mockResolvedValueOnce({ id: "post-1" });
+      const repo = createThreadRepository(client);
+
+      const result = await repo.createThread({ postId: "post-1", strategy: "AUTO" }, "acc-1");
+
+      assert.ok(result.ok, "createThread should succeed for a post of the tenant");
+      expect(spies.transactionExecuteRaw.mock.calls[0]?.[1]).toBe("acc-1");
+      expect(spies.postFindUnique).toHaveBeenCalledWith({
+        where: { id: "post-1", accountId: "acc-1" },
+        select: { id: true },
+      });
+      expect(spies.threadCreate).toHaveBeenCalledTimes(1);
+    });
+
+    it("createThread — answers POST_NOT_FOUND and writes nothing when the tenant holds no such post", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      const repo = createThreadRepository(client);
+
+      const result = await repo.createThread({ postId: "post-1", strategy: "AUTO" }, "acc-2");
+
+      assert.deepStrictEqual(result, { ok: false, error: "POST_NOT_FOUND" });
+      expect(spies.threadCreate).not.toHaveBeenCalled();
+    });
+
+    it("createThread — answers POST_NOT_FOUND without querying when it is given no tenant", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      const repo = createThreadRepository(client);
+
+      const blank = await repo.createThread({ postId: "post-1", strategy: "AUTO" }, "  ");
+      const missing = await repo.createThread(
+        { postId: "post-1", strategy: "AUTO" },
+        undefined as unknown as string
+      );
+
+      assert.deepStrictEqual(blank, { ok: false, error: "POST_NOT_FOUND" });
+      assert.deepStrictEqual(missing, { ok: false, error: "POST_NOT_FOUND" });
+      expect(spies.postFindUnique).not.toHaveBeenCalled();
+      expect(spies.threadCreate).not.toHaveBeenCalled();
+    });
+
     it("getThreadByPostId — uses INJECTED client, not global", async () => {
       const { client, spies } = makeTrackedMockClient();
       const repo = createThreadRepository(client);

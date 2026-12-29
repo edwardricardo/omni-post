@@ -72,14 +72,16 @@ export interface RepoPort {
   ping(): Promise<Result<void, "DATABASE_ERROR">>;
 
   /**
-   * Load a single canonical post by id. `SOFT_DELETED` means the row exists but
+   * Load a single canonical post by id, scoped to the owning tenant: a post of another
+   * `accountId`, and any post when `accountId` is blank, is `NOT_FOUND`. `SOFT_DELETED` means the row exists but
    * its liveness chain (post → project → account) is soft-deleted — a TERMINAL
    * verdict callers must not retry (the publish worker completes such a job as
    * a no-op), distinct from `NOT_FOUND` (absent row, retryable at the queue's
    * discretion).
    */
   getPostById(
-    id: string
+    id: string,
+    accountId: string
   ): Promise<Result<CanonicalPost, "NOT_FOUND" | "SOFT_DELETED" | "DATABASE_ERROR">>;
   /**
    * Batch-fetch channels by id, scoped to the owning tenant. Missing ids and
@@ -108,10 +110,12 @@ export interface RepoPort {
   // Thread management methods
   /**
    * Create a Twitter/X thread for a post. `THREAD_EXISTS` when a thread is
-   * already attached to the post (1:1 relation).
+   * already attached to the post (1:1 relation), and `POST_NOT_FOUND` when the
+   * post is not one of `accountId`, or `accountId` is blank.
    */
   createThread(
-    input: CreateThreadInput
+    input: CreateThreadInput,
+    accountId: string
   ): Promise<Result<Thread, "POST_NOT_FOUND" | "THREAD_EXISTS" | "DATABASE_ERROR">>;
   /** Look up the thread attached to a post; ok(null) if none exists. */
   getThreadByPostId(postId: string): Promise<Result<Thread | null, "DATABASE_ERROR">>;

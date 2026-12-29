@@ -9,11 +9,13 @@
  *   prove the contract between the two processes: what the API writes, with the
  *   channel id bound as AAD, the workers read.
  *
- *   Workers run the raw Prisma client — the API's `$extends` tenant guard is
- *   not in their process and PostgreSQL RLS is inert while the connection role
- *   bypasses it — so the explicit `accountId` predicate threaded through every
- *   worker channel access IS the active isolation layer. This suite proves it
- *   end to end:
+ *   Workers run the raw Prisma client, with no tenant guard in their process:
+ *   what isolates a job is the explicit `accountId` predicate of each query and
+ *   the tenant policies of PostgreSQL. The worker's collaborators therefore run
+ *   here as `omnipost_app`, the role production connects as, which the policies
+ *   bind: a read that forgets to name its tenant finds nothing and turns this
+ *   suite red. The owner channel only seeds, reads the outcome and cleans up.
+ *   This suite proves it end to end:
  *
  *     - own-tenant job: credentials resolve, the provider receives the tenant's
  *       plaintext token, and the publish log lands OK;
@@ -21,6 +23,10 @@
  *       provider is never invoked, NOTHING is decrypted (the decrypt callback
  *       is never entered), no plaintext reaches the error log, and the victim
  *       channel's reauth state is untouched;
+ *     - a post of another tenant than the job's: nothing is published, no
+ *       credential is read, and no thread is created over it, while a thread of
+ *       the owning tenant is published and stored;
+ *     - a soft-deleted post: the job ends with no retry and publishes nothing;
  *     - payload that names no tenant: the job is refused with
  *       `CREDENTIALS_LOOKUP_SCOPE_MISSING`, its one publish log row is the ERR
  *       row with that code, the provider is never invoked, nothing is decrypted
@@ -52,8 +58,9 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { type PrismaClient } from "@infra/prisma";
-import { CREDENTIALS_ERRORS, RegisteredError, type Result } from "@shared/types";
+import { CREDENTIALS_ERRORS, RegisteredError, ok, type Result } from "@shared/types";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
+import { assertAppRoleSession, createAppRoleClient } from "./helpers/appRoleClient.js";
 import { createChannelRepository, createPrismaRepoAdapter } from "@adapters/db-prisma";
 import { EncryptionService } from "../../src/security/EncryptionService.js";
 import { ChannelCredentialsCrypto } from "../../src/security/ChannelCredentialsCrypto.js";
@@ -75,6 +82,7 @@ import {
   createMockDatabaseInstrumentation,
   createTestWorkerMetrics,
   createSilentLogger,
+  createTestThreadPlan,
 } from "../../../../apps/workers/tests/setup.js";
 
 const TAG = `pub-iso-${Date.now()}`;
@@ -110,7 +118,10 @@ function failureOf(result: Result<unknown, RegisteredError>): "ok" | Record<stri
 }
 
 describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurrency: 1 }, () => {
+  /** The owner channel: it seeds, reads the outcome and cleans up. */
   let base: PrismaClient;
+  /** The role production connects as: everything the worker reads or writes goes through it. */
+  let app: PrismaClient;
   let repo: ReturnType<typeof createPrismaRepoAdapter>;
   let resolver: CredentialResolver;
   let recorder: ChannelAuthFailureRecorder;
@@ -118,6 +129,8 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
   let tenantA: Seeded;
   let tenantB: Seeded;
   let postId: string;
+  /** Tenant B's own post, so a job of B can name a post of its tenant and a channel that is not. */
+  let postIdOfB: string;
   /** Tenant A's second channel, written after the API rotated to key version 7. */
   let unknownVersionChannelId: string;
 
@@ -137,10 +150,18 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
     };
   }
 
-  function buildHandler(): PublishHandler {
+  /** The same provider, whose render answers a thread of two tweets. */
+  function buildThreadProvider(): PublishProvider {
+    return {
+      ...buildProvider(),
+      render: () => ok({ type: "thread" as const, content: createTestThreadPlan() }),
+    };
+  }
+
+  function buildHandler(provider: PublishProvider = buildProvider()): PublishHandler {
     return new PublishHandler({
       repo,
-      providerRegistry: { x: buildProvider() },
+      providerRegistry: { x: provider },
       credentialResolver: resolver,
       workerMetrics: createTestWorkerMetrics(),
       logger: createSilentLogger(),
@@ -170,6 +191,22 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
     return channelId;
   }
 
+  async function seedPost(owner: Pick<Seeded, "accountId" | "projectId">): Promise<string> {
+    const post = await base.post.create({
+      data: { projectId: owner.projectId, accountId: owner.accountId },
+    });
+    await base.postContent.create({
+      data: {
+        postId: post.id,
+        accountId: owner.accountId,
+        locale: "es",
+        body: `${TAG} body`,
+        tags: [],
+      },
+    });
+    return post.id;
+  }
+
   async function seedTenant(name: string): Promise<Seeded> {
     const account = await base.account.create({
       data: {
@@ -189,6 +226,8 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
 
   before(async () => {
     base = createSeedPrismaClient();
+    app = createAppRoleClient();
+    await assertAppRoleSession(app);
 
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
@@ -213,28 +252,17 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
       })
     );
     repo = createPrismaRepoAdapter({
-      prisma: base,
+      prisma: app,
       decryptChannelCredentials: (input) => {
         decryptions += 1;
         return decryptForWorker(input);
       },
     });
     resolver = new CredentialResolver(repo);
-    recorder = new ChannelAuthFailureRecorder({ prisma: base });
+    recorder = new ChannelAuthFailureRecorder({ prisma: app });
 
-    const post = await base.post.create({
-      data: { projectId: tenantA.projectId, accountId: tenantA.accountId },
-    });
-    await base.postContent.create({
-      data: {
-        postId: post.id,
-        accountId: tenantA.accountId,
-        locale: "es",
-        body: `${TAG} body`,
-        tags: [],
-      },
-    });
-    postId = post.id;
+    postId = await seedPost(tenantA);
+    postIdOfB = await seedPost(tenantB);
   });
 
   after(async () => {
@@ -252,6 +280,7 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
     await base.channel.deleteMany({ where: { id: { in: channelIds } } }).catch(() => undefined);
     await base.project.deleteMany({ where: { id: { in: projectIds } } }).catch(() => undefined);
     await base.account.deleteMany({ where: { id: { in: accountIds } } }).catch(() => undefined);
+    await app.$disconnect();
     await base.$disconnect();
   });
 
@@ -311,7 +340,11 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
       await assert.rejects(
         buildHandler().handleJob({
           // The attack shape: tenant B's scope over a channel owned by tenant A.
-          payload: { postId, channelId: tenantA.channelId, accountId: tenantB.accountId },
+          payload: {
+            postId: postIdOfB,
+            channelId: tenantA.channelId,
+            accountId: tenantB.accountId,
+          },
           dedupeKey,
         }),
         /AUTH/
@@ -385,6 +418,73 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
         ],
         "no channel of either tenant changes"
       );
+    });
+  });
+
+  describe("the post of a job is read under the job's tenant", () => {
+    it("publishes nothing when the post belongs to another tenant than the job", async () => {
+      providerCredentials = [];
+      const decryptionsBefore = decryptions;
+      const dedupeKey = `${TAG}-foreign-post`;
+
+      await assert.rejects(
+        buildHandler().handleJob({
+          // Tenant B's scope and channel over a post owned by tenant A.
+          payload: { postId, channelId: tenantB.channelId, accountId: tenantB.accountId },
+          dedupeKey,
+        }),
+        /NOT_FOUND/
+      );
+
+      assert.deepStrictEqual(providerCredentials, [], "the provider must never be invoked");
+      assert.strictEqual(decryptions, decryptionsBefore, "no credential may be read");
+      assert.deepStrictEqual(await base.publishLog.findMany({ where: { dedupeKey } }), []);
+    });
+
+    it("publishes a thread of the owning tenant and stores its tweets as published", async () => {
+      const dedupeKey = `${TAG}-thread`;
+
+      await buildHandler(buildThreadProvider()).handleJob({
+        payload: { postId, channelId: tenantA.channelId, accountId: tenantA.accountId },
+        dedupeKey,
+      });
+
+      const thread = await base.thread.findUniqueOrThrow({
+        where: { postId },
+        select: { tweets: { orderBy: { sequenceNumber: "asc" }, select: { status: true } } },
+      });
+      assert.deepStrictEqual(thread.tweets, [{ status: "PUBLISHED" }, { status: "PUBLISHED" }]);
+      const okLog = await base.publishLog.findFirst({ where: { dedupeKey, status: "OK" } });
+      assert.ok(okLog, "an OK publish log must be written");
+    });
+
+    it("answers POST_NOT_FOUND and creates no thread when the post belongs to another tenant", async () => {
+      const result = await repo.createThread(
+        { postId: postIdOfB, strategy: "AUTO" },
+        tenantA.accountId
+      );
+
+      assert.deepStrictEqual(result, { ok: false, error: "POST_NOT_FOUND" });
+      assert.strictEqual(await base.thread.count({ where: { postId: postIdOfB } }), 0);
+    });
+
+    it("ends a job without a retry and without publishing when its post is soft-deleted", async () => {
+      providerCredentials = [];
+      const deletedPostId = await seedPost(tenantA);
+      await base.post.update({ where: { id: deletedPostId }, data: { deletedAt: new Date() } });
+      const dedupeKey = `${TAG}-deleted`;
+
+      await buildHandler().handleJob({
+        payload: {
+          postId: deletedPostId,
+          channelId: tenantA.channelId,
+          accountId: tenantA.accountId,
+        },
+        dedupeKey,
+      });
+
+      assert.deepStrictEqual(providerCredentials, [], "the provider must never be invoked");
+      assert.deepStrictEqual(await base.publishLog.findMany({ where: { dedupeKey } }), []);
     });
   });
 

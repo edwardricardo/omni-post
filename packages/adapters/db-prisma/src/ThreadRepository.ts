@@ -13,6 +13,7 @@ import {
   mapTweetStatusFromDB,
   mapTweetStatusToDB,
 } from "./mappers.js";
+import { readUnderTenant } from "./tenantScope.js";
 import { createLogger } from "@observability/logger";
 
 const logger = createLogger("adapter:db-prisma:thread");
@@ -26,11 +27,18 @@ const logger = createLogger("adapter:db-prisma:thread");
 export function createThreadRepository(prisma: PrismaClient) {
   return {
     async createThread(
-      input: CreateThreadInput
+      input: CreateThreadInput,
+      accountId: string
     ): Promise<Result<Thread, "POST_NOT_FOUND" | "THREAD_EXISTS" | "DATABASE_ERROR">> {
       try {
-        // Check if post exists
-        const post = await prisma.post.findUnique({ where: { id: input.postId } });
+        // `Thread` and `Tweet` carry no tenant of their own: the tenant of a thread is its
+        // post's, so the post is read under the caller's tenant before anything is written.
+        const post = await readUnderTenant(prisma, accountId, "createThread", (tx) =>
+          tx.post.findUnique({
+            where: { id: input.postId, accountId },
+            select: { id: true },
+          })
+        );
         if (!post) {
           return err("POST_NOT_FOUND");
         }

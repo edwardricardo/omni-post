@@ -71,8 +71,8 @@ function createPublishRepoFromCtx(ctx: TestContext): PublishRepo {
     getLogByDedupeKey: async (dedupeKey: string) => {
       return (await repo.getLogByDedupeKey(dedupeKey)) as Result<{ status: string } | null, string>;
     },
-    getPostById: async (id: string) => {
-      return (await repo.getPostById(id)) as Result<CanonicalPost, string>;
+    getPostById: async (id: string, accountId: string) => {
+      return (await repo.getPostById(id, accountId)) as Result<CanonicalPost, string>;
     },
     // Thread methods — stubbed for single-post flow
     createThread: async () =>
@@ -209,7 +209,7 @@ describe("Publish Flow", { concurrency: 1 }, () => {
       const postId = await seedPost("Read back before it is published");
       postIds.push(postId);
 
-      const post = await ctx.repo.getPostById(postId);
+      const post = await ctx.repo.getPostById(postId, accountId);
 
       assert.ok(post.ok, `Failed to read the post: ${post.ok ? "" : post.error}`);
       assert.deepStrictEqual(
@@ -222,7 +222,7 @@ describe("Publish Flow", { concurrency: 1 }, () => {
   it("answers NOT_FOUND for a post the database does not hold", TIMING, async () => {
     ctx = await setupTest();
 
-    const post = await ctx.repo.getPostById("non-existent-post-id");
+    const post = await ctx.repo.getPostById("non-existent-post-id", accountId);
 
     assert.deepStrictEqual(post, { ok: false, error: "NOT_FOUND" });
   });

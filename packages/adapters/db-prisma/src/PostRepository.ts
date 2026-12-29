@@ -1,16 +1,14 @@
 /**
  * @file PostRepository.ts
- * @description Prisma-backed repository for Post entities — the get-by-id read.
+ * @description Prisma-backed repository for Post entities — the get-by-id read, scoped to the tenant
+ *              that owns the post.
  * @layer infrastructure
  */
 import { ok, err, type Result, type CanonicalPost } from "@shared/types";
 import type { PrismaClient } from "@infra/prisma";
-import {
-  SYSTEM_TENANT_SCOPE,
-  withGucBoundTransaction,
-} from "@infra/prisma/extensions/tenantGuc.js";
 import { contentLocaleFromStorage } from "@core/domain/index.js";
 import { createLogger } from "@observability/logger";
+import { readUnderTenant } from "./tenantScope.js";
 
 const logger = createLogger("adapter:db-prisma:post");
 
@@ -55,61 +53,45 @@ function canonicalContent(
 export function createPostRepository(prisma: PrismaClient) {
   return {
     async getPostById(
-      id: string
+      id: string,
+      accountId: string
     ): Promise<Result<CanonicalPost, "NOT_FOUND" | "SOFT_DELETED" | "DATABASE_ERROR">> {
       try {
-        // DELIBERATE soft-delete-sweep exception: this read must SEE soft-deleted
-        // rows. The publish worker needs "SOFT_DELETED" (terminal no-op — retrying
-        // would republish on a later restore) to be distinguishable from
-        // "NOT_FOUND" (absent row), and a `deletedAt: null` where-filter would
-        // collapse both into null. Liveness of the WHOLE chain
-        // (post → project → account) is classified below instead.
-        const post = await prisma.post.findUnique({
-          where: { id },
-          include: {
-            contents: {
-              orderBy: [{ revision: "desc" }, { updatedAt: "desc" }],
-              take: 1,
+        // The post and its project are read in one transaction bound to the caller's tenant:
+        // `Post`, `PostContent`, `PostMedia` and `Project` all carry a `tenant_isolation` policy.
+        const chain = await readUnderTenant(prisma, accountId, "getPostById", async (tx) => {
+          // DELIBERATE soft-delete-sweep exception: this read must SEE soft-deleted
+          // rows. The publish worker needs "SOFT_DELETED" (terminal no-op — retrying
+          // would republish on a later restore) to be distinguishable from
+          // "NOT_FOUND" (absent row), and a `deletedAt: null` where-filter would
+          // collapse both into null. Liveness of the WHOLE chain
+          // (post → project → account) is classified below instead.
+          const post = await tx.post.findUnique({
+            where: { id, accountId },
+            include: {
+              contents: {
+                orderBy: [{ revision: "desc" }, { updatedAt: "desc" }],
+                take: 1,
+              },
+              media: true,
             },
-            media: true,
-          },
+          });
+          if (!post) return null;
+
+          // DELIBERATE soft-delete-sweep exception: this read is a two-column projection whose
+          // ONLY consumer is the liveness classification below, so the `deletedAt` values are the
+          // classifier's input rather than a filter's predicate.
+          const parent = await tx.project.findUnique({
+            where: { id: post.projectId, accountId },
+            select: { deletedAt: true, account: { select: { deletedAt: true } } },
+          });
+          return { post, parent };
         });
 
-        if (!post) {
+        if (!chain) {
           return err("NOT_FOUND");
         }
-
-        // The parent chain is read SEPARATELY and under the SYSTEM scope, and both halves of
-        // that sentence are load-bearing.
-        //
-        // Separately, because `Project` carries a `tenant_isolation` policy while `Post` does
-        // not: as a nested `include` on the read above, the parent came back NULL for the
-        // non-bypassing application role and the liveness classification dereferenced it —
-        // measured as `TypeError: Cannot read properties of null (reading 'deletedAt')`, which
-        // the worker then reported as `DATABASE_ERROR` and retried until the saga timed out.
-        //
-        // Under the system scope, because this repository is the WORKER's, where no request
-        // and no ambient tenant exist, and the answer it needs is precisely whether a parent
-        // this post already names is still live. The projection is two boolean-shaped columns
-        // and nothing else — no tenant data crosses — and the caller has already authorized
-        // the job by post id. A tenant scope is not available here to narrow it further: the
-        // publish handler takes the job's tenant from its payload only after this read returns.
-        //
-        // DELIBERATE soft-delete-sweep exception: this read is a two-column projection whose
-        // ONLY consumer is the liveness classification below, so the `deletedAt` values are the
-        // classifier's input rather than a filter's predicate. Unlike the post read above, this
-        // one draws no distinction a filter would erase: a soft-deleted parent and an absent
-        // one both return `SOFT_DELETED` (the `!parent` branch and the `chainIsLive` branch
-        // agree), so adding `deletedAt: null` here would be behaviourally identical TODAY. The
-        // marker records where the decision lives — in the classifier, not in the where clause
-        // — so the two cases can be told apart later without also revisiting the sweep. Nothing
-        // soft-deleted reaches a caller either way: every non-live chain ends in an error.
-        const parent = await withGucBoundTransaction(prisma, SYSTEM_TENANT_SCOPE, (tx) =>
-          tx.project.findUnique({
-            where: { id: post.projectId },
-            select: { deletedAt: true, account: { select: { deletedAt: true } } },
-          })
-        );
+        const { post, parent } = chain;
 
         // A post whose project cannot be resolved at all is not a live chain either.
         if (!parent) {

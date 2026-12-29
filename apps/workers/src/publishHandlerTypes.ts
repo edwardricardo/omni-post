@@ -43,9 +43,12 @@ export interface PublishRepo {
 
   getLogByDedupeKey(dedupeKey: string): Promise<Result<{ status: string } | null, string>>;
 
-  getPostById(id: string): Promise<Result<CanonicalPost, string>>;
+  getPostById(id: string, accountId: string): Promise<Result<CanonicalPost, string>>;
 
-  createThread(input: { postId: string; strategy: string }): Promise<Result<Thread, string>>;
+  createThread(
+    input: { postId: string; strategy: string },
+    accountId: string
+  ): Promise<Result<Thread, string>>;
 
   getThreadByPostId(postId: string): Promise<Result<Thread | null, string>>;
 
