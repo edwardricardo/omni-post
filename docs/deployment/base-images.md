@@ -714,9 +714,10 @@ request that brought `production-ci.yml` to the branch list of `ci.yml`.
 2. **Re-pinning the digest** → prefer letting Dependabot find the digest. Pin by
    hand only in four cases, and say why here: to move generations; to take
    Dependabot's digest into all four services at once when its pull requests
-   move fewer than four (item 3); to move the digest and this document in one
-   change, which its pull request does not; or to take a digest that carries a
-   security fix that cannot wait. The Docker entry of `.github/dependabot.yml` holds a
+   move fewer than four (item 3); to take a digest that changes a fact this
+   document states (the Node version, a package of the base), so both move in
+   one change; or to take a digest that carries a security fix that cannot
+   wait. The Docker entry of `.github/dependabot.yml` holds a
    seven-day `cooldown`, and Dependabot applies it only where the registry
    gives it a publication date, which is Docker Hub alone: the `node` build
    image waits seven days, a refresh of its digest under the same tag included,
