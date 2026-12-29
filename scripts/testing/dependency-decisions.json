@@ -13,7 +13,7 @@
       "utility": "Optional peer of styled-jsx, which next depends on: declared at the root, it gives every workspace package that reaches next the same peer, so the tree holds one copy of next.",
       "replacement": "None while the tree holds two majors of @babel/core: undeclared, pnpm may bind either one, and a second copy of next appears.",
       "decidedOn": "2026-12-29",
-      "note": "Declared in the root package.json (devDependencies). No file imports it. DEPENDENCY_AUDIT_RECORD, Build-tool version holds, says when it leaves."
+      "note": "Declared in the root package.json (devDependencies). No file imports it. DEPENDENCY_AUDIT_RECORD, Build-tool version holds & dated-debt overrides, says when it leaves."
     },
     "@langchain/core": {
       "status": "kept",
