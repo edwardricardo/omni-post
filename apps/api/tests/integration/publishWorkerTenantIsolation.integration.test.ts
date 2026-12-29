@@ -58,6 +58,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { type PrismaClient } from "@infra/prisma";
+import { SYSTEM_TENANT_SCOPE } from "@infra/prisma/extensions/tenantGuc.js";
 import { CREDENTIALS_ERRORS, RegisteredError, ok, type Result } from "@shared/types";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import { assertAppRoleSession, createAppRoleClient } from "./helpers/appRoleClient.js";
@@ -462,6 +463,32 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
       const result = await repo.createThread(
         { postId: postIdOfB, strategy: "AUTO" },
         tenantA.accountId
+      );
+
+      assert.deepStrictEqual(result, { ok: false, error: "POST_NOT_FOUND" });
+      assert.strictEqual(await base.thread.count({ where: { postId: postIdOfB } }), 0);
+    });
+
+    it("reads no post for a job that names the system scope as its tenant", async () => {
+      providerCredentials = [];
+      const dedupeKey = `${TAG}-system-scope`;
+
+      await assert.rejects(
+        buildHandler().handleJob({
+          payload: { postId, channelId: tenantA.channelId, accountId: SYSTEM_TENANT_SCOPE },
+          dedupeKey,
+        }),
+        /NOT_FOUND/
+      );
+
+      assert.deepStrictEqual(providerCredentials, [], "the provider must never be invoked");
+      assert.deepStrictEqual(await base.publishLog.findMany({ where: { dedupeKey } }), []);
+    });
+
+    it("creates no thread when the tenant it is given is the system scope", async () => {
+      const result = await repo.createThread(
+        { postId: postIdOfB, strategy: "AUTO" },
+        SYSTEM_TENANT_SCOPE
       );
 
       assert.deepStrictEqual(result, { ok: false, error: "POST_NOT_FOUND" });

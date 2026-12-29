@@ -506,6 +506,14 @@ const UNSCOPED_PAYLOADS: ReadonlyArray<{ shape: string; payload: PublishJobInput
     } as unknown as PublishJobInput["payload"],
   },
   {
+    shape: "holds an accountId that is an object",
+    payload: {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+      accountId: { not: "" },
+    } as unknown as PublishJobInput["payload"],
+  },
+  {
     shape: "holds a null accountId",
     payload: {
       postId: POST_ID,
