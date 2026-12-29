@@ -64,7 +64,7 @@ customers before the product opens to the public. Amounts are in US dollars a mo
    - **One plan for the whole organization.** Its workspaces are not mixed between the two. From the start the system
      asks whether a workspace has a function, never whether the organization has it, so that mixing can be added.
    - **A workspace is charged from its creation**, with no platform connected too. The screen shows its price, and what
-     is charged today for the days left, before the customer confirms. Disconnecting platforms does not lower the price;
+     is charged today for the days left, before the customer confirms. Disconnecting platforms does not lower the price, and the screen says so;
      removing the workspace does, as a reduction (point 7 of ADR-0030).
    - **There are no bundles.** With every platform included a bundle has nothing to choose nor to price.
 
@@ -102,8 +102,9 @@ customers before the product opens to the public. Amounts are in US dollars a mo
    | 20 messages of the inbox put in order | 1       |
 
    Each model has its own value in credits. The credits an image or a video spends are shown before it is made. The
-   credits bought apart join the bag. The owner of the organization may set a cap for each workspace, and sees what each
-   workspace and each person spent. At 80 % the customer is told; at 100 % only the AI stops and everything else goes on
+   credits bought apart join the bag. The owner of the organization shares the bag out as the automatic messages
+   (point 6): with a cap for each workspace, and what is not assigned is shared by the workspaces with no cap. The owner
+   sees what each workspace and each person spent. At 80 % the customer is told; at 100 % only the AI stops and everything else goes on
    by hand. The analysis of images of listening keeps an allowance of its own.
 
 6. **What costs by use, or is not measured by workspace, is an add-on.**
@@ -122,7 +123,8 @@ customers before the product opens to the public. Amounts are in US dollars a mo
    **The automatic messages are one total for the organization**, 100 a month in both plans, and what is bought joins it.
    Its owner may set a cap for each workspace; what is not assigned is shared by the workspaces with no cap. The owner is
    told at 80 % of a cap and of the total. A workspace at its cap stops only its own automatic answers, and the comments
-   stay in the inbox. The total is renewed each month and nothing is carried over. If TikTok is found to charge for
+   stay in the inbox. The total is renewed each month and nothing is carried over. What a person
+   writes does not count. If TikTok is found to charge for
    messages, its messages pass to the group with no discount.
 
 7. **The surcharge of X includes, for each account and month**: 60 posts, up to 10 of them with a link, each with 6

@@ -22,7 +22,7 @@ What the product sells: which plan holds each function, what is paid apart, and 
 | Images analysed by listening a month, by Workspace                    | 1,000                                        | 1,000                                          |
 | Storage by Workspace                                                  | 50 GB                                        | 100 GB                                         |
 
-The whole Organization is on one plan. A Workspace is charged from its creation, with no Platform connected too. The Owner may set a cap for each Workspace on what belongs to the Organization: credits and automatic messages.
+The whole Organization is on one plan. A Workspace is charged from its creation, with no Platform connected too. The Owner may set a cap for each Workspace on what belongs to the Organization: credits and automatic messages. A message a person writes does not count as automatic.
 
 An X account pays its surcharge in both plans.
 

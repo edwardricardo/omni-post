@@ -9,8 +9,8 @@
 - **Superseded by**: in part, [ADR-0052](ADR-0052-two-plans-by-workspace.md) (2026-12-29): the unit of price and its formula
   (point 1), the tiers (point 2), the bundles (point 3), the terms of 18 and 24 months (point 4), the AI pool per
   channel (point 13), the empty workspaces (point 19), the prepaid balance of X (point 2 of the amendment), and in
-  "Initial values" the prices, the workspace and term multipliers, the AI tokens and the storage of a paid organization.
-  The rest stays in force, and where it says a channel or a unit it speaks of what ADR-0052 sells.
+  "Initial values" the prices, the workspace and term multipliers, the AI tokens, those of the trial and the
+  free plan included, and the storage of a paid organization. The rest stays in force, and where it says a channel or a unit it speaks of what ADR-0052 sells.
 - **Amended**: 2026-12-28 — the surcharge of X with its allowances, and two add-ons (§Amendment of 2026-12-28).
 - **Related**: [ADR-0031](ADR-0031-domain-vocabulary.md) (the vocabulary used here),
   [ADR-0024](ADR-0024-billing-currency-and-price-catalog.md) (one hand-set price list per currency),
@@ -244,8 +244,8 @@ then established:
       interval.
     - **The term is the billing interval.** Stripe: a recurring `month` interval with an interval
       count equal to the term (up to 36 months, verified). Paddle: a `billing_cycle` of `month` with
-      a frequency equal to the term; no maximum is documented, so 18 and 24 months are confirmed in
-      the Paddle sandbox before they are offered.
+      a frequency equal to the term; no maximum is documented, so 18 and 24 months were to be confirmed in
+      the Paddle sandbox; ADR-0052 does not offer them.
     - **OmniPost computes every item's unit amount from the rules**; the gateways compute no tier and
       no multiplier, so both charge the same integer
       ([ADR-0024](ADR-0024-billing-currency-and-price-catalog.md), point 3).
@@ -420,7 +420,7 @@ allowance of one network; it stays as it was decided for every platform, X inclu
 1. **X carries a surcharge.** X charges the owner of the developer application for each post and each reading, not the
    owner of the account, so its cost is passed on: each X account pays a fixed monthly surcharge beside its price per
    channel. Its amounts keep a margin and are set later, with the price of X's Enterprise contract in hand; whether the
-   volume and term multipliers of decision 1 apply to it is decided with them.
+   volume and term multipliers of decision 1 apply to it was decided with them: neither does (ADR-0052, point 7).
 2. **The surcharge includes three separate allowances**: publishing, inbox and listening. At 80 % of one the customer
    is told; at 100 % it stops, and goes on only with a prepaid balance the customer loads. An automatic recharge is
    optional, born off, with a monthly cap the customer sets.
