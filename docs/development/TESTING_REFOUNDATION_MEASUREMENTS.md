@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-29T15:56:01Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-29T15:57:57Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 47 packages in `scripts/testing/toolchain-population.json` (46 direct, 1
-named transitive, no declared-absent candidate left), 8 sit below latest mature: 5 within the 30-day
+named transitive, no declared-absent candidate left), 6 sit below latest mature: 3 within the 30-day
 budget of ADR-0036, 0 past it unheld, 3 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -124,6 +124,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 95. `2026-12-29T15:41:31Z` — **11** (8 within budget, 3 held, 0 undocumented): nine lags at once, each package at the newest release mature at the read: `eslint-plugin-jsdoc` 65.8.5 → 65.9.2, the `@typescript-eslint` pair 8.76.0 → 8.77.0, `msw` 3.0.11 → 3.0.13 and the Storybook family 11.0.3 → 11.1.0 (five packages), whose two `storybook.lock` files are versioned. **20** before it: since entry 94 the `@typescript-eslint` pair 8.77.0, `vite` 8.4.5 and `@vitejs/plugin-react` 6.4.0 matured, four lags. The client's stories run 78 of 78 and the admin's 17 of 17; the suites that use `msw` pass in the client (128 tests), `@providers/shared` (25), `@providers/telegram` (2) and the API's unit tier (206).
 96. `2026-12-29T15:55:43Z` — **10** (7 within budget, 3 held, 0 undocumented): `tsx` 4.23.15 → 4.23.16, `latest`; no other package moves, and thirteen packages change only the peer suffix that names it. Its transform cache goes to `tsx-cache-<uid>` under the temporary directory, which only its user can read. On 2026-12-27, a script ran through its loader and through its command, and the seven API unit suites that start or name it passed 300 of 300 tests.
 97. `2026-12-29T15:56:01Z` — **8** (5 within budget, 3 held, 0 undocumented): `@playwright/test` and `playwright` 1.66.0 → 1.66.1, two lags at once, `latest`, with `playwright-core` 1.66.1, one copy each; no other package moves. It drives Chromium revision 1260, a new browser download; the published test runner is the one of 1.66.0, file by file. On 2026-12-27 the stories of both portals passed on it, 78 of 78 on the client and 17 of 17 on the admin.
+98. `2026-12-29T15:57:57Z` — **6** (3 within budget, 3 held, 0 undocumented): `vite` 8.4.4 → 8.4.5, the newest release mature at the read (8.4.6 matures `2026-12-31T05:15Z`), and `@vitejs/plugin-react` 6.3.1 → 6.4.0, `latest`, two lags at once, with `@rolldown/pluginutils` 1.1.1 → 1.1.2; no other package moves, and `rolldown` stays at 1.5.1. The unit suites pass 380 of 380 tests on the admin and 652 of 652 on the client, and the stories 17 of 17 and 78 of 78.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the
