@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1219  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12879 |
+| Blocks                  | 12884 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -965,7 +965,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/gitEnvironment.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/guardedEgressLint.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                    | test             | 63     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                    | test             | 67     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                    | test             | 72     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/i18nLint.test.ts`                                                     | test             | 27     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/imageSupply.test.ts`                                                  | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/instants.test.ts`                                                     | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
