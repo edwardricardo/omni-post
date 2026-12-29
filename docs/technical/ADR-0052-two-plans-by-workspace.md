@@ -45,10 +45,10 @@ A price charged by a competitor shows what is on sale, not how many buy it.
 
 ## Decision
 
-The Product Owner took these decisions on 2026-12-29, the first ones in twelve answers and the open points they left in
-fifteen more. Every amount, percentage, allowance and limit below, and the list of add-ons a discount reaches, is a
-starting value. An administrator changes it; it is never a constant in the code. The values are reviewed with the pilot
-customers before the product opens to the public. Amounts are in US dollars a month unless said.
+The Product Owner took these decisions on 2026-12-29, the first ones in twelve answers and the open points they left
+in sixteen more. Every amount, percentage, allowance and limit below, and the list of add-ons a discount reaches, is a
+starting value. An administrator changes it; it is never a constant in the code. The values are reviewed with the
+pilot customers before the product opens to the public. Amounts are in US dollars a month unless said.
 
 1. **There are two plans, base and upper, and the unit of price is the workspace.** Each workspace includes one channel
    of each platform the product offers.
@@ -64,8 +64,8 @@ customers before the product opens to the public. Amounts are in US dollars a mo
    - **One plan for the whole organization.** Its workspaces are not mixed between the two. From the start the system
      asks whether a workspace has a function, never whether the organization has it, so that mixing can be added.
    - **A workspace is charged from its creation**, with no platform connected too. The screen shows its price, and what
-     is charged today for the days left, before the customer confirms. Disconnecting platforms does not lower the price, and the screen says so;
-     removing the workspace does, as a reduction (point 7 of ADR-0030).
+     is charged today for the days left, before the customer confirms. Disconnecting platforms does not lower the
+     price, and the screen says so; removing the workspace does, as a reduction (point 7 of ADR-0030).
    - **There are no bundles.** With every platform included a bundle has nothing to choose nor to price.
 
 2. **Four terms, paid in advance.** 12 months is the longest for everybody, businesses included.
@@ -101,24 +101,25 @@ customers before the product opens to the public. Amounts are in US dollars a mo
    | A video of 8 seconds                  | 80      |
    | 20 messages of the inbox put in order | 1       |
 
-   Each model has its own value in credits. The credits an image or a video spends are shown before it is made. The
-   credits bought apart join the bag. The owner of the organization shares the bag out as the automatic messages
-   (point 6): with a cap for each workspace, and what is not assigned is shared by the workspaces with no cap. The owner
-   sees what each workspace and each person spent. At 80 % the customer is told; at 100 % only the AI stops and everything else goes on
-   by hand. The analysis of images of listening keeps an allowance of its own.
+   Each model has its own value in credits. The credits an image or a video spends are shown before it is made. A pack
+   of credits is bought once, not each month: it joins the bag and does not expire while the organization pays. The
+   owner of the organization shares the bag out as the automatic messages (point 6): with a cap for each workspace,
+   and what is not assigned is shared by the workspaces with no cap. The owner sees what each workspace and each
+   person spent. At 80 % the customer is told; at 100 % only the AI stops and everything else goes on by hand. The
+   analysis of images of listening keeps an allowance of its own.
 
 6. **What costs by use, or is not measured by workspace, is an add-on.**
 
-   | Add-on                                | Included                                          | Price             | Paying the year |
-   | ------------------------------------- | ------------------------------------------------- | ----------------- | --------------- |
-   | One more channel of the same platform | One of each platform in each workspace            | 5                 | 4               |
-   | Automatic private messages            | 100 for the organization                          | 12 for each 2,500 | 9.60            |
-   | Words of listening                    | 3 for each workspace                              | 25 for each 10    | 20              |
-   | Employees who share                   | Nothing                                           | 99 for each 25    | 79.20           |
-   | X, for each X account                 | Nothing: every X account pays the surcharge       | 19                | No discount     |
-   | AI credits                            | The bag of point 5                                | 15 for each 1,000 | No discount     |
-   | Analysis of images in listening       | 1,000 for each workspace                          | 15 for each 1,000 | No discount     |
-   | Storage                               | 50 GB (base) or 100 GB (upper) for each workspace | 5 for each 100 GB | No discount     |
+   | Add-on                                | Included                                          | Price                           | Paying the year |
+   | ------------------------------------- | ------------------------------------------------- | ------------------------------- | --------------- |
+   | One more channel of the same platform | One of each platform in each workspace            | 5                               | 4               |
+   | Automatic private messages            | 100 for the organization                          | 12 for each 2,500               | 9.60            |
+   | Words of listening                    | 3 for each workspace                              | 25 for each 10                  | 20              |
+   | Employees who share                   | Nothing                                           | 99 for each 25                  | 79.20           |
+   | X, for each X account                 | Nothing: every X account pays the surcharge       | 19                              | No discount     |
+   | AI credits                            | The bag of point 5                                | 15 for each 1,000, charged once | No discount     |
+   | Analysis of images in listening       | 1,000 for each workspace                          | 15 for each 1,000               | No discount     |
+   | Storage                               | 50 GB (base) or 100 GB (upper) for each workspace | 5 for each 100 GB               | No discount     |
 
    **The automatic messages are one total for the organization**, 100 a month in both plans, and what is bought joins it.
    Its owner may set a cap for each workspace; what is not assigned is shared by the workspaces with no cap. The owner is
@@ -201,8 +202,8 @@ customers before the product opens to the public. Amounts are in US dollars a mo
 ## Rationale
 
 - **By workspace and not by channel.** What the plans give grows with the workspaces: words, competitors, storage and
-  credits. Charged by channel, a customer with one channel would pay about what Buffer charges, 5 USD, while the AI alone may
-  cost up to 2.10.
+  credits. Charged by channel, a customer with one channel would pay about what Buffer charges, 5 USD, while the AI
+  alone may cost up to 2.10.
 - **No price for each person.** It would punish the team that grows; approvals and the number of people already
   separate the plans.
 - **Credits and not tokens.** A credit costs at most about 0.007 USD, by an assumption of ours: a text of 1,500 tokens
@@ -269,9 +270,6 @@ customers before the product opens to the public. Amounts are in US dollars a mo
 
 ## Open points
 
-- **Whether a pack of AI credits is bought once or each month, and whether it expires.** The plan row BILL-31 holds it as
-  a one-time purchase; no answer of 2026-12-29 named it. Proposal: once, with no expiry while the organization pays, as
-  the packs of X. For the Product Owner.
 - **Whether Paddle accepts packs of use of one's own product**, those of X, of AI credits and of messages. Its page does
   not say it. It is asked before the first one is sold.
 - **What is not known yet**: our cost of servers and support, the price of X's Enterprise contract, and whether TikTok

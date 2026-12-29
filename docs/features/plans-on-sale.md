@@ -61,16 +61,16 @@ An administrator moves a function from one plan to the other in Admin (BILL-19),
 
 ## What is paid apart
 
-| Add-on                                                            | Price             | Paying the year | What it costs us by use                                                           |
-| ----------------------------------------------------------------- | ----------------- | --------------- | --------------------------------------------------------------------------------- |
-| One more Channel of the same Platform                             | 5                 | 4               | No charge by use                                                                  |
-| Automatic private messages (AUTOMATIC-PRIVATE-MESSAGES)           | 12 for each 2,500 | 9.60            | Nothing on Instagram, Messenger and Telegram; on TikTok its pages read do not say |
-| Words of listening (LISTENING-OF-EACH-PLATFORM)                   | 25 for each 10    | 20              | No charge by use; on X it is taken from the surcharge                             |
-| Employees who share, for each 25 people (EMPLOYEE-SHARING-ADD-ON) | 99                | 79.20           | Nothing; on X, what the company publishes from the product                        |
-| X, for each account (X-SURCHARGE-ALLOWANCES-AND-BALANCE)          | 19                | No discount     | About 8.55                                                                        |
-| AI credits (AI-QUOTA-1)                                           | 15 for each 1,000 | No discount     | Up to 7                                                                           |
-| Analysis of images in listening (IMAGE-ANALYSIS-ADD-ON)           | 15 for each 1,000 | No discount     | From 0.28 to 5.60                                                                 |
-| Storage (STORAGE-CAP-PER-PAID-CHANNEL)                            | 5 for each 100 GB | No discount     | About 2                                                                           |
+| Add-on                                                            | Price                                                                           | Paying the year | What it costs us by use                                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------- |
+| One more Channel of the same Platform                             | 5                                                                               | 4               | No charge by use                                                                  |
+| Automatic private messages (AUTOMATIC-PRIVATE-MESSAGES)           | 12 for each 2,500                                                               | 9.60            | Nothing on Instagram, Messenger and Telegram; on TikTok its pages read do not say |
+| Words of listening (LISTENING-OF-EACH-PLATFORM)                   | 25 for each 10                                                                  | 20              | No charge by use; on X it is taken from the surcharge                             |
+| Employees who share, for each 25 people (EMPLOYEE-SHARING-ADD-ON) | 99                                                                              | 79.20           | Nothing; on X, what the company publishes from the product                        |
+| X, for each account (X-SURCHARGE-ALLOWANCES-AND-BALANCE)          | 19                                                                              | No discount     | About 8.55                                                                        |
+| AI credits (AI-QUOTA-1)                                           | 15 for each 1,000, charged once; they do not expire while the Organization pays | No discount     | Up to 7                                                                           |
+| Analysis of images in listening (IMAGE-ANALYSIS-ADD-ON)           | 15 for each 1,000                                                               | No discount     | From 0.28 to 5.60                                                                 |
+| Storage (STORAGE-CAP-PER-PAID-CHANNEL)                            | 5 for each 100 GB                                                               | No discount     | About 2                                                                           |
 
 What passes the allowances of X is taken from packs of 1,000 units at 10, charged once, which cost us 5. Reading a post or a comment takes 1 unit, a private message 2, publishing 3, and publishing with a link 40.
 
