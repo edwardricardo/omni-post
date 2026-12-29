@@ -131,14 +131,15 @@ catalog:
   # ── Shared direct deps (T1.11 completion — declared in ≥2 manifests; reconcile-UP, structure-only) ──
   # @sentry/node has one declaring manifest (apps/api) since 2026-10-16 but stays here, beside
   # @sentry/nextjs, so the Sentry SDK family moves as one. CVE floor 11.9.0, the 11.x fix of
-  # GHSA-fvxq-xq4h-rqgm (@sentry/nextjs); 11.25.0 is the latest mature release, measured
-  # 2026-12-16T22:40Z (published 2026-12-09T13:58Z; 11.26.0 and 11.27.0 are younger than 7 days).
+  # GHSA-fvxq-xq4h-rqgm (@sentry/nextjs); 11.29.0 is the latest mature release, measured
+  # 2026-12-29T15:44Z (published 2026-12-21T13:47Z; 11.30.0 is younger than 7 days).
   # 11 collects more by default, so every init passes the one list of what may leave
   # (packages/observability/opentelemetry/src/sentryDataCollection.ts), and the API keeps its
   # db.user-stripping beforeSendSpan (DEPENDENCY_AUDIT_RECORD.md, row `@sentry/node` +
-  # `@sentry/nextjs`). Was 10.78.0 (2026-12-16), 10.76.2 (2026-10-22), and 10.48.0 before it.
-  "@sentry/node": 11.25.0
-  "@sentry/nextjs": 11.25.0
+  # `@sentry/nextjs`). Was 11.25.0 (2026-12-16), 10.78.0 (2026-12-16), 10.76.2
+  # (2026-10-22), and 10.48.0 before it.
+  "@sentry/node": 11.29.0
+  "@sentry/nextjs": 11.29.0
   "@t3-oss/env-core": 0.13.11
   "@t3-oss/env-nextjs": 0.13.11
   argon2: 0.45.3 # latest stable AND latest mature, measured 2026-12-27T19:02Z: published 2026-12-12T14:26Z, mature since 2026-12-19T14:26Z, with provenance; OSV and its repository list nothing. Its JavaScript and its Linux binaries are byte-identical to those of 0.45.2; only the win32-x64 binary differs. A hash 0.45.2 wrote verifies on it. Its install script stays skipped (`allowBuilds`): it loads the prebuilt N-API binary it ships. Declared by apps/api and infra/prisma
