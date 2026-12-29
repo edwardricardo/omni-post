@@ -90,7 +90,7 @@ catalog:
   "@tiptap/extension-placeholder": 3.35.2
 
   # ── LangChain family (atomic) ──
-  "@langchain/core": 1.5.3 # latest mature, measured 2026-12-16T04:52Z: published 2026-12-08T17:00Z, mature since 2026-12-15T17:00Z, with provenance; OSV lists nothing. NOT latest stable: 1.5.4 (published 2026-12-09T20:19Z) and 1.5.5 (2026-12-14T19:37Z) are younger than 7 days. Taken in the weekly dependency window (ADR-0036) with langgraph, whose 1.7.7 peers `@langchain/core ^1.3.4`; 1.5.3 declares `zod ^4.6.6` (the catalog's 4.6.7). Was 1.5.1 (2026-12-03), and 1.2.0 before it (2026-06-20, `7d9da4aa`)
+  "@langchain/core": 1.5.6 # latest mature, measured 2026-12-16T04:52Z: published 2026-12-08T17:00Z, mature since 2026-12-15T17:00Z, with provenance; OSV lists nothing. NOT latest stable: 1.5.4 (published 2026-12-09T20:19Z) and 1.5.5 (2026-12-14T19:37Z) are younger than 7 days. Taken in the weekly dependency window (ADR-0036) with langgraph, whose 1.7.7 peers `@langchain/core ^1.3.4`; 1.5.3 declares `zod ^4.6.6` (the catalog's 4.6.7). Was 1.5.1 (2026-12-03), and 1.2.0 before it (2026-06-20, `7d9da4aa`)
   "@langchain/langgraph": 1.7.7 # latest mature, measured 2026-12-16T04:52Z: published 2026-12-03T03:52Z, mature since 2026-12-10T03:52Z, with provenance; OSV lists nothing. NOT latest stable: 1.7.8 to 1.7.10, 1.8.0 and 1.8.1 (published 2026-12-10T01:08Z to 2026-12-14T19:14Z) are younger than 7 days. Taken in the weekly dependency window (ADR-0036); declared by apps/api only. Was 1.7.5 (2026-12-03), and 1.4.4 before it (2026-06-20, `7d9da4aa`)
 
   # ── Google API clients ──
