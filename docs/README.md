@@ -118,6 +118,7 @@ The route reference is generated: [`apps/api/route-table.json`](../apps/api/rout
 | Document                                                                                | What it covers                                                                                                                              |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | [AI models by task](features/ai-models-by-task.md)                                      | Which AI model writes, searches the web, reads or creates images, creates video and translates; what each provider keeps; models that leave |
+| [Plans and add-ons on sale](features/plans-on-sale.md)                                  | What each of the two plans holds, what is paid apart and its price, and on which Platforms each function works                              |
 | [Provider Capabilities](features/provider-capabilities.md)                              | Capability matrix, per-provider details, authentication, rate limits, the adapter interface, adding a provider                              |
 | [Billing Gateways](features/billing-gateways.md)                                        | Payment gateways and country routing                                                                                                        |
 | [Media Storage](features/media-storage.md)                                              | Storage configuration, private access, health and upload limits                                                                             |
@@ -177,50 +178,58 @@ The inventories under `legal/inventories/` and the support index and non-feature
 
 ADRs live in [`technical/`](technical/) as `ADR-NNNN-*.md`; ADR-0001 holds the template. The number 0020 is used twice.
 
-| ADR                                                                           | Decision                                                                       |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [0001](technical/ADR-0001-agent-orchestration.md)                             | Agent orchestration engine and schema-validated provider substrate             |
-| [0002](technical/ADR-0002-hexagonal-architecture.md)                          | Hexagonal architecture (ports and adapters) over modular Fastify               |
-| [0003](technical/ADR-0003-domain-driven-design.md)                            | Domain-driven design: entities, value objects, aggregates, domain events       |
-| [0004](technical/ADR-0004-cqrs-command-query-separation.md)                   | CQRS: command and query separation                                             |
-| [0005](technical/ADR-0005-unit-of-work-asynclocalstorage.md)                  | Unit of Work with `PrismaUnitOfWork` and `AsyncLocalStorage`                   |
-| [0006](technical/ADR-0006-result-type-over-throws.md)                         | `Result<T, E>` over thrown exceptions across layer boundaries                  |
-| [0007](technical/ADR-0007-di-composition-root.md)                             | Dependency injection through the composition root                              |
-| [0008](technical/ADR-0008-saga-pattern-richardson-azure.md)                   | Saga pattern aligned with Richardson and the Azure guidance                    |
-| [0009](technical/ADR-0009-permission-enum-to-core-domain.md)                  | The `Permission` enum moves to `@core/domain/auth/`                            |
-| [0010](technical/ADR-0010-ai-contracts-to-core-domain.md)                     | The AI contracts move to `@core/domain/ai/`                                    |
-| [0011](technical/ADR-0011-application-services-to-core-workstream.md)         | Closure of the application-services-to-core workstream                         |
-| [0012](technical/ADR-0012-fitness-functions-architecture-tests.md)            | Fitness functions as the architecture-test layer in CI                         |
-| [0013](technical/ADR-0013-three-logger-factory-model.md)                      | The three-logger factory model and redaction                                   |
-| [0014](technical/ADR-0014-multi-tenant-isolation-guards.md)                   | Multi-tenant isolation guards, three layers                                    |
-| [0015](technical/ADR-0015-brute-force-protection-port-canon.md)               | Brute-force protection: one port and a Redis adapter                           |
-| [0016](technical/ADR-0016-channel-canonical-post-targeting.md)                | Channel-canonical post targeting and the removal of `PublishingQueue`          |
-| [0017](technical/ADR-0017-production-build-bundler.md)                        | Production build model: transpile-only, per-package `tsc` emit                 |
-| [0018](technical/ADR-0018-dependency-freshness-canon.md)                      | Dependency freshness: latest stable, pinned exact, single version              |
-| [0019](technical/ADR-0019-pnpm-11-migration.md)                               | The pnpm 11 migration                                                          |
-| [0020](technical/ADR-0020-audit-actor-exclusive-arc.md)                       | Audit actor polymorphism through an additive exclusive arc                     |
-| [0020](technical/ADR-0020-tenant-context-at-boundaries.md)                    | Tenant context established at entry boundaries                                 |
-| [0021](technical/ADR-0021-trusted-proxy-peer-model.md)                        | Trusted-proxy peer model instead of hop counting                               |
-| [0022](technical/ADR-0022-rls-enforcement-posture.md)                         | RLS enforcement posture: a non-owner `omnipost_app` role                       |
-| [0023](technical/ADR-0023-unit-of-work-result-aware-transaction.md)           | `UnitOfWork.executeResultInTransaction`, a Result-aware transaction seam       |
-| [0024](technical/ADR-0024-billing-currency-and-price-catalog.md)              | Billing currency and the per-currency price lists                              |
-| [0025](technical/ADR-0025-payment-gateway-selection-and-country-routing.md)   | Payment gateways configured in Admin, routed by billing country                |
-| [0026](technical/ADR-0026-non-payment-lifecycle.md)                           | Non-payment lifecycle: one billing-access state machine                        |
-| [0027](technical/ADR-0027-consumer-sales-and-tax-handling.md)                 | Consumer sales and tax handling                                                |
-| [0028](technical/ADR-0028-storage-configuration-and-media-access.md)          | Media storage: configured in Admin, private buckets, signed reads              |
-| [0029](technical/ADR-0029-media-upload-limits.md)                             | Media upload limits                                                            |
-| [0030](technical/ADR-0030-pricing-model.md)                                   | Pricing model: per connected channel, per workspace, prepaid terms             |
-| [0031](technical/ADR-0031-domain-vocabulary.md)                               | Domain vocabulary: Organization, Workspace, Member, Channel                    |
-| [0032](technical/ADR-0032-architecture-gate-dependency-cruiser.md)            | One architecture gate: dependency-cruiser with a shrink-only baseline          |
-| [0033](technical/ADR-0033-layer-boundaries-and-composition-root-injection.md) | Layer boundaries: routes receive their dependencies from the composition root  |
-| [0034](technical/ADR-0034-credential-model.md)                                | Credential model: placement, one encryption seam, key custody, rotation        |
-| [0035](technical/ADR-0035-stories-part-of-creating-ui.md)                     | Stories are part of creating UI                                                |
-| [0036](technical/ADR-0036-dependency-update-cadence.md)                       | Dependency update cadence: security immediate, a Tuesday window, 30-day budget |
-| [0037](technical/ADR-0037-storybook-nextjs-vite-patch-for-next-16-4.md)       | A patched `@storybook/nextjs-vite` 10.6.1 for next 16.4                        |
-| [0038](technical/ADR-0038-node-26-ahead-of-lts.md)                            | Node 26 ahead of its LTS date                                                  |
-| [0039](technical/ADR-0039-decorative-demolition-coverage-exception.md)        | Decorative-test demolition: a coverage-floor descent under a ledger marker     |
-| [0040](technical/ADR-0040-artifact-language-and-role-attribution.md)          | English as the only artifact language; artifacts name roles, never a person    |
-| [0041](technical/ADR-0041-dead-code-cards-and-retired-intentions.md)          | Dead code: the cards C1 to C12 and the intentions each deletion retires        |
-| [0042](technical/ADR-0042-legal-facts-register-method.md)                     | The legal facts register: its method, from generated inventories to decisions  |
-| [0043](technical/ADR-0043-support-documentation-register.md)                  | Support documentation: one page per feature, its stamp, and answers Q1 to Q5   |
-| [0044](technical/ADR-0044-feature-ordered-plan.md)                            | One plan ordered by feature and dependency replaces the three old documents    |
+| ADR                                                                           | Decision                                                                            |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [0001](technical/ADR-0001-agent-orchestration.md)                             | Agent orchestration engine and schema-validated provider substrate                  |
+| [0002](technical/ADR-0002-hexagonal-architecture.md)                          | Hexagonal architecture (ports and adapters) over modular Fastify                    |
+| [0003](technical/ADR-0003-domain-driven-design.md)                            | Domain-driven design: entities, value objects, aggregates, domain events            |
+| [0004](technical/ADR-0004-cqrs-command-query-separation.md)                   | CQRS: command and query separation                                                  |
+| [0005](technical/ADR-0005-unit-of-work-asynclocalstorage.md)                  | Unit of Work with `PrismaUnitOfWork` and `AsyncLocalStorage`                        |
+| [0006](technical/ADR-0006-result-type-over-throws.md)                         | `Result<T, E>` over thrown exceptions across layer boundaries                       |
+| [0007](technical/ADR-0007-di-composition-root.md)                             | Dependency injection through the composition root                                   |
+| [0008](technical/ADR-0008-saga-pattern-richardson-azure.md)                   | Saga pattern aligned with Richardson and the Azure guidance                         |
+| [0009](technical/ADR-0009-permission-enum-to-core-domain.md)                  | The `Permission` enum moves to `@core/domain/auth/`                                 |
+| [0010](technical/ADR-0010-ai-contracts-to-core-domain.md)                     | The AI contracts move to `@core/domain/ai/`                                         |
+| [0011](technical/ADR-0011-application-services-to-core-workstream.md)         | Closure of the application-services-to-core workstream                              |
+| [0012](technical/ADR-0012-fitness-functions-architecture-tests.md)            | Fitness functions as the architecture-test layer in CI                              |
+| [0013](technical/ADR-0013-three-logger-factory-model.md)                      | The three-logger factory model and redaction                                        |
+| [0014](technical/ADR-0014-multi-tenant-isolation-guards.md)                   | Multi-tenant isolation guards, three layers                                         |
+| [0015](technical/ADR-0015-brute-force-protection-port-canon.md)               | Brute-force protection: one port and a Redis adapter                                |
+| [0016](technical/ADR-0016-channel-canonical-post-targeting.md)                | Channel-canonical post targeting and the removal of `PublishingQueue`               |
+| [0017](technical/ADR-0017-production-build-bundler.md)                        | Production build model: transpile-only, per-package `tsc` emit                      |
+| [0018](technical/ADR-0018-dependency-freshness-canon.md)                      | Dependency freshness: latest stable, pinned exact, single version                   |
+| [0019](technical/ADR-0019-pnpm-11-migration.md)                               | The pnpm 11 migration                                                               |
+| [0020](technical/ADR-0020-audit-actor-exclusive-arc.md)                       | Audit actor polymorphism through an additive exclusive arc                          |
+| [0020](technical/ADR-0020-tenant-context-at-boundaries.md)                    | Tenant context established at entry boundaries                                      |
+| [0021](technical/ADR-0021-trusted-proxy-peer-model.md)                        | Trusted-proxy peer model instead of hop counting                                    |
+| [0022](technical/ADR-0022-rls-enforcement-posture.md)                         | RLS enforcement posture: a non-owner `omnipost_app` role                            |
+| [0023](technical/ADR-0023-unit-of-work-result-aware-transaction.md)           | `UnitOfWork.executeResultInTransaction`, a Result-aware transaction seam            |
+| [0024](technical/ADR-0024-billing-currency-and-price-catalog.md)              | Billing currency and the per-currency price lists                                   |
+| [0025](technical/ADR-0025-payment-gateway-selection-and-country-routing.md)   | Payment gateways configured in Admin, routed by billing country                     |
+| [0026](technical/ADR-0026-non-payment-lifecycle.md)                           | Non-payment lifecycle: one billing-access state machine                             |
+| [0027](technical/ADR-0027-consumer-sales-and-tax-handling.md)                 | Consumer sales and tax handling                                                     |
+| [0028](technical/ADR-0028-storage-configuration-and-media-access.md)          | Media storage: configured in Admin, private buckets, signed reads                   |
+| [0029](technical/ADR-0029-media-upload-limits.md)                             | Media upload limits                                                                 |
+| [0030](technical/ADR-0030-pricing-model.md)                                   | Pricing model: per connected channel, per workspace, prepaid terms                  |
+| [0031](technical/ADR-0031-domain-vocabulary.md)                               | Domain vocabulary: Organization, Workspace, Member, Channel                         |
+| [0032](technical/ADR-0032-architecture-gate-dependency-cruiser.md)            | One architecture gate: dependency-cruiser with a shrink-only baseline               |
+| [0033](technical/ADR-0033-layer-boundaries-and-composition-root-injection.md) | Layer boundaries: routes receive their dependencies from the composition root       |
+| [0034](technical/ADR-0034-credential-model.md)                                | Credential model: placement, one encryption seam, key custody, rotation             |
+| [0035](technical/ADR-0035-stories-part-of-creating-ui.md)                     | Stories are part of creating UI                                                     |
+| [0036](technical/ADR-0036-dependency-update-cadence.md)                       | Dependency update cadence: security immediate, a Tuesday window, 30-day budget      |
+| [0037](technical/ADR-0037-storybook-nextjs-vite-patch-for-next-16-4.md)       | A patched `@storybook/nextjs-vite` 10.6.1 for next 16.4                             |
+| [0038](technical/ADR-0038-node-26-ahead-of-lts.md)                            | Node 26 ahead of its LTS date                                                       |
+| [0039](technical/ADR-0039-decorative-demolition-coverage-exception.md)        | Decorative-test demolition: a coverage-floor descent under a ledger marker          |
+| [0040](technical/ADR-0040-artifact-language-and-role-attribution.md)          | English as the only artifact language; artifacts name roles, never a person         |
+| [0041](technical/ADR-0041-dead-code-cards-and-retired-intentions.md)          | Dead code: the cards C1 to C12 and the intentions each deletion retires             |
+| [0042](technical/ADR-0042-legal-facts-register-method.md)                     | The legal facts register: its method, from generated inventories to decisions       |
+| [0043](technical/ADR-0043-support-documentation-register.md)                  | Support documentation: one page per feature, its stamp, and answers Q1 to Q5        |
+| [0044](technical/ADR-0044-feature-ordered-plan.md)                            | One plan ordered by feature and dependency replaces the three old documents         |
+| [0045](technical/ADR-0045-instruction-context-budget.md)                      | The instruction context every session loads holds rules; records are read as files  |
+| [0046](technical/ADR-0046-feature-closes-with-no-open-item.md)                | No feature closes with an open item under its record                                |
+| [0047](technical/ADR-0047-central-error-system.md)                            | One registry of error codes, one error body, and the text of each code in the front |
+| [0048](technical/ADR-0048-document-read-budget.md)                            | A budget for what an agent reads of one document                                    |
+| [0049](technical/ADR-0049-every-failure-carries-a-registered-code.md)         | Every failure carries a registered code in the four applications                    |
+| [0050](technical/ADR-0050-content-syndication-model.md)                       | Content syndication: one piece, its publications per Channel, three entry doors     |
+| [0051](technical/ADR-0051-guarded-egress.md)                                  | Every outgoing request of the servers goes through one guarded fetch                |
+| [0052](technical/ADR-0052-two-plans-by-workspace.md)                          | Two plans charged by workspace, and add-ons for what costs by use                   |
