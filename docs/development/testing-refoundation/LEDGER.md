@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1219  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12884 |
+| Blocks                  | 12885 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -1350,7 +1350,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/sentry-next/tests/server.test.ts`                                          | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyAdapter.addresses.test.ts`                                | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyAdapter.mentions.test.ts`                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts`                                       | test             | 15     | 0          | ADJUDICATE | machine                         | opaque               |
+| `packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts`                                       | test             | 16     | 0          | ADJUDICATE | machine                         | opaque               |
 | `packages/providers/built-in/tests/builtInAdapters.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/built-in/tests/builtInAdaptersDeps.test.ts`                                    | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/facebook/tests/FacebookAdapter.comments.test.ts`                               | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
