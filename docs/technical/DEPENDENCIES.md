@@ -192,7 +192,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | ------------------------------ | ------- | ----------------------------------------------------- |
 | @tanstack/react-query          | 5.108.9 | Server state management (caching, background refetch) |
 | @tanstack/react-query-devtools | 5.108.9 | DevTools for debugging queries                        |
-| zustand                        | 5.1.0   | Client state (notifications store)                    |
+| zustand                        | 5.1.1   | Client state (notifications store)                    |
 
 ### UI Components
 
