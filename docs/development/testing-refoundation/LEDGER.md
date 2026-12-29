@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1219  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12877 |
+| Blocks                  | 12879 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -457,7 +457,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/projectAccountScope.integration.test.ts`                               | integration-test | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/projectMemberTenantIsolation.integration.test.ts`                      | integration-test | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/pseudoTerminalRunner.integration.test.ts`                              | integration-test | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts`                      | integration-test | 14     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts`                      | integration-test | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/publishing/failedWrite.smoke.integration.test.ts`                      | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts`                      | integration-test | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/redisTokenBucketRateLimiter.integration.test.ts`                       | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |

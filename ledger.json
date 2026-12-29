@@ -27,7 +27,7 @@
       "total": 1227
     },
     "blocks": {
-      "total": 12877,
+      "total": 12879,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12682
+        "BEHAVIOURAL": 12684
       }
     },
     "deleted": {
@@ -7971,102 +7971,116 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 16,
       "blocks": [
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::resolves each tenant's own channel to its own plaintext credentials",
-          "line": 288,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b3c1c5fb94b0cc597adad86fd366d1bb48193f124426dad618cf91a1f8a66ce"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::returns CREDENTIALS_NOT_FOUND and decrypts nothing when the tenant does not own the channel",
-          "line": 298,
+          "line": 299,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "871efb3bfac7a9c97629a274ee1771be5d17b096ae181eec2d9debf020d4553f"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes with the owning tenant's credentials and logs OK",
-          "line": 316,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a36598c5f1fcbf2e0583e0534cd48a557d58c308aedab37ed853ae87cd2b4c66"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job that claims a foreign tenant without decrypting or touching the victim",
-          "line": 335,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4653dad8780b6065bc9fef42e714a402b483e41f74b58ede368c277765527118"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::refuses a job whose payload names no tenant with one ERR row carrying CREDENTIALS_LOOKUP_SCOPE_MISSING, decrypting nothing and changing no channel of either tenant",
-          "line": 373,
+          "line": 374,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38e029cc131a05f3d61cf4bc0b4f2c42a9b058711bc44a3b0fb468286b90c87e"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes nothing when the post belongs to another tenant than the job",
-          "line": 425,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67000515f668b9aed34a72a9893cdef4df26fa956636f126e95b282c3d9fef26"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes a thread of the owning tenant and stores its tweets as published",
-          "line": 444,
+          "line": 445,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd6928295066da3e22a7e23080fa931271cd21aa9c3210c1c18df10bd717451d"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::answers POST_NOT_FOUND and creates no thread when the post belongs to another tenant",
-          "line": 461,
+          "line": 462,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5f9726a7bf2cf5730cc0aad21331d57f097bd34ebdbc495499fb7eb5142071a"
         },
         {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::reads no post for a job that names the system scope as its tenant",
+          "line": 472,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "91d51f9916a4a4f41a7f6b27f03e6e75d16f57d8a4e3cee17ff7bb0b319618b8"
+        },
+        {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::creates no thread when the tenant it is given is the system scope",
+          "line": 488,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c14ff45bae10d9fe61c68e1d3e41983f0f0a4f8688eb9bd1ff509bcf698eca83"
+        },
+        {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::ends a job without a retry and without publishing when its post is soft-deleted",
-          "line": 471,
+          "line": 498,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6161c05673801e861b6d7482064618eacd6b8c2a125ed2b0a46caad76708c2b"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::decrypts a version-1 row once the workers rotate to version 2 and keep the old key",
-          "line": 492,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ba2fd0441eefc8b35880d2d32c40ce89e8494627406aee4a31e00c631343534"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job whose row carries a key version the ring does not hold, before the provider",
-          "line": 515,
+          "line": 542,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d476a2d36b3f83c72fe355f59bc2415ef533cb9de16502077cb93979469bdebe"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::is a no-op when the caller's tenant does not own the channel",
-          "line": 551,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2402339cfcd58d2e6f8b3c5fecf5b7b74d5d7ba83a3c103a64aba839d29fd01"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::flips the reauth flag and emits the event for the owning tenant",
-          "line": 561,
+          "line": 588,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2efe2e3d8e334d2a18bef2e74f4a25b28682cf18e81f169ab82a590938c736b4"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::leaves the reauth flag down and writes no outbox event when a mention job meets an unreadable envelope",
-          "line": 587,
+          "line": 614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eae1099244fecb9bfb1e51f9ed999b9fe225c083ecf80fdf187baa4d8fc30c37"
@@ -91297,105 +91311,105 @@
       "blocks": [
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::confines the credential lookup to the payload's accountId, publishes once with the credentials it resolved and writes RUNNING then OK, when the payload names its tenant",
-          "line": 523,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d7622887f01b48337dc054c535dacf35852a347862d23cf5cfc70b3e30744b5"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::reads the job's post under the tenant its payload names",
-          "line": 563,
+          "line": 571,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd469099e3a25277b0dc84fe2493948d6bb0544878f2cd6fa6a121adab150132"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no post and no channel and calling no provider, when the payload $shape",
-          "line": 574,
+          "line": 582,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d184683fc507bf1baac79dda81b3c28d9de829f59f8c239685e25b3c7a0a464"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses a thread post with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics under content_type unknown, creating no thread and calling no provider, when the payload holds no accountId",
-          "line": 617,
+          "line": 625,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f943bace11c4cd268aa3ae8ee7cf7d882f9c0555286c03e5fe1171c4e9eeaf5"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::notifies the saga of publish.job.failed carrying the sentence the registry holds for CREDENTIALS_LOOKUP_SCOPE_MISSING, after the row with that code, when a job that carries a sagaId names no tenant",
-          "line": 649,
+          "line": 657,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd08bd95cb92e6f5041562f399ccd1557cee191a6d5bc6ddd76ae059313dd984"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::rejects with the row write's own error and releases the job's correlation id, resolving no credentials and calling no provider, when the ERR row of a job whose payload names no tenant cannot be written",
-          "line": 686,
+          "line": 694,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cce6e50484627a756544d75b173b14ad4d1daae4b3bcd115cea1406b61c0c29d"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_UNREADABLE after a row with its key version and the credentials_unreadable metrics, calling no provider, when the stored envelope is unreadable",
-          "line": 717,
+          "line": 725,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bf120d7fb34dcdf665c342e306d54ccf6fe9f6410f360787be889d4fbe2cd2e"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_LOOKUP_SCOPE_MISSING after a row with its code and the credentials_lookup_scope_missing metrics, which say no retry passes, calling no provider, when the lookup named no tenant",
-          "line": 753,
+          "line": 761,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dcd1bccdf40ca29bb895ebbce6b65308d5afb5b9d3aed94e10cc02db4ffe1035"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with the failure itself after a row with its code and the credentials_lookup_failed metrics, calling no provider, when the lookup fails with $code",
-          "line": 789,
+          "line": 797,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16e91867afebf606fa4eeaa5055db4e618b2f4b4443deb318084ae683582e6dc"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
-          "line": 830,
+          "line": 838,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb729b1f2ad81fdd9a3de5b67d0c137f9d0dc3fa9b68b703287ce59d68dad529"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects as the single-post path does, after its tweets are recorded, with the same row and metrics under content_type thread, calling no provider, when the lookup fails with $code",
-          "line": 903,
+          "line": 911,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e65f57f0f28db49e1dbf00302060c61afd194ee4597d95a3603e0086058e5b6f"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends the thread, publish and provider-request timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
-          "line": 940,
+          "line": 948,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c44ce2c697ea8ceff87d547207c58bbeb394f73ac1e138c77774766285c117a4"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 971,
+          "line": 979,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66e98531fe224d913560c0fa6927163b872e575d1a08925f7334682fb1cf277e"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends the publish and provider-request timers it started when the lookup fails with $code",
-          "line": 1003,
+          "line": 1011,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cf2a42bd939734eb58c0c576b1a35d84419139e2afc943a91d1b7f632efd06e"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 1029,
+          "line": 1037,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83e227ac4e5de5dcf69313908f49194931fa74a100aac22aaddb10f796732e64"
