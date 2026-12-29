@@ -126,7 +126,8 @@ interface CredentialFailureJob {
   providerName: string;
   dedupeKey: string;
   correlationId: string;
-  contentType: "single" | "thread";
+  /** `unknown` when the job is refused before its post is read. */
+  contentType: "single" | "thread" | "unknown";
 }
 
 /** The job a credential lookup is made for, with the tenant the lookup is confined to. */
@@ -181,7 +182,7 @@ export class PublishHandler {
    *              correlation id of its own, and the counters that say no retry passes. It runs
    *              before the RUNNING row, so the post is not left looking in progress, and the
    *              correlation id is released even when the row cannot be written.
-   * @param job - Identity of the job and the content type its post rendered to.
+   * @param job - Identity of the job, whose content type is `unknown`: its post is not read.
    * @param refusal - The registered error that refuses the job.
    * @returns The error to throw: the registered error itself.
    */
@@ -519,10 +520,10 @@ export class PublishHandler {
     this.workerMetrics.metrics.threadTweetCount.observe(tweetCount);
 
     // First, create the thread record in database
-    const threadResult = await this.repo.createThread({
-      postId,
-      strategy: threadPlan.strategy,
-    });
+    const threadResult = await this.repo.createThread(
+      { postId, strategy: threadPlan.strategy },
+      accountId
+    );
 
     if (!threadResult.ok) {
       if (threadResult.error === "THREAD_EXISTS") {
@@ -769,11 +770,11 @@ export class PublishHandler {
   /**
    * @method handleJob
    * @description Entry point for a BullMQ publish job. Resolves the provider,
-   *              short-circuits on prior OK logs (idempotency), loads + renders
-   *              the post, takes the job's tenant from its payload, and
-   *              dispatches to single or thread publishing. A job whose payload
-   *              names no tenant is refused before its RUNNING row, reading no
-   *              channel and calling no provider. Rethrows on failure so BullMQ
+   *              short-circuits on prior OK logs (idempotency), takes the job's
+   *              tenant from its payload, loads the post under that tenant,
+   *              renders it and dispatches to single or thread publishing. A job
+   *              whose payload names no tenant is refused before its post is
+   *              read, reading no channel and calling no provider. Rethrows on failure so BullMQ
    *              applies its retry policy.
    * @param job - Job payload from BullMQ with its tenant and post/channel/provider hints.
    */
@@ -797,11 +798,20 @@ export class PublishHandler {
         return;
       }
 
+      const tenant = tenantOfJob(job.payload.accountId);
+      if (!tenant.ok) {
+        throw await this.refuseUnscopedJob(
+          { postId, channelId, providerName, dedupeKey, contentType: "unknown" },
+          tenant.error
+        );
+      }
+      const accountId = tenant.value;
+
       const dbTimer = this.workerMetrics.metrics.dbOperationDuration.startTimer({
         operation: "get_post",
         result: "pending",
       });
-      const post = await this.repo.getPostById(postId);
+      const post = await this.repo.getPostById(postId, accountId);
       if (!post.ok) {
         if (post.error === "SOFT_DELETED") {
           // Deletion liveness gate. The repo saw the row and classified its
@@ -837,15 +847,6 @@ export class PublishHandler {
         throw new Error(`Render error: ${rendered.error}`);
       }
       renderTimer({ content_type: rendered.value.type });
-
-      const tenant = tenantOfJob(job.payload.accountId);
-      if (!tenant.ok) {
-        throw await this.refuseUnscopedJob(
-          { postId, channelId, providerName, dedupeKey, contentType: rendered.value.type },
-          tenant.error
-        );
-      }
-      const accountId = tenant.value;
 
       // Log RUNNING with correlation tracking
       const correlationId = this.workerMetrics.generateCorrelationId(dedupeKey);

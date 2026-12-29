@@ -233,7 +233,10 @@ function publishLogsAfterFailedLookup(
 }
 
 /** The failure counters a job moves when its lookup fails, as `readFailureCounters` reads them. */
-function failureCountersAfterFailedLookup(contentType: "single" | "thread", trail: ExpectedTrail) {
+function failureCountersAfterFailedLookup(
+  contentType: "single" | "thread" | "unknown",
+  trail: ExpectedTrail
+) {
   return {
     worker_publish_errors_total: [
       {
@@ -411,8 +414,10 @@ function arrangePublishJob(
   const recording = createRecordingRepo();
   const repoReads: string[] = [];
   const createThread = vi.fn(recording.repo.createThread);
+  const getPostById = vi.fn(recording.repo.getPostById);
   const writing: PublishRepo = {
     ...recording.repo,
+    getPostById,
     logPublish: async (input) => {
       if (failureRowWrite !== undefined && input.status === "ERR") {
         throw failureRowWrite;
@@ -466,6 +471,7 @@ function arrangePublishJob(
     sagaNotifications: saga.notifications,
     logs: recording.logs,
     repoReads,
+    getPostById,
     createThread,
     publish,
     publishThread,
@@ -497,6 +503,14 @@ const UNSCOPED_PAYLOADS: ReadonlyArray<{ shape: string; payload: PublishJobInput
       postId: POST_ID,
       channelId: CHANNEL_ID,
       accountId: 42,
+    } as unknown as PublishJobInput["payload"],
+  },
+  {
+    shape: "holds an accountId that is an object",
+    payload: {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+      accountId: { not: "" },
     } as unknown as PublishJobInput["payload"],
   },
   {
@@ -554,8 +568,19 @@ describe("PublishHandler — publish job tenant scope", () => {
     expect(arranged.warns).toStrictEqual([]);
   });
 
+  it("reads the job's post under the tenant its payload names", async () => {
+    const arranged = arrangePublishJob();
+
+    await arranged.handler.handleJob({
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+      dedupeKey: "dk-post-tenant",
+    });
+
+    expect(arranged.getPostById.mock.calls).toEqual([[POST_ID, PAYLOAD_ACCOUNT_ID]]);
+  });
+
   it.each(UNSCOPED_PAYLOADS)(
-    "refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload $shape",
+    "refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no post and no channel and calling no provider, when the payload $shape",
     async ({ payload }) => {
       const arranged = arrangePublishJob();
 
@@ -573,12 +598,12 @@ describe("PublishHandler — publish job tenant scope", () => {
           payload: { error: SCOPE_MISSING.code, correlationId: expect.any(String) },
         },
       ]);
-      expect(arranged.repoReads).toStrictEqual(["getLogByDedupeKey", "getPostById", "logPublish"]);
+      expect(arranged.repoReads).toStrictEqual(["getLogByDedupeKey", "logPublish"]);
       expect(arranged.resolveCalls).toStrictEqual([]);
       expect(arranged.publish).not.toHaveBeenCalled();
       expect(arranged.publishThread).not.toHaveBeenCalled();
       expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
-        failureCountersAfterFailedLookup("single", SCOPE_MISSING_TRAIL)
+        failureCountersAfterFailedLookup("unknown", SCOPE_MISSING_TRAIL)
       );
       expect(
         await readCounter(arranged.metricsRegistry, "worker_correlation_requests_active")
@@ -597,7 +622,7 @@ describe("PublishHandler — publish job tenant scope", () => {
     }
   );
 
-  it("refuses a thread post with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics under content_type thread, creating no thread and calling no provider, when the payload holds no accountId", async () => {
+  it("refuses a thread post with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics under content_type unknown, creating no thread and calling no provider, when the payload holds no accountId", async () => {
     const arranged = arrangePublishJob({
       rendered: { type: "thread", content: createTestThreadPlan() },
     });
@@ -625,7 +650,7 @@ describe("PublishHandler — publish job tenant scope", () => {
     expect(arranged.publishThread).not.toHaveBeenCalled();
     expect(arranged.publish).not.toHaveBeenCalled();
     expect(await readFailureCounters(arranged.metricsRegistry)).toEqual(
-      failureCountersAfterFailedLookup("thread", SCOPE_MISSING_TRAIL)
+      failureCountersAfterFailedLookup("unknown", SCOPE_MISSING_TRAIL)
     );
   });
 
@@ -901,7 +926,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       ]);
       expect(arranged.logs).toEqual(publishLogsAfterFailedLookup("thread", trail));
       expect(arranged.repo.createThread.mock.calls).toEqual([
-        [{ postId: POST_ID, strategy: "AUTO" }],
+        [{ postId: POST_ID, strategy: "AUTO" }, PAYLOAD_ACCOUNT_ID],
       ]);
       expect(plan.tweets.length).toBeGreaterThan(0);
       expect(arranged.repo.createTweet).toHaveBeenCalledTimes(plan.tweets.length);

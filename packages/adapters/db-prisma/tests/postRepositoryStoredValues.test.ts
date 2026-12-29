@@ -77,15 +77,13 @@ function postRow(locale: string) {
  * @returns The client.
  */
 function clientReading(row: ReturnType<typeof postRow>) {
-  const parentTx = {
+  const tx = {
+    post: { findUnique: vi.fn(async () => row) },
     project: { findUnique: vi.fn(async () => ({ deletedAt: null, account: { deletedAt: null } })) },
     $executeRaw: vi.fn(async () => 1),
   };
   return {
-    post: {
-      findUnique: vi.fn(async () => row),
-    },
-    $transaction: vi.fn(async (fn: (tx: typeof parentTx) => Promise<unknown>) => fn(parentTx)),
+    $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
   } as unknown as PrismaClient;
 }
 
@@ -97,7 +95,7 @@ describe("PostRepository — a stored content locale", () => {
   it("getPostById reads a post in es with its locale", async () => {
     const repository = createPostRepository(clientReading(postRow("es")));
 
-    const result = await repository.getPostById("post-1");
+    const result = await repository.getPostById("post-1", "acc-1");
 
     assert.ok(result.ok);
     expect(result.value.locale).toBe("es");
@@ -107,7 +105,7 @@ describe("PostRepository — a stored content locale", () => {
   it("getPostById answers DATABASE_ERROR for a post in fr, logging the error that names the row", async () => {
     const repository = createPostRepository(clientReading(postRow("fr")));
 
-    const result = await repository.getPostById("post-1");
+    const result = await repository.getPostById("post-1", "acc-1");
 
     expect(result).toEqual({ ok: false, error: "DATABASE_ERROR" });
     expect(loggerError).toHaveBeenCalledTimes(1);

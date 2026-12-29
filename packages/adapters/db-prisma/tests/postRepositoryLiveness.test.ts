@@ -19,9 +19,8 @@ const DELETED_AT = new Date("2026-09-02T00:00:00Z");
 
 /**
  * A post row as Prisma returns it for getPostById's own query: scalars plus the included
- * contents/media. The parent chain is NOT part of this row any more — it is read separately,
- * under the system scope, because `Project` carries a tenant policy and `Post` does not, so
- * as a nested include the parent came back null for the application role.
+ * contents/media. The parent chain is not part of this row: it is a second read of the same
+ * tenant-bound transaction.
  */
 function postRow(overrides?: Record<string, unknown>) {
   return {
@@ -53,13 +52,15 @@ function postRow(overrides?: Record<string, unknown>) {
   };
 }
 
-/** The parent chain as the separate, system-scoped read returns it. */
+/** The parent chain as the second read returns it. */
 function parentRow(overrides?: { deletedAt?: Date | null; accountDeletedAt?: Date | null }) {
   return {
     deletedAt: overrides?.deletedAt ?? null,
     account: { deletedAt: overrides?.accountDeletedAt ?? null },
   };
 }
+
+const TENANT = "acc-1";
 
 interface MockPrisma {
   post: { findUnique: ReturnType<typeof vi.fn> };
@@ -70,8 +71,9 @@ interface MockPrisma {
 }
 
 /**
- * Models BOTH reads and the transaction the second one opens. `$executeRaw` records the scope
- * the seam binds, so the suite can assert the system scope is DECLARED rather than assumed.
+ * Models the one transaction both reads run in. `$executeRaw` records the scope the seam binds,
+ * and the order of the statements is kept, so the suite can assert that the tenant is bound
+ * before the first read. A read outside the transaction is refused, as row security would.
  */
 function makeMockPrisma(
   row: ReturnType<typeof postRow> | null,
@@ -79,6 +81,12 @@ function makeMockPrisma(
 ) {
   const boundScopes: string[] = [];
   const tx = {
+    post: {
+      findUnique: vi.fn(async () => {
+        if (boundScopes.length === 0) throw new Error("the post is read before a tenant is bound");
+        return row;
+      }),
+    },
     project: { findUnique: vi.fn(async () => parent) },
     $executeRaw: vi.fn(async (_strings: unknown, scope: string) => {
       boundScopes.push(scope);
@@ -86,7 +94,7 @@ function makeMockPrisma(
     }),
   };
   const mock: MockPrisma = {
-    post: { findUnique: vi.fn(async () => row) },
+    post: tx.post,
     project: tx.project,
     $executeRaw: tx.$executeRaw,
     $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
@@ -104,7 +112,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     const prisma = makeMockPrisma(postRow());
     const repo = createPostRepository(prisma);
 
-    const result = await repo.getPostById("post-1");
+    const result = await repo.getPostById("post-1", TENANT);
 
     assert.ok(result.ok, `Expected ok, got: ${!result.ok ? result.error : ""}`);
     assert.strictEqual(result.value.id, "post-1");
@@ -114,7 +122,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     const prisma = makeMockPrisma(postRow({ deletedAt: DELETED_AT }));
     const repo = createPostRepository(prisma);
 
-    const result = await repo.getPostById("post-1");
+    const result = await repo.getPostById("post-1", TENANT);
 
     assert.ok(!result.ok, "a soft-deleted post must not be publishable");
     assert.strictEqual(result.error, "SOFT_DELETED");
@@ -124,7 +132,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     const prisma = makeMockPrisma(postRow(), parentRow({ deletedAt: DELETED_AT }));
     const repo = createPostRepository(prisma);
 
-    const result = await repo.getPostById("post-1");
+    const result = await repo.getPostById("post-1", TENANT);
 
     assert.ok(!result.ok, "a deleted project's post must not be publishable");
     assert.strictEqual(result.error, "SOFT_DELETED");
@@ -134,7 +142,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     const prisma = makeMockPrisma(postRow(), parentRow({ accountDeletedAt: DELETED_AT }));
     const repo = createPostRepository(prisma);
 
-    const result = await repo.getPostById("post-1");
+    const result = await repo.getPostById("post-1", TENANT);
 
     assert.ok(!result.ok, "a deleted account's post must not be publishable");
     assert.strictEqual(result.error, "SOFT_DELETED");
@@ -144,7 +152,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     const prisma = makeMockPrisma(null);
     const repo = createPostRepository(prisma);
 
-    const result = await repo.getPostById("missing");
+    const result = await repo.getPostById("missing", TENANT);
 
     assert.ok(!result.ok);
     assert.strictEqual(result.error, "NOT_FOUND");
@@ -154,7 +162,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     const prisma = makeMockPrisma(postRow(), null);
     const repo = createPostRepository(prisma);
 
-    const result = await repo.getPostById("post-1");
+    const result = await repo.getPostById("post-1", TENANT);
 
     assert.ok(!result.ok, "a post whose parent cannot be resolved must not be publishable");
     assert.strictEqual(result.error, "SOFT_DELETED");
@@ -167,29 +175,47 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     const prisma = makeMockPrisma(postRow());
     const repo = createPostRepository(prisma);
 
-    await repo.getPostById("post-1");
+    await repo.getPostById("post-1", TENANT);
 
     expect(prisma.project.findUnique).toHaveBeenCalledTimes(1);
     const call = prisma.project.findUnique.mock.calls[0]?.[0] as {
       where?: { id?: string };
       select?: Record<string, unknown>;
     };
-    assert.deepStrictEqual(call?.where, { id: "proj-1" });
+    assert.deepStrictEqual(call?.where, { id: "proj-1", accountId: TENANT });
     assert.deepStrictEqual(call?.select, {
       deletedAt: true,
       account: { select: { deletedAt: true } },
     });
   });
 
-  it("binds the parent read under the DECLARED system scope, inside a transaction", async () => {
-    // The scope is the whole reason the parent read is separate. Asserting the transaction
-    // alone would pass for an unbound one, which is the state that returned null.
+  it("reads the post in one transaction bound to the caller's tenant, naming that tenant", async () => {
+    // The binding is what the tenant policies read, and the predicate is what holds for a role
+    // that bypasses them: each is asserted, because either one alone would hide the other's loss.
     const prisma = makeMockPrisma(postRow());
     const repo = createPostRepository(prisma);
 
-    await repo.getPostById("post-1");
+    await repo.getPostById("post-1", TENANT);
 
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-    assert.deepStrictEqual(prisma.boundScopes, ["__system__"]);
+    assert.deepStrictEqual(prisma.boundScopes, [TENANT]);
+    const read = prisma.post.findUnique.mock.calls[0]?.[0] as { where?: unknown };
+    assert.deepStrictEqual(read?.where, { id: "post-1", accountId: TENANT });
+  });
+
+  it.each([
+    ["an empty tenant", ""],
+    ["a tenant of blanks only", "   "],
+    ["a tenant that is absent", undefined as unknown as string],
+  ])("answers NOT_FOUND and queries nothing when it is given %s", async (_case, accountId) => {
+    // Prisma drops an `undefined` from a `where`: without the check the read would span tenants.
+    const prisma = makeMockPrisma(postRow());
+    const repo = createPostRepository(prisma);
+
+    const result = await repo.getPostById("post-1", accountId);
+
+    assert.deepStrictEqual(result, { ok: false, error: "NOT_FOUND" });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.post.findUnique).not.toHaveBeenCalled();
   });
 });

@@ -112,6 +112,58 @@ async function waitForTerminal(
   );
 }
 
+/**
+ * Connects an X channel through the API, with credentials of the right shape and no account behind
+ * them: they are stored as production stores them, so the worker reads them back and calls X, which
+ * refuses them.
+ */
+async function connectXChannel(authHeader: string, projectId: string): Promise<string> {
+  const response = await fetch(`${API_URL}/channels`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: authHeader },
+    body: JSON.stringify({
+      name: `Saga X channel ${randomUUID()}`,
+      platform: "X",
+      projectId,
+      credentials: {
+        apiKey: "live-suite-key",
+        apiSecret: "live-suite-secret",
+        bearerToken: "live-suite-bearer",
+      },
+    }),
+  });
+  const body = (await response.json().catch(() => null)) as { data?: { id?: string } } | null;
+  assert.strictEqual(
+    response.status,
+    201,
+    `the X channel was not created: ${JSON.stringify(body)}`
+  );
+  assert.ok(body?.data?.id, "the created channel has an id");
+  return body.data.id;
+}
+
+/**
+ * How many publications to a channel ended with an answer of its provider, read from the workers'
+ * own metrics: the ones the provider accepted plus the ones it refused or could not be reached
+ * for. A job that ends before the provider is called adds to neither.
+ */
+async function providerAnswers(channelId: string): Promise<number> {
+  const ready = process.env.TEST_WORKERS_READY_URL;
+  assert.ok(ready, "TEST_WORKERS_READY_URL names the workers this suite reads");
+  const response = await fetch(new URL("/metrics", ready));
+  assert.strictEqual(response.status, 200, "the workers serve their metrics");
+  return (await response.text())
+    .split("\n")
+    .filter((line) => line.includes(`channel_id="${channelId}"`))
+    .filter(
+      (line) =>
+        line.startsWith("worker_publish_success_total{") ||
+        (line.startsWith("worker_publish_errors_total{") &&
+          line.includes('error_type="provider_error"'))
+    )
+    .reduce((total, line) => total + Number(line.slice(line.lastIndexOf(" ") + 1)), 0);
+}
+
 describe("Saga customer flow integration", () => {
   let prisma: PrismaClient;
   let members: MemberFixtures;
@@ -163,11 +215,11 @@ describe("Saga customer flow integration", () => {
     });
 
     // Two channels so we can test multi-channel publishes. The encrypted-
-    // credential columns are populated with placeholder strings, which is why
-    // the publish-now tests accept a FAILED terminal as valid: the worker
-    // pipeline decrypts them and the provider call cannot succeed. The
-    // promotion step decrypts them too, on the total-success path — a path
-    // this tier therefore never reaches, which is exactly why the promotion's
+    // credential columns are populated with placeholder strings the worker cannot
+    // decrypt, which is why the multi-channel test accepts a FAILED terminal. The
+    // single-channel publish connects a channel of its own through the API, so its
+    // job goes on to the provider. The promotion step decrypts on the total-success
+    // path — a path this tier never reaches, which is exactly why the promotion's
     // own proof lives in the engine-harness suite with real envelopes.
     const channelStub = {
       handle: "test-handle",
@@ -358,23 +410,23 @@ describe("Saga customer flow integration", () => {
   // mode = publish-now + new content
   // -----------------------------------------------------------------------
 
-  it("runs publish-now end-to-end through the worker pipeline", TIMING, async () => {
+  it("runs publish-now end-to-end and reaches the call to the provider", TIMING, async () => {
+    const channelId = await connectXChannel(fixture.authHeader, fixture.projectId);
     const start = await startSaga(fixture.authHeader, {
       mode: "publish-now",
       projectId: fixture.projectId,
       locale: "en",
       body: "publish-now integration body",
-      channelIds: [fixture.channelIds[0]!],
+      channelIds: [channelId],
     });
     assert.strictEqual(start.status, 200);
     const startBody = start.body as { data: { sagaId: string } };
 
-    // Worker pipeline drives Wait + UpdateStatus. Without real OAuth
-    // credentials the provider call fails, the worker emits
-    // `publish.job.failed`, and the saga finalises Post.status to FAILED —
-    // both COMPLETED and FAILED terminal states are valid signals here. The
-    // assertion is that the saga DOES reach a terminal state, not that the
-    // dev provider creds happen to be wired.
+    // Worker pipeline drives Wait + UpdateStatus. X refuses the credentials, the
+    // worker emits `publish.job.failed`, and the saga finalises Post.status to
+    // FAILED, so the terminal state alone says nothing of how far the job went: a
+    // worker that never found the post ends in FAILED as well. What tells the two
+    // apart is that the provider was called, and it is asserted beside the state.
     //
     // The budget is 120 s rather than 60 s because the terminal state now
     // arrives on the saga's own timing rather than on its retry budget: a
@@ -388,6 +440,10 @@ describe("Saga customer flow integration", () => {
     assert.ok(
       ["COMPLETED", "FAILED"].includes(final.status),
       `expected terminal COMPLETED or FAILED, got ${final.status}`
+    );
+    assert.ok(
+      (await providerAnswers(channelId)) > 0,
+      `the publication ended in ${final.status} without a call to the provider: ${String(final.data.error ?? "no reason given")}`
     );
   });
 

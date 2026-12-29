@@ -13,25 +13,10 @@ import type { Channel } from "@ports/core";
 import type { PrismaClient } from "@infra/prisma";
 import { setTenantGuc } from "@infra/prisma/extensions/tenantGuc.js";
 import { mapProviderFromDB } from "./mappers.js";
+import { isUsableId } from "./tenantScope.js";
 import { createLogger } from "@observability/logger";
 
 const logger = createLogger("adapter:db-prisma:channel");
-
-/**
- * @function isUsableId
- * @description True when an identifier is a string that holds more than blanks.
- *              Worker callers cast unvalidated BullMQ JSON, and Prisma silently
- *              DROPS an `undefined` from a `where` clause — so
- *              `{ accountId: undefined }` would widen a tenant-scoped query to
- *              every tenant; a value of blanks only names no tenant and no row,
- *              so it is refused before any query as well. This runtime guard is
- *              what TypeScript cannot enforce across that boundary.
- * @param value - Candidate identifier from an untyped job payload.
- * @returns Whether the value is safe to use as a query predicate.
- */
-function isUsableId(value: string): boolean {
-  return typeof value === "string" && value.trim().length > 0;
-}
 
 /**
  * Shape of the encrypted credentials envelope persisted on the Channel row.
@@ -97,9 +82,9 @@ export function createChannelRepository(
       }
       try {
         // Bind the RLS GUC and scope the lookup by the caller's tenant in the
-        // same transaction: the explicit `accountId` predicate is today's active
-        // isolation (the worker role bypasses RLS), and `setTenantGuc` keeps the
-        // path correct under a future NOBYPASSRLS role without a second change.
+        // same transaction: the policy of `Channel` answers no row to a session
+        // that binds no tenant, and the explicit `accountId` predicate isolates
+        // the lookup for a role the policies do not bind.
         const channels = await prisma.$transaction(async (tx) => {
           await setTenantGuc(tx, accountId);
           return tx.channel.findMany({

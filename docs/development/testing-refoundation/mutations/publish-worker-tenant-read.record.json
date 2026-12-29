@@ -1,0 +1,133 @@
+{
+  "base": "f41b6535482d3c7f653c1ebe4a6ee0ab0a0b007c",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "c7efb566fe128c135aaccbcb91e3aefefe9141cc0a172039798a059aa0125bfb",
+            "head": "494a82490d8f1670d067daa04009142c36a3a65285a0687aef737530ee6b91ed"
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence"
+        },
+        {
+          "bodyHash": {
+            "base": "03110ec9bf8d8db187a51bf164c96990df1cc9186b394cfffee294b4e13ea442",
+            "head": "e669d4e6adab76ef78c12572b8fab22c73b09e24fdec2bd58805e74a87878d09"
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::requests the parent chain's liveness columns, and only those"
+        },
+        {
+          "bodyHash": {
+            "base": "e889f75a5868fd5a1714ccbe59cd6df46aadbb36caf92af2a0fdf6b434bdb7a2",
+            "head": "bea1ca0fc1fd124e958dd9eaf7e0f1468678ba82cf18ccc2ce7dff8aa1978abf"
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the parent ACCOUNT is soft-deleted (post + project live)"
+        },
+        {
+          "bodyHash": {
+            "base": "76df07a9f0966b94f399ff2ea0130c54286be4a5fc857a641b2f5521e0245589",
+            "head": "c00448935b76952aea733b6381a8e173b3adf58af1f273660be31584bc7fe256"
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the parent PROJECT is soft-deleted (post row still live)"
+        },
+        {
+          "bodyHash": {
+            "base": "2844b7098b59a7689630e8f68b1024ff38fe68315aabf082ffd558aad9bb7070",
+            "head": "68c7471c69bb54d7c1e17bbcfabc4f70e3845a202ce13d9258acb3b07540cb9e"
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the post itself is soft-deleted"
+        },
+        {
+          "bodyHash": {
+            "base": "c1026839e69cd55299609ea95ee637c84771ce1ebc419a958b37683140337c05",
+            "head": "3428826b9cda27cfc8408a1a1168af2160f03bf7623bd0c344f98baaa2409253"
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns ok(post) when post, project, and account are all live"
+        },
+        {
+          "bodyHash": {
+            "base": "fe43664ce01e45ac42ab71c2dccbb432211f9af495522f0fac20b74349304947",
+            "head": "115f05d6027a0ba433c19c27463308501bd8639096dbca4bce3acb29e7083612"
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::treats a parent it cannot resolve as a dead chain rather than a publishable post"
+        }
+      ],
+      "id": "publish-worker-tenant-read-01-liveness",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > binds the parent read under the DECLARED system scope, inside a transaction",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > requests the parent chain's liveness columns, and only those",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns SOFT_DELETED when the parent ACCOUNT is soft-deleted (post + project live)",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns SOFT_DELETED when the parent PROJECT is soft-deleted (post row still live)",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns SOFT_DELETED when the post itself is soft-deleted",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > treats a parent it cannot resolve as a dead chain rather than a publishable post"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"],
+        "head": ["packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "1c2cb4028e958e1491cb3f75cbfcc12aa6294cffa118deceaca456617a537ecd",
+            "head": null
+          },
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::binds the parent read under the DECLARED system scope, inside a transaction"
+        }
+      ],
+      "id": "publish-worker-tenant-read-02-system-scope",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > binds the parent read under the DECLARED system scope, inside a transaction",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > requests the parent chain's liveness columns, and only those",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns SOFT_DELETED when the parent ACCOUNT is soft-deleted (post + project live)",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns SOFT_DELETED when the parent PROJECT is soft-deleted (post row still live)",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns SOFT_DELETED when the post itself is soft-deleted",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > returns ok(post) when post, project, and account are all live",
+          "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::PostRepository.getPostById — deletion liveness chain > treats a parent it cannot resolve as a dead chain rather than a publishable post"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"],
+        "head": ["packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "eedecc3ac515f7a85244717727a85b0c83f9ba3e74a4b0e6b919aa1b34cad0bd",
+            "head": "d1147b4acc5743b20d7ec163f89b6c654e006afe11b210b067019681ce528042"
+          },
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getPostById — uses INJECTED client, not global"
+        }
+      ],
+      "id": "publish-worker-tenant-read-03-injected-client",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "packages/adapters/db-prisma/tests/subRepos.di.test.ts::sub-repo DI contract — injected client threading > PostRepository > getPostById — uses INJECTED client, not global"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["packages/adapters/db-prisma/tests/subRepos.di.test.ts"],
+        "head": ["packages/adapters/db-prisma/tests/subRepos.di.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

@@ -27,7 +27,7 @@
       "total": 1227
     },
     "blocks": {
-      "total": 12868,
+      "total": 12879,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12673
+        "BEHAVIOURAL": 12684
       }
     },
     "deleted": {
@@ -6701,7 +6701,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 3
+      "importers": 4
     },
     {
       "path": "apps/api/tests/integration/helpers/bulkScheduleHarness.ts",
@@ -7971,74 +7971,116 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 10,
+      "blockCount": 16,
       "blocks": [
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::resolves each tenant's own channel to its own plaintext credentials",
-          "line": 259,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b3c1c5fb94b0cc597adad86fd366d1bb48193f124426dad618cf91a1f8a66ce"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::returns CREDENTIALS_NOT_FOUND and decrypts nothing when the tenant does not own the channel",
-          "line": 269,
+          "line": 299,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "871efb3bfac7a9c97629a274ee1771be5d17b096ae181eec2d9debf020d4553f"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes with the owning tenant's credentials and logs OK",
-          "line": 287,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a36598c5f1fcbf2e0583e0534cd48a557d58c308aedab37ed853ae87cd2b4c66"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job that claims a foreign tenant without decrypting or touching the victim",
-          "line": 306,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7940e99a4b70f38363fdeeaf860789d819685b65e55883c744b8e9b54d193889"
+          "bodyHash": "4653dad8780b6065bc9fef42e714a402b483e41f74b58ede368c277765527118"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::refuses a job whose payload names no tenant with one ERR row carrying CREDENTIALS_LOOKUP_SCOPE_MISSING, decrypting nothing and changing no channel of either tenant",
-          "line": 340,
+          "line": 374,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38e029cc131a05f3d61cf4bc0b4f2c42a9b058711bc44a3b0fb468286b90c87e"
         },
         {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes nothing when the post belongs to another tenant than the job",
+          "line": 426,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "67000515f668b9aed34a72a9893cdef4df26fa956636f126e95b282c3d9fef26"
+        },
+        {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes a thread of the owning tenant and stores its tweets as published",
+          "line": 445,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bd6928295066da3e22a7e23080fa931271cd21aa9c3210c1c18df10bd717451d"
+        },
+        {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::answers POST_NOT_FOUND and creates no thread when the post belongs to another tenant",
+          "line": 462,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d5f9726a7bf2cf5730cc0aad21331d57f097bd34ebdbc495499fb7eb5142071a"
+        },
+        {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::reads no post for a job that names the system scope as its tenant",
+          "line": 472,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "91d51f9916a4a4f41a7f6b27f03e6e75d16f57d8a4e3cee17ff7bb0b319618b8"
+        },
+        {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::creates no thread when the tenant it is given is the system scope",
+          "line": 488,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c14ff45bae10d9fe61c68e1d3e41983f0f0a4f8688eb9bd1ff509bcf698eca83"
+        },
+        {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::ends a job without a retry and without publishing when its post is soft-deleted",
+          "line": 498,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e6161c05673801e861b6d7482064618eacd6b8c2a125ed2b0a46caad76708c2b"
+        },
+        {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::decrypts a version-1 row once the workers rotate to version 2 and keep the old key",
-          "line": 392,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ba2fd0441eefc8b35880d2d32c40ce89e8494627406aee4a31e00c631343534"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job whose row carries a key version the ring does not hold, before the provider",
-          "line": 415,
+          "line": 542,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d476a2d36b3f83c72fe355f59bc2415ef533cb9de16502077cb93979469bdebe"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::is a no-op when the caller's tenant does not own the channel",
-          "line": 451,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2402339cfcd58d2e6f8b3c5fecf5b7b74d5d7ba83a3c103a64aba839d29fd01"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::flips the reauth flag and emits the event for the owning tenant",
-          "line": 461,
+          "line": 588,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2efe2e3d8e334d2a18bef2e74f4a25b28682cf18e81f169ab82a590938c736b4"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::leaves the reauth flag down and writes no outbox event when a mention job meets an unreadable envelope",
-          "line": 487,
+          "line": 614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eae1099244fecb9bfb1e51f9ed999b9fe225c083ecf80fdf187baa4d8fc30c37"
@@ -9479,98 +9521,98 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::creates a draft (mode=draft) and reaches COMPLETED",
-          "line": 296,
+          "line": 348,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "280a4b0dee0028e91acf5ea1c49270df157b1b5a81803d2b0b1fb80ae34e0840"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::schedules an existing draft (mode=schedule + postId) and skips Create step",
-          "line": 328,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40626aa53fa86ca86b3947719c4e5e9c085a5ac4310ed6148057a854cd3117b4"
         },
         {
-          "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::runs publish-now end-to-end through the worker pipeline",
-          "line": 361,
+          "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::runs publish-now end-to-end and reaches the call to the provider",
+          "line": 413,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f6b327314130857ac83ac55da4d9aa4aaec688ce57ec78bcbb8a8a00763777a1"
+          "bodyHash": "f181a5663ccdf233fcc136efa984d1c77916236bcc56cf0b0614187369319f67"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::reports a multi-channel publish on the existing status surface, in the three-state contract",
-          "line": 394,
+          "line": 450,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "726d77c2aeaf1c1941c2915cc95dde0f72e1af3c5ef4f2f3daa14718250980e7"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::rejects body with both postId AND content (XOR refinement)",
-          "line": 460,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3073a076c731032ef01b24c49e00d0f9fff6148100a60e158c635fd4a7d8ccd1"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::rejects body with neither postId nor content",
-          "line": 472,
+          "line": 528,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "229f7daf4e94943509af58c1026a36e9095baa41e690ad633a60d4ad24f63f9f"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::returns 404 when projectId belongs to another account",
-          "line": 485,
+          "line": 541,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97b43ce25f02b6674dece40397a1241eb87e64cf51e11d093f815f27dbbb4dba"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::returns 404 when postId belongs to another project",
-          "line": 495,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7fa36b48d62b5bb05845b31ae588d4430426d242ec261d5ec4b5c77956128f12"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::rejects scheduling an already PUBLISHED post, and starts nothing",
-          "line": 522,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dbbd89be2cd12a572d86432b7e875febaeb94047ebc45f8b1e839d7a1be3657"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::returns 404 when channelId belongs to another project",
-          "line": 565,
+          "line": 621,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff1e2e35d90b8ce1351e988d2d869738ed9aa44430db4dffb5e690be365d5167"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::returns 401 when Authorization header is missing",
-          "line": 605,
+          "line": 661,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e9335e3bc212097558f0cccab34f0833d930837fede2c3b3e384199573bcda0e"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::returns 404 from GET /sagas/:sagaId for a saga owned by another customer",
-          "line": 623,
+          "line": 679,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9bb7d8594d486e4048861047144787e7d19450a151d246c06231b5c8bede358"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::rejects PATCH /posts/:id with stale expectedVersion (CONFLICT)",
-          "line": 647,
+          "line": 703,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25da87fae64501e11ded8df682530ed933a1ed5104a277bf3a320e565c369a61"
         },
         {
           "id": "apps/api/tests/integration/sagaCustomerFlow.live.test.ts::does NOT compensate steps at or after the pivot when saga fails post-pivot",
-          "line": 700,
+          "line": 756,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4fa7eddb02a94a95287363c097f5891ede7c8488c2f09c1b79dd92321e3de01"
@@ -11319,14 +11361,14 @@
           "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4d7db14aa546a970dda16f53331bda9725f1f1317d97de73ccb2d4b86b490f0b"
+          "bodyHash": "cc97e8e2fc63a465efe48cc87b2e00f3b982d03ceaadd81baf7175d4830fda1a"
         },
         {
           "id": "apps/api/tests/publish.flow.integration.test.ts::answers NOT_FOUND for a post the database does not hold",
           "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a3cd9e6656670585dc55dee33e72f7da51754148baf27287ff1425bdc9374332"
+          "bodyHash": "de8a0ac61cf8b8436be191e5b2daa99f60c057c026d66f01d413f4ed697e990b"
         },
         {
           "id": "apps/api/tests/publish.flow.integration.test.ts::happy path: publish single post and verify PublishLog OK",
@@ -91265,102 +91307,109 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::confines the credential lookup to the payload's accountId, publishes once with the credentials it resolved and writes RUNNING then OK, when the payload names its tenant",
-          "line": 517,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d7622887f01b48337dc054c535dacf35852a347862d23cf5cfc70b3e30744b5"
         },
         {
-          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload $shape",
-          "line": 557,
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::reads the job's post under the tenant its payload names",
+          "line": 571,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c46925299ba1cef621f36b05cecc79be4476456660d5ff3fbda762891e9545d3"
+          "bodyHash": "bd469099e3a25277b0dc84fe2493948d6bb0544878f2cd6fa6a121adab150132"
         },
         {
-          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses a thread post with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics under content_type thread, creating no thread and calling no provider, when the payload holds no accountId",
-          "line": 600,
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no post and no channel and calling no provider, when the payload $shape",
+          "line": 582,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2525f0380fa5a14802efee0783f212b05e62803df6378e2f2fb846cfa4254fb7"
+          "bodyHash": "9d184683fc507bf1baac79dda81b3c28d9de829f59f8c239685e25b3c7a0a464"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses a thread post with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics under content_type unknown, creating no thread and calling no provider, when the payload holds no accountId",
+          "line": 625,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5f943bace11c4cd268aa3ae8ee7cf7d882f9c0555286c03e5fe1171c4e9eeaf5"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::notifies the saga of publish.job.failed carrying the sentence the registry holds for CREDENTIALS_LOOKUP_SCOPE_MISSING, after the row with that code, when a job that carries a sagaId names no tenant",
-          "line": 632,
+          "line": 657,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd08bd95cb92e6f5041562f399ccd1557cee191a6d5bc6ddd76ae059313dd984"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::rejects with the row write's own error and releases the job's correlation id, resolving no credentials and calling no provider, when the ERR row of a job whose payload names no tenant cannot be written",
-          "line": 669,
+          "line": 694,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cce6e50484627a756544d75b173b14ad4d1daae4b3bcd115cea1406b61c0c29d"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_UNREADABLE after a row with its key version and the credentials_unreadable metrics, calling no provider, when the stored envelope is unreadable",
-          "line": 700,
+          "line": 725,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bf120d7fb34dcdf665c342e306d54ccf6fe9f6410f360787be889d4fbe2cd2e"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_LOOKUP_SCOPE_MISSING after a row with its code and the credentials_lookup_scope_missing metrics, which say no retry passes, calling no provider, when the lookup named no tenant",
-          "line": 736,
+          "line": 761,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dcd1bccdf40ca29bb895ebbce6b65308d5afb5b9d3aed94e10cc02db4ffe1035"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with the failure itself after a row with its code and the credentials_lookup_failed metrics, calling no provider, when the lookup fails with $code",
-          "line": 772,
+          "line": 797,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16e91867afebf606fa4eeaa5055db4e618b2f4b4443deb318084ae683582e6dc"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
-          "line": 813,
+          "line": 838,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb729b1f2ad81fdd9a3de5b67d0c137f9d0dc3fa9b68b703287ce59d68dad529"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects as the single-post path does, after its tweets are recorded, with the same row and metrics under content_type thread, calling no provider, when the lookup fails with $code",
-          "line": 886,
+          "line": 911,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d4d381dd3e7144df4db02c9039c6ff2edc0f791b41bb63a6cba38959f9c3390f"
+          "bodyHash": "e65f57f0f28db49e1dbf00302060c61afd194ee4597d95a3603e0086058e5b6f"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends the thread, publish and provider-request timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
-          "line": 923,
+          "line": 948,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c44ce2c697ea8ceff87d547207c58bbeb394f73ac1e138c77774766285c117a4"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 954,
+          "line": 979,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66e98531fe224d913560c0fa6927163b872e575d1a08925f7334682fb1cf277e"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends the publish and provider-request timers it started when the lookup fails with $code",
-          "line": 986,
+          "line": 1011,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cf2a42bd939734eb58c0c576b1a35d84419139e2afc943a91d1b7f632efd06e"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 1012,
+          "line": 1037,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83e227ac4e5de5dcf69313908f49194931fa74a100aac22aaddb10f796732e64"
@@ -93544,63 +93593,70 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/db-prisma/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns ok(post) when post, project, and account are all live",
-          "line": 103,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c1026839e69cd55299609ea95ee637c84771ce1ebc419a958b37683140337c05"
+          "bodyHash": "3428826b9cda27cfc8408a1a1168af2160f03bf7623bd0c344f98baaa2409253"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the post itself is soft-deleted",
-          "line": 113,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2844b7098b59a7689630e8f68b1024ff38fe68315aabf082ffd558aad9bb7070"
+          "bodyHash": "68c7471c69bb54d7c1e17bbcfabc4f70e3845a202ce13d9258acb3b07540cb9e"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the parent PROJECT is soft-deleted (post row still live)",
-          "line": 123,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "76df07a9f0966b94f399ff2ea0130c54286be4a5fc857a641b2f5521e0245589"
+          "bodyHash": "c00448935b76952aea733b6381a8e173b3adf58af1f273660be31584bc7fe256"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the parent ACCOUNT is soft-deleted (post + project live)",
-          "line": 133,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e889f75a5868fd5a1714ccbe59cd6df46aadbb36caf92af2a0fdf6b434bdb7a2"
+          "bodyHash": "bea1ca0fc1fd124e958dd9eaf7e0f1468678ba82cf18ccc2ce7dff8aa1978abf"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence",
-          "line": 143,
+          "line": 151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c7efb566fe128c135aaccbcb91e3aefefe9141cc0a172039798a059aa0125bfb"
+          "bodyHash": "494a82490d8f1670d067daa04009142c36a3a65285a0687aef737530ee6b91ed"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::treats a parent it cannot resolve as a dead chain rather than a publishable post",
-          "line": 153,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fe43664ce01e45ac42ab71c2dccbb432211f9af495522f0fac20b74349304947"
+          "bodyHash": "115f05d6027a0ba433c19c27463308501bd8639096dbca4bce3acb29e7083612"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::requests the parent chain's liveness columns, and only those",
-          "line": 163,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "03110ec9bf8d8db187a51bf164c96990df1cc9186b394cfffee294b4e13ea442"
+          "bodyHash": "e669d4e6adab76ef78c12572b8fab22c73b09e24fdec2bd58805e74a87878d09"
         },
         {
-          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::binds the parent read under the DECLARED system scope, inside a transaction",
-          "line": 184,
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::reads the post in one transaction bound to the caller's tenant, naming that tenant",
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1c2cb4028e958e1491cb3f75cbfcc12aa6294cffa118deceaca456617a537ecd"
+          "bodyHash": "5fefc8a68aa5c083feef143317c5e509286b42beef9c02a72d2c13f161ea5a37"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::answers NOT_FOUND and queries nothing when it is given %s",
+          "line": 206,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cd1c46e4ae95b3804823acee93b6e2aae9e817a50a323fd2bd104a2f5489e7e8"
         }
       ],
       "verdict": "KEEP",
@@ -93621,35 +93677,35 @@
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryStoredValues.test.ts::getPostById reads a post in es with its locale",
-          "line": 97,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3365ff999d858ed41617e68aa996789faea83273a60e5686b79c525524bff4b5"
+          "bodyHash": "542753940660bbd66fa9c1214efda5770839258364aea582069dc073ae468681"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryStoredValues.test.ts::getPostById answers DATABASE_ERROR for a post in fr, logging the error that names the row",
-          "line": 107,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a2d79c95dcdfd1fed4ac79bd4e9dec00e5ee72613c93e8433e296c51da8a9d0b"
+          "bodyHash": "3fd5fc6b32b2769facfd3e22ebc8cbdd08a2e243c2cd5b8f0a05e94851f07c45"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryStoredValues.test.ts::maps the latest content revision's locale onto the aggregate",
-          "line": 136,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ef593f18d57ceb9c5d612df750cbc1db96543aa696804b0d75be3e09a8bd878"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryStoredValues.test.ts::maps a post with no content row to en",
-          "line": 142,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae626ed177df09f39049c6b2d88591dfd5e5aa44749d748a633bf42b937ca0d5"
         },
         {
           "id": "packages/adapters/db-prisma/tests/postRepositoryStoredValues.test.ts::throws the InvalidValueError that names the content row when its locale is fr",
-          "line": 148,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b3c250ab2fe42ff0d5650e1d16096d23044af8c658d0c167e648940c5dbbc29"
@@ -93669,60 +93725,81 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/db-prisma/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 11,
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getPostById — uses INJECTED client, not global",
-          "line": 142,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "eedecc3ac515f7a85244717727a85b0c83f9ba3e74a4b0e6b919aa1b34cad0bd"
+          "bodyHash": "d1147b4acc5743b20d7ec163f89b6c654e006afe11b210b067019681ce528042"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelsByIds — uses INJECTED client, not global",
-          "line": 151,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62f5eb7deed4d6a0c8f5e0a1cb56323dbe6f9d3700bef0a70f6ca525043511ea"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelsByIds — rejects a blank tenant scope without querying",
-          "line": 168,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63d3ddbdf0d54bdfa7c09cbde37bf0a677d264405a6bbac3c20d6e930bc2faa6"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelsByIds — rejects a tenant scope of blanks only without querying",
-          "line": 186,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5fafc525aa4df0efbff6caa064e513db6f1fcfb01a4b25b25a77e495f0d018b"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::logPublish — uses INJECTED client, not global",
-          "line": 201,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7fcb4aa1e8fab9513ea5b280c22af051763c8c326e399a0974136254e3ef9aa1"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getLogByDedupeKey — uses INJECTED client, not global",
-          "line": 215,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c024639c709e6b862b33af77b6c41cebe1f56333f895ccc3d47a70a3d44a1d32"
         },
         {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::createThread — creates the thread once the post is found under the caller's tenant",
+          "line": 225,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1e00b487cc05bad70f6e09dd1b31d7beddb36d3a214595dcad5c06c1fe67eb20"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::createThread — answers POST_NOT_FOUND and writes nothing when the tenant holds no such post",
+          "line": 241,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7d3c5d16362945826551bdea45c32dc807d57fc9e80a47cc2316f4158252af14"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::createThread — answers POST_NOT_FOUND without querying when it is given no tenant",
+          "line": 251,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "605118cbdd87e200b45528260b5b4cccda8d11fd24bb3efcdf05928394f61518"
+        },
+        {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getThreadByPostId — uses INJECTED client, not global",
-          "line": 224,
+          "line": 267,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b00b8dbe6a772f4827361c596e679e30f6c6283a10019334039ce9a9b8d4f2d7"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getTweetsByThread — uses INJECTED client, not global",
-          "line": 231,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bef9442fae8b18e97fb4fd60d9e96a1a1691586b581722ef78bb09e6eee15d8"

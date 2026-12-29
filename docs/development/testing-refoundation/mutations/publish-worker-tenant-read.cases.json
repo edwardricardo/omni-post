@@ -1,0 +1,44 @@
+[
+  {
+    "id": "publish-worker-tenant-read-01-liveness",
+    "kind": "rewrite",
+    "test": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts",
+    "blocks": [
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns ok(post) when post, project, and account are all live",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::requests the parent chain's liveness columns, and only those",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the parent ACCOUNT is soft-deleted (post + project live)",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the parent PROJECT is soft-deleted (post row still live)",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::returns SOFT_DELETED when the post itself is soft-deleted",
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::treats a parent it cannot resolve as a dead chain rather than a publishable post"
+    ],
+    "subject": "packages/adapters/db-prisma/src/tenantScope.ts",
+    "search": "  return withGucBoundTransaction(prisma, accountId, read);",
+    "replace": "  return prisma.$transaction(read);",
+    "note": "`getPostById` takes the tenant the post is read under. The base bodies pass the post id alone, a call that names no tenant and is answered NOT_FOUND before any query; the head bodies pass the tenant and keep every assertion on the liveness of the chain. The mutation drops the binding of the tenant from the transaction of the read; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "publish-worker-tenant-read-02-system-scope",
+    "kind": "deletion",
+    "test": "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts",
+    "blocks": [
+      "packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts::binds the parent read under the DECLARED system scope, inside a transaction"
+    ],
+    "subject": "packages/adapters/db-prisma/src/tenantScope.ts",
+    "search": "  return withGucBoundTransaction(prisma, accountId, read);",
+    "replace": "  return prisma.$transaction(read);",
+    "note": "The block pinned the parent read under the system scope, which the repository no longer uses: the project is read under the tenant of the job, in the transaction of the post read, and the head file holds the block that pins that binding. The mutation drops the binding of the tenant from the transaction of the read; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "publish-worker-tenant-read-03-injected-client",
+    "kind": "rewrite",
+    "test": "packages/adapters/db-prisma/tests/subRepos.di.test.ts",
+    "blocks": [
+      "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getPostById — uses INJECTED client, not global"
+    ],
+    "subject": "packages/adapters/db-prisma/src/tenantScope.ts",
+    "search": "  return withGucBoundTransaction(prisma, accountId, read);",
+    "replace": "  return prisma.$transaction(read);",
+    "note": "The base body calls `getPostById` with the post id alone, which reaches no client; the head body names the tenant and keeps the assertion that the injected client is the one that reads. The mutation drops the binding of the tenant from the transaction of the read; the clean runs decide the case, so its mutated runs are not read."
+  }
+]
