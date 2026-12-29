@@ -53,7 +53,7 @@ An X account pays its surcharge in both plans.
 
 Some Platforms ask that a person confirm each repetition of a series, or each draft that arrives from outside. That confirmation is in both plans, and the person who wrote the post may give it. What is sold in the upper plan is the circuit where another person approves.
 
-Without a plan yet, because no decision names it: a live broadcast followed whole (LIVE-BROADCASTS-WHOLE).
+Without a plan yet, because no decision names it: a live broadcast followed whole (LIVE-BROADCASTS-WHOLE), an open point of ADR-0052.
 
 ## What is paid apart
 
@@ -70,22 +70,22 @@ Without a plan yet, because no decision names it: a live broadcast followed whol
 
 ## Platform by Platform
 
-The plan of a function is the same on every Platform. This table says on which ones the functions sold apart or by plan can work, by the rows that define them. "Waits" means that the Platform has to allow it first (PENDING-APPROVALS-OF-THE-PLATFORMS).
+The plan of a function is the same on every Platform. This table says on which ones the functions sold apart or by plan can work, by the rows that define them. "Waits" means that PENDING-APPROVALS-OF-THE-PLATFORMS holds a request for that function, and that it is off until the Platform grants it; the ordinary review of the permissions of a connection, which most Platforms ask for, is not marked.
 
-| Platform        | Automatic messages                             | Listening by word                   | Competitors | Viral posts            | Prediction | Comparison with the sector       | Figures by API and Looker             |
-| --------------- | ---------------------------------------------- | ----------------------------------- | ----------- | ---------------------- | ---------- | -------------------------------- | ------------------------------------- |
-| Facebook        | Yes                                            | No: posts that tag the Page         | Waits       | Yes, of named Pages    | No         | Waits                            | Yes                                   |
-| Instagram       | Yes                                            | No: tags, and hashtags              | Yes         | Yes                    | No         | Waits                            | Yes                                   |
-| Threads         | No                                             | Yes                                 | Waits       | Without figures        | No         | Waits                            | Yes, with a switch                    |
-| X               | No                                             | Yes, by its surcharge               | Yes         | Yes, by its surcharge  | Yes        | No                               | Waits; the identifiers of posts leave |
-| LinkedIn        | No                                             | No: posts that mention the page     | Followers   | No                     | No         | Yes, pages, among who takes part | The counts of each post               |
-| TikTok          | Only accounts of four countries, by its limits | No: mentions, hashtags of the brand | No          | Without figures        | Yes        | Yes, its official average        | Yes                                   |
-| YouTube         | No                                             | Yes, videos                         | Yes         | Yes                    | No         | Waits                            | Waits                                 |
-| Pinterest       | No                                             | No                                  | No          | No                     | Waits      | Waits                            | Waits; meanwhile read live by the API |
-| Snapchat        | No                                             | No                                  | Waits       | Yes, of named creators | No         | Waits                            | Waits                                 |
-| Bluesky         | No                                             | Yes                                 | Yes         | Yes                    | Yes        | No                               | Yes, with a switch                    |
-| Telegram        | Only to who started the customer's bot         | No                                  | No          | No                     | No         | No                               | Subscribers, reactions and comments   |
-| Google Business | No                                             | No                                  | No          | No                     | No         | Waits                            | Waits                                 |
+| Platform        | Automatic messages                               | Listening by word                         | Competitors | Viral posts                 | Prediction | Comparison with the sector       | Figures by API and Looker             |
+| --------------- | ------------------------------------------------ | ----------------------------------------- | ----------- | --------------------------- | ---------- | -------------------------------- | ------------------------------------- |
+| Facebook        | Yes                                              | No: posts that tag the Page               | Waits       | Waits; of named Pages       | No         | Waits                            | Yes                                   |
+| Instagram       | Yes                                              | No: tags, and hashtags                    | Yes         | Yes                         | No         | Waits                            | Yes                                   |
+| Threads         | No                                               | Waits; meanwhile, mentions of the account | Waits       | Waits; without figures      | No         | Waits                            | Yes, with a switch                    |
+| X               | No                                               | Yes, by its surcharge                     | Yes         | Yes, by its surcharge       | Yes        | No                               | Waits; the identifiers of posts leave |
+| LinkedIn        | No                                               | No: posts that mention the page           | Followers   | No                          | No         | Yes, pages, among who takes part | The counts of each post               |
+| TikTok          | Waits for its review; accounts of four countries | No: mentions, hashtags of the brand       | No          | Without figures             | Yes        | Yes, its official average        | Yes                                   |
+| YouTube         | No                                               | Waits for more quota; videos              | Yes         | Views; the viral mark waits | No         | Waits                            | Waits                                 |
+| Pinterest       | No                                               | No                                        | No          | No                          | Waits      | Waits                            | Waits; meanwhile read live by the API |
+| Snapchat        | No                                               | No                                        | Waits       | Waits; of named creators    | No         | Waits                            | Waits                                 |
+| Bluesky         | No                                               | Yes                                       | Yes         | Yes                         | Yes        | No                               | Yes, with a switch                    |
+| Telegram        | Only to who started the customer's bot           | No                                        | No          | No                          | No         | No                               | Subscribers, reactions and comments   |
+| Google Business | No                                               | No                                        | No          | No                          | No         | Waits                            | Waits                                 |
 
 - **LinkedIn** forbids an additional fee for access to it: no add-on is sold "for LinkedIn", and employees who share cost the same with it or without it.
 - **X** is the only Platform with a surcharge, because it charges us for each post and each reading.

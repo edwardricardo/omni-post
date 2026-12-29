@@ -431,7 +431,7 @@ allowance of one network; it stays as it was decided for every platform, X inclu
    configuration.
 6. **How it meets the bundles.** Decisions 3 and 15 and the rejected limits of use per bundle speak of bundles and of
    channel items. The surcharge is a second price rule with its own subscription item, and how the allowances and the
-   prepaid balance are billed is decided with the amounts.
+   prepaid balance are billed is an open point of ADR-0052.
 
 The amounts were decided on 2026-12-29 ([ADR-0052](ADR-0052-two-plans-by-workspace.md)). The work is in the plan rows X-SURCHARGE-ALLOWANCES-AND-BALANCE,
 EMPLOYEE-SHARING-ADD-ON and IMAGE-ANALYSIS-ADD-ON.

@@ -60,7 +60,7 @@ customers before the product opens to the public.
    | Upper | 69              | 20                     |
 
 2. **Paying the year costs 20 % less**: 23.20 and 55.20 a month for the first workspace.
-3. **The base plan has 2 people; the upper plan has no limit of people.** People are not charged.
+3. **The base plan has 2 people; the upper plan has no limit of people**, and neither charges for each person.
 4. **What costs nothing by use is included in both plans.** Only in the upper plan: team approvals, custom reports, the
    report and the portal under the agency's brand, the results of paid ads, 20 competitors in place of 5, the viral
    posts of others, the prediction of trends, the own API, Looker and single sign-on. The list, function by function,
@@ -97,16 +97,17 @@ customers before the product opens to the public.
    readings of its figures; 300 comments and 50 private messages read; and 400 posts found by listening. What passes
    an allowance is taken from the balance the customer loads. It costs us about 8.55: 2.75 to publish, 1.80 for the
    figures, 2.00 for the inbox and 2.00 for listening. It is worked out again if X's Enterprise contract is signed.
-8. **An add-on is sold by its function, never for the use of a platform, except X.** LinkedIn forbids an additional fee
-   to users for access to it, so no price changes for including it. X forbids an extra charge for the access to its ads
-   or its data in paid ads, so its block of ads is in both plans unless X says otherwise in writing.
+8. **The rules of two platforms on extra charges.** LinkedIn forbids an additional fee to users for access to it, so an
+   add-on is sold by its function and never "for LinkedIn", and no price changes for including it. X forbids an extra
+   charge for the access to its ads or its data in paid ads, so its block of ads, if it is built, is in both plans
+   unless X says otherwise in writing.
 
 ## Rationale
 
 - **By workspace and not by channel.** What the plans give is given by workspace: 3 words, 5 competitors, 300 credits.
   Charged by channel, a customer with one channel would pay about what Buffer charges, 5 USD, while the AI alone may
   cost up to 2.10.
-- **People are free.** A price for each person punishes the team that grows; approvals and the number of people already
+- **No price for each person.** It would punish the team that grows; approvals and the number of people already
   separate the plans.
 - **Credits and not tokens.** A credit costs at most about 0.007 USD, by an assumption of ours: a text of 1,500 tokens
   in and 400 out with a mid-range model. The pool of 10,000 tokens reached for about 5 such texts.
@@ -154,6 +155,12 @@ For the Product Owner, each with a proposal. None is decided.
 - **Changing plan during a paid term.** Proposal: going up is an expansion and going down a reduction, by points 6 and 7
   of ADR-0030.
 - **The 2 people of the base plan**: for each workspace or for the organization. Proposal: for the organization.
+- **The 100 automatic messages**: for each workspace or for the organization. Proposal: for each workspace, as the other
+  allowances.
+- **How the surcharge of X is billed**: its own subscription item, its allowances and the balance the customer loads, and
+  whether the lower price of further workspaces or of the year reaches it. Proposal: one item for each X account, with
+  no discount, and the balance as a payment apart.
+- **A live broadcast followed whole** (LIVE-BROADCASTS-WHOLE), whose plan no decision names. Proposal: the upper plan.
 - **An empty workspace**, with no channel connected. ADR-0030 left it out of its count (point 19). Proposal: it is
   charged, because it is created on purpose.
 - **Trial and free plan.** Their caps speak of channels and tokens. Proposal: the trial gives the upper plan with 100
