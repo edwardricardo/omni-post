@@ -7,8 +7,9 @@
 - **Informed**: —
 - **Supersedes**: —
 - **Superseded by**: in part, [ADR-0052](ADR-0052-two-plans-by-workspace.md) (2026-12-29): the unit of price and its formula
-  (point 1), the tiers (point 2), the price of a bundle (point 3), the AI pool per channel (point 13), and in
-  "Initial values" the prices, the workspace multiplier, the 12-month multiplier, the AI tokens and the storage.
+  (point 1), the tiers (point 2), the bundles (point 3), the terms of 18 and 24 months (point 4), the AI pool per
+  channel (point 13), the empty workspaces (point 19), the prepaid balance of X (point 2 of the amendment), and in
+  "Initial values" the prices, the workspace and term multipliers, the AI tokens and the storage of a paid organization.
   The rest stays in force, and where it says a channel or a unit it speaks of what ADR-0052 sells.
 - **Amended**: 2026-12-28 — the surcharge of X with its allowances, and two add-ons (§Amendment of 2026-12-28).
 - **Related**: [ADR-0031](ADR-0031-domain-vocabulary.md) (the vocabulary used here),
@@ -99,7 +100,8 @@ then established:
 
 ## Decision
 
-> Points 1, 2, 3 and 13 are replaced by [ADR-0052](ADR-0052-two-plans-by-workspace.md): two plans charged by workspace, and add-ons.
+> Points 1, 2, 3, 13 and 19 are replaced by [ADR-0052](ADR-0052-two-plans-by-workspace.md): two plans charged by workspace, and add-ons,
+> with no bundles. In point 4 the longest term is 12 months for everybody.
 
 1. **The price unit is the connected channel, priced per workspace** (2026-10-04, option B of the
    unit question; platforms chosen per workspace, option B of that question). In the organization's
@@ -287,8 +289,9 @@ then established:
 
 ## Initial values
 
-> The prices, the workspace volume multiplier, the 12-month multiplier, the AI tokens and the storage of a paid
-> organization below are replaced by [ADR-0052](ADR-0052-two-plans-by-workspace.md).
+> The prices, the workspace volume multiplier, the term multipliers, the AI tokens (those of the trial and of the free
+> plan included) and the storage of a paid organization below are replaced by
+> [ADR-0052](ADR-0052-two-plans-by-workspace.md).
 
 The Product Owner, 2026-10-05: realistic, test-worthy initial values now, tuned later. Every value is
 Admin-configurable per currency and is seed data, not a constant in code. Competitor anchors:
@@ -430,8 +433,8 @@ allowance of one network; it stays as it was decided for every platform, X inclu
 5. **Recurring posts have no cap by plan.** The caps of the trial and of the free plan (decisions 11 and 12) stay, by
    configuration.
 6. **How it meets the bundles.** Decisions 3 and 15 and the rejected limits of use per bundle speak of bundles and of
-   channel items. The surcharge is a second price rule with its own subscription item, and how the allowances and the
-   prepaid balance are billed is an open point of ADR-0052.
+   channel items. The surcharge is a second price rule with its own subscription item. ADR-0052 bills what passes the
+   allowances by packs of units, in place of the prepaid balance of point 2.
 
 The amounts were decided on 2026-12-29 ([ADR-0052](ADR-0052-two-plans-by-workspace.md)). The work is in the plan rows X-SURCHARGE-ALLOWANCES-AND-BALANCE,
 EMPLOYEE-SHARING-ADD-ON and IMAGE-ANALYSIS-ADD-ON.
@@ -456,8 +459,8 @@ Still open:
   or a price created inline per item. [ADR-0024](ADR-0024-billing-currency-and-price-catalog.md)
   point 3 was written for a plan × cycle catalog; the slice decides after a sandbox check on both
   gateways.
-- **18- and 24-month billing on Paddle**, to confirm in the sandbox before those terms are offered
-  (point 15).
+- Closed on 2026-12-29 by [ADR-0052](ADR-0052-two-plans-by-workspace.md): the billing of 18 and 24 months on Paddle,
+  because those terms are not offered.
 
 ## Revisit if
 

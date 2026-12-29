@@ -100,7 +100,7 @@ the gateways (point 3) is an open point of ADR-0030.
 
 **Two plans by workspace ([ADR-0052](ADR-0052-two-plans-by-workspace.md), decided on 2026-12-29).** The rules of a price list are now
 the price of the first and of each further workspace for each plan, the term multipliers and the prices of the
-add-ons. The rest of the paragraph above holds.
+add-ons, and its point 13 holds the amounts in euros. The rest of the paragraph above holds.
 
 ## Rationale
 

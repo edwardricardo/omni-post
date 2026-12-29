@@ -1,25 +1,28 @@
 # Plans and add-ons on sale
 
 **Owner:** Product Owner
-**Decided on:** 2026-12-29 ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md), which holds the prices, the reasons and the open points).
+**Decided on:** 2026-12-29 ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md), which holds the prices, the reasons and what is still open).
 
-What the product sells: which plan holds each function, what is paid apart, and on which Platforms each one works. A name in capitals is the row of the [plan](../product/PLAN.md) that defines the function; that row rules when the two differ. Nothing here is built by being listed: each function goes on sale when its row closes, on the Platforms that are ready then. Every amount is a starting value in US dollars a month.
+What the product sells: which plan holds each function, what is paid apart, and on which Platforms each one works. A name in capitals is the row of the [plan](../product/PLAN.md) that defines the function; that row rules when the two differ. Nothing here is built by being listed: each function goes on sale when its row closes, on the Platforms that are ready then. Every amount is a starting value in US dollars a month, which an administrator changes; the prices in euros are in ADR-0052.
 
 ## The two plans
 
-|                                 | Base                     | Upper                    |
-| ------------------------------- | ------------------------ | ------------------------ |
-| First Workspace                 | 29                       | 69                       |
-| Each further Workspace          | 15                       | 20                       |
-| Paying the year                 | 20 % less                | 20 % less                |
-| Channels in each Workspace      | One of each Platform     | One of each Platform     |
-| People                          | 2                        | No limit                 |
-| AI credits by Workspace         | 300                      | 1,000                    |
-| Words of listening by Workspace | 3                        | 3                        |
-| Competitors by Workspace        | 5                        | 20                       |
-| Automatic messages              | 100                      | 100                      |
-| Images analysed by listening    | 1,000 for each Workspace | 1,000 for each Workspace |
-| Storage by Workspace            | 50 GB                    | 100 GB                   |
+|                                                                       | Base                                         | Upper                                          |
+| --------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------- |
+| First Workspace                                                       | 29                                           | 69                                             |
+| Each further Workspace                                                | 15                                           | 20                                             |
+| Paying 3, 6 or 12 months                                              | 5, 10 or 20 % less                           | 5, 10 or 20 % less                             |
+| Channels in each Workspace                                            | One of each Platform                         | One of each Platform                           |
+| People in the Organization, the Owner included                        | 2                                            | No limit                                       |
+| AI credits a month, for the Organization                              | 300, and 150 more for each further Workspace | 1,000, and 400 more for each further Workspace |
+| Automatic messages a month, for the Organization                      | 100                                          | 100                                            |
+| Requests a month of assistants, Zapier and Make, for the Organization | 3,000                                        | 10,000, the own API and Looker included        |
+| Words of listening by Workspace                                       | 3                                            | 3                                              |
+| Competitors by Workspace                                              | 5                                            | 20                                             |
+| Images analysed by listening a month, by Workspace                    | 1,000                                        | 1,000                                          |
+| Storage by Workspace                                                  | 50 GB                                        | 100 GB                                         |
+
+The whole Organization is on one plan. A Workspace is charged from its creation, with no Platform connected too. The Owner may set a cap for each Workspace on what belongs to the Organization: credits and automatic messages.
 
 An X account pays its surcharge in both plans.
 
@@ -44,6 +47,7 @@ An X account pays its surcharge in both plans.
 | Ready-made reports (A-ANALYTICS-08 to A-ANALYTICS-10)                                                                                                                                                             | Yes  | Yes   |
 | Custom reports, sent or shared by invitation (A-ANALYTICS-11 to A-ANALYTICS-15, REPORT-OPENS-ONLY-FOR-INVITED-PEOPLE)                                                                                             | No   | Yes   |
 | The report under the agency's brand (A-ANALYTICS-22)                                                                                                                                                              | No   | Yes   |
+| A live broadcast followed whole, on YouTube, Facebook and Instagram (LIVE-BROADCASTS-WHOLE)                                                                                                                       | No   | Yes   |
 | Promote a published post, with the customer's own money (F3-API-8)                                                                                                                                                | Yes  | Yes   |
 | Results of paid ads (F3-API-7); the block of X, if it is built, is in both plans                                                                                                                                  | No   | Yes   |
 | AI assistants, Zapier and Make, with a quota of use (F2-API-9, ZAPIER-AND-MAKE-RECEIVE-ONLY-WHAT-THE-PRODUCT-KNOWS, WHAT-ARRIVES-FROM-OUTSIDE-IS-A-DRAFT)                                                         | Yes  | Yes   |
@@ -53,20 +57,35 @@ An X account pays its surcharge in both plans.
 
 Some Platforms ask that a person confirm each repetition of a series, or each draft that arrives from outside. That confirmation is in both plans, and the person who wrote the post may give it. What is sold in the upper plan is the circuit where another person approves.
 
-Without a plan yet, because no decision names it: a live broadcast followed whole (LIVE-BROADCASTS-WHOLE), an open point of ADR-0052.
+An administrator moves a function from one plan to the other in Admin (BILL-19), and the page of prices reads that same table. This document says how the product starts.
 
 ## What is paid apart
 
-| Add-on                                                            | Price             | What it costs us by use                                                           |
-| ----------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------- |
-| X, for each account (X-SURCHARGE-ALLOWANCES-AND-BALANCE)          | 19                | About 8.55                                                                        |
-| Automatic private messages (AUTOMATIC-PRIVATE-MESSAGES)           | 12 for each 2,500 | Nothing on Instagram, Messenger and Telegram; on TikTok its pages read do not say |
-| Words of listening (LISTENING-OF-EACH-PLATFORM)                   | 25 for each 10    | No charge by use; on X it is taken from the surcharge                             |
-| AI credits (AI-QUOTA-1)                                           | 15 for each 1,000 | Up to 7                                                                           |
-| Employees who share, for each 25 people (EMPLOYEE-SHARING-ADD-ON) | 99                | Nothing; on X, what the company publishes from the product                        |
-| Analysis of images in listening (IMAGE-ANALYSIS-ADD-ON)           | 15 for each 1,000 | From 0.28 to 5.60                                                                 |
-| One more Channel of the same Platform                             | 5                 | No charge by use                                                                  |
-| Storage (STORAGE-CAP-PER-PAID-CHANNEL)                            | 5 for each 100 GB | About 2                                                                           |
+| Add-on                                                            | Price             | Paying the year | What it costs us by use                                                           |
+| ----------------------------------------------------------------- | ----------------- | --------------- | --------------------------------------------------------------------------------- |
+| One more Channel of the same Platform                             | 5                 | 4               | No charge by use                                                                  |
+| Automatic private messages (AUTOMATIC-PRIVATE-MESSAGES)           | 12 for each 2,500 | 9.60            | Nothing on Instagram, Messenger and Telegram; on TikTok its pages read do not say |
+| Words of listening (LISTENING-OF-EACH-PLATFORM)                   | 25 for each 10    | 20              | No charge by use; on X it is taken from the surcharge                             |
+| Employees who share, for each 25 people (EMPLOYEE-SHARING-ADD-ON) | 99                | 79.20           | Nothing; on X, what the company publishes from the product                        |
+| X, for each account (X-SURCHARGE-ALLOWANCES-AND-BALANCE)          | 19                | No discount     | About 8.55                                                                        |
+| AI credits (AI-QUOTA-1)                                           | 15 for each 1,000 | No discount     | Up to 7                                                                           |
+| Analysis of images in listening (IMAGE-ANALYSIS-ADD-ON)           | 15 for each 1,000 | No discount     | From 0.28 to 5.60                                                                 |
+| Storage (STORAGE-CAP-PER-PAID-CHANNEL)                            | 5 for each 100 GB | No discount     | About 2                                                                           |
+
+What passes the allowances of X is taken from packs of 1,000 units at 10, charged once, which cost us 5. Reading a post or a comment takes 1 unit, a private message 2, publishing 3, and publishing with a link 40.
+
+## The trial and the free plan
+
+|                                 | Trial of 14 days  | Free plan, off   |
+| ------------------------------- | ----------------- | ---------------- |
+| Functions                       | Of the upper plan | Of the base plan |
+| Workspaces, Channels and people | 3, 10 and 3       | 1, 3 and 1       |
+| Storage                         | 1 GB              | 500 MB           |
+| Posts                           | No cap of its own | 30 a month       |
+| AI credits                      | 100 in all        | 20 a month       |
+| X                               | 100 units in all  | Not included     |
+| Automatic messages              | 20 in all         | Not included     |
+| Images analysed                 | 100 in all        | Not included     |
 
 ## Platform by Platform
 
