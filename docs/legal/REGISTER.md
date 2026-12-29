@@ -167,3 +167,4 @@ Fact: the `ConsentRecord` model exists in `infra/prisma/schema.prisma` (user, ac
 | [ADR-0028](../technical/ADR-0028-storage-configuration-and-media-access.md)        | Media storage — configured once in Admin, private buckets, signed reads, degraded on outage |
 | [ADR-0029](../technical/ADR-0029-media-upload-limits.md)                           | Media upload limits — global caps, the strictest target network, verified after upload      |
 | [ADR-0030](../technical/ADR-0030-pricing-model.md)                                 | Pricing model — per connected channel, per workspace, prepaid terms without exit fees       |
+| [ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md)                        | Two plans charged by workspace, and add-ons for what costs by use                           |

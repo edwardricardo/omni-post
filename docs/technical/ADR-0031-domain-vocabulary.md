@@ -41,12 +41,12 @@ manages the account's users (`InviteTeamMemberUseCase`, `RemoveTeamMemberUseCase
 
 1. **One ubiquitous language across code, database, UI and documentation** (2026-10-04, option B):
 
-   | Term             | Meaning                                                                                                                                      |
-   | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-   | **Organization** | The customer who signs up and pays. It owns the subscription, the workspaces and the members                                                 |
-   | **Workspace**    | A space per client or brand inside an organization, with its own members and channels. The Product Owner's "equipo" or "subcuenta"           |
-   | **Member**       | A person who belongs to an organization and is assigned to one or more of its workspaces                                                     |
-   | **Channel**      | One connected social account on a platform. It belongs to one workspace, and it is the unit of price ([ADR-0030](ADR-0030-pricing-model.md)) |
+   | Term             | Meaning                                                                                                                                                      |
+   | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | **Organization** | The customer who signs up and pays. It owns the subscription, the workspaces and the members                                                                 |
+   | **Workspace**    | A space per client or brand inside an organization, with its own members and channels. The Product Owner's "equipo" or "subcuenta"                           |
+   | **Member**       | A person who belongs to an organization and is assigned to one or more of its workspaces                                                                     |
+   | **Channel**      | One connected social account on a platform. It belongs to one workspace. The unit of price is the workspace ([ADR-0052](ADR-0052-two-plans-by-workspace.md)) |
 
    The "account" of the pricing multiplier is a **workspace**.
 

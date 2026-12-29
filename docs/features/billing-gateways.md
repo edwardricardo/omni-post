@@ -169,6 +169,11 @@ Until the rename lands, an **organization** is an `Account` in the code (tenant-
 
 ### 3.7 Pricing ([ADR-0030](../technical/ADR-0030-pricing-model.md))
 
+> **Changed on 2026-12-29 by [ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md):** the product is sold in two plans charged by
+> workspace, with add-ons. R34 to R38 and R48, the per-channel and volume parts of R41 and R42, the values of §4.9
+> that speak of channels, tokens and storage, and the pricing page of §5 describe the price per channel and are
+> written again when BILL-18 opens. The rules of terms, price lock, refunds and notice stay.
+
 - **R34** The price unit is the connected channel. A workspace's per-channel price is the tier its
   channel count falls into, and every channel of the workspace pays it.
 - **R35** Every workspace of an organization takes the multiplier of the volume tier the
@@ -333,8 +338,8 @@ the new price on, and sends the notices.
 | Free plan: scheduled posts per month | 30      |                                                             |
 | Free plan: storage                   | 500 MB  |                                                             |
 | Free plan: AI tokens per month       | 2,000   |                                                             |
-| AI tokens per channel per month      | 10,000  | R48                                                         |
-| Storage per paid channel             | 10 GB   | Refuses the next upload; deletes nothing (ADR-0030)         |
+| AI tokens per channel per month      | 10,000  | Replaced by AI credits per workspace (ADR-0052)             |
+| Storage per paid channel             | 10 GB   | Replaced by storage per workspace (ADR-0052)                |
 
 **Seed data.** The initial values of every pricing rule (per-channel tiers in USD and EUR,
 workspace volume multipliers, term multipliers), these caps, the notice period, the non-payment
@@ -615,6 +620,8 @@ variables it removes.
 
 - **The exact ISO seed of the routing map**, including the "similar VAT/GST regimes" —
   [ADR-0025](../technical/ADR-0025-payment-gateway-selection-and-country-routing.md). Needed by BILL-7.
+- **Changed 2026-12-29 — the plan set.** There are two plans, base and upper, charged by workspace
+  ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md)), which replaces the resolution that follows and lists what is still open.
 - **Resolved 2026-10-04 — the plan set.** There are no plans: [ADR-0030](../technical/ADR-0030-pricing-model.md)
   prices with rules, and bundles are templates priced by them. `BASIC`/`PRO`/`ENTERPRISE` and the
   Admin Starter/Pro fields go in BILL-5 and BILL-27.

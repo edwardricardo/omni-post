@@ -231,8 +231,11 @@ says which decision of the Product Owner makes the exception.
 
 ### What a function is sold as, and what it leaves when it closes
 
-- A row added to the plan from 2026-12-28 on says whether its function is included in the price, an add-on paid apart,
-  or to decide.
+- There are two plans, base and upper, charged by Workspace ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md)).
+  What costs nothing by use is included; what costs by use, or is not measured by Workspace, is an add-on.
+  [plans-on-sale.md](../features/plans-on-sale.md) is the table, by function and by Platform.
+- A row added to the plan from 2026-12-28 on says whether its function is in both plans, in the upper plan only, an
+  add-on paid apart, or to decide.
 - A function closes with its capability sheet, and one with no sheet is not sold
   (CAPABILITY-SHEET-OF-EVERY-CLOSED-FUNCTION).
 
@@ -298,11 +301,11 @@ needs a media file, and takes video, so attaching a media file to a post comes b
 | A-SCHEDULING Scheduling beyond one post                      | 16       | 2                | 24             | 0                  |
 | A-AI AI assistance                                           | 20       | 4                | 36             | 1                  |
 | A-ANALYTICS Analytics and reports beyond the basic dashboard | 20       | 0                | 36             | 0                  |
-| A-ENGAGE Inbox and outside integrations                      | 34       | 0                | 71             | 0                  |
+| A-ENGAGE Inbox and outside integrations                      | 35       | 0                | 71             | 0                  |
 | A-PLATFORMS The eleven Platforms other than Bluesky          | 40       | 0                | 50             | 1                  |
 | A-SYNDICATION Content syndication                            | 6        | 0                | 14             | 0                  |
 | A-ADMIN-OPS Administrator operations outside the base        | 24       | 6                | 42             | 0                  |
-| Total                                                        | 241      | 21               | 405            |                    |
+| Total                                                        | 242      | 21               | 405            |                    |
 
 ## Order of the first slices
 
