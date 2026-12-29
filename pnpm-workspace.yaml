@@ -172,7 +172,7 @@ catalog:
   "@vitest/browser-playwright": 5.1.2
   "@vitest/coverage-v8": 5.1.2
   # Storybook family (atomic). 11.1.0 since 2026-12-29: the newest stable release seven days old at
-  # the read (2026-12-29T15:28Z), published 2026-12-22 between 14:43Z and 14:50Z by GitHub Actions
+  # the read (2026-12-29T15:28Z), published 2026-12-22 between 14:43Z and 14:49Z by GitHub Actions
   # with an SLSA provenance attestation, mature since 2026-12-29T14:49Z, taken in the weekly
   # dependency window (ADR-0036); 11.1.1 and 11.1.2, `latest`, are younger than 7 days. OSV lists
   # nothing for the family at 11.1.0. The first dev, build or Vitest run outside CI writes
