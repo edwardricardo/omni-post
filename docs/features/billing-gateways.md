@@ -64,7 +64,7 @@ Until the rename lands, an **organization** is an `Account` in the code (tenant-
 | Pricing rules         | Per-channel tiers, workspace volume tiers and term multipliers, each with a value per currency. The price catalog                     |
 | Per-channel tier      | The price every channel of a workspace pays, chosen by the workspace's channel count                                                  |
 | Workspace volume tier | The multiplier every workspace of an organization takes, chosen by the organization's workspace count                                 |
-| Term                  | The prepaid billing period: 1, 3, 6, 12, 18 or 24 months. It is the subscription's billing interval                                   |
+| Term                  | The prepaid billing period: 1, 3, 6 or 12 months. It is the subscription's billing interval                                           |
 | Term multiplier       | The factor a term applies to the monthly list price; the monthly term is ×1.0                                                         |
 | Quote                 | The amount the pricing rules give for an organization's workspaces, channels and term, in its currency, in integer minor units        |
 | Bundle                | A named template of platforms, one channel each, priced by the same rules as the same manual selection                                |
@@ -170,9 +170,10 @@ Until the rename lands, an **organization** is an `Account` in the code (tenant-
 ### 3.7 Pricing ([ADR-0030](../technical/ADR-0030-pricing-model.md))
 
 > **Changed on 2026-12-29 by [ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md):** the product is sold in two plans charged by
-> workspace, with add-ons. R34 to R38 and R48, the per-channel and volume parts of R41 and R42, the values of §4.9
-> that speak of channels, tokens and storage, and the pricing page of §5 describe the price per channel and are
-> written again when BILL-18 opens. The rules of terms, price lock, refunds and notice stay.
+> workspace, with add-ons, and there are no bundles. R34 to R38 and R48, the per-channel and volume parts of R41 and
+> R42, §4.7, the values of §4.9 that speak of the storage per channel, the bundle of the pricing page of §5 and the rows
+> BILL-18 to BILL-28 of §10 describe the price per channel and are written again when BILL-18 opens. The rules of
+> price lock, refunds and notice stay, and a change of plan follows them.
 
 - **R34** The price unit is the connected channel. A workspace's per-channel price is the tier its
   channel count falls into, and every channel of the workspace pays it.
@@ -187,8 +188,8 @@ Until the rename lands, an **organization** is an `Account` in the code (tenant-
   a value in it.
 - **R38** A bundle is a named list of platforms, one channel each. Its price is computed by R36 in
   every currency and shown live in Admin; it has no hand-set price and no usage limits.
-- **R39** Terms are 1, 3, 6, 12, 18 and 24 months, paid upfront. Consumers may choose up to 12
-  months; buyers who tick "buying as a business" up to 24. The server enforces the limit.
+- **R39** Terms are 1, 3, 6 and 12 months, paid upfront, for consumers and businesses alike. The server
+  enforces the limit.
 - **R40** The units contracted at the start of a term keep their price until the term ends. A
   renewal prices the subscription at the then-current list.
 - **R41** A unit added during a term pays the then-current list price with the term's multiplier,
@@ -265,7 +266,7 @@ stored in minor units; multipliers stored as decimal strings.
 | --------------------- | --------------------------------------------------------- | ------------------ |
 | Per-channel tiers     | Channel-count boundaries per workspace (from, to or open) | Amount per channel |
 | Workspace volume tier | Workspace-count boundaries per organization               | Multiplier         |
-| Term multipliers      | 1, 3, 6, 12, 18 and 24 months (1 month fixed at ×1.0)     | Multiplier         |
+| Term multipliers      | 1, 3, 6 and 12 months (1 month fixed at ×1.0)             | Multiplier         |
 
 - A tier set with a gap or an overlap is refused, as today's calculator refuses a gap.
 - A currency column is complete only when every cell has a value; the currency map refuses
@@ -300,6 +301,8 @@ pending and suspended organizations per change.
 
 ### 4.7 Bundles
 
+> **Changed on 2026-12-29 by [ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md):** there are no bundles. This section leaves when BILL-20 is worked.
+
 Replaces today's Bundles tab, whose bundles carry a hand-set price per account and usage limits.
 
 - A bundle has a name, a slug, a description, a sort order, an active flag and its list of
@@ -311,35 +314,35 @@ Replaces today's Bundles tab, whose bundles carry a hand-set price per account a
 
 ### 4.8 Terms and price changes
 
-| Field                    | Default                    | Notes                                                                                     |
-| ------------------------ | -------------------------- | ----------------------------------------------------------------------------------------- |
-| Terms offered            | 1, 3, 6, 12, 18, 24 months | 18 and 24 months only for business buyers; offered on Paddle only after the sandbox check |
-| Consumer maximum term    | 12 months                  | Fixed by ADR-0030 point 4                                                                 |
-| List-price notice period | 30 days                    | R45                                                                                       |
+| Field                    | Default            | Notes                                            |
+| ------------------------ | ------------------ | ------------------------------------------------ |
+| Terms offered            | 1, 3, 6, 12 months | The same for consumers and businesses (ADR-0052) |
+| Maximum term             | 12 months          | Fixed by ADR-0052 point 2                        |
+| List-price notice period | 30 days            | R45                                              |
 
 A list-price change shows the number of subscriptions affected and the renewal date each will reach
 the new price on, and sends the notices.
 
 ### 4.9 Trial and free plan
 
-| Field                                | Default | Notes                                                       |
-| ------------------------------------ | ------- | ----------------------------------------------------------- |
-| Trial length                         | 14 days | R46. Replaces the 14-day and 7-day values in the code today |
-| Card required to start a trial       | off     | When on, the notice before the first charge is sent (R46)   |
-| Trial cap: workspaces                | 3       | All features unlocked; caps configurable (R46)              |
-| Trial cap: channels                  | 10      |                                                             |
-| Trial cap: members                   | 3       |                                                             |
-| Trial cap: AI tokens                 | 20,000  |                                                             |
-| Trial cap: storage                   | 1 GB    |                                                             |
-| Free plan                            | off     | R47. Switched on only when it is profitable                 |
-| Free plan: workspaces                | 1       |                                                             |
-| Free plan: channels                  | 3       |                                                             |
-| Free plan: members                   | 1       |                                                             |
-| Free plan: scheduled posts per month | 30      |                                                             |
-| Free plan: storage                   | 500 MB  |                                                             |
-| Free plan: AI tokens per month       | 2,000   |                                                             |
-| AI tokens per channel per month      | 10,000  | Replaced by AI credits per workspace (ADR-0052)             |
-| Storage per paid channel             | 10 GB   | Replaced by storage per workspace (ADR-0052)                |
+| Field                                | Default    | Notes                                                                        |
+| ------------------------------------ | ---------- | ---------------------------------------------------------------------------- |
+| Trial length                         | 14 days    | R46. Replaces the 14-day and 7-day values in the code today                  |
+| Card required to start a trial       | off        | When on, the notice before the first charge is sent (R46)                    |
+| Trial cap: workspaces                | 3          | All features unlocked; caps configurable (R46)                               |
+| Trial cap: channels                  | 10         |                                                                              |
+| Trial cap: members                   | 3          |                                                                              |
+| Trial cap: AI credits                | 100 in all | ADR-0052, with 100 units of X, 20 automatic messages and 100 images analysed |
+| Trial cap: storage                   | 1 GB       |                                                                              |
+| Free plan                            | off        | R47. Switched on only when it is profitable                                  |
+| Free plan: workspaces                | 1          |                                                                              |
+| Free plan: channels                  | 3          |                                                                              |
+| Free plan: members                   | 1          |                                                                              |
+| Free plan: scheduled posts per month | 30         |                                                                              |
+| Free plan: storage                   | 500 MB     |                                                                              |
+| Free plan: AI credits per month      | 20         | ADR-0052; no X, automatic messages nor analysis of images                    |
+| AI tokens per channel per month      | 10,000     | Replaced by a bag of AI credits for the organization (ADR-0052)              |
+| Storage per paid channel             | 10 GB      | Replaced by storage per workspace (ADR-0052)                                 |
 
 **Seed data.** The initial values of every pricing rule (per-channel tiers in USD and EUR,
 workspace volume multipliers, term multipliers), these caps, the notice period, the non-payment
@@ -356,8 +359,7 @@ complete (R37).
   notes that under the Geo-blocking Regulation an IP may preselect a currency and the visitor must be
   able to switch (Report 3, Q3). The charged currency is always the one the billing country maps to.
 - **Checkout** (first subscription): billing country (required), postal code and address where the
-  gateway needs them, the optional "buying as a business" checkbox and VAT ID, the term (18 and 24
-  months only for business buyers), the VAT-inclusive total for consumers, and the "order with
+  gateway needs them, the optional "buying as a business" checkbox and VAT ID, the term, the VAT-inclusive total for consumers, and the "order with
   obligation to pay" button. The gateway is chosen by the routing map, never by the customer. The
   gateway receives the quote's line items.
 - **Workspaces and channels**: adding a channel or a workspace during a term shows the prorated
@@ -494,7 +496,7 @@ Only `VERIFIED` applies the reverse charge.
 
 ### 7.4 Units during a term (per organization)
 
-| Event                                  | Prepaid term (3–24 months)                                                                                                                                                                                     | Monthly term                                                            |
+| Event                                  | Prepaid term (3–12 months)                                                                                                                                                                                     | Monthly term                                                            |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Unit added (expansion)                 | New cohort item at the current list price × the term multiplier; charged now, prorated to the term end (Stripe `always_invoice`, Paddle `prorated_immediately`)                                                | The same, prorated to the end of the month                              |
 | Unit removed (reduction)               | Refund = paid for the unit − months used × its monthly list price (started month used; never negative); the item's quantity drops without a gateway credit; other cohorts keep their lock                      | No refund; the quantity drops from the next month                       |
@@ -602,7 +604,7 @@ between them may run in any order.
 | BILL-21 | Channels counted per workspace: the quote reads live channels per workspace, replacing `AccountSubscription.providers` and `accountCount`; `maxProjects` removed from `Account` and `AccountSubscription` with the project-creation quota check; the AI pool per channel                                                                                                                                            | BILL-18                  | [0030](../technical/ADR-0030-pricing-model.md)                                                                                                                                                                        | SMELL-188 (part), SMELL-192 (part), SMELL-193 (part) |
 | BILL-22 | Subscription state from the gateway: subscription events in the typed event for both gateways; items, term, period and status written back; checkout completion no longer acted on only during a gateway switch; the adapters' `createSubscription` and `updateSubscription` wired or deleted (deleted in #1187); one gateway customer id and one subscription id                                                   | BILL-3, BILL-8           | [0030](../technical/ADR-0030-pricing-model.md), [0026](../technical/ADR-0026-non-payment-lifecycle.md)                                                                                                                | SMELL-187 (with BILL-6, BILL-8), SMELL-193 (part)    |
 | BILL-23 | Price-lock cohorts (§7.4): `SubscriptionItem` and `BilledUnit`; expansion at the current list × term multiplier, prorated to the term end; reduction refunded by the formula on a prepaid term, from the next month on the monthly term; renewal re-pricing; the list-price notice and its notifications                                                                                                            | BILL-21, BILL-22         | [0030](../technical/ADR-0030-pricing-model.md)                                                                                                                                                                        | —                                                    |
-| BILL-24 | Prepaid terms and early exit: the term selector (consumers up to 12 months, business buyers up to 24, enforced on the server); the 18- and 24-month Paddle sandbox check before those terms go live on Paddle; the early-exit refund with its four rules (Stripe partial refund, Paddle refund adjustment) and access to the end of the started month                                                               | BILL-16, BILL-23         | [0030](../technical/ADR-0030-pricing-model.md), [0027](../technical/ADR-0027-consumer-sales-and-tax-handling.md)                                                                                                      | —                                                    |
+| BILL-24 | Prepaid terms and early exit: the term selector (up to 12 months, enforced on the server); the early-exit refund with its four rules (Stripe partial refund, Paddle refund adjustment) and access to the end of the started month                                                                                                                                                                                   | BILL-16, BILL-23         | [0030](../technical/ADR-0030-pricing-model.md), [0027](../technical/ADR-0027-consumer-sales-and-tax-handling.md)                                                                                                      | —                                                    |
 | BILL-25 | Trial (§7.5): one Admin-configurable length (14 days), the 7-day `PRO` default of `TrialManagementService` removed; the card-required switch, off; a trial ending without a payment method enters §7.1; the notice before the first charge                                                                                                                                                                          | BILL-9, BILL-13          | [0030](../technical/ADR-0030-pricing-model.md), [0026](../technical/ADR-0026-non-payment-lifecycle.md)                                                                                                                | SMELL-193 (part)                                     |
 | BILL-26 | Free plan (§4.9): the Admin switch, off; its fixed limits enforced where workspaces, channels, members, scheduled posts, stored media and AI calls are created or used; the monthly post counter                                                                                                                                                                                                                    | BILL-21                  | [0030](../technical/ADR-0030-pricing-model.md)                                                                                                                                                                        | SMELL-192 (part)                                     |
 | BILL-27 | Legacy plan vocabulary removed: `SUBSCRIPTION_TIER` and `TIER_LIMITS`, the registration `plan` field, the admin tier schemas and bulk upgrade's `newTier`, Admin's `priceStarter*`/`pricePro*` credential fields, the yearly × 12 of `TrialManagementService`, the three disagreeing `maxProjects` maps                                                                                                             | BILL-5, BILL-20, BILL-21 | [0030](../technical/ADR-0030-pricing-model.md)                                                                                                                                                                        | SMELL-188, SMELL-191 (part), SMELL-193 (part)        |
@@ -621,7 +623,8 @@ variables it removes.
 - **The exact ISO seed of the routing map**, including the "similar VAT/GST regimes" —
   [ADR-0025](../technical/ADR-0025-payment-gateway-selection-and-country-routing.md). Needed by BILL-7.
 - **Changed 2026-12-29 — the plan set.** There are two plans, base and upper, charged by workspace
-  ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md)), which replaces the resolution that follows and lists what is still open.
+  ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md)), which replaces the resolution that follows, the
+  empty workspaces of the one after it (a workspace is charged from its creation) and its trial limits, and lists what is still open.
 - **Resolved 2026-10-04 — the plan set.** There are no plans: [ADR-0030](../technical/ADR-0030-pricing-model.md)
   prices with rules, and bundles are templates priced by them. `BASIC`/`PRO`/`ENTERPRISE` and the
   Admin Starter/Pro fields go in BILL-5 and BILL-27.
@@ -636,8 +639,7 @@ variables it removes.
   (deleted; BILL-20); migration of existing subscriptions (none, no paying customers; BILL-22).
 - **Pricing open points still open**, with the slice each blocks:
   - whether a trial without a card holds a gateway subscription (BILL-25);
-  - synchronised or inline gateway prices (BILL-6);
-  - 18- and 24-month billing on Paddle, to confirm in the sandbox (BILL-24).
+  - synchronised or inline gateway prices (BILL-6).
 - **Resolved 2026-10-05 — names in code written before the rename**
   ([ADR-0031](../technical/ADR-0031-domain-vocabulary.md)): new code keeps today's names until the
   rename lands.

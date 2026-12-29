@@ -231,7 +231,9 @@ says which decision of the Product Owner makes the exception.
 
 ### What a function is sold as, and what it leaves when it closes
 
-- There are two plans, base and upper, charged by Workspace ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md)).
+- There are two plans, base and upper, charged by Workspace ([ADR-0052](../technical/ADR-0052-two-plans-by-workspace.md)),
+  and the whole Organization is on one of them. The code asks whether a Workspace has a function, and a table an
+  administrator edits answers it (BILL-19). Every price, allowance and limit is configuration, never a constant in code.
   What costs nothing by use is included; what costs by use, or is not measured by Workspace, is an add-on.
   [plans-on-sale.md](../features/plans-on-sale.md) is the table, by function and by Platform.
 - A row added to the plan from 2026-12-28 on says whether its function is in both plans, in the upper plan only, an

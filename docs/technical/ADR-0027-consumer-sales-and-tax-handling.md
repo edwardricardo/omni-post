@@ -94,7 +94,8 @@ and 4) established:
 of this record meet the pricing model:
 
 - **Term length follows the business checkbox of point 1.6.** Consumers choose prepaid terms of up
-  to 12 months; buyers who tick "buying as a business" may choose 18 or 24 months.
+  to 12 months; buyers who tick "buying as a business" may choose 18 or 24 months. Changed on 2026-12-29 by
+  [ADR-0052](ADR-0052-two-plans-by-workspace.md): 12 months is the longest term for everybody.
 - **The voluntary 14-day refund of point 1.2 takes precedence over the early-exit refund formula**
   (ADR-0030, point 8, rule 4), for every customer, consumer or business (resolved 2026-10-05).
 - **The reminder of point 1.5 is written for annual renewals** and, per ADR-0030 (resolved
