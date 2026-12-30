@@ -1,3 +1,51 @@
-# Test-vector false positives (documented non-secret fixed keys in unit suites).
-apps/api/tests/unit/security/nameDigest.test.ts:generic-api-key:30
+# Findings judged one by one, each by its fingerprint. A fingerprint names one line of one file, or
+# of one commit, so it hides nothing else.
+
+# A test vector: the fixed key of a unit suite, which protects nothing; its line in the tree, then in
+# the commit that added it.
+apps/api/tests/unit/security/nameDigest.test.ts:generic-api-key:34
+ed57931127ebd1f8a72fd7bb1577f11344be1328:apps/api/tests/unit/security/nameDigest.test.ts:generic-api-key:30
+
+# History: the names of two use-case classes in a document that left the tree.
+32e37c99093fdd32bc88143727477fdea65417c5:docs/architecture/APPLICATION_MIGRATION_ROADMAP_ES.md:generic-api-key:51
+44704e6573aceb66637e14f51a8f94e0057c1823:docs/architecture/APPLICATION_MIGRATION_ROADMAP_ES.md:generic-api-key:50
+
+# History: two refresh tokens of a local development run, expired on 2026-09-20.
+41287a241cd5275d0dc59a22d81fc2cf710a2813:openspec/changes/refresh-session-integrity/evidence/refresh-e1-out.txt:jwt:2
+41287a241cd5275d0dc59a22d81fc2cf710a2813:openspec/changes/refresh-session-integrity/evidence/refresh-e1-out.txt:jwt:3
+
+# History: a line of prose, in a document that left the tree, that a rule reads as a key.
 openspec/changes/archive/tombstone-retention-phase-2/proposal.md:generic-api-key:78
+
+# History: keys written by hand for the settings suites.
+b87dc0639d0406e34d7c4681b11ce6957cdec4df:apps/api/tests/unit/settings/SettingsService.test.ts:stripe-access-token:114
+b87dc0639d0406e34d7c4681b11ce6957cdec4df:apps/api/tests/unit/settings/SettingsService.test.ts:stripe-access-token:61
+b87dc0639d0406e34d7c4681b11ce6957cdec4df:apps/api/tests/unit/settings/settingsRoutes.test.ts:generic-api-key:131
+b87dc0639d0406e34d7c4681b11ce6957cdec4df:apps/api/tests/unit/settings/settingsRoutes.test.ts:generic-api-key:139
+b87dc0639d0406e34d7c4681b11ce6957cdec4df:apps/api/tests/unit/settings/settingsRoutes.test.ts:generic-api-key:153
+
+# History: a cut-off token in an example answer of a report.
+073e0fb4d88bbeb0b010b9f636581fbf9758ad43:docs/development/ADMIN_FIX_REPORT.md:generic-api-key:43
+
+# History: the placeholders of the deployment guides.
+6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/AWS.md:stripe-access-token:440
+6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/AZURE.md:stripe-access-token:317
+6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/DIGITALOCEAN.md:stripe-access-token:311
+6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/ENVIRONMENT_VARIABLES.md:stripe-access-token:381
+6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/GCP.md:stripe-access-token:268
+6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/LOCAL.md:generic-api-key:178
+6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/LOCAL.md:stripe-access-token:210
+
+# History: the made-up password of a client suite.
+85b6b7e9fc7b635f44547c87e076f5479de2ee4c:packages/providers/bluesky/tests/BlueskyClient.test.ts:generic-api-key:132
+
+# History: cut-off tokens and `YOUR_API_KEY` in documents, two names a rule reads as keys, a suite's value.
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:.claude/agents/dx-documentation-manager.md:curl-auth-header:1023
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:.claude/agents/dx-documentation-manager.md:curl-auth-header:55
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:apps/api/tests/unit/connectionManager.retrieval-config.test.ts:generic-api-key:148
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:docs/api/README.md:generic-api-key:76
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:docs/architecture/API.md:generic-api-key:120
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:docs/architecture/API.md:generic-api-key:93
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:docs/architecture/SECURITY.md:generic-api-key:448
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:docs/architecture/TESTING.md:generic-api-key:158
+5603d6be8e89b182bfd2204387a3a87ad8c0206c:docs/security/OVERVIEW.md:generic-api-key:227

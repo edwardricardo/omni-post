@@ -12,7 +12,9 @@ name: Pre-merge Audit Toolkit
 #   - dependency-cruiser  (hexagonal layer rules + dependency cycles, ERROR-level fail)
 #   - Semgrep CE          (TS/Node SAST, ERROR-level fail)
 #   - OSV-Scanner         (dep vulnerabilities, report-only baseline)
-#   - gitleaks            (secret scanning, hard fail on NEW secrets)
+#   - gitleaks            (secret scanning, hard fail: a PR's commits, and the whole
+#                          history on push)
+#   - secretlint          (rule-based secret scanning of the tree, hard fail)
 #   - Squawk              (DB migration safety, hard fail on ANY finding in
 #                          changed migrations, one file per invocation. It also
 #                          hard-fails on a diff that EDITS an already-applied
@@ -130,7 +132,7 @@ jobs:
           category: osv-scanner
 
   # ──────────────────────────────────────────────────────────────────────
-  # 4. gitleaks — secret scanning (HARD FAIL on new secrets)
+  # 4. gitleaks — secret scanning (HARD FAIL: a PR's commits, the history on push)
   # ──────────────────────────────────────────────────────────────────────
   gitleaks:
     if: github.event_name != 'schedule'
@@ -159,6 +161,8 @@ jobs:
           tar -xzf /tmp/gl.tgz -C /usr/local/bin gitleaks
           chmod +x /usr/local/bin/gitleaks
           gitleaks version
+      - name: Prove the allowlists hide no key
+        run: node scripts/testing/gitleaks-allowlist-probe.mjs
       - name: Scan the PR's commits (block new secrets)
         if: github.event_name == 'pull_request'
         env:
@@ -237,15 +241,34 @@ jobs:
           fi
 
           echo "gitleaks: no findings in the ${COMMITS} commit(s) of ${RANGE}."
-      - name: Scan repository (informational — baseline has historical hits)
+      - name: Scan the history (block any secret)
         if: github.event_name == 'push'
         run: |
-          set +e
-          gitleaks detect --config .gitleaks.toml --no-banner --redact > /dev/null
-          CODE=$?
-          if [ "$CODE" -gt 0 ]; then
-            echo "::warning::gitleaks detect found historical secrets in git history (baseline: 56 hits — see PR-39 backlog for BFG plan)"
+          # Every known finding of the history is judged by its fingerprint in
+          # `.gitleaksignore`, so any finding is a new one. The error stream must stay
+          # empty, for the reason the step above gives. The scan reads the history of this
+          # commit, not of every branch: an unmerged branch is judged by its own pull request.
+          set -euo pipefail
+          ERRORS="$RUNNER_TEMP/gitleaks-errors.log"
+          STATUS=0
+          gitleaks git \
+            --config .gitleaks.toml \
+            --log-opts="--full-history HEAD" \
+            --no-banner \
+            --redact \
+            --verbose \
+            --log-level error \
+            2> "$ERRORS" || STATUS=$?
+          if [ -s "$ERRORS" ]; then
+            cat "$ERRORS"
+            echo "::error title=gitleaks did not complete the scan::gitleaks exited ${STATUS} and wrote the errors above, so it may have read less than the history. Refusing to report a clean run."
+            exit 1
           fi
+          if [ "$STATUS" -ne 0 ]; then
+            echo "::error title=gitleaks found a secret in the history::gitleaks exited ${STATUS}. The log above names each file, line and commit; the value is redacted. Rotate the credential."
+            exit 1
+          fi
+          echo "gitleaks: no findings in the history."
 
   # ──────────────────────────────────────────────────────────────────────
   # 4b. secretlint — defense-in-depth secret scan (rule-based, complements gitleaks regex)
