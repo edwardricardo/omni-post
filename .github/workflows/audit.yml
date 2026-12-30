@@ -10,7 +10,7 @@ name: Pre-merge Audit Toolkit
 #
 # Tools wired (canon: ~/.claude/.../canon_research_index.md §Pre-merge audit toolkit):
 #   - dependency-cruiser  (hexagonal layer rules + dependency cycles, ERROR-level fail)
-#   - Semgrep CE          (TS/Node SAST, ERROR-level fail)
+#   - Semgrep CE          (TS/Node SAST, fail on ERROR and WARNING)
 #   - OSV-Scanner         (dep vulnerabilities, report-only baseline)
 #   - gitleaks            (secret scanning, hard fail: a PR's commits, and the whole
 #                          history on push)
@@ -85,13 +85,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
-      image: returntocorp/semgrep:latest
+      # 1.189.0, by digest: a tag moves, and what this job enforces would move with it.
+      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
     steps:
       - uses: actions/checkout@v7
       - name: Run Semgrep
         # `semgrep ci` is for the AppSec Platform; we have no platform login.
         # `semgrep scan` accepts --error / --severity and exits non-zero
         # on findings at the requested severity (canonical OSS-rules CI flow).
+        # WARNING is included: most rules that read this stack (Fastify, React)
+        # carry that severity, and ERROR alone passes an open redirect.
         run: |
           semgrep scan \
             --config p/typescript \
@@ -101,7 +104,8 @@ jobs:
             --metrics off \
             --error \
             --severity ERROR \
-            apps/api/src apps/admin/app apps/client/app packages
+            --severity WARNING \
+            apps packages infra scripts
 
   # ──────────────────────────────────────────────────────────────────────
   # 3. OSV-Scanner — dependency vulnerabilities (report-only baseline)
