@@ -14,15 +14,30 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findMonorepoRoot } from "@packages/vitest-shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  CASES,
-  compareSites,
-  plantedKey,
-} from "../../../../../scripts/testing/gitleaks-allowlist-probe.mjs";
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 
 const SCRIPT = path.join(REPO_ROOT, "scripts/testing/gitleaks-allowlist-probe.mjs");
+
+/** One line of one file, and the rule that reports it. */
+interface Site {
+  readonly file: string;
+  readonly line: number;
+  readonly rule: string;
+}
+
+/** What the suite reads of the probe. */
+interface ProbeModule {
+  readonly CASES: readonly {
+    readonly file: string;
+    readonly allowlisted: boolean;
+    readonly planted: readonly { readonly rule: string; readonly text: string }[];
+  }[];
+  readonly compareSites: (planted: readonly Site[], reported: readonly Site[]) => string[];
+  readonly plantedKey: (length: number) => string;
+}
+
+const { CASES, compareSites, plantedKey } = (await import(SCRIPT)) as ProbeModule;
 
 /** The keys an allowlist sets, and the literals of its `paths` and `regexes`. */
 interface Allowlist {
@@ -51,8 +66,8 @@ const allowlists: Allowlist[] = readFileSync(path.join(REPO_ROOT, ".gitleaks.tom
   }));
 const scoped = allowlists.filter(({ keys }) => keys.includes("regexes"));
 
-/** One line of one file, as gitleaks reports it. */
-const makeSite = (overrides: Partial<{ file: string; line: number; rule: string }> = {}) => ({
+/** A site of the default rule. */
+const makeSite = (overrides: Partial<Site> = {}): Site => ({
   file: "a.ts",
   line: 2,
   rule: "generic-api-key",

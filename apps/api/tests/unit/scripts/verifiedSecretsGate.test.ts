@@ -15,15 +15,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findMonorepoRoot } from "@packages/vitest-shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  EXIT,
-  LABEL,
-  SCAN,
-  TITLE,
-  pointsNowherePublic,
-  runCommand,
-  runGate,
-} from "../../../../../scripts/testing/verified-secrets-gate.mjs";
 
 /** What a finished command leaves the gate. */
 interface Answer {
@@ -43,6 +34,32 @@ const SCRIPT = path.join(
   findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url))),
   "scripts/testing/verified-secrets-gate.mjs"
 );
+/** What the suite reads of the gate. */
+interface GateModule {
+  readonly EXIT: Readonly<Record<"CLEAN" | "FOUND" | "USAGE" | "INCOMPLETE", number>>;
+  readonly LABEL: { readonly name: string };
+  readonly SCAN: readonly string[];
+  readonly TITLE: string;
+  readonly pointsNowherePublic: (raw: unknown) => boolean;
+  readonly runCommand: (
+    command: string,
+    args: readonly string[],
+    env: NodeJS.ProcessEnv,
+    limit?: number
+  ) => Answer;
+  readonly runGate: (input: {
+    readonly argv: readonly string[];
+    readonly run: (command: string, args: readonly string[], env: NodeJS.ProcessEnv) => Answer;
+    readonly gh: (args: readonly string[]) => string;
+    readonly env: NodeJS.ProcessEnv;
+    readonly now: number;
+  }) => { readonly exitCode: number; readonly lines: readonly string[] };
+}
+
+const { EXIT, LABEL, SCAN, TITLE, pointsNowherePublic, runCommand, runGate } = (await import(
+  SCRIPT
+)) as GateModule;
+
 const SECRET_FILE = "apps/api/src/leaked.ts";
 const NOW = Date.UTC(2026, 11, 30, 3, 0, 0);
 
