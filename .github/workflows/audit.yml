@@ -1,6 +1,6 @@
 name: Pre-merge Audit Toolkit
 
-# 7-tool audit pipeline executed on every push + PR. Each tool runs in its
+# Audit pipeline of nine tools: eight on every push + PR, one nightly. Each tool runs in its
 # own job (parallel) so a slow/failing tool doesn't block the others. SARIF
 # output where supported uploads to GitHub Code Scanning UI for inline PR
 # annotations.
@@ -23,7 +23,9 @@ name: Pre-merge Audit Toolkit
 #                          lint step, each pinned to the file's sha256 with its
 #                          adjudication, a trigger and a remove-when)
 #   - size-limit          (bundle regression, fail on threshold breach)
-#   - TruffleHog          (verified secrets, NIGHTLY schedule)
+#   - lychee              (markdown links, hard fail)
+#   - TruffleHog          (credentials of the history that still work, NIGHTLY, hard
+#                          fail and an issue)
 
 on:
   push:
@@ -38,8 +40,9 @@ on:
     # Daily 03:00 UTC for heavier scans (TruffleHog full history verification)
     - cron: "0 3 * * *"
 
+# The event is part of the group, so a push to main never cancels the nightly scan.
 concurrency:
-  group: audit-${{ github.ref }}
+  group: audit-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Minimal permissions baseline; OSV-Scanner upload-sarif needs write.
@@ -794,40 +797,43 @@ jobs:
           fail: true
 
   # ──────────────────────────────────────────────────────────────────────
-  # 8. TruffleHog — verified secrets (NIGHTLY only)
+  # 8. TruffleHog — credentials of the history that still work (NIGHTLY only)
   # ──────────────────────────────────────────────────────────────────────
   trufflehog-nightly:
     if: github.event_name == 'schedule'
     name: TruffleHog (nightly verification)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # issues: open, comment on and close the scan's one issue.
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install TruffleHog
+        env:
+          # Pinned version AND pinned artifact, as the gitleaks job above does; the
+          # digest is the linux_amd64 entry of the release's own checksums file.
+          TRUFFLEHOG_VERSION: 3.95.2
+          TRUFFLEHOG_SHA256: fded1c139fe4d3872d9fde65e1428d82d5556d655439e82f492d87ae8d846779
         run: |
-          curl -sSL "https://github.com/trufflesecurity/trufflehog/releases/download/v3.95.2/trufflehog_3.95.2_linux_amd64.tar.gz" -o /tmp/th.tgz
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-all-errors \
+            "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz" \
+            -o /tmp/th.tgz
+          echo "${TRUFFLEHOG_SHA256}  /tmp/th.tgz" | sha256sum -c -
           tar -xzf /tmp/th.tgz -C /usr/local/bin trufflehog
           chmod +x /usr/local/bin/trufflehog
-          trufflehog --version
-      - name: Verified secret scan
-        run: |
-          set +e
-          trufflehog git file://. --only-verified --json > trufflehog.json
-          CODE=$?
-          if [ "$CODE" -gt 0 ]; then
-            echo "::error::TruffleHog found VERIFIED LIVE credentials in git history. Rotate immediately."
-            cat trufflehog.json
-            exit 1
-          fi
-          echo "::notice::TruffleHog scan complete — no verified live credentials found"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: trufflehog-results
-          path: trufflehog.json
-          retention-days: 90
+      - name: Scan the history for working credentials
+        # The log, the artifacts and the issues of this repository are public: the
+        # script prints a count and never what it found, and nothing is uploaded.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/testing/verified-secrets-gate.mjs --remind
 
   # ──────────────────────────────────────────────────────────────────────
   # Summary
