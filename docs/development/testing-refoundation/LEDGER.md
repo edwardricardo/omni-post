@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1227  |
+| Files                   | 1228  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
-| KEEP                    | 1097  |
+| KEEP                    | 1098  |
 | ADJUDICATE              | 74    |
 | unmeasured              | 0     |
-| Machine rows            | 1219  |
+| Machine rows            | 1220  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12884 |
+| Blocks                  | 12890 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -1116,6 +1116,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/lib/templates/__tests__/templateEngine.test.ts`                                       | test             | 29     | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/client/lib/utils/__tests__/providerMapper.test.ts`                                           | test             | 49     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/components/MentionsFeed.test.tsx`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/components/NotificationBell.test.tsx`                                           | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/e2e/config/global-setup.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/client/tests/e2e/config/global-teardown.ts`                                                  | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/client/tests/e2e/config/playwright.config.ts`                                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
@@ -1183,7 +1184,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/unit/scheduling/calendarLocaleFormatting.test.tsx`                              | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/scheduling/recurringPostCronLocale.test.tsx`                               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/shared/LanguageSwitcher.test.tsx`                                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/tests/unit/shared/cronDescription.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/unit/shared/cronDescription.test.ts`                                            | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/shared/scheduledReportsCronLocale.test.tsx`                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/styles/cn.test.ts`                                                         | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/styles/tailwindSources.test.ts`                                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
@@ -1350,7 +1351,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/sentry-next/tests/server.test.ts`                                          | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyAdapter.addresses.test.ts`                                | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyAdapter.mentions.test.ts`                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts`                                       | test             | 15     | 0          | ADJUDICATE | machine                         | opaque               |
+| `packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts`                                       | test             | 16     | 0          | ADJUDICATE | machine                         | opaque               |
 | `packages/providers/built-in/tests/builtInAdapters.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/built-in/tests/builtInAdaptersDeps.test.ts`                                    | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/facebook/tests/FacebookAdapter.comments.test.ts`                               | test             | 9      | 0          | KEEP       | machine                         | behavioural          |

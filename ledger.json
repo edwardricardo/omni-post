@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1227,
+      "total": 1228,
       "byShape": {
-        "test": 976,
+        "test": 977,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1097,
+        "KEEP": 1098,
         "ADJUDICATE": 74,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1219,
+      "machine": 1220,
       "confirmed": 8,
-      "total": 1227
+      "total": 1228
     },
     "blocks": {
-      "total": 12884,
+      "total": 12890,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12689
+        "BEHAVIOURAL": 12695
       }
     },
     "deleted": {
@@ -86383,6 +86383,41 @@
       "importers": null
     },
     {
+      "path": "apps/client/tests/components/NotificationBell.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/client/tests/components/NotificationBell.test.tsx::moves the focus into the panel when the bell opens it",
+          "line": 67,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fed1a78b331dc6ff56627068f4332fd022050b8819a425627a83110c07d50a1b"
+        },
+        {
+          "id": "apps/client/tests/components/NotificationBell.test.tsx::closes the panel and returns the focus to the bell when Escape is pressed",
+          "line": 73,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b90877ac2707db90202b79c1d19f25a5a78c6d59c1c3c10b65dac211f769eeb4"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "NotificationBell",
+        "module": "apps/client/components/notifications/NotificationBell.tsx",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/client/tests/e2e/config/global-setup.ts",
       "shape": "helper",
       "framework": null,
@@ -89650,7 +89685,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 23
+      "importers": 24
     },
     {
       "path": "apps/client/tests/mocks/handlers/index.ts",
@@ -89746,7 +89781,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 21
+      "importers": 22
     },
     {
       "path": "apps/client/tests/unit/api/health.test.ts",
@@ -90641,7 +90676,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/client/tests/unit/shared/cronDescription.test.ts::maps the %s routing language to a loaded cronstrue locale",
@@ -90677,6 +90712,27 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4dff5f98075b03c15303c9b0fb273ff3f2c30b439391c02677dedc5e0ecc22db"
+        },
+        {
+          "id": "apps/client/tests/unit/shared/cronDescription.test.ts::reads %s in English",
+          "line": 58,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6be0031d5685225553c08b2e362d5fc5034f036883745ad9e1622528ec60c0fc"
+        },
+        {
+          "id": "apps/client/tests/unit/shared/cronDescription.test.ts::reads %s in Spanish",
+          "line": 70,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fec37a4fd13c12e77d9e548b67bc781f9bdf3c3dff20c85850ffb434c08fd609"
+        },
+        {
+          "id": "apps/client/tests/unit/shared/cronDescription.test.ts::shows %s as it was typed",
+          "line": 82,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "daac6cc9a8dafb8d649f7a9a2f070b5f3acab929bab0032304d2349c26dab3df"
         }
       ],
       "verdict": "KEEP",
@@ -104970,109 +105026,116 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/bluesky/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 16,
       "blocks": [
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::returns the session when createSession accepts the identifier and app password",
-          "line": 157,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09935537ca6bc498ab4c38291298185035febafe2661818abe4114f98783f9ee"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::returns AUTH when createSession rejects the credentials",
-          "line": 169,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e671c8d500ba20692ebc22bebd622f48e230df1967fb33efcba468f32a702a61"
         },
         {
+          "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::receives the post and its access token when the DID document names it",
+          "line": 185,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba6f9d9f9d772626c475acb7c4bd44566b10b3b50dec1327c158a4af39a96044"
+        },
+        {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::creates an app.bsky.feed.post record in the session's repo with the access token",
-          "line": 183,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a52d3dbe271cce52bb40e69ae1fc54964823752c82fd32b926ea89124f13e25"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::publishes a link facet spanning the URL's UTF-8 bytes",
-          "line": 203,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d1bf6867506f5e32de4f9e4a6d4d9f2ca5d506c9f14ede58f593bb7978b1173"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::publishes tag facets for hashtags and for cashtags",
-          "line": 218,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e9a7d1b2e61bdc11a30efa628cf44b28cd48c556d2b64a6d97a323c257ff6dab"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::drops a mention facet whose handle does not resolve and keeps the text and other facets",
-          "line": 234,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "169b990db7a29ffbae89711480cf2da72aaab5392bbf9fc14493b7877a1427bc"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::keeps a mention facet whose handle resolves, carrying the resolved DID",
-          "line": 256,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3db13fb2dd497558ca139aca1556fc7f4446852ff40585676cd8707f4596e19f"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::returns PUBLISH when createRecord fails",
-          "line": 276,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe07b9db811058575b9eb49cf83d28d440768583d76b14bce7e4b598e7716a53"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::uploads each image and embeds the returned blob refs with alt text and aspect ratio",
-          "line": 288,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d7ae4cfb687ff00c7f00682183732e41508bb09d902229004bdc65d4df07b4f"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::drops a mention facet whose handle does not resolve, omitting facets when none is left",
-          "line": 326,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccdb6fc4655d56bc6dca784a46daa794e2844f0080d0a32ca61474a94c99600d"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::returns PUBLISH when uploadBlob fails and creates no record",
-          "line": 338,
+          "line": 367,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4d1a29dfcb2fe6f65445b04a02d3b5b6530761b10b92978f6c20812c608bf56"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::queries app.bsky.feed.searchPosts sorted by latest with the window and cursor",
-          "line": 351,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5996c9397907ac1e4122ffc89d849f89887b07d6454da6f618a4e806e780c691"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::maps post views to mentions, falling back to indexedAt when the record has no createdAt",
-          "line": 368,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fc8952d58962d71dd756a4a9f059e3bbc0351d86c7f53a9dfc9370dc1f52609"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::returns RATE_LIMIT when the service answers 429",
-          "line": 431,
+          "line": 460,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a7796f6ce9ae574daa1a4b12691247a0e20875a3e2b8ed1840773878ff688cb"
         },
         {
           "id": "packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts::returns NETWORK when the service fails with any other status",
-          "line": 441,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0030bdc3f1dca1b928b530ea2b44ddf4cf43f7984fa700fe00c28e09c2ce46a"

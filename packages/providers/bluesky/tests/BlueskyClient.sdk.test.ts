@@ -19,6 +19,7 @@ import { BlueskyClient } from "../src/BlueskyClient.js";
 
 interface RecordedRequest {
   method: string;
+  origin: string;
   nsid: string;
   params: URLSearchParams;
   headers: Headers;
@@ -80,6 +81,7 @@ async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   const nsid = url.pathname.replace(/^\/xrpc\//, "");
   const recorded: RecordedRequest = {
     method: request.method,
+    origin: url.origin,
     nsid,
     params: url.searchParams,
     headers: request.headers,
@@ -176,6 +178,33 @@ describe("BlueskyClient against the @atproto/api SDK", () => {
 
       assert.ok(!result.ok);
       assert.equal(result.error, "AUTH");
+    });
+  });
+
+  describe("the server of the account", () => {
+    it("receives the post and its access token when the DID document names it", async () => {
+      const ownServer = "https://pds.fixture.example";
+      const didDoc = {
+        id: SESSION.did,
+        service: [
+          { id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: ownServer },
+        ],
+      };
+      handlers.set("com.atproto.server.createSession", () =>
+        jsonResponse(200, { ...SESSION, didDoc })
+      );
+      const client = await loggedInClient();
+
+      const result = await client.publishText("Hello Bluesky");
+
+      assert.ok(result.ok);
+      assert.deepEqual(
+        requests.map(({ origin, nsid, headers }) => [origin, nsid, headers.get("authorization")]),
+        [
+          ["https://bsky.social", "com.atproto.server.createSession", null],
+          [ownServer, "com.atproto.repo.createRecord", `Bearer ${SESSION.accessJwt}`],
+        ]
+      );
     });
   });
 

@@ -205,7 +205,9 @@ customer may still do, or what happens to the posts they scheduled.
   `apps/api/src/infrastructure/repositories/PrismaAccountBillingRepository.ts:80`;
   `apps/api/tests/unit/billing/dunning.test.ts:232`; `packages/ports/src/PaymentAdapter.ts`;
   `apps/api/src/billing/GatewaySwitchJobService.ts` (the reminder job generalised by point 7).
-- Stripe types: `stripe@21.0.1`, `types/Invoices.d.ts:1068`, API version `2026-03-25.dahlia`. Since 2026-12-16 the
-  installed version is `stripe@23.3.0`, which speaks `2026-11-18.endive`; the field is the same (`esm/resources/Invoices.d.ts`).
+- Stripe types: `stripe@21.0.1`, `types/Invoices.d.ts:1068`, API version `2026-03-25.dahlia`. Since the dependency window of 2026-12-29 the
+  installed version is `stripe@23.4.0`, which speaks `2026-12-16.endive`; the field is the same (`esm/resources/Invoices.d.ts`).
+  A monthly API version inside one named release carries no breaking change
+  ([Stripe, Versioning](https://docs.stripe.com/api/versioning), read on 2026-12-27).
 - Canon: `docs/architecture/ARCHITECTURE_CANON.md` §Hexagonal (ports and adapters) and §Unit of Work;
   `docs/observability/LOGGING_CANON.md` §Background Tasks (the reminder and lock-end jobs).

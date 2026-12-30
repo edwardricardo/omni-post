@@ -53,3 +53,36 @@ describe("cron description locales", () => {
     expect(describeCron("not a cron", "es", { use24HourTimeFormat: true })).toBe("not a cron");
   });
 });
+
+describe("a cron a user types", () => {
+  it.each([
+    ["a list of days", "0 9 * * 1,3", "At 09:00, only on Monday and Wednesday"],
+    ["a day written with a zero", "0 9 * * 07", "At 09:00, only on Sunday"],
+    [
+      "a list of hours with every minute",
+      "* 9,17 * * *",
+      "Every minute, at 09:00 through 09:59 and 17:00 through 17:59",
+    ],
+  ])("reads %s in English", (_case, expression, description) => {
+    expect(describeCron(expression, "en", { use24HourTimeFormat: true })).toBe(description);
+  });
+
+  it.each([
+    ["a list of days", "0 9 * * 1,3", "A las 09:00, sólo el lunes y miércoles"],
+    ["a day written with a zero", "0 9 * * 07", "A las 09:00, sólo el domingo"],
+    [
+      "a list of hours with every minute",
+      "* 9,17 * * *",
+      "Cada minuto, de 09:00 a 09:59 y de 17:00 a 17:59",
+    ],
+  ])("reads %s in Spanish", (_case, expression, description) => {
+    expect(describeCron(expression, "es", { use24HourTimeFormat: true })).toBe(description);
+  });
+
+  it.each([
+    ["a step of zero", "*/0 * * * *"],
+    ["an offset past the length of a month", "0 9 L-31 * *"],
+  ])("shows %s as it was typed", (_case, expression) => {
+    expect(describeCron(expression, "es", { use24HourTimeFormat: true })).toBe(expression);
+  });
+});

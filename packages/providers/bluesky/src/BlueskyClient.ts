@@ -149,7 +149,7 @@ export class BlueskyClient {
    * `exactOptionalPropertyTypes`, a `CredentialSession` (whose `did` getter returns
    * `string | undefined`) does not satisfy the `SessionManager` the `Agent` constructor takes
    * (`readonly did?: string`) and fails with TS2345. The upstream typing gap is
-   * bluesky-social/atproto#3102, open and present through 0.27.0. `AtpAgent` accepts a
+   * bluesky-social/atproto#3102, open and present in the installed release. `AtpAgent` accepts a
    * `CredentialSession` by type and is the same `Agent` underneath; this field moves to `Agent`
    * once `SessionManager.did` admits `undefined`.
    */

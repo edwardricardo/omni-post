@@ -196,6 +196,7 @@ export const ALLOWLIST = Object.freeze([
     "apps/client/tests/unit/posts/contentLocaleOptions.test.tsx",
     "apps/client/tests/unit/scheduling/calendarLocaleFormatting.test.tsx",
     "apps/client/tests/unit/shared/LanguageSwitcher.test.tsx",
+    "apps/client/tests/unit/shared/cronDescription.test.ts",
   ].map((file) => ({ path: file, exempt: SPANISH_ONLY, reason: I18N_FIXTURE })),
   ...[
     "apps/api/tests/integration/deletionRecordDegradation.integration.test.ts",
