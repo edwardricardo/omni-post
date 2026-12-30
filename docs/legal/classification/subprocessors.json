@@ -47,6 +47,10 @@
       "status": "library",
       "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
     },
+    "@babel/core": {
+      "status": "library",
+      "note": "Build, lint, format or type-check tooling: it runs on developer machines and in CI, and the product sends no data through it."
+    },
     "@emoji-mart/data": {
       "status": "library",
       "note": "Emoji data the picker imports from the bundle; no third-party endpoint of its own."
