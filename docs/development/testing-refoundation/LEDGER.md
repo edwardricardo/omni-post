@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1224  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12923 |
+| Blocks                  | 12925 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -1026,7 +1026,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts`                                           | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/unusedCodeSweep.test.ts`                                              | test             | 40     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/unusedCodeTree.test-helpers.ts`                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts`                                          | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts`                                          | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/workersDevScript.test.ts`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/workflowYaml.test-helpers.ts`                                         | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts`                                    | test             | 9      | 0          | KEEP       | machine                         | behavioural          |

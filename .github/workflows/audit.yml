@@ -834,6 +834,9 @@ jobs:
       - name: Scan the history for working credentials
         # The log, the artifacts and the issues of this repository are public: the
         # script prints a count and never what it found, and nothing is uploaded.
+        # It runs after a failed install too: the missing scanner is an incomplete
+        # scan, which opens the issue.
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

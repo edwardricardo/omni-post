@@ -39,13 +39,15 @@ import { spawnSync } from "node:child_process";
 import { createGh, fieldsOf, remindIssues } from "./lib/issue-reminder.mjs";
 import { utcDay } from "./lib/instants.mjs";
 import { isEntryPoint } from "./lib/script-entry.mjs";
-import { ghFailure } from "./lib/terminal-text.mjs";
+import { codeOf, ghFailure } from "./lib/terminal-text.mjs";
 
 /** @typedef {import("./lib/issue-reminder.mjs").Gh} Gh */
 /**
  * @typedef {object} Answer What a finished command left behind.
  * @property {number | null} status Its exit code, or null when a signal ended it or it never started.
  * @property {string} stdout
+ * @property {string} end How it ended, for a log line: its exit code, the signal that ended it, or
+ *   the code of the error that stopped it. It holds nothing the command printed.
  */
 /** @typedef {(command: string, args: readonly string[], env: NodeJS.ProcessEnv) => Answer} Run */
 /** @typedef {{ verdict: "CLEAN" | "FOUND" | "INCOMPLETE", findings: number, unchecked: number, setAside: number }} Judgement */
@@ -192,15 +194,16 @@ export function runGate({ argv, run, gh, env, now }) {
   );
   const depth = run("git", ["rev-parse", "--is-shallow-repository"], scanEnv);
   const whole = depth.status === 0 && depth.stdout.trim() === "false";
+  const scan = whole ? run("trufflehog", SCAN, scanEnv) : depth;
   /** @type {Judgement} */
   const { verdict, findings, unchecked, setAside } = whole
-    ? judgeScan(run("trufflehog", SCAN, scanEnv))
+    ? judgeScan(scan)
     : { verdict: "INCOMPLETE", findings: 0, unchecked: 0, setAside: 0 };
   const cause = !whole
     ? "The checkout does not hold the whole history"
     : unchecked > 0
       ? `${String(unchecked)} finding(s) could not be checked with their provider`
-      : "TruffleHog did not finish reading the history";
+      : `TruffleHog did not finish reading the history (${scan.end})`;
   const lines = [
     {
       CLEAN: `verified-secrets: the whole history was read and holds no working credential (${String(setAside)} URL(s) to a host with no public address set aside).`,
@@ -220,18 +223,39 @@ export function runGate({ argv, run, gh, env, now }) {
   return { exitCode, lines };
 }
 
+/**
+ * How long a command may run. A provider that takes the connection and never answers would hold the
+ * scan until the job's own limit cancels it, and a cancelled job keeps no issue: this limit is
+ * below that one (30 minutes, `trufflehog-nightly` of audit.yml).
+ */
+const COMMAND_LIMIT_MS = 20 * 60 * 1000;
+
+/**
+ * @description Runs a command to its end or to the limit, keeping its standard output and dropping
+ *   its standard error.
+ * @param {string} command
+ * @param {readonly string[]} args
+ * @param {NodeJS.ProcessEnv} env
+ * @param {number} [limit] In milliseconds.
+ * @returns {Answer}
+ */
+export function runCommand(command, args, env, limit = COMMAND_LIMIT_MS) {
+  const { status, signal, stdout, error } = spawnSync(command, args, {
+    encoding: "utf8",
+    env,
+    killSignal: "SIGKILL",
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "ignore"],
+    timeout: limit,
+  });
+  const end = error === undefined ? (signal ?? `exit ${String(status)}`) : codeOf(error);
+  return { status, stdout: stdout ?? "", end };
+}
+
 if (isEntryPoint(import.meta.url)) {
   const { exitCode, lines } = runGate({
     argv: process.argv.slice(2),
-    run: (command, args, env) => {
-      const { status, stdout } = spawnSync(command, args, {
-        encoding: "utf8",
-        env,
-        maxBuffer: 256 * 1024 * 1024,
-        stdio: ["ignore", "pipe", "ignore"],
-      });
-      return { status, stdout: stdout ?? "" };
-    },
+    run: runCommand,
     gh: createGh(),
     env: process.env,
     now: Date.now(),

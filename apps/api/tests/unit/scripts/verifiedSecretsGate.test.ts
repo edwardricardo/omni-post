@@ -21,6 +21,7 @@ import {
   SCAN,
   TITLE,
   pointsNowherePublic,
+  runCommand,
   runGate,
 } from "../../../../../scripts/testing/verified-secrets-gate.mjs";
 
@@ -28,6 +29,7 @@ import {
 interface Answer {
   readonly status: number | null;
   readonly stdout: string;
+  readonly end: string;
 }
 
 /** One command the gate ran. */
@@ -51,6 +53,7 @@ const makeFinding = (overrides: Record<string, unknown> = {}): string =>
 const makeAnswer = (overrides: Partial<Answer> = {}): Answer => ({
   status: 0,
   stdout: "",
+  end: `exit ${String(overrides.status ?? 0)}`,
   ...overrides,
 });
 
@@ -122,7 +125,7 @@ describe("verified-secrets gate", () => {
     const { exitCode, lines } = run({ scan });
 
     expect(exitCode).toBe(EXIT.INCOMPLETE);
-    expect(lines[0]).toContain("TruffleHog did not finish reading the history");
+    expect(lines[0]).toContain(`TruffleHog did not finish reading the history (${scan.end})`);
   });
 
   it("exits 3 with the count of the findings no provider confirmed or refused", () => {
@@ -312,6 +315,29 @@ describe("verified-secrets gate, as a process", () => {
   it("exits 3 when there is no TruffleHog to start", () => {
     standIn("git", { status: 0, stdout: "false" });
 
-    expect(start().status).toBe(EXIT.INCOMPLETE);
+    const { status, stdout } = start();
+
+    expect(status).toBe(EXIT.INCOMPLETE);
+    expect(stdout).toContain("(ENOENT)");
+  });
+
+  it("names the signal that ended a command from outside", () => {
+    const killed = ["-e", 'process.kill(process.pid, "SIGKILL");'];
+
+    expect(runCommand(process.execPath, killed, {})).toEqual({
+      status: null,
+      stdout: "",
+      end: "SIGKILL",
+    });
+  });
+
+  it("ends a command that never ends, and says it ran out of time", () => {
+    const endless = ["-e", 'process.on("SIGTERM", () => {}); setInterval(() => {}, 1000);'];
+
+    expect(runCommand(process.execPath, endless, {}, 200)).toEqual({
+      status: null,
+      stdout: "",
+      end: "ETIMEDOUT",
+    });
   });
 });
