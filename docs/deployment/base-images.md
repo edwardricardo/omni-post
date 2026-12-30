@@ -30,9 +30,10 @@ security release of 2026-10-21, on 2026-10-22 (§"Moved to Node 26.12.1 on
 2026-11-26: libzstd1 `1.5.7+dfsg-1+deb13u1`"). Both stages moved to 26.15.0, the
 security release of 2026-12-09, on 2026-12-14 (§"Moved to Node 26.15.0 on
 2026-12-14"): the build stage pins
-`node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f`
-and the production stage
-`gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed`.
+`node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f`.
+The production digest moved alone on 2026-12-29, to Node 26.15.1 (§"Re-pinned on
+2026-12-29: Node 26.15.1"), and is
+`gcr.io/distroless/nodejs26-debian13@sha256:351a33934f885827006929ac6195ad0b6dacd860f039285affa9ff7f23daa578`.
 
 ---
 
@@ -548,6 +549,20 @@ compares `engines` against that same `node` when `engineStrict` asks it to
 (measured on 2026-10-15: under Node 24.15.0 it reports `current:
 {"node":"24.15.0"}`).
 
+### Re-pinned on 2026-12-29: Node 26.15.1
+
+The production stage of the four Dockerfiles moved from `a307edfd…` to
+`351a33934f885827006929ac6195ad0b6dacd860f039285affa9ff7f23daa578`,
+the digest Dependabot proposed in #1172, in the weekly dependency window. The two
+`linux/amd64` images, read layer by layer at the registry on 2026-12-27, share 22
+of 23 layers: the one that differs carries Node, 26.15.0 before and 26.15.1 after.
+The fifteen Debian packages of `var/lib/dpkg/status.d` hold the same versions in
+both (`libc6` `2.41-12+deb13u6`, `libssl3t64` `3.5.10-1~deb13u1`). The index was
+uploaded on 2026-12-17T20:55:48Z, covers the same four platforms and is the
+`latest` tag. [26.15.1](https://github.com/nodejs/node/releases/tag/v26.15.1) is no
+security release (`nodejs.org/dist/index.json` marks it `security: false`), so the
+build stage and `engines.node` stay on 26.15.0.
+
 ---
 
 ## Why the digest pin, and why it is only half a practice
@@ -697,10 +712,12 @@ request that brought `production-ci.yml` to the branch list of `ci.yml`.
    `var/lib/dpkg/status.d` before proposing it, the way the table above was
    built. A tag name is not evidence of what is inside.
 2. **Re-pinning the digest** → prefer letting Dependabot find the digest. Pin by
-   hand only in three cases, and say why here: to move generations; to take
+   hand only in four cases, and say why here: to move generations; to take
    Dependabot's digest into all four services at once when its pull requests
-   move fewer than four (item 3); or to take a digest that carries a security
-   fix that cannot wait. The Docker entry of `.github/dependabot.yml` holds a
+   move fewer than four (item 3); to take a digest that changes a fact this
+   document states (the Node version, a package of the base), so both move in
+   one change; or to take a digest that carries a security fix that cannot
+   wait. The Docker entry of `.github/dependabot.yml` holds a
    seven-day `cooldown`, and Dependabot applies it only where the registry
    gives it a publication date, which is Docker Hub alone: the `node` build
    image waits seven days, a refresh of its digest under the same tag included,

@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "instant": "2026-12-30T18:57:00.742Z",
+  "updates": [
+    {
+      "name": "@eslint/js",
+      "installed": "9.39.5",
+      "target": "10.0.1",
+      "maturedAt": "2024-08-02T20:05:34.825Z",
+      "days": 879,
+      "left": {
+        "reason": "held",
+        "hold": "`@eslint/js`"
+      }
+    },
+    {
+      "name": "@playwright/test",
+      "installed": "1.66.0",
+      "target": "1.66.1",
+      "maturedAt": "2026-12-24T23:42:38.333Z",
+      "days": 5,
+      "taken": {
+        "pull": 1213
+      }
+    },
+    {
+      "name": "@storybook/addon-a11y",
+      "installed": "11.0.3",
+      "target": "11.1.0",
+      "maturedAt": "2026-12-17T14:10:38.806Z",
+      "days": 13,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "@storybook/addon-vitest",
+      "installed": "11.0.3",
+      "target": "11.1.0",
+      "maturedAt": "2026-12-17T14:10:23.377Z",
+      "days": 13,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "@storybook/nextjs-vite",
+      "installed": "11.0.3",
+      "target": "11.1.0",
+      "maturedAt": "2026-12-17T14:11:19.570Z",
+      "days": 13,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "@storybook/react",
+      "installed": "11.0.3",
+      "target": "11.1.0",
+      "maturedAt": "2026-12-17T14:14:45.931Z",
+      "days": 13,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "@typescript-eslint/eslint-plugin",
+      "installed": "8.76.0",
+      "target": "8.77.0",
+      "maturedAt": "2026-12-28T17:11:50.234Z",
+      "days": 2,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "installed": "8.76.0",
+      "target": "8.77.0",
+      "maturedAt": "2026-12-28T17:06:30.369Z",
+      "days": 2,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "installed": "6.3.1",
+      "target": "6.4.0",
+      "maturedAt": "2026-12-29T10:20:50.619Z",
+      "days": 1,
+      "taken": {
+        "pull": 1213
+      }
+    },
+    {
+      "name": "eslint",
+      "installed": "9.39.5",
+      "target": "10.17.0",
+      "maturedAt": "2026-02-13T22:30:47.920Z",
+      "days": 319,
+      "left": {
+        "reason": "held",
+        "hold": "`eslint`"
+      }
+    },
+    {
+      "name": "eslint-plugin-jsdoc",
+      "installed": "65.8.5",
+      "target": "65.9.3",
+      "maturedAt": "2026-12-24T11:59:33.704Z",
+      "days": 6,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "fast-check",
+      "installed": "4.11.0",
+      "target": "5.0.1",
+      "maturedAt": "2026-12-23T22:56:12.525Z",
+      "days": 6,
+      "left": {
+        "reason": "5.0.1 is a major that drops property and CommonJS: its own unit; 4.11.1 taken"
+      }
+    },
+    {
+      "name": "jscpd",
+      "installed": "5.4.3",
+      "target": "5.4.4",
+      "maturedAt": "2026-12-24T17:17:04.289Z",
+      "days": 6,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "knip",
+      "installed": "6.52.0",
+      "target": "6.58.0",
+      "maturedAt": "2026-12-13T16:01:17.943Z",
+      "days": 17,
+      "left": {
+        "reason": "6.53.0 to 6.59.0 pin oxc-resolver 11.25.0, whose wasm binding pins the pre-release @emnapi/core 2.0.0-beta.3"
+      }
+    },
+    {
+      "name": "lint-staged",
+      "installed": "17.7.0",
+      "target": "17.7.1",
+      "maturedAt": "2026-12-27T14:13:52.165Z",
+      "days": 3,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "msw",
+      "installed": "3.0.11",
+      "target": "3.0.13",
+      "maturedAt": "2026-12-26T01:13:42.365Z",
+      "days": 4,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "playwright",
+      "installed": "1.66.0",
+      "target": "1.66.1",
+      "maturedAt": "2026-12-24T23:43:04.519Z",
+      "days": 5,
+      "taken": {
+        "pull": 1213
+      }
+    },
+    {
+      "name": "secretlint",
+      "installed": "14.1.0",
+      "target": "15.1.0",
+      "maturedAt": "2026-12-27T09:22:44.450Z",
+      "days": 3,
+      "left": {
+        "reason": "15.x is a major with ten new default rules and a new glob matcher: its own unit"
+      }
+    },
+    {
+      "name": "storybook",
+      "installed": "11.0.3",
+      "target": "11.1.0",
+      "maturedAt": "2026-12-17T14:19:41.465Z",
+      "days": 13,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "syncpack",
+      "installed": "15.5.0",
+      "target": "15.6.0",
+      "maturedAt": "2026-12-25T15:21:20.785Z",
+      "days": 5,
+      "taken": {
+        "pull": 1212
+      }
+    },
+    {
+      "name": "tsx",
+      "installed": "4.23.15",
+      "target": "4.23.16",
+      "maturedAt": "2026-12-19T22:22:21.458Z",
+      "days": 10,
+      "taken": {
+        "pull": 1213
+      }
+    },
+    {
+      "name": "typescript",
+      "installed": "6.0.3",
+      "target": "7.1.2",
+      "maturedAt": "2026-07-15T15:55:18.431Z",
+      "days": 168,
+      "left": {
+        "reason": "held",
+        "hold": "`typescript`"
+      }
+    },
+    {
+      "name": "vite",
+      "installed": "8.4.4",
+      "target": "8.4.5",
+      "maturedAt": "2026-12-28T08:26:27.367Z",
+      "days": 2,
+      "taken": {
+        "pull": 1213
+      }
+    }
+  ]
+}
