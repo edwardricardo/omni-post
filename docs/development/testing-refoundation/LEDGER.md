@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1230  |
+| Files                   | 1232  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
-| KEEP                    | 1100  |
+| KEEP                    | 1102  |
 | ADJUDICATE              | 74    |
 | unmeasured              | 0     |
-| Machine rows            | 1222  |
+| Machine rows            | 1224  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12892 |
+| Blocks                  | 12923 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -964,6 +964,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                         | test             | 71     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/ghRunnerOptions.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/gitEnvironment.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts`                                       | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/guardedEgressLint.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                    | test             | 63     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                    | test             | 72     | 0          | KEEP       | machine                         | behavioural          |
@@ -1025,6 +1026,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts`                                           | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/unusedCodeSweep.test.ts`                                              | test             | 40     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/unusedCodeTree.test-helpers.ts`                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
+| `apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts`                                          | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/workersDevScript.test.ts`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/workflowYaml.test-helpers.ts`                                         | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts`                                    | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
