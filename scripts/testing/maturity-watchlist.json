@@ -119,13 +119,13 @@
     {
       "kind": "date",
       "id": "repository-advisories-next-intl-minimatch",
-      "title": "Are next-intl 4.17.5 and a minimatch release that closes GHSA-j45f-28x4-x885 mature, so they are taken?",
-      "due": "2026-12-29",
+      "title": "Is a minimatch release that closes GHSA-j45f-28x4-x885 mature, so it is taken?",
+      "due": "2027-01-05",
       "refs": [
-        "Opened 2026-12-24 by the sweep of the repository advisories of vercel/next.js, fastify/fastify, sidorares/node-mysql2, amannn/next-intl, nodejs/undici and isaacs/minimatch, read at 05:37Z. next 16.5.2, fastify 5.12.10, mysql2 3.27.0 and undici 8.14.1 are outside every range published since 2026-10-01; the four advisories below reach an installed version, and nothing the product runs reaches them",
-        "next-intl (installed 4.17.3): GHSA-j99w-3q5v-q2cw, GHSA-j58q-rphr-6j2w and GHSA-c642-j4jg-pf7h, medium, `<= 4.17.4`, fixed in 4.17.5, mature from 2026-12-30T09:51Z. Each needs a localized pathname, a `pathnames` map in the routing; `apps/admin/i18n/routing.ts` and `apps/client/i18n/routing.ts` declare none",
+        "Opened 2026-12-24 by the sweep of the repository advisories of vercel/next.js, fastify/fastify, sidorares/node-mysql2, amannn/next-intl, nodejs/undici and isaacs/minimatch, read at 05:37Z. next 16.5.2, fastify 5.12.10, mysql2 3.27.0 and undici 8.14.1 are outside every range published since 2026-10-01; the advisories below reached an installed version, and nothing the product runs reaches them",
+        "next-intl: closed on 2026-12-30, when 4.17.5 matured and was taken for GHSA-j99w-3q5v-q2cw, GHSA-j58q-rphr-6j2w and GHSA-c642-j4jg-pf7h; its row in docs/security/DEPENDENCY_AUDIT_RECORD.md holds the reading",
         "minimatch: 11.0.25 was taken on 2026-12-30, inside the buffer, when GHSA-p9q2-3w37-w9wr entered GitHub's global database; it closes GHSA-x3pc-7mcg-p4r2, GHSA-69rp-mmxg-f33g and GHSA-5r2g-5pfx-4x5m too. Read again 2026-12-30T18:54Z, one is left: GHSA-j45f-28x4-x885 (low, published 2026-12-29, `>=11.0.0 <=11.0.30`, fixed in 11.0.31), a pattern of unclosed brackets whose compile time grows with the square of its length. It needs a pattern an attacker writes, and no consumer takes one. 11.0.31 (published 2026-12-29T16:50Z) matures on 2027-01-05T16:50Z",
-        "The review, on the due date: next-intl 4.17.5 matures the day after, so it is taken on 2026-12-30, inside the same window; minimatch 11.0.31, or the newest mature release if one closes more, is taken through its override band in the window of 2027-01-05, and this entry's `due` moves to that day with a dated line. Raise the row of each in docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with the change that takes the last of the two"
+        "The review, on the due date, moved to the window of 2027-01-05 on 2026-12-30: take 11.0.31, or the newest mature release if one closes more, through the override band. Raise its row in docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with that change. The sweep of 2026-12-30 over the same six repositories found nothing else that reaches an installed version"
       ],
       "reviews": {}
     }
