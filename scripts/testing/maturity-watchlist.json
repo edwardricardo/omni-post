@@ -37,9 +37,9 @@
       "members": ["@isaacs/nonrecursive-glob-match@1.1.13"],
       "entered": {
         "date": "2026-12-30",
-        "commit": "PENDING",
-        "pr": 1210,
-        "via": "the CVE floor for GHSA-p9q2-3w37-w9wr (moderate, CVE-2026-162207: the time to compile a pattern; >=11.0.0 <11.0.25, fixed 11.0.25), which entered GitHub's global database on 2026-12-30T00:40Z and turned pnpm audit red on main; the band minimatch@>=9.0.0 <11.0.25 and its matcher 1.1.13, the minimal one its range admits; a security-tied deviation from the 7-day buffer under ADR-0036 point 1, 4.9 days after publication. Not reachable: no consumer takes a pattern from a request. 11.0.26 to 11.0.31 followed with corrections of brace expansion, dot portions, partial matching and UNC roots, so the reviews read whether one of them reaches a consumer"
+        "commit": "e3fbe3d0",
+        "pr": 1212,
+        "via": "the CVE floor for GHSA-p9q2-3w37-w9wr (moderate, CVE-2026-162207: the time to compile a pattern; >=11.0.0 <11.0.25, fixed 11.0.25), which entered GitHub's global database on 2026-12-30T00:40Z and turned pnpm audit red on main; the band minimatch@>=9.0.0 <11.0.25 and its matcher 1.1.13, the minimal one its range admits; a security-tied deviation from the 7-day buffer under ADR-0036 point 1, 4.9 days after publication. Not reachable: no consumer takes a pattern from a request. 11.0.26 to 11.0.31 followed with corrections of brace expansion, dot portions, partial matching and UNC roots, so the reviews read whether one of them reaches a consumer, and the advisories of the three packages its entry point bundles, which no scan of the lockfile ties to it"
       },
       "milestones": {
         "maturity": "2027-01-01",
