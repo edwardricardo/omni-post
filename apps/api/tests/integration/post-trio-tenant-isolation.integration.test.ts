@@ -83,8 +83,8 @@ const TAG = `trio-iso-${Date.now()}`;
 
 // Admin bearer for `DELETE /posts/batch`, which is `requireAdminAuth` +
 // `requirePermission(ACCOUNT_MANAGE)`: an administrator signed in through the live sign-in,
-// since the guard reads the stored session. SUPER_ADMIN short-circuits the RBAC check.
-let adminBearer: string;
+// since the guard reads the stored session and compares its CSRF token. SUPER_ADMIN short-circuits the RBAC check.
+let adminHeaders: { authorization: string; "x-csrf-token": string };
 
 /**
  * Bind a tenant and AWAIT the query INSIDE the binding.
@@ -217,8 +217,8 @@ describe("Post trio — data-layer tenant isolation", () => {
 
     administrators = makeAdministratorFixtures(base);
     const administrator = await administrators.create("SUPER_ADMIN");
-    const { accessToken } = await administrators.signIn(app, administrator);
-    adminBearer = `Bearer ${accessToken}`;
+    const { accessToken, csrfToken } = await administrators.signIn(app, administrator);
+    adminHeaders = { authorization: `Bearer ${accessToken}`, "x-csrf-token": csrfToken };
   });
 
   after(async () => {
@@ -679,7 +679,7 @@ describe("Post trio — data-layer tenant isolation", () => {
           method: "DELETE",
           url: "/posts/batch",
           headers: {
-            authorization: adminBearer,
+            ...adminHeaders,
             "content-type": "application/json",
           },
           payload: { postIds: [own.postId], accountId: tenantA.accountId },

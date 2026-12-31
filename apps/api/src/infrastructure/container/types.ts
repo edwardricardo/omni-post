@@ -37,6 +37,8 @@ export const TOKENS = {
   AdminSessionRepository: Symbol.for("AdminSessionRepository"),
   // `SessionStatePort` over the administrators' sessions, which the guards read on every request.
   AdminSessionState: Symbol.for("AdminSessionState"),
+  // Whether the administration accepts a request from an address, also read on every request.
+  AdministratorAddressPolicy: Symbol.for("AdministratorAddressPolicy"),
   RoleRepository: Symbol.for("RoleRepository"),
   AuditLogRepository: Symbol.for("AuditLogRepository"),
   AuditEmitterPort: Symbol.for("AuditEmitterPort"),
@@ -452,6 +454,7 @@ export const TOKENS = {
 
   // Compliance
   ComplianceService: Symbol.for("ComplianceService"),
+  UpdateSecuritySettingsUseCase: Symbol.for("UpdateSecuritySettingsUseCase"),
   DataRetentionService: Symbol.for("DataRetentionService"),
   DeletionRecordDegrader: Symbol.for("DeletionRecordDegrader"),
   GdprSettingsRepository: Symbol.for("GdprSettingsRepository"),

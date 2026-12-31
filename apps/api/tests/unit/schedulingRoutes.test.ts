@@ -87,6 +87,7 @@ const fastifyCookie = (await import("@fastify/cookie")).default;
 const { schedulingRoutes } = await import("../../src/admin/schedulingRoutes.js");
 const { schedulingClientRoutes } = await import("../../src/scheduling/schedulingClientRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
+const { administratorHeaders } = await import("./helpers/sessionStateDouble.js");
 const { generateAdminToken } = await import("./admin/adminTestHelper.js");
 
 // ---------------------------------------------------------------------------
@@ -194,7 +195,7 @@ describe("schedulingRoutes Unit Tests", () => {
     const res = await app.inject({
       method: "POST",
       url: "/admin/posts/a0000000-0000-4000-8000-000000000000/cancel",
-      headers: { authorization: `Bearer ${adminToken}` },
+      headers: administratorHeaders(adminToken),
     });
     expect(res.statusCode).toBe(404);
     const body = JSON.parse(res.body);
@@ -210,7 +211,7 @@ describe("schedulingRoutes Unit Tests", () => {
     const res = await app.inject({
       method: "POST",
       url: `/admin/posts/${post.id}/cancel`,
-      headers: { authorization: `Bearer ${adminToken}` },
+      headers: administratorHeaders(adminToken),
     });
 
     expect(res.statusCode).toBe(400);
@@ -227,7 +228,7 @@ describe("schedulingRoutes Unit Tests", () => {
     const res = await app.inject({
       method: "POST",
       url: `/admin/posts/${post.id}/cancel`,
-      headers: { authorization: `Bearer ${adminToken}` },
+      headers: administratorHeaders(adminToken),
     });
 
     expect(res.statusCode).toBe(200);
@@ -252,7 +253,7 @@ describe("schedulingRoutes Unit Tests", () => {
     const res = await app.inject({
       method: "POST",
       url: "/admin/posts/a0000000-0000-4000-8000-000000000000/reschedule",
-      headers: { authorization: `Bearer ${adminToken}` },
+      headers: administratorHeaders(adminToken),
       payload: { scheduledAt: futureTime },
     });
     expect(res.statusCode).toBe(404);
@@ -270,7 +271,7 @@ describe("schedulingRoutes Unit Tests", () => {
     const res = await app.inject({
       method: "POST",
       url: `/admin/posts/${post.id}/reschedule`,
-      headers: { authorization: `Bearer ${adminToken}` },
+      headers: administratorHeaders(adminToken),
       payload: { scheduledAt: newDate, timezone: "UTC" },
     });
 

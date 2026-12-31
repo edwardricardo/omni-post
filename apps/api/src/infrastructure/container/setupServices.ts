@@ -56,9 +56,12 @@ import { providerRegistry } from "../../providers/providerRegistry.js";
 import { createRedisConnection } from "../../lib/redis.js";
 import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
+import { AdministratorAddressPolicy } from "@core/compliance/AdministratorAddressPolicy.js";
 import { ComplianceService } from "@core/compliance/ComplianceService.js";
+import { UpdateSecuritySettingsUseCase } from "@core/compliance/UpdateSecuritySettingsUseCase.js";
 import { DataRetentionService } from "@core/compliance/DataRetentionService.js";
 import { RedisCacheManager, RedisCacheAdapter } from "@adapters/cache-redis";
+import { IpaddrAddressRanges } from "../../security/IpaddrAddressRanges.js";
 import type { CachePort } from "@ports/core";
 import { getRedisUrl } from "../../lib/redis.js";
 import { createLogger } from "../../lib/logger.js";
@@ -352,6 +355,15 @@ export function setupServices(container: Container): void {
     () => new PrismaAdminSessionStateAdapter(container.resolve(TOKENS.PrismaClient)),
     true
   );
+  container.register<AdministratorAddressPolicy>(
+    TOKENS.AdministratorAddressPolicy,
+    () =>
+      new AdministratorAddressPolicy(
+        container.resolve<SecuritySettingsRepository>(TOKENS.SecuritySettingsRepository),
+        new IpaddrAddressRanges()
+      ),
+    true
+  );
   container.register<AdminAuthService>(
     TOKENS.AdminAuthService,
     () =>
@@ -489,6 +501,17 @@ export function setupServices(container: Container): void {
         container.resolve<EmailPort>(TOKENS.EmailPort),
         container.resolve(TOKENS.AuditEmitterPort),
         createLogger("compliance")
+      ),
+    true
+  );
+  container.register<UpdateSecuritySettingsUseCase>(
+    TOKENS.UpdateSecuritySettingsUseCase,
+    () =>
+      new UpdateSecuritySettingsUseCase(
+        container.resolve<SecuritySettingsRepository>(TOKENS.SecuritySettingsRepository),
+        container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository),
+        new IpaddrAddressRanges(),
+        container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
       ),
     true
   );

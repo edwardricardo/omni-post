@@ -37,7 +37,9 @@ import {
   type ContainerSetupOptions,
 } from "../../../src/infrastructure/container/setup.js";
 import { ApiMetrics } from "../../../src/metrics/apiMetrics.js";
-import { registerLiveSessions } from "./sessionStateDouble.js";
+import type { AdminAuthService } from "../../../src/admin/auth/AdminAuthService.js";
+import { TOKENS } from "../../../src/infrastructure/container/types.js";
+import { holdsFixtureCsrfToken, registerLiveSessions } from "./sessionStateDouble.js";
 
 /**
  * `ContainerSetupOptions` with `apiMetrics` demoted to optional. Every other
@@ -60,8 +62,9 @@ export function createTestApiMetrics(): ApiMetrics {
  * @function createRouteTestContainer
  * @description Composes the DI container for a route unit suite, supplying the
  *   required `apiMetrics` the harness cannot omit and the store of sessions, in which
- *   every session is live: the suites sign their tokens without a sign-in, so no session
- *   of theirs is stored. A suite about sessions registers its own double afterwards.
+ *   every session is live and holds the fixture's CSRF token: the suites sign their tokens
+ *   without a sign-in, so no session of theirs is stored. An administrator is accepted from any
+ *   address. A suite about any of the three registers its own double afterwards.
  * @param options - Everything `setupContainer` takes, with `apiMetrics` optional
  * @returns The composed container (the process-global one, as `setupContainer` composes)
  */
@@ -71,5 +74,7 @@ export function createRouteTestContainer(options: RouteTestContainerOptions): Co
     apiMetrics: options.apiMetrics ?? createTestApiMetrics(),
   });
   registerLiveSessions(container);
+  container.resolve<AdminAuthService>(TOKENS.AdminAuthService).holdsCsrfToken =
+    holdsFixtureCsrfToken;
   return container;
 }

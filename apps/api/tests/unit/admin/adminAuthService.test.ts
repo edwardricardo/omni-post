@@ -390,6 +390,7 @@ vi.mock("../../../src/lib/logger.js", () => {
 // ---------------------------------------------------------------------------
 
 import { AdminAuthService } from "../../../src/admin/auth/AdminAuthService.js";
+import { TokenService } from "../../../src/admin/auth/TokenService.js";
 import { validatePasswordStrength } from "../../../src/admin/auth/adminAuthSchemas.js";
 import type { PrismaClient } from "@infra/prisma";
 
@@ -692,6 +693,31 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
       });
 
       expect(result.ok).toBeFalsy();
+    });
+
+    it("refuses a CSRF token of the right length that is not the session's", async () => {
+      const wrong = `${csrfToken.slice(0, -1)}${csrfToken.endsWith("0") ? "1" : "0"}`;
+
+      const renewed = await authService.refreshToken({
+        refreshToken: validRefreshToken,
+        csrfToken: wrong,
+      });
+
+      expect(renewed).toEqual({ ok: false, error: "CSRF_TOKEN_MISMATCH" });
+    });
+
+    it("refuses a refresh token signed for the session that is not the one it stored", async () => {
+      const session = stores.adminSessions.at(-1)!;
+      const another = new TokenService().generateRefreshToken(
+        session.userId,
+        session.id,
+        false,
+        randomUUID()
+      );
+
+      const renewed = await authService.refreshToken({ refreshToken: another, csrfToken });
+
+      expect(renewed).toEqual({ ok: false, error: "INVALID_TOKEN" });
     });
 
     it("refuses to renew for a deactivated administrator, and closes nothing", async () => {

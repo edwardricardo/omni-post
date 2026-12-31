@@ -1,0 +1,2 @@
+/** Another command-line entry point of the API. */
+process.exitCode = 0;

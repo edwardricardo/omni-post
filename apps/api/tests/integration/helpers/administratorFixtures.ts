@@ -30,7 +30,7 @@ export interface AdministratorSession {
  * @function makeAdministratorFixtures
  * @description Builds the fixtures of one suite over its owner-channel client.
  * @param prisma - The owner-channel client
- * @returns `create`, which stores an active administrator of a role; `signIn`, which opens a
+ * @returns `password`, the one every administrator it creates signs in with; `create`, which stores an active administrator of a role; `signIn`, which opens a
  *   session of one through `POST /admin/auth/login`; and `remove`, which deletes every
  *   administrator the suite created or names, with its sessions and audit records
  */
@@ -38,6 +38,8 @@ export function makeAdministratorFixtures(prisma: PrismaClient) {
   const createdIds: string[] = [];
 
   return {
+    password: PASSWORD,
+
     async create(roleName: string): Promise<AdministratorFixture> {
       // Upsert rather than create: the administration roles are shared seed rows, which a suite
       // neither depends on nor deletes.

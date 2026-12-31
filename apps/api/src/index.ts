@@ -93,6 +93,7 @@ import type { DispatchDetectTrendsUseCase } from "@core/trends/DispatchDetectTre
 import type { DispatchAnalyticsIngestionUseCase } from "@core/analytics/DispatchAnalyticsIngestionUseCase.js";
 import type { SubscriptionService } from "@core/billing/SubscriptionService.js";
 import type { DataRetentionService } from "@core/compliance/DataRetentionService.js";
+import type { UpdateSecuritySettingsUseCase } from "@core/compliance/UpdateSecuritySettingsUseCase.js";
 import type { DispatchInboxSyncUseCase } from "@core/inbox/DispatchInboxSyncUseCase.js";
 import type { DispatchMentionSearchUseCase } from "@core/listening/DispatchMentionSearchUseCase.js";
 import type { DeletionRecordDegrader } from "./infrastructure/retention/DeletionRecordDegrader.js";
@@ -481,10 +482,6 @@ async function createApp(): Promise<FastifyInstance> {
   // Register security and performance middleware
   await securityManager.register(typedApp);
 
-  // IP allowlist enforcement (reads SecuritySettings from DB, 60s cache)
-  const { createIpAllowlistMiddleware } = await import("./security/ipAllowlistMiddleware.js");
-  typedApp.addHook("onRequest", createIpAllowlistMiddleware(prisma));
-
   // Bind request-scoped audit context to AsyncLocalStorage so every
   // EncryptionService.decrypt() invocation triggered by this request
   // emits an AuditLog row enriched with userId / ipAddress / correlationId.
@@ -504,10 +501,6 @@ async function createApp(): Promise<FastifyInstance> {
     };
     withRequestAuditContext(ctx, () => done());
   });
-
-  // CSRF token validation on state-changing admin requests
-  const { createCsrfMiddleware } = await import("./security/csrfMiddleware.js");
-  typedApp.addHook("preHandler", createCsrfMiddleware(prisma));
 
   // Route registration (Fastify v5 async plugin pattern)
 
@@ -543,7 +536,11 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(subscriptionRoutes);
   await typedApp.register(clientBillingRoutes);
   await typedApp.register(adminBillingRoutes);
-  await typedApp.register(complianceRoutes);
+  await typedApp.register(complianceRoutes, {
+    updateSecuritySettings: container.resolve<UpdateSecuritySettingsUseCase>(
+      TOKENS.UpdateSecuritySettingsUseCase
+    ),
+  });
   await typedApp.register(settingsRoutes);
   await typedApp.register(outboxAdminRoutes);
   await typedApp.register(analyticsRoutes);

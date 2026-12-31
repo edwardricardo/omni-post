@@ -25,14 +25,14 @@ export const updateGdprSettingsSchema = z.object({
 });
 
 export const updateSecuritySettingsSchema = z.object({
-  require2FA: z.boolean().optional(),
-  sessionTimeoutMinutes: z.number().int().min(15).max(10080).optional(),
-  maxLoginAttempts: z.number().int().min(3).max(20).optional(),
-  passwordMinLength: z.number().int().min(6).max(128).optional(),
-  requireUppercase: z.boolean().optional(),
-  requireSpecialChar: z.boolean().optional(),
-  ipAllowlistEnabled: z.boolean().optional(),
-  ipAllowlist: z.array(z.string()).optional(),
+  require2FA: z.boolean().exactOptional(),
+  sessionTimeoutMinutes: z.number().int().min(15).max(10080).exactOptional(),
+  maxLoginAttempts: z.number().int().min(3).max(20).exactOptional(),
+  passwordMinLength: z.number().int().min(6).max(128).exactOptional(),
+  requireUppercase: z.boolean().exactOptional(),
+  requireSpecialChar: z.boolean().exactOptional(),
+  ipAllowlistEnabled: z.boolean().exactOptional(),
+  ipAllowlist: z.array(z.string()).exactOptional(),
 });
 
 export const dsarFiltersSchema = z.object({

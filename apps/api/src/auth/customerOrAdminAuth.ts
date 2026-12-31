@@ -14,7 +14,8 @@
  *   binds no tenant scope. When neither verifies it replies 401 and the handler never runs. Each
  *   arm makes the check of the session its dedicated middleware makes, through `admitMember` and
  *   `admitAdministrator`: a session that is no longer live is refused 401, and a store that does
- *   not answer, 503.
+ *   not answer, 503. What the administration asks of the request itself is asked on the admin arm
+ *   alone, and refused 403.
  * @layer infrastructure
  */
 
@@ -22,6 +23,7 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import { verifyCustomerToken, type CustomerJwtPayload } from "./customerJwt.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import type { AdminAuthService } from "../admin/auth/AdminAuthService.js";
+import { answerRefusedAccess } from "../admin/auth/adminAuthMiddleware.js";
 import type { AuthErrorCode } from "../admin/auth/adminAuthTypes.js";
 import { sendProblem } from "../lib/errors/sendProblem.js";
 import { authLogger } from "../lib/logger.js";
@@ -109,8 +111,8 @@ export async function requireCustomerOrAdminAuth(
     if (admission.outcome === ADMISSION.ADMITTED) {
       return;
     }
-    if (admission.outcome === ADMISSION.UNANSWERED) {
-      await sendProblem(request, reply, admission.error, request.log);
+    if (admission.outcome !== ADMISSION.REFUSED) {
+      await answerRefusedAccess(request, reply, admission);
       return;
     }
     code = admission.code;

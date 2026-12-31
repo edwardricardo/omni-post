@@ -43,6 +43,7 @@ const { jsonSchemaTransform, serializerCompiler, validatorCompiler } =
 const { adminAuthRoutes } = await import("../../src/admin/auth/adminAuthRoutes.js");
 const { Container } = await import("../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
+const { registerOpenAddressPolicy } = await import("./helpers/addressPolicyDouble.js");
 
 const ROUTE = "/admin/auth/password/change-required";
 const TYPED_EMAIL = "First.Admin@Route-Change.TEST";
@@ -82,6 +83,7 @@ function buildApp(options: { prefix?: string } = {}) {
   container.registerInstance(TOKENS.PlatformCredentialService, credentialStub);
   container.registerInstance(TOKENS.EmailPort, emailStub);
   container.registerInstance(TOKENS.HttpRateLimiter, limiterStub);
+  registerOpenAddressPolicy(container);
   app.decorate("container", container);
   app.register(adminAuthRoutes, options);
   return app;
@@ -298,6 +300,7 @@ describe("POST /admin/auth/password/change-required in the published contract", 
     container.registerInstance(TOKENS.PlatformCredentialService, credentialStub);
     container.registerInstance(TOKENS.EmailPort, emailStub);
     container.registerInstance(TOKENS.HttpRateLimiter, limiterStub);
+    registerOpenAddressPolicy(container);
     app.decorate("container", container);
     await app.register(adminAuthRoutes);
     await app.ready();
@@ -335,6 +338,7 @@ describe("POST /admin/auth/password/change-required on a host without the Zod va
     container.registerInstance(TOKENS.PlatformCredentialService, credentialStub);
     container.registerInstance(TOKENS.EmailPort, emailStub);
     container.registerInstance(TOKENS.HttpRateLimiter, limiterStub);
+    registerOpenAddressPolicy(container);
     app.decorate("container", container);
     app.register(adminAuthRoutes);
 

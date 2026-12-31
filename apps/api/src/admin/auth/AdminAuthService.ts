@@ -36,6 +36,7 @@ import { TokenService } from "./TokenService.js";
 import { SessionManager } from "./SessionManager.js";
 import { MfaService } from "./MfaService.js";
 import { hashRefreshToken } from "../../auth/refreshTokenHash.js";
+import { equalSecrets } from "../../security/equalSecrets.js";
 import { normalizeEmail } from "@core/domain/value-objects/EmailAddress.js";
 
 /** The credentials the sign-in's checks verify. */
@@ -412,10 +413,10 @@ export class AdminAuthService {
     },
     { refreshToken, csrfToken }: RefreshTokenRequest
   ): AuthErrorCode | null {
-    if (session.csrfToken !== csrfToken) {
+    if (!equalSecrets(session.csrfToken, csrfToken)) {
       return "CSRF_TOKEN_MISMATCH";
     }
-    if (session.refreshTokenHash !== hashRefreshToken(refreshToken)) {
+    if (!equalSecrets(session.refreshTokenHash, hashRefreshToken(refreshToken))) {
       return "INVALID_TOKEN";
     }
     return session.user.isActive ? null : "ACCOUNT_INACTIVE";
@@ -478,6 +479,22 @@ export class AdminAuthService {
     token: string
   ): Result<import("./adminAuthTypes.js").AccessTokenPayload, AuthErrorCode> {
     return this.tokenService.verifyAccessToken(token);
+  }
+
+  /**
+   * @method holdsCsrfToken
+   * @description Whether a CSRF token is the one of a session, for the admission of a request
+   *   that changes state: the token proves that the portal which opened that session sent it.
+   * @param sessionId - The session the request's access token names
+   * @param presented - The token the request carries
+   * @returns `true` only for that session's own token; it rejects when the session cannot be read
+   */
+  public async holdsCsrfToken(sessionId: string, presented: string): Promise<boolean> {
+    const session = await this.prisma.adminSession.findUnique({
+      where: { id: sessionId },
+      select: { csrfToken: true },
+    });
+    return session !== null && equalSecrets(session.csrfToken, presented);
   }
 
   // ==========================================================================

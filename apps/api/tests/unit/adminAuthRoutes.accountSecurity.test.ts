@@ -33,7 +33,7 @@ const { serializerCompiler, validatorCompiler } = await import("fastify-type-pro
 const { adminAuthRoutes } = await import("../../src/admin/auth/adminAuthRoutes.js");
 const { Container } = await import("../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
-const { FIXTURE_SESSION_ID, registerLiveSessions } =
+const { FIXTURE_SESSION_ID, administratorHeaders, holdsFixtureCsrfToken, registerLiveSessions } =
   await import("./helpers/sessionStateDouble.js");
 
 const ACCESS_TOKEN = "fixture-access-token-of-the-signed-in-admin";
@@ -108,6 +108,7 @@ function makeAdminAuthService(answers: Answers) {
         ? ok({ ...ADMIN, type: "access", iat: 1_700_000_000, exp: 1_700_000_900 })
         : err("INVALID_TOKEN")
     ),
+    holdsCsrfToken: holdsFixtureCsrfToken,
     refreshToken: vi.fn(async (_request: unknown) => answers.refreshToken),
     logout: vi.fn(async (_refreshToken: string) => answers.logout),
     changePassword: vi.fn(
@@ -170,7 +171,7 @@ async function send(
   const res = await target.app.inject({
     method,
     url,
-    ...(token !== null && { headers: { authorization: `Bearer ${token}` } }),
+    ...(token !== null && { headers: administratorHeaders(token) }),
     ...(payload !== undefined && { payload }),
   });
   return { status: res.statusCode, body: JSON.parse(res.body) as Record<string, unknown> };

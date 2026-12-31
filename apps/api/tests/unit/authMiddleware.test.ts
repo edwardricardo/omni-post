@@ -17,6 +17,7 @@ import {
   rateLimit,
 } from "../../src/admin/auth/adminAuthMiddleware.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
+import { makeOpenAddressPolicy } from "./helpers/addressPolicyDouble.js";
 import { InMemoryTokenBucketRateLimiter } from "./helpers/InMemoryTokenBucketRateLimiter.js";
 import { FIXTURE_SESSION_ID, makeSessionStateDouble } from "./helpers/sessionStateDouble.js";
 
@@ -84,6 +85,7 @@ function createMockReply(): MockReplyAccessors & FastifyReply {
 
 function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest {
   return {
+    method: "GET",
     headers: {},
     ip: "127.0.0.1",
     routeOptions: { url: "/test" },
@@ -92,6 +94,7 @@ function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest 
         resolve: (token: symbol) => {
           if (token === TOKENS.HttpRateLimiter) return httpRateLimiter;
           if (token === TOKENS.AdminSessionState) return makeSessionStateDouble();
+          if (token === TOKENS.AdministratorAddressPolicy) return makeOpenAddressPolicy();
           return { verifyAccessToken: mockVerifyAccessToken };
         },
       },

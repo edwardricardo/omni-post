@@ -22,6 +22,7 @@ import { requireCustomerOrAdminAuth } from "../../../src/auth/customerOrAdminAut
 import { signCustomerAccessToken } from "../../../src/auth/customerJwt.js";
 import { TOKENS } from "../../../src/infrastructure/container/types.js";
 import { getTenantContext } from "../../../src/security/tenantContext.js";
+import { makeOpenAddressPolicy } from "../helpers/addressPolicyDouble.js";
 import { FIXTURE_SESSION_ID, makeSessionStateDouble } from "../helpers/sessionStateDouble.js";
 
 const CUSTOMER_ACCOUNT_ID = "account-owner-1";
@@ -81,6 +82,7 @@ function fakeRequest(
   adminAuthService: ReturnType<typeof fakeAdminAuthService> | null
 ): FastifyRequest {
   return {
+    method: "GET",
     headers: {
       ...(authorization !== undefined && { authorization }),
       "user-agent": "vitest",
@@ -90,6 +92,7 @@ function fakeRequest(
       container: {
         resolve: (token: symbol) => {
           if (token === TOKENS.AdminAuthService) return adminAuthService;
+          if (token === TOKENS.AdministratorAddressPolicy) return makeOpenAddressPolicy();
           const sessions: symbol[] = [TOKENS.AdminSessionState, TOKENS.CustomerSessionState];
           return sessions.includes(token) ? makeSessionStateDouble() : null;
         },

@@ -14,6 +14,7 @@ import { adminAuthConfig } from "./adminAuthConfig.js";
 import { normalizeEmail } from "@core/domain/value-objects/EmailAddress.js";
 import { ADMIN_SESSION_REVOKE_REASONS } from "@core/domain/repositories/AdminSessionRepository.js";
 import { authLogger } from "../../lib/logger.js";
+import { equalSecrets } from "../../security/equalSecrets.js";
 import {
   hashPassword as argonHashPassword,
   verifyPassword as argonVerifyPassword,
@@ -469,7 +470,8 @@ export class PasswordService {
         });
         const tokenLive =
           now !== null &&
-          now.passwordResetToken === token &&
+          now.passwordResetToken !== null &&
+          equalSecrets(now.passwordResetToken, token) &&
           now.isActive &&
           now.passwordResetExpires !== null &&
           now.passwordResetExpires > new Date();

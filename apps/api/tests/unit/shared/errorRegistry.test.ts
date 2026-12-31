@@ -23,6 +23,7 @@ import {
   HTTP_ERRORS,
   PARAM_KIND,
   PLATFORM_ERRORS,
+  SECURITY_ERRORS,
   findErrorDefinition,
   formatErrorMessage,
   titleOf,
@@ -48,6 +49,7 @@ const TABLE_BY_DOMAIN: ReadonlyArray<readonly [string, Readonly<Record<string, E
     ["auth", AUTH_ERRORS],
     ["platform", PLATFORM_ERRORS],
     ["credentials", CREDENTIALS_ERRORS],
+    ["security", SECURITY_ERRORS],
   ];
 
 /** The fields a definition holds at run time, and no other. */

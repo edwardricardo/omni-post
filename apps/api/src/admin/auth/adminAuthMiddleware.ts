@@ -1,12 +1,9 @@
 /**
  * @file adminAuthMiddleware.ts
- * @description Fastify middleware for protecting admin routes with JWT authentication,
- *              authorization, and permission checking.
+ * @description Fastify middleware for protecting admin routes: the guard of a signed-in
+ *              administrator, the address check of the routes an administrator calls with no
+ *              session, the role check and the rate limit.
  * @layer infrastructure
- *   fastify.addHook('onRequest', requireAdminAuth);
- *   fastify.get('/protected', handler);
- * });
- * ```
  */
 
 import type { FastifyRequest, FastifyReply } from "fastify";
@@ -18,7 +15,9 @@ import { sendProblem } from "../../lib/errors/sendProblem.js";
 import {
   ADMISSION,
   admitAdministrator,
+  admitAdministratorAddress,
   type AdministratorAdmission,
+  type RefusedAccess,
 } from "../../auth/sessionStateGuard.js";
 import type { AuthContext, AuthErrorCode } from "./adminAuthTypes.js";
 
@@ -49,11 +48,60 @@ function extractBearerToken(request: FastifyRequest): string | null {
   return authHeader.substring(7); // Remove "Bearer " prefix
 }
 
+/** Answers a refusal in the one body every refusal of these guards has. */
+async function refuse(
+  reply: FastifyReply,
+  status: 401 | 403,
+  { code, message }: { readonly code: string; readonly message: string }
+): Promise<void> {
+  await reply.status(status).send({ ok: false, error: { code, message } });
+}
+
 /**
- * @description Requires an administrator's access token whose session is live: it verifies the
- *   bearer token, reads the state of its session and only then attaches the auth context to the
- *   request. A missing, invalid or expired token, and a closed session, an inactive administrator
- *   or a changed role, are answered 401; a store that does not answer, 503.
+ * @function answerRefusedAccess
+ * @description Answers a request the admission of an administrator refused for the request itself:
+ *   403 with the refusal's code, or 503 when a store did not answer.
+ * @param request - The refused request
+ * @param reply - The reply the refusal is sent on
+ * @param refused - What the admission decided
+ */
+export async function answerRefusedAccess(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  refused: RefusedAccess
+): Promise<void> {
+  if (refused.outcome === ADMISSION.UNANSWERED) {
+    await sendProblem(request, reply, refused.error, request.log);
+    return;
+  }
+  await refuse(reply, 403, refused.refusal);
+}
+
+/**
+ * @function requireAdministratorAddress
+ * @description Requires an address the administration accepts, on a route that opens, renews or
+ *   changes an administrator's credential for a caller who holds no session. It runs ahead of the
+ *   route's rate limit, so a refused address spends none of an accepted one's attempts.
+ * @param request - The incoming request
+ * @param reply - The reply, used to answer when the request is refused
+ */
+export async function requireAdministratorAddress(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
+  const admission = await admitAdministratorAddress(request);
+  if (admission.outcome !== ADMISSION.ADMITTED) {
+    await answerRefusedAccess(request, reply, admission);
+  }
+}
+
+/**
+ * @description Requires an administrator's access token that the admission accepts: it verifies the
+ *   bearer token, and the auth context is attached to the request only once its session is live,
+ *   its address accepted and, when it changes state, its CSRF token found to be the session's. A
+ *   missing, invalid or expired token, and a closed session, an inactive administrator or a
+ *   changed role, are answered 401; an address outside the allowlist, and a CSRF token that is
+ *   missing or is not the session's, 403; a store that does not answer, 503.
  * @param request - The incoming request, whose `Authorization` header carries the bearer token
  * @param reply - The reply, used to answer when the request is refused
  * @example
@@ -93,9 +141,8 @@ export async function requireAdminAuth(
     ? await admitAdministrator(request, verified.value)
     : { outcome: ADMISSION.REFUSED, code: verified.error };
 
-  if (admission.outcome === ADMISSION.UNANSWERED) {
-    await sendProblem(request, reply, admission.error, request.log);
-    return;
+  if (admission.outcome === ADMISSION.FORBIDDEN || admission.outcome === ADMISSION.UNANSWERED) {
+    return answerRefusedAccess(request, reply, admission);
   }
 
   if (admission.outcome === ADMISSION.REFUSED) {
@@ -126,12 +173,9 @@ export async function requireAdminAuth(
     };
 
     const errorCode = admission.code;
-    return reply.status(401).send({
-      ok: false,
-      error: {
-        code: errorCode,
-        message: errorMessages[errorCode] || "Authentication failed",
-      },
+    return refuse(reply, 401, {
+      code: errorCode,
+      message: errorMessages[errorCode] || "Authentication failed",
     });
   }
 }
