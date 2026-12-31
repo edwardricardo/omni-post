@@ -44,10 +44,21 @@ describe("GA4TrackingAdapter", () => {
     expect(url).toBe(
       "https://www.google-analytics.com/mp/collect?measurement_id=G-TEST&api_secret=a%26b"
     );
+    expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual({
       client_id: "client-1",
       events: [{ name: "link_click", params: { slug: "spring" } }],
     });
+  });
+
+  it("sends the event to the endpoint of its configuration when it names one", async () => {
+    mockEnv.GA4_ENDPOINT = "https://collect.test.invalid/mp";
+
+    await new GA4TrackingAdapter().trackEvent(makeEvent());
+
+    expect(send.mock.calls[0]?.[0]).toBe(
+      "https://collect.test.invalid/mp?measurement_id=G-TEST&api_secret=a%26b"
+    );
   });
 
   it.each(["GA4_MEASUREMENT_ID", "GA4_API_SECRET"])(

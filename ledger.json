@@ -27,7 +27,7 @@
       "total": 1233
     },
     "blocks": {
-      "total": 12924,
+      "total": 12925,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12729
+        "BEHAVIOURAL": 12730
       }
     },
     "deleted": {
@@ -42118,25 +42118,32 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends the event to the measurement protocol with both values of its configuration",
           "line": 40,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "05260213db17082abf5ee76e947d063ac5ff0b496260bcc48d48f28fe0e91122"
+          "bodyHash": "36c4cb6e422831478da3565daa6a226760989a1c3da919bd431b1d72f3071dc0"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends the event to the endpoint of its configuration when it names one",
+          "line": 54,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "644779b972508bf73aad060ac66230c36baa9ef6e094ab4925d2dad824676e4a"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends nothing when %s is missing",
-          "line": 53,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ec593e1b6a940445b607318bc09c5499769464427eb44db4bf0b0134eefd442"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::answers ok when GA4 refuses or does not answer, and logs no secret",
-          "line": 65,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cbf2da306a638168911e78794e183db4b9ffa7621255938a9c6eb743b5128a56"

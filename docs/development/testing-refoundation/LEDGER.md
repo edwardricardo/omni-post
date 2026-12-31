@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1225  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12924 |
+| Blocks                  | 12925 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -791,7 +791,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/infrastructure/adapters/AiServiceImageGenerationAdapter.test.ts`              | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts`                  | test             | 4      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/infrastructure/adapters/FetchHttpClient.test.ts`                              | test             | 8      | 0          | ADJUDICATE | machine                         | duplicate-union      |
-| `apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts`                           | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts`                           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/adapters/NodeCryptoSingleUsePasswordGenerator.test.ts`         | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/adapters/PrismaAdminMfaUserRepository.test.ts`                 | test             | 22     | 0          | ADJUDICATE | machine                         | duplicate-union      |
 | `apps/api/tests/unit/infrastructure/adapters/PrismaAdminSessionStateAdapter.test.ts`               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
