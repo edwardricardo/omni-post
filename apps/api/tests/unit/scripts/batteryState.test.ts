@@ -51,14 +51,18 @@ interface StateDocument {
   readonly reasons: readonly string[];
   readonly startedAt: string;
   readonly finishedAt: string;
-  readonly steps: readonly { readonly name: string; readonly exit: number }[];
+  readonly steps: readonly {
+    readonly name: string;
+    readonly exit: number;
+    readonly seconds: number;
+  }[];
   readonly warnings: readonly {
     readonly log: string;
     readonly line: number;
     readonly text: string;
   }[];
   readonly appWarnRecords: { readonly total: number; readonly messages: readonly object[] };
-  readonly apiRuns: readonly object[];
+  readonly suiteRuns: readonly object[];
 }
 
 interface CliResult {
@@ -81,7 +85,7 @@ afterEach(() => {
 const writeLogDir = (logs: Readonly<Record<string, string>> = CLEAN_LOGS): string => {
   const dir = path.join(scratchRoot, "logs");
   mkdirSync(dir, { recursive: true });
-  const rows = Object.keys(logs).map((file) => `${file.replace(/\.log$/, "")}\t0\n`);
+  const rows = Object.keys(logs).map((file) => `${file.replace(/\.log$/, "")}\t0\t7\n`);
   writeFileSync(path.join(dir, "steps.tsv"), rows.join(""));
   for (const [file, content] of Object.entries(logs)) writeFileSync(path.join(dir, file), content);
   return dir;
@@ -157,22 +161,22 @@ describe("battery-state CLI", () => {
       "steps",
       "warnings",
       "appWarnRecords",
-      "apiRuns",
+      "suiteRuns",
     ]);
     expect(state).toMatchObject({
-      schema: "omnipost.battery/v1",
+      schema: "omnipost.battery/v2",
       sha: SHA,
       tree: TREE,
       status: "GREEN",
       reasons: [],
       startedAt: STARTED_AT,
       steps: [
-        { name: "install", exit: 0 },
-        { name: "lint", exit: 0 },
+        { name: "install", exit: 0, seconds: 7 },
+        { name: "lint", exit: 0, seconds: 7 },
       ],
       warnings: [],
       appWarnRecords: { total: 0, messages: [] },
-      apiRuns: [],
+      suiteRuns: [],
     });
     expect(Number.isNaN(Date.parse(state.finishedAt))).toBe(false);
     expect(readdirSync(path.dirname(stateFile()))).toEqual([`${SHA}.json`]);
@@ -201,15 +205,16 @@ describe("battery-state CLI", () => {
     expect(readState().reasons).toEqual(["tree changed during the battery"]);
   });
 
-  it("prints the full report: steps, api runs, toolchain lines, application records and reasons", () => {
+  it("prints the full report: steps, reported runs, toolchain lines, application records and reasons", () => {
     const outDir = writeLogDir({
       "install.log": "done\n",
       "lint.log": "> eslint . --max-warnings 0\n(node:7) Warning: a deprecated API\n",
-      "api-1.log": '{"level":"warn","msg":"queue paused"}\n{"level":"warn","msg":"queue paused"}\n',
-      "api-2.log": "Test Files  2 passed (2)\n",
+      "scripts.log":
+        '{"level":"warn","msg":"queue paused"}\n{"level":"warn","msg":"queue paused"}\n',
+      "api.log": "Test Files  2 passed (2)\n",
     });
     writeFileSync(
-      path.join(outDir, "api-2.json"),
+      path.join(outDir, "api.json"),
       JSON.stringify({
         numTotalTests: 3,
         numPassedTests: 3,
@@ -223,18 +228,18 @@ describe("battery-state CLI", () => {
 
     expect(result.status).toBe(1);
     expect(result.stdout.split("\n")).toEqual([
-      "install exit=0",
-      "lint exit=0",
-      "api-1 exit=0",
-      "api-2 exit=0",
-      "api-1 files ? tests ? passed ? pending ? failed ? unhandled 0",
-      "api-2 files 2 tests 3 passed 3 pending 0 failed 0 unhandled 0",
+      "install exit=0 7s",
+      "lint exit=0 7s",
+      "scripts exit=0 7s",
+      "api exit=0 7s",
+      "scripts files ? tests ? passed ? pending ? failed ? unhandled 0",
+      "api files 2 tests 3 passed 3 pending 0 failed 0 unhandled 0",
       "warning lines: 1",
       "  lint.log:2:(node:7) Warning: a deprecated API",
       "app-log warn (code under test, not a toolchain warning): 2 record(s), 1 distinct message(s)",
       "    2 queue paused",
       "RED because 1 warning line(s)",
-      "RED because api-1.json is missing or unreadable",
+      "RED because scripts.json is missing or unreadable",
       `state: ${stateFile()}`,
       "BATTERY RED",
       "",

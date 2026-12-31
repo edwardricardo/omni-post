@@ -12,8 +12,8 @@
  *   `why` and `removeWhen`, every field required.
  *
  *   TWO MODES, split on purpose.
- *   - `--check`, offline: the consistency half, run by the battery step `patched-deps` and by
- *     fitness #48 in the Dependency Consistency job. Every `patchedDependencies` key names one exact
+ *   - `--check`, offline: the consistency half, run by fitness #48 in the Dependency Consistency
+ *     job, whose steps the battery runs too. Every `patchedDependencies` key names one exact
  *     version and has exactly one record with the same package, version and patch file; every record
  *     is well formed and has its key, its patch file and its ADR on disk; every file under `patches/`
  *     is named by a record. It reads tracked files only: no install, no registry, no API.

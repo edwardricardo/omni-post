@@ -3,7 +3,7 @@
  * @file i18n-lint.mjs
  * @description Fitness check #51: every portal's message catalogs are complete and valid ICU for
  *   every locale its routing declares. One script for every portal, run by `pnpm check:i18n`, by
- *   the battery step `i18n` and by the Dependency Consistency job of fitness.yml.
+ *   the Dependency Consistency job of fitness.yml, whose steps the battery runs too.
  *
  *   DISCOVERED, NOT LISTED. A portal is every directory directly under `apps/` that holds both
  *   `i18n/routing.ts` and `messages/`; fewer than PORTAL_FLOOR portals is an input the gate could not

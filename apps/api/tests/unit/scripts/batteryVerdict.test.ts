@@ -2,12 +2,12 @@
  * @file batteryVerdict.test.ts
  * @description Pins `scripts/testing/battery-verdict.mjs`, the rules of the local battery's
  *   verdict. The battery leaves one `<step>.log` per step and a `steps.tsv` of
- *   `<step>\t<exit code>` rows in a log directory; `evaluateBattery` reads that directory and
- *   decides GREEN or RED.
+ *   `<step>\t<exit code>\t<seconds>` rows in a log directory; `evaluateBattery` reads that directory
+ *   and decides GREEN or RED.
  *
  *   Every input is a fixture log directory built in a temp dir, so the suite measures the RULE and
  *   never runs a gate. The rule is fail-closed: GREEN needs every planned step recorded with exit 0,
- *   no toolchain warning line in any log, no unhandled error in an api run and a tree that did not
+ *   no toolchain warning line in any log, no unhandled error in a reported run and a tree that did not
  *   change. Each way of being RED is driven here, the missing-input ones included, because a
  *   verdict computed over inputs that were never written must not read as GREEN.
  * @layer infrastructure
@@ -24,12 +24,13 @@ const REPO_ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], {
 
 const VERDICT_MODULE = path.join(REPO_ROOT, "scripts", "testing", "battery-verdict.mjs");
 
-/** The steps every fixture plans; `api-1` is the one whose log and report carry test counts. */
-const STEP_NAMES = ["install", "hooks", "lint", "api-1"] as const;
+/** The steps every fixture plans; `api` is the one whose log and report carry test counts. */
+const STEP_NAMES = ["install", "hooks", "lint", "api"] as const;
 
 interface StepRecord {
   readonly name: string;
   readonly exit: number;
+  readonly seconds: number;
 }
 
 interface WarningLine {
@@ -38,8 +39,8 @@ interface WarningLine {
   readonly text: string;
 }
 
-interface ApiRun {
-  readonly run: number;
+interface SuiteRun {
+  readonly step: string;
   readonly files: number | null;
   readonly tests: number | null;
   readonly passed: number | null;
@@ -57,7 +58,7 @@ interface Verdict {
     readonly total: number;
     readonly messages: readonly { readonly msg: string; readonly count: number }[];
   };
-  readonly apiRuns: readonly ApiRun[];
+  readonly suiteRuns: readonly SuiteRun[];
 }
 
 interface VerdictInput {
@@ -93,7 +94,11 @@ afterEach(() => {
   rmSync(scratchRoot, { recursive: true, force: true });
 });
 
-const passingSteps = (): StepRecord[] => STEP_NAMES.map((name) => ({ name, exit: 0 }));
+const passingSteps = (): StepRecord[] => STEP_NAMES.map((name) => ({ name, exit: 0, seconds: 7 }));
+
+/** One row of `steps.tsv` as `battery.sh` writes it. */
+const rowOf = ({ name, exit, seconds }: StepRecord): string =>
+  `${name}\t${String(exit)}\t${String(seconds)}\n`;
 
 const vitestReport = (overrides: Readonly<Record<string, unknown>> = {}): object => ({
   numTotalTests: 3,
@@ -114,15 +119,14 @@ const makeLogDir = (fixture: LogDirFixture = {}): string => {
   mkdirSync(dir, { recursive: true });
   const steps = fixture.steps === undefined ? passingSteps() : fixture.steps;
   if (steps !== null) {
-    const rows = steps.map((step) => `${step.name}\t${String(step.exit)}\n`).join("");
-    writeFileSync(path.join(dir, "steps.tsv"), rows);
+    writeFileSync(path.join(dir, "steps.tsv"), steps.map(rowOf).join(""));
     for (const step of steps) writeFileSync(path.join(dir, `${step.name}.log`), "done\n");
   }
   for (const [name, content] of Object.entries(fixture.logs ?? {})) {
     writeFileSync(path.join(dir, name), content);
   }
   const reports: Record<string, object | null> = {
-    "api-1.json": vitestReport(),
+    "api.json": vitestReport(),
     ...fixture.reports,
   };
   for (const [name, report] of Object.entries(reports)) {
@@ -157,8 +161,8 @@ describe("battery verdict", () => {
       expect(verdict.status).toBe("GREEN");
       expect(verdict.steps).toEqual(passingSteps());
       expect(verdict.warnings).toEqual([]);
-      expect(verdict.apiRuns).toEqual([
-        { run: 1, files: 2, tests: 3, passed: 3, pending: 0, failed: 0, unhandled: 0 },
+      expect(verdict.suiteRuns).toEqual([
+        { step: "api", files: 2, tests: 3, passed: 3, pending: 0, failed: 0, unhandled: 0 },
       ]);
     });
   });
@@ -330,7 +334,7 @@ describe("battery verdict", () => {
       const longMessage = "m".repeat(120);
       const outDir = makeLogDir({
         logs: {
-          "api-1.log": [
+          "api.log": [
             '{"level":"warn","msg":"token refresh failed"}',
             '{"level":"warn","msg":"token refresh failed"}',
             '{"level":"warn","msg":"queue paused"}',
@@ -364,7 +368,7 @@ describe("battery verdict", () => {
     it("returns GREEN over the application's records at warn with the level as pino's number, and counts them per message", async () => {
       const outDir = makeLogDir({
         logs: {
-          "api-1.log": [
+          "api.log": [
             numericRecord(40, "Health alert: warning - cache is degraded"),
             numericRecord(40, "Health alert: warning - cache is degraded"),
             numericRecord(40, "queue paused"),
@@ -412,17 +416,17 @@ describe("battery verdict", () => {
         '{"level":40,"time":1,"msg":"cut{"level":30,"msg":"a warning was raised"}',
       ],
     ])("returns RED over %s", async (_form, line) => {
-      const outDir = makeLogDir({ logs: { "api-1.log": `ok\n${line}\n` } });
+      const outDir = makeLogDir({ logs: { "api.log": `ok\n${line}\n` } });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.warnings).toEqual([{ log: "api-1.log", line: 2, text: line }]);
+      expect(verdict.warnings).toEqual([{ log: "api.log", line: 2, text: line }]);
       expect(verdict.appWarnRecords.total).toBe(0);
     });
 
     it("returns GREEN over a labelled record copied from an api run's log, and counts it", async () => {
-      const outDir = makeLogDir({ logs: { "api-1.log": `${LABEL_RECORD}\n` } });
+      const outDir = makeLogDir({ logs: { "api.log": `${LABEL_RECORD}\n` } });
 
       const verdict = await evaluate(outDir);
 
@@ -449,12 +453,12 @@ describe("battery verdict", () => {
         '{"level":"warn","time":1,"msg":"a warning',
       ],
     ])("returns RED over %s", async (_form, line) => {
-      const outDir = makeLogDir({ logs: { "api-1.log": `ok\n${line}\n` } });
+      const outDir = makeLogDir({ logs: { "api.log": `ok\n${line}\n` } });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.warnings).toEqual([{ log: "api-1.log", line: 2, text: line.slice(0, 220) }]);
+      expect(verdict.warnings).toEqual([{ log: "api.log", line: 2, text: line.slice(0, 220) }]);
       expect(verdict.appWarnRecords.total).toBe(0);
     });
   });
@@ -506,7 +510,7 @@ describe("battery verdict", () => {
       ["", BANNER, "", ...lines, ""].join("\n");
 
     it("returns GREEN over the measured slow test's line, whose name holds the word", async () => {
-      const outDir = makeLogDir({ logs: { "api-1.log": vitestLog(MEASURED_SLOW_LINE) } });
+      const outDir = makeLogDir({ logs: { "api.log": vitestLog(MEASURED_SLOW_LINE) } });
 
       const verdict = await evaluate(outDir);
 
@@ -533,7 +537,17 @@ describe("battery verdict", () => {
         "\u001b[41m\u001b[1m FAIL \u001b[22m\u001b[49m tests/unit/scripts/platformStart.test.ts\u001b[2m > \u001b[22mdb:up, the services alone (--services-only)\u001b[2m > \u001b[22mprints a warning when the environment file is missing",
       ],
     ])("reads %s without the test's name", async (_shape, line) => {
-      const outDir = makeLogDir({ logs: { "api-1.log": vitestLog(line) } });
+      const outDir = makeLogDir({ logs: { "api.log": vitestLog(line) } });
+
+      const verdict = await evaluate(outDir);
+
+      expect(verdict.warnings).toEqual([]);
+      expect(verdict.status).toBe("GREEN");
+    });
+
+    it("reads the line of a test vitest repeated without the test's name", async () => {
+      const line = `${MEASURED_SLOW_LINE}\u001b[33m (repeat x9)\u001b[39m`;
+      const outDir = makeLogDir({ logs: { "api.log": vitestLog(line) } });
 
       const verdict = await evaluate(outDir);
 
@@ -582,21 +596,21 @@ describe("battery verdict", () => {
       const line =
         "(node:1824577) [DEP0040] DeprecationWarning: The punycode module is deprecated.";
       const outDir = makeLogDir({
-        logs: { "api-1.log": vitestLog(MEASURED_SLOW_LINE, line) },
+        logs: { "api.log": vitestLog(MEASURED_SLOW_LINE, line) },
       });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.warnings).toEqual([{ log: "api-1.log", line: 5, text: line }]);
+      expect(verdict.warnings).toEqual([{ log: "api.log", line: 5, text: line }]);
     });
 
     it.each([
       ["a log vitest did not write", "lint.log", `${MEASURED_SLOW_LINE}\n`],
-      ["a vitest log, before its banner", "api-1.log", `${MEASURED_SLOW_LINE}\n${BANNER}\n`],
+      ["a vitest log, before its banner", "api.log", `${MEASURED_SLOW_LINE}\n${BANNER}\n`],
       [
         "a vitest log, with text after the duration",
-        "api-1.log",
+        "api.log",
         `${BANNER}\n${MEASURED_SLOW_LINE} warning: x\n`,
       ],
     ])("returns RED over a slow test's line in %s, read whole", async (_where, log, content) => {
@@ -610,7 +624,7 @@ describe("battery verdict", () => {
   });
 
   describe("the record-coverage gate's block lines", () => {
-    const GATE_LOG = "record-coverage.log";
+    const GATE_LOG = "fitness.log";
     /** The line the static battery printed on 2026-11-20 for a block its change deleted. */
     const MEASURED_LINE =
       "record-coverage-gate: behaviour change: apps/api/tests/unit/errorHandler.test.ts::should log operational errors as warnings (deletion): its test imports apps/api/src/lib/errors/errorHandler.ts, which this pull request changes";
@@ -765,13 +779,13 @@ describe("battery verdict", () => {
     });
 
     it("returns RED over the measured line in a log whose name differs from the gate's in case", async () => {
-      const outDir = makeLogDir({ logs: { "Record-Coverage.log": `ok\n${MEASURED_LINE}\n` } });
+      const outDir = makeLogDir({ logs: { "Fitness.log": `ok\n${MEASURED_LINE}\n` } });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
       expect(verdict.warnings).toEqual([
-        { log: "Record-Coverage.log", line: 2, text: MEASURED_LINE.slice(0, 220) },
+        { log: "Fitness.log", line: 2, text: MEASURED_LINE.slice(0, 220) },
       ]);
     });
 
@@ -817,7 +831,10 @@ describe("battery verdict", () => {
 
     it("returns RED when a steps.tsv row is not a name and an exit code", async () => {
       const outDir = makeLogDir();
-      writeFileSync(path.join(outDir, "steps.tsv"), "install\t0\nhooks\t0\nlint\tok\napi-1\t0\n");
+      writeFileSync(
+        path.join(outDir, "steps.tsv"),
+        "install\t0\t7\nhooks\t0\t7\nlint\tok\t7\napi\t0\t7\n"
+      );
 
       const verdict = await evaluate(outDir);
 
@@ -829,7 +846,7 @@ describe("battery verdict", () => {
       const outDir = makeLogDir();
       writeFileSync(
         path.join(outDir, "steps.tsv"),
-        "install\t0\nhooks\t0\nlint\t0\nlint\t1\napi-1\t0\n"
+        "install\t0\t7\nhooks\t0\t7\nlint\t0\t7\nlint\t1\t7\napi\t0\t7\n"
       );
 
       const verdict = await evaluate(outDir);
@@ -843,7 +860,7 @@ describe("battery verdict", () => {
       const outDir = makeLogDir();
       writeFileSync(
         path.join(outDir, "steps.tsv"),
-        "install\t0\nhooks\t0\nlint\t0\nlint\t0\nlint\t0\napi-1\t0\n"
+        "install\t0\t7\nhooks\t0\t7\nlint\t0\t7\nlint\t0\t7\nlint\t0\t7\napi\t0\t7\n"
       );
 
       const verdict = await evaluate(outDir);
@@ -863,54 +880,54 @@ describe("battery verdict", () => {
     });
 
     it("returns RED when an api run left no JSON report", async () => {
-      const outDir = makeLogDir({ reports: { "api-1.json": null } });
+      const outDir = makeLogDir({ reports: { "api.json": null } });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.reasons).toContain("api-1.json is missing or unreadable");
-      expect(verdict.apiRuns[0]?.tests).toBeNull();
+      expect(verdict.reasons).toContain("api.json is missing or unreadable");
+      expect(verdict.suiteRuns[0]?.tests).toBeNull();
     });
 
     it("returns RED when an api report is valid JSON but not a vitest report", async () => {
       const outDir = makeLogDir();
-      writeFileSync(path.join(outDir, "api-1.json"), "null");
+      writeFileSync(path.join(outDir, "api.json"), "null");
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.reasons).toContain("api-1.json is missing or unreadable");
+      expect(verdict.reasons).toContain("api.json is missing or unreadable");
     });
   });
 
   describe("api runs", () => {
     it("returns RED when an api log carries Unhandled Error", async () => {
       const outDir = makeLogDir({
-        logs: { "api-1.log": "⎯⎯⎯ Unhandled Errors ⎯⎯⎯\nUnhandled Error\nTypeError: boom\n" },
+        logs: { "api.log": "⎯⎯⎯ Unhandled Errors ⎯⎯⎯\nUnhandled Error\nTypeError: boom\n" },
       });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.apiRuns[0]?.unhandled).toBe(2);
-      expect(verdict.reasons.join("\n")).toContain("api-1: 2 line(s)");
+      expect(verdict.suiteRuns[0]?.unhandled).toBe(2);
+      expect(verdict.reasons.join("\n")).toContain("api: 2 line(s)");
     });
 
     it("returns RED when an api log carries Worker exited", async () => {
       const outDir = makeLogDir({
-        logs: { "api-1.log": "Error: [vitest-pool]: Worker exited unexpectedly\n" },
+        logs: { "api.log": "Error: [vitest-pool]: Worker exited unexpectedly\n" },
       });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.apiRuns[0]?.unhandled).toBe(1);
+      expect(verdict.suiteRuns[0]?.unhandled).toBe(1);
     });
 
     it("counts no unhandled line for a slow test whose name holds the phrase", async () => {
       const outDir = makeLogDir({
         logs: {
-          "api-1.log": [
+          "api.log": [
             "",
             "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.12 \u001b[39m\u001b[90m/root/omni-post-worktrees/chain-battery/apps/api\u001b[39m",
             "",
@@ -922,19 +939,96 @@ describe("battery verdict", () => {
 
       const verdict = await evaluate(outDir);
 
-      expect(verdict.apiRuns[0]?.unhandled).toBe(0);
+      expect(verdict.suiteRuns[0]?.unhandled).toBe(0);
       expect(verdict.status).toBe("GREEN");
     });
 
     it("returns RED when an api report counts a failed test", async () => {
       const outDir = makeLogDir({
-        reports: { "api-1.json": vitestReport({ numPassedTests: 2, numFailedTests: 1 }) },
+        reports: { "api.json": vitestReport({ numPassedTests: 2, numFailedTests: 1 }) },
       });
 
       const verdict = await evaluate(outDir);
 
       expect(verdict.status).toBe("RED");
-      expect(verdict.reasons).toContain("api-1: 1 failed test(s)");
+      expect(verdict.reasons).toContain("api: 1 failed test(s)");
+    });
+  });
+
+  describe("the gate suites' run", () => {
+    it("returns RED when the scripts step's report counts a failed test", async () => {
+      const outDir = makeLogDir({
+        steps: [...passingSteps(), { name: "scripts", exit: 0, seconds: 7 }],
+        reports: { "scripts.json": vitestReport({ numPassedTests: 2, numFailedTests: 1 }) },
+      });
+
+      const verdict = await evaluate(outDir, { expectedSteps: STEP_NAMES.length + 1 });
+
+      expect(verdict.status).toBe("RED");
+      expect(verdict.reasons).toEqual(["scripts: 1 failed test(s)"]);
+    });
+
+    it("returns RED when the scripts step ran and left no JSON report", async () => {
+      const outDir = makeLogDir({
+        steps: [...passingSteps(), { name: "scripts", exit: 0, seconds: 7 }],
+      });
+
+      const verdict = await evaluate(outDir, { expectedSteps: STEP_NAMES.length + 1 });
+
+      expect(verdict.status).toBe("RED");
+      expect(verdict.reasons).toEqual(["scripts.json is missing or unreadable"]);
+    });
+  });
+
+  describe("a row that is no run", () => {
+    const BASE = "0123456789abcdef0123456789abcdef01234567";
+
+    it.each([
+      [
+        "a skip with its base and its reason",
+        `scripts\tskipped\t0\t${BASE}\tnothing it reads changed\n`,
+      ],
+      ["a skip in the place of the exit code", "scripts\tskipped\t0\n"],
+      ["a fourth field", "scripts\t0\t7\tnote\n"],
+    ])("returns RED over %s, and records no step for it", async (_what, row) => {
+      const outDir = makeLogDir();
+      writeFileSync(path.join(outDir, "steps.tsv"), `${passingSteps().map(rowOf).join("")}${row}`);
+
+      const verdict = await evaluate(outDir, { expectedSteps: STEP_NAMES.length + 1 });
+
+      expect(verdict.status).toBe("RED");
+      expect(verdict.reasons).toEqual([
+        "expected 5 steps, found 4",
+        `steps.tsv line 5 is not "<step>\\t<exit code>\\t<seconds>": ${row.trimEnd()}`,
+      ]);
+      expect(verdict.steps).toEqual(passingSteps());
+    });
+  });
+
+  describe("durations", () => {
+    it("records the seconds each step took", async () => {
+      const outDir = makeLogDir({
+        steps: passingSteps().map((step, index) => ({ ...step, seconds: index * 60 })),
+      });
+
+      const verdict = await evaluate(outDir);
+
+      expect(verdict.steps.map((step) => step.seconds)).toEqual([0, 60, 120, 180]);
+    });
+
+    it("returns RED naming the row when a step's seconds are missing", async () => {
+      const outDir = makeLogDir();
+      writeFileSync(
+        path.join(outDir, "steps.tsv"),
+        "install\t0\t7\nhooks\t0\nlint\t0\t7\napi\t0\t7\n"
+      );
+
+      const verdict = await evaluate(outDir);
+
+      expect(verdict.status).toBe("RED");
+      expect(verdict.reasons).toContain(
+        'steps.tsv line 2 is not "<step>\\t<exit code>\\t<seconds>": hooks\t0'
+      );
     });
   });
 

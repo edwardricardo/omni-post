@@ -23,7 +23,7 @@ import { evaluateBattery } from "./battery-verdict.mjs";
 
 /** @typedef {import("./battery-verdict.mjs").Verdict} Verdict */
 
-const STATE_SCHEMA = "omnipost.battery/v1";
+const STATE_SCHEMA = "omnipost.battery/v2";
 /** A full object name, SHA-1 or SHA-256; it becomes a file name, so nothing else is accepted. */
 const OBJECT_NAME = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -69,7 +69,7 @@ export function buildState({ sha, tree, startedAt, finishedAt, verdict }) {
     steps: verdict.steps,
     warnings: verdict.warnings,
     appWarnRecords: verdict.appWarnRecords,
-    apiRuns: verdict.apiRuns,
+    suiteRuns: verdict.suiteRuns,
   };
 }
 
@@ -204,10 +204,12 @@ function shown(count) {
  */
 function reportLines(verdict) {
   /** @type {string[]} */
-  const lines = verdict.steps.map((step) => `${step.name} exit=${String(step.exit)}`);
-  for (const run of verdict.apiRuns) {
+  const lines = verdict.steps.map(
+    ({ name, exit, seconds }) => `${name} exit=${String(exit)} ${String(seconds)}s`
+  );
+  for (const run of verdict.suiteRuns) {
     lines.push(
-      `api-${String(run.run)} files ${shown(run.files)} tests ${shown(run.tests)} passed ` +
+      `${run.step} files ${shown(run.files)} tests ${shown(run.tests)} passed ` +
         `${shown(run.passed)} pending ${shown(run.pending)} failed ${shown(run.failed)} ` +
         `unhandled ${String(run.unhandled)}`
     );

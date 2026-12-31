@@ -35,7 +35,7 @@ interface Verdict {
   readonly steps: readonly StepRecord[];
   readonly warnings: readonly WarningLine[];
   readonly appWarnRecords: { readonly total: number; readonly messages: readonly object[] };
-  readonly apiRuns: readonly object[];
+  readonly suiteRuns: readonly object[];
 }
 
 interface StaticReport {
@@ -63,7 +63,7 @@ const verdictOf = (overrides: Partial<Verdict>): Verdict => ({
   ],
   warnings: [],
   appWarnRecords: { total: 0, messages: [] },
-  apiRuns: [],
+  suiteRuns: [],
   ...overrides,
 });
 
