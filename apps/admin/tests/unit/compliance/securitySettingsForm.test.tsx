@@ -117,6 +117,21 @@ describe.each(LOCALES)("SecuritySettingsForm in $locale", ({ locale, messages })
     );
   });
 
+  it("takes the reason of a refused save away once the list is corrected", async () => {
+    refusal = {
+      status: 422,
+      code: "IP_ALLOWLIST_ENTRY_INVALID",
+      detail: "The registry's sentence",
+      params: { position: 1 },
+    };
+    await save("office");
+    await screen.findByRole("alert");
+
+    await userEvent.type(screen.getByRole("textbox", { name: TEXTS.ipAllowlistEnabled }), "1");
+
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
   it("asks to reload when another administrator saved first", async () => {
     refusal = {
       status: 409,

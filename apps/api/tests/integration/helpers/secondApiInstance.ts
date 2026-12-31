@@ -38,6 +38,8 @@ export async function startSecondApiInstance(): Promise<SecondApiInstance> {
   return {
     origin,
     stop: async () => {
+      // One that already ended emits no other "exit", so waiting for it would never return.
+      if (child.exitCode !== null || child.signalCode !== null) return;
       const ended = once(child, "exit");
       child.kill("SIGKILL");
       await ended;

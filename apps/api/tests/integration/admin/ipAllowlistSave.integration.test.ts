@@ -54,6 +54,7 @@ describe("Saving the IP allowlist (integration)", () => {
   let administratorId: string;
   let session: AdministratorSession;
   let startedAt: Date;
+  const suiteStartedAt = new Date();
 
   before(async () => {
     app = await createApp();
@@ -71,7 +72,9 @@ describe("Saving the IP allowlist (integration)", () => {
   after(async () => {
     await allowlist.restore();
     await app?.close();
-    await prisma.auditLog.deleteMany({ where: { action: "IP_ALLOWLIST_TURNED_OFF" } });
+    await prisma.auditLog.deleteMany({
+      where: { action: "IP_ALLOWLIST_TURNED_OFF", createdAt: { gte: suiteStartedAt } },
+    });
     await administrators.remove();
     await prisma.$disconnect();
   });

@@ -57,7 +57,7 @@ function saveFailureText(
  * @component SecuritySettingsForm
  * @description Form for managing security compliance settings including 2FA requirements,
  *   session timeouts, password policies, and IP allowlisting. A save the API refuses stays on the
- *   form with its reason beside the button, so the administrator can correct it. Who may not
+ *   form with its reason beside the button until the administrator changes something. Who may not
  *   configure the system reads the settings and is offered no change.
  */
 export function SecuritySettingsForm() {
@@ -65,6 +65,7 @@ export function SecuritySettingsForm() {
   const tc = useTranslations("common");
   const { data, isLoading } = useSecuritySettings();
   const updateMutation = useUpdateSecuritySettings();
+  const { reset: forgetRefusal } = updateMutation;
   const { hasPermission, permissionsLoaded } = useCurrentUser();
   // The server saves the settings only for this permission; the form offers no change the viewer
   // would be refused, and the server stays the authority.
@@ -104,19 +105,24 @@ export function SecuritySettingsForm() {
     <K extends keyof SecuritySettings>(field: K, value: SecuritySettings[K]) => {
       setForm((prev) => ({ ...prev, [field]: value }));
       setDirty(true);
+      forgetRefusal();
     },
-    []
+    [forgetRefusal]
   );
 
-  const handleIpTextChange = useCallback((text: string) => {
-    setIpText(text);
-    const lines = text
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-    setForm((prev) => ({ ...prev, ipAllowlist: lines }));
-    setDirty(true);
-  }, []);
+  const handleIpTextChange = useCallback(
+    (text: string) => {
+      setIpText(text);
+      const lines = text
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      setForm((prev) => ({ ...prev, ipAllowlist: lines }));
+      setDirty(true);
+      forgetRefusal();
+    },
+    [forgetRefusal]
+  );
 
   const handleSave = useCallback(async () => {
     try {
