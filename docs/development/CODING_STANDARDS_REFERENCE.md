@@ -73,7 +73,7 @@ describe("Integration Feature", () => {
 
 ### Reference: where `pnpm check:jsdoc` runs
 
-`pnpm check:jsdoc` is `scripts/testing/jsdoc-touched-gate.mjs`, with its rules in `eslint.jsdoc.config.ts`. It runs in lint-staged on the staged files, as the battery step `jsdoc` against the merge base with `origin/main`, and in CI as fitness #47 against the pull request's base. A file no change touches is not checked, and `pnpm lint` does not load these rules. `pnpm check:jsdoc --all` lists every file still in violation with its count.
+`pnpm check:jsdoc` is `scripts/testing/jsdoc-touched-gate.mjs`, with its rules in `eslint.jsdoc.config.ts`. It runs in lint-staged on the staged files, and as fitness #47: in CI against the pull request's base, and in the battery against the merge base with `origin/main`. A file no change touches is not checked, and `pnpm lint` does not load these rules. `pnpm check:jsdoc --all` lists every file still in violation with its count.
 
 ### Reference: examples and the variations seen
 

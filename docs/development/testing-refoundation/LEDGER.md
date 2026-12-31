@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1233  |
+| Files                   | 1235  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
-| KEEP                    | 1102  |
+| KEEP                    | 1104  |
 | ADJUDICATE              | 75    |
 | unmeasured              | 0     |
-| Machine rows            | 1225  |
+| Machine rows            | 1227  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12925 |
+| Blocks                  | 12962 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -942,9 +942,10 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/artifactLanguageGate.test.ts`                                         | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/auditReport.test.ts`                                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryModes.test.ts`                                                 | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/batteryRepeat.test.ts`                                                | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryState.test.ts`                                                 | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryStatic.test.ts`                                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/batteryVerdict.test.ts`                                               | test             | 47     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/batteryVerdict.test.ts`                                               | test             | 53     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/canonChildDocsStep.test.ts`                                           | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts`                                   | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/coverageFloorGate.test.ts`                                            | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
@@ -963,6 +964,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                               | test             | 132    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts`                             | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                         | test             | 71     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/fitnessSteps.test.ts`                                                 | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/ghRunnerOptions.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/gitEnvironment.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts`                                       | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
@@ -1008,7 +1010,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/requestIdentityLint.test.ts`                                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/scriptBeside.test-helpers.ts`                                         | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts`                                        | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/shardReporters.test.ts`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/shardReporters.test.ts`                                               | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/singleVersionGate.test.ts`                                            | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts`                              | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/storyPerComponentGate.test.ts`                                        | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
@@ -1405,7 +1407,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/test-contracts/tests/rules.test.ts`                                                      | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/test-contracts/tests/scopes.test.ts`                                                     | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/test-contracts/tests/source-resolution.test.ts`                                          | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/test-contracts/tests/vitest-collector.test.ts`                                           | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/test-contracts/tests/vitest-collector.test.ts`                                           | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts`                                 | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/vitest-shared/tests/determinism.test.ts`                                                 | test             | 34     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/vitest-shared/tests/workspaceReporters.test.ts`                                          | test             | 10     | 0          | KEEP       | machine                         | behavioural          |

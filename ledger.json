@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1233,
+      "total": 1235,
       "byShape": {
-        "test": 980,
+        "test": 982,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1102,
+        "KEEP": 1104,
         "ADJUDICATE": 75,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1225,
+      "machine": 1227,
       "confirmed": 8,
-      "total": 1233
+      "total": 1235
     },
     "blocks": {
-      "total": 12925,
+      "total": 12962,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12730
+        "BEHAVIOURAL": 12767
       }
     },
     "deleted": {
@@ -56849,7 +56849,7 @@
       "path": "apps/api/tests/unit/scripts/architectureBaseline.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 6,
       "blocks": [
@@ -56908,7 +56908,7 @@
       "path": "apps/api/tests/unit/scripts/artifactLanguageGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 29,
       "blocks": [
@@ -57128,7 +57128,7 @@
       "path": "apps/api/tests/unit/scripts/auditReport.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 9,
       "blocks": [
@@ -57208,223 +57208,223 @@
       "path": "apps/api/tests/unit/scripts/batteryModes.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 31,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the names of the script's step declarations, in order, when --list is given alone",
-          "line": 381,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a7e12532a217aa0f0c2fea9ce801e97f7a49ddb1be6669cf72323a24f9578ce"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints as many names as PLANNED_STEPS, which is 42, when --list is given alone",
-          "line": 388,
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints as many names as PLANNED_STEPS, which is 27, when --list is given alone",
+          "line": 353,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "61fcb62953c9663165cf8225991e607e3f7a8e1ed6c4dc9f8a2dc3b17e2988e1"
+          "bodyHash": "66cafe1e6bb25d2ec5abcc83fa24eb716846a89e6ae1a942c512e4b99720b2bc"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the static steps in the script's order when --static --list is given",
-          "line": 395,
+          "line": 360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "764906394e292bb591834cdbc2645f57c73872e397cb3b3312747f3ed612f48e"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns listings that differ by exactly the suite steps when both modes are listed",
-          "line": 406,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c54473e44e97862833197607be7712a43f3912ae3a482a7066d996434b1be17"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::declares errors-plugin right after scripts as a suite step that runs the errors plugin's own suite",
-          "line": 414,
+          "line": 379,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c0eac6348cd715bb89fc65a30ae915831ed69290868f03d99d072db69cadc04c"
+          "bodyHash": "b982a0e0bc304c085242201b932ca19157fa42a0d627e3053c9c1b8f8d19580f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::declares one run of the API's own suite and one of the gate suites, each under its config and with a report",
+          "line": 390,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c46fb65432a53a08797d3ad083999006d1ec4cb2148d2bd2dd4abbd1f7a1d9e9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::declares packages as the command of CI's Package Tests job, forced, without the packages another step runs",
+          "line": 401,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "485c2d9a143bc63535cfbfff6f6738379d8834d9de38453f42905d10e5b27190"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::declares no step whose gate a numbered step of the fitness workflow runs",
+          "line": 433,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "46f63cd125e9108a4b5b6b042ffe7e3411b1a868805b4f75033b53a16b84b388"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the listing with exit 0 when the tree is dirty and no environment file exists",
-          "line": 429,
+          "line": 459,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3db6b703dab8ed38522cdec34357b99370cddeda5fc664f251353f2eb03f9a5"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 naming the missing kind when a step declaration names no kind",
-          "line": 439,
+          "line": 469,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "add8abbc6b89c5e35ce8dbf1f73ba1e57ab8a8cba5957b114516fc3675f8869f"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage naming both flags when a flag is unknown",
-          "line": 457,
+          "line": 487,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca8cccfc00604c9121403803ec4cbf10d72ae655e2e11b2d100d6887e9134d4b"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage when two worktrees are given",
-          "line": 465,
+          "line": 495,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecf965ec184314ea5e61be240bd613724228ef77674ec3b4d466f454ab13bf00"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage when a flag is repeated",
-          "line": 472,
+          "line": 502,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19835cbd65382a2865f8358589c9c41e7951e9bb30dc15cbfdb4281fe42d2464"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the environment refusal when the full battery has no environment file",
-          "line": 481,
+          "line": 511,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdab860f3cb2d254f947fc4d1b163aa14fce0e335b97ecfc3ad61766d30e0e54"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the dirty-tree refusal when the full battery runs on a dirty tree",
-          "line": 491,
+          "line": 521,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f37f671fca0f8596be0ff9c9f92eb0b755a7c0a61e1c357276979391ef267d39"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the deployment step pnpm check:deployment, after the support step, when --static runs",
-          "line": 507,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "927fc8a09fae409aefdf6b50cf6c24e0578aae8d52c8b1edda6e7d95bace27f9"
-        },
-        {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC GREEN with the step count and exits 0 when every static step exits 0 and no environment file exists",
-          "line": 520,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8adf9e8ac5c5a158373347be198a5faf99912fe00d511e94fc6b43de69b45b8a"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step the merge base of HEAD and origin/main when FITNESS_BASE_REF is empty and origin/main is ahead of it",
-          "line": 534,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "28bcaaaf2f8a6d494c6b8dee1ffd283c48a9acd12f55efe904df91536cbc6460"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step origin/main, which the sites gate refuses when it does not resolve, when FITNESS_BASE_REF is empty and git finds no merge base",
-          "line": 547,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5e03b8a833602eaade50db444294f09b62c7c0d72f46c816f6a80f1385baaff1"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step the FITNESS_BASE_REF the floors step reads when it is set, over the merge base",
-          "line": 558,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0a72cba3a936e2242eacbdd9aa0af89e868d5a1198116721486b38f4eadffbac"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the window step the base the errors step reads, right after the errors step, when --static runs",
-          "line": 570,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ba7a0c34a0ddab2924377e8277036aff6dcb63d5470fc713b66d7ea12ca4960d"
-        },
-        {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the dedupe step the red check's own reading of dedupe, and no step runs pnpm dedupe or the whole red check, when --static runs",
-          "line": 584,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0309f739f002df6cabccb21beed69fbed5c9a3283d9a6b59f5817dd7159f9200"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED naming the failing step and exits 1 when one static step fails",
-          "line": 596,
+          "line": 563,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a69a16147596de319fd8e95130073b477276d625d3a505c587deb8df0e1061d3"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED naming the log and exits 1 when every step exits 0 but lint.log holds a warning line",
-          "line": 607,
+          "line": 574,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf8965b1bddaf14dcd06de4fa3714ecbf1f182a388d94e44179b5cc87197c449"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC GREEN when a static log holds only a path and a flag the verdict does not count as warnings",
-          "line": 622,
+          "line": 589,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b29e830d100c5822474731d75007c279deb56e327a23697c91e75b7787acf54c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records only the static steps in its own log directory and writes no verdict when --static runs",
-          "line": 636,
+          "line": 603,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0dd6b72d26b9d56c0e0ba910b4efeb08b464fa251b4e96f67309e5fbd04b808c"
         },
         {
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records each step's exit code and the seconds it took when --static runs",
+          "line": 616,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4969ae64c8055c345bdd803b22d7cb66565398e5e0a4761c88d1fb4b8bf5f5f6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::repeats the last line of the fitness step's log, which names the numbered steps that did not pass",
+          "line": 633,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "68757b9a4a763b8ad3be36909a528fa5c0eed1d02c3ac66097f58a1cfa9c4378"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::leaves a full run's log directory untouched when --static runs with BATTERY_OUT naming it",
-          "line": 649,
+          "line": 646,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dab84d95d05a0859280b7adfc0c57903cdb1681247aa340dc581c76aa9718f32"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the dirty-tree notice and still runs when --static runs on a dirty tree",
-          "line": 663,
+          "line": 660,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f1f0f98d60d412b2beb5cae03925ba9800bbd3022b320c8c8b8622fc51f15074"
+          "bodyHash": "0ba39e1359c54a1a9e03eb3d417172a7afe6c0c5e3a6683bd3fc4acb03ae5af7"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED and exits 1 when the static-result module prints nothing and exits 0",
-          "line": 676,
+          "line": 673,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6dfda07428bd62df52ad718c97901e89fc1fe528ff2cef85b18575563e3b1fc"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED and exits 1 when the static-result module does not parse",
-          "line": 691,
+          "line": 688,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2948fa32efb5ac6ac17012642e4411803b7b913f8aa9cb815c4b5b1635560b93"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::starts each portal's story run with that portal's Storybook dependency cache deleted when a stale one is on disk",
-          "line": 708,
+          "line": 705,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "392efb73ba89d515f6329a0f481f505f3ad28557d54cd30ebe10e34d87ccd7fd"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 for the stories step and exit 0 for stories-admin when a story of the client fails its run",
-          "line": 721,
+          "line": 718,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83efe57b4b5c5f58fb4ecf4f11f1ce50c03e037412ec909adeb127deee0901c4"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 for the stories step, with the refusal in its log, and starts no client story run when the deletion of the client's stale cache fails",
-          "line": 730,
+          "line": 727,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bfe473ac0183019f45911891fcd80ca7967155081b2e71ce8c4973c60e8e161"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 with the probe's remedy and runs no admin story when the admin portal's Chromium probe fails",
-          "line": 758,
+          "line": 755,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5ff7e1b57cf34d5c2c15744ae079df3d6d9dad105b198dc8f76f5f5c5e8dfb0"
@@ -57439,72 +57439,173 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/batteryRepeat.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
+      "quarantined": null,
+      "blockCount": 12,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 0 having run an added file's test ten times, and no file the branch left alone",
+          "line": 165,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "469832f005c0e763d27f1de3de2eb5aa62a901a0bd2036e5ae865f41b88c483f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 1 naming the config when a modified file's test fails on its seventh run alone",
+          "line": 182,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5df0fc7c676e6080fe89d8737c73e6aa610996243d1a739fe01cbad6e0e7224c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::runs an untracked file, and each file under the config that collects it, going on after a failure",
+          "line": 194,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0cc889741a70b13d97c0f5c70efec071d0344f4092e8baa0487525b148b89e12"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 1 after the first run, and repeats nothing, when a test fails in it",
+          "line": 211,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8011151402b228ef415a62c66469a3c53d3df68119d06de06cd56135f202d6b2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::repeats a slow file fewer times, by what its first run took, and prints the count",
+          "line": 225,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1b74ce6277b07c2ba110588170e3f8f8f2c19346966236a5fd3748ff0aa75fba"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::gives a file that takes %d seconds %d runs",
+          "line": 270,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fef5e525331d2d9e1ccff209c032ee5b09ffd258f14d30060818b2120c28573b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 0 saying so when the branch adds and modifies no Vitest test file",
+          "line": 283,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "13ce23a268e12c92c2bf021cbbabcded2607cb1789190e8339a56976e3d55541"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::names each test file another runner owns and runs none of them",
+          "line": 298,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bad20da497bcbc415641e33d2188579cc7d1c244e9b63f9d1251be75c7ea100a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 1 naming a changed test file that no collector runs",
+          "line": 311,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2d94410764328144580b85a01bfe8d3304eaeb1a734897937420725849efab29"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 1 naming a file Vitest was given and did not run",
+          "line": 323,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ac0f6f99565eb656c0cb7e84a6e0a053d747c1507f30971a5a51b09b3417dfb3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::runs a file whose name a shell would read as code, and prints it on one line",
+          "line": 338,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f51f0e5e14f126c6032e39c9eb6ce0a3e946b99bc4a5b7399421ea84864509f7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 1 when HEAD and origin/main share no commit",
+          "line": 354,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b89c1ce8870fa7ef6b7ca3189d8220edd854648062ec507810090624d6d7424a"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/batteryState.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 9,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::exits 0 and writes the state file with the documented shape when the verdict is GREEN",
-          "line": 140,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3e7f11d3f97660fd4f051f8559c22b524d52724e07e3821a96803d8db7b78b91"
+          "bodyHash": "5d40a52c79f494f91017554b3e1bb8febc64b0ccbd7f46e30048f6061fb9605b"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::exits 1 and still writes the state file when the verdict is RED",
-          "line": 181,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b44d1047be920e323a94e14c5c036bbcd23d7f6e6efd492f65b5b15cbe61a4c0"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::exits 1 when the tree changed during the battery",
-          "line": 195,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d599e976c45c152f1ecca8768d36c2686218f552f56adb5eb4c971a19d0880ec"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryState.test.ts::prints the full report: steps, api runs, toolchain lines, application records and reasons",
-          "line": 204,
+          "id": "apps/api/tests/unit/scripts/batteryState.test.ts::prints the full report: steps, reported runs, toolchain lines, application records and reasons",
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c6a70ed0b119f864ee3745c84c1569e90ef18ce3540e6d9bdcd2a5e70b4ad629"
+          "bodyHash": "d9d4d72583133ae28ff6a44ddb62de11eb3ddadd0e2012380674c435baca26e5"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::exits 1 with BATTERY RED and the reason when the state directory cannot be created",
-          "line": 244,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2995d75c738abc7a4589354f74a4de69fb10c4ad8fea0a2ba8797f1b99b2eeef"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::reports the write's own error when the staging path cannot be cleaned up either",
-          "line": 259,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8ab22a669d023aa8ce7c31ded54863cefbb153d2d1cb840afeae962065aa06a"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::exits 2 naming a missing required argument and writes no state",
-          "line": 271,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b7461c120e631ee2005855718314fa297f356d1c4c17409cb1f230b8e5ffa90e"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::exits 2 naming a malformed argument",
-          "line": 281,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "365f000ddc38fd5086a0f8f916b5ca02df78cc778b049ac675a156c8012f1d26"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryState.test.ts::exits 2 naming an argument it does not recognise",
-          "line": 296,
+          "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f0a5a1f1b843f622dbdc95d22fea36527e24c0dfb2a88d4fd60b9fbedb93f4b"
@@ -57522,7 +57623,7 @@
       "path": "apps/api/tests/unit/scripts/batteryStatic.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 3,
       "blocks": [
@@ -57560,335 +57661,377 @@
       "path": "apps/api/tests/unit/scripts/batteryVerdict.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
-      "blockCount": 47,
+      "blockCount": 53,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN with no reasons when every planned step exits 0 over clean logs",
-          "line": 151,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0199122b3cd6cd9656f5f48344ceaacab4f2f0fb79afe6dbc0884d9b5a08aaf0"
+          "bodyHash": "d8e5ff551b1beb187be3e830683d90d7805402d5006336c821522cdaa912e130"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED naming the step when one step exits non-zero",
-          "line": 167,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e682606e428198a9ea0b1a0c7d16757f99d42cca6a407c4e539e7ee7da70261"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED recording the line with its log name and line number",
-          "line": 180,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6184f9ba920047231469253d8c57820b67552e41a1798d91e8c24ccd932c2f0d"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED for the singular, plural and capitalised forms alike",
-          "line": 194,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f3a7258622c7b9cb5a22f0020431a5a45d8a5fb9e9031c6c395adb46cf89fc4"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::records the text cut at 220 characters",
-          "line": 207,
+          "line": 211,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "732411b2b62ebc1ee0551826fc37e9e9c7601e748b939a5c34081cd41f909ad8"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over a --max-warnings 0 command echo",
-          "line": 215,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d2f8c8630c340505019d446605242b852e6c3c5cc826320fcbe5a90c2c2b8502"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over file paths and file names that carry warn or warning",
-          "line": 224,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0c4b9db72e43e927b6ec1ea6028e23dfc849d08b5e2422809a2e592efc0fabf"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over command-line flags that carry the word",
-          "line": 246,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1fdddafee4575d246b65f7520cf2051fba7e0abcc48cc6271242b27c770a467"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over the architecture step's clean log",
-          "line": 261,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b14f79c775aa855e439f8b99a8f19142d70758259a778d0dae64c8dc95a98d0"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s warning line",
-          "line": 280,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3abc51ddd60e724ffbe901eacc91ee900c4ef476629b182a32cbdd35dddaef36"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s runtime warning category",
-          "line": 316,
+          "line": 320,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad99666b5a32be60819ba7eac25fbccc7b6deb7bf56d7ad3e799c7aed04b3f41"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over the application's own pino records and counts them per message",
-          "line": 329,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "78fdcd4c91361c1f11abbc4a63292ab7f3b63433fc36d9621402020977e0439b"
+          "bodyHash": "30ea1c5eb3e0d161f6296d6a6012dcbd8629a749d071aea98d6c78705e776f70"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over the application's records at warn with the level as pino's number, and counts them per message",
-          "line": 364,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2f34191a28c6d3904ffbbc533e41ab75d660d8198ac758242b9aeaf80a2d851f"
+          "bodyHash": "6330b584db7d36a1c266fa6b7827fd468e2d7f685879d1d27ee2947a44daa88e"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s",
-          "line": 390,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "53c14a889a480764d38dc3eb8e60cdac14e3b9f92ae687a07e3e2526bc8f29ca"
+          "bodyHash": "2a124a652a97995b6b9bce32cca3b2cbd7e5ca75d8744b3da5f198ba2377b2f4"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over a labelled record copied from an api run's log, and counts it",
-          "line": 424,
+          "line": 428,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "87a776b40f34fe45ae05f537df40d0ce1fb1688ca4a2b9848e5405ad1280ad9e"
+          "bodyHash": "d1aeda7fbfcd98abbb92c7adb1cce16a4acced589f270d3c1e34dacb2c12f86d"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s #2",
-          "line": 437,
+          "line": 441,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3ea97877363dc85d653d6316a938f0284acf0bf2062bccddfd90ce357b5fb249"
+          "bodyHash": "51651628d8ffc2e693e8334542e19b66a8f1a26203757b9d71cb294bac7b0984"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s #3",
-          "line": 463,
+          "line": 467,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3abc51ddd60e724ffbe901eacc91ee900c4ef476629b182a32cbdd35dddaef36"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over jscpd's coloured path whose file name holds the word",
-          "line": 478,
+          "line": 482,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f7e0408284be61f1d62a73eb5f13bdac8e692277a748e571146181f4488ab3a2"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over the measured slow test's line, whose name holds the word",
-          "line": 508,
+          "line": 512,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a36979728df1f886665b8a19a1a02a666c982d9901ba6f4da0507c7ccb642fd8"
+          "bodyHash": "3a9d285966ffdad636a20d4ff4ce2b6e7852ab7107c0795d3e99de1552f91089"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::reads %s without the test's name",
-          "line": 518,
+          "line": 522,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6327da6fde440e069e730504740541875d8181402b736c66e682a79d5cba195e"
+          "bodyHash": "9f2b6d106b1737c6365288b4d729b11285d951c92877a5fc9a8c4dd342abe68d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::reads the line of a test vitest repeated without the test's name",
+          "line": 548,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "faa3568ab44bd8a79950481150fca2b79d5f10aa4a77a9d8ad41bcb852b5bece"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over the output vitest writes under a test's console header",
-          "line": 544,
+          "line": 558,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bca7374b6dd140b80c38e6a0103506665ee12673806a007ea03f15636168709c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over a record a test writes under its console header, and counts it",
-          "line": 555,
+          "line": 569,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3326f3647ff60e1d24f8ceaa32f9a2ca3a46bb7436114f6644d1893e5639f2f"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over a record under a console header that another tool's text follows",
-          "line": 570,
+          "line": 584,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef3c43d51fe59cf69df423ebbb44da081c585f0cac5d109e2a0e4d393b94197a"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over a runtime category written between vitest's lines",
-          "line": 581,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b5f0aff5fc20cbc2c6fb8f657757c52115519fe5b2ae2ecbeeb70f69ca16367b"
+          "bodyHash": "752512f2a163825c16e69b1de35dfb43fedd2c7beda595724a53305c5dabc266"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over a slow test's line in %s, read whole",
-          "line": 594,
+          "line": 608,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bbcef053b6be07b4080de8577422785128db46fe123626f114c7cf4dd3d8cad5"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns GREEN over the measured line, whose block title holds the word",
-          "line": 618,
+          "line": 632,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "713172ed29e6b70eaee885b7e778eb4e86031754845cbeab87fc10997a0e8376"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::reads a %s line without its block titles",
-          "line": 628,
+          "line": 642,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9adcf4ac154e4331bd009516bde06d3e212c9f40bcbda527194b030354da0bb1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::reads a title holding %s as the title",
-          "line": 658,
+          "line": 672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9adcf4ac154e4331bd009516bde06d3e212c9f40bcbda527194b030354da0bb1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over a warning word %s of a block line",
-          "line": 684,
+          "line": 698,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb6ce3ca623a7ae20cd0b703b722b7b9c526e6f1e21e8795d122ed0e72695100"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s on the gate's log",
-          "line": 706,
+          "line": 720,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb6ce3ca623a7ae20cd0b703b722b7b9c526e6f1e21e8795d122ed0e72695100"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s on the gate's log, read whole",
-          "line": 733,
+          "line": 747,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb6ce3ca623a7ae20cd0b703b722b7b9c526e6f1e21e8795d122ed0e72695100"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over the measured line in a log whose name differs from the gate's in case",
-          "line": 767,
+          "line": 781,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "024b3e58a398862003b4ec65ff4f9230c62d53b2c7871b7c14caf972257e84d3"
+          "bodyHash": "d72042f93d414bbdb5e9893cb536accf73c9a6551385c7a37dcdac62ebd82f34"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over the measured line in another step's log",
-          "line": 778,
+          "line": 792,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e6c86788eefe7e8613be6938a699ff6cc834aa2d84be026256a79f622f30467"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when fewer steps were recorded than planned",
-          "line": 791,
+          "line": 805,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68c086bbb50d733f9664098714ac53a899a29565a1b3f465d74cc9455065ebd7"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when steps.tsv is missing",
-          "line": 802,
+          "line": 816,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0de6923731efaf3d60b5bce70c5b2cf32173e7defa4dee5521c72cb7e552045b"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when the log directory does not exist at all",
-          "line": 811,
+          "line": 825,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e55771a7ce5aa5b7847d80175e9e2b3e34bf78bac0c51532a3586b1a55a3b1c1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when a steps.tsv row is not a name and an exit code",
-          "line": 818,
+          "line": 832,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c59407f8491e281fbb89781d031ad2dfc3f5ee273acebf4c20ba66225a561068"
+          "bodyHash": "8fc5c90142a84f7a30df9e4204b7bfebef5dedef4fafc689f057cd8a0f5f82f7"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED with one reason naming a step recorded twice, keeping its first record",
-          "line": 828,
+          "line": 845,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "15d5644f2c9f2e464046dc569d12ca2a20fe619ae5d0e4d6e64bfb0a693f7d09"
+          "bodyHash": "56836164bd4c577a2f669abf68cba53a2250084e01d19009d22e6d1366998346"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns one reason for a step recorded three times",
-          "line": 842,
+          "line": 859,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0e7e2e7b37b0090214758d4fcefd9d918bc0f9e63d64e8f93ee17ccdcc289441"
+          "bodyHash": "435541980a29eff5235f5532e0b42af8cac80ef14b54e9c1c2baef67cd396780"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when a recorded step left no log",
-          "line": 855,
+          "line": 872,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dee7bcfce7b9bf54c913034a895254644fa26a489baa3a7ebcae50917b6aa9ca"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api run left no JSON report",
-          "line": 865,
+          "line": 882,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "cf8cb00ff3a70b493eb627181113f8f3be478b01e9367ab45ec28f5907c8aa00"
+          "bodyHash": "a9bb377048da0627f5c2adcc78eddadb4309d383731683e70146672f536f405d"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api report is valid JSON but not a vitest report",
-          "line": 875,
+          "line": 892,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "eb11cb38f092b79cef32e9619a5c5256239f7ea489d9d173610a6090f804edcd"
+          "bodyHash": "af454d4703a03c9d61ff60cb3bdccc625840eb4c753369dd0c7322430f5cc7e2"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api log carries Unhandled Error",
-          "line": 887,
+          "line": 904,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6c7b5ba0ab409b411fbb8e725c49370f4bc74e5c9513fc721357d0e481fa4b87"
+          "bodyHash": "6a593e9ee5b23fe51fec73a7aacdae026bd56215ce841c384adab10f3a64e747"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api log carries Worker exited",
-          "line": 899,
+          "line": 916,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "26b0c025ee53428bf353d5a502b8d0503b3aac4a764945e22e99e4061c38b1fe"
+          "bodyHash": "ba907bcd61a8f101e2528807c9dae65fb4ed726871d3b61b30731bb1dc8575bf"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::counts no unhandled line for a slow test whose name holds the phrase",
-          "line": 910,
+          "line": 927,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9622956f8cc073cbfbc29d08d56b6bf39303a5cf4a2af3af2371f5f9c0c69b86"
+          "bodyHash": "8b9dd4c211c1db2b772e948b7f4e7bba5e2b426c04739eaf8ce580e8633b9af5"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when an api report counts a failed test",
-          "line": 929,
+          "line": 946,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "755b94f2dd8e9a7ae3b73b3a26c6beec90711973c4d9536ad550b3434d2088b1"
+          "bodyHash": "cfef753d102a05e4d26183c0d2df71b38a47660f7550688d0a20e9752e9ab62c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when the scripts step's report counts a failed test",
+          "line": 959,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "15a86b0680d080e5bda0099e5167beadc0d4ce392dd42bb50c2fe355cca2aee1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when the scripts step ran and left no JSON report",
+          "line": 971,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5686fc575a31b029033a059c97174548a2e5295f43f9f953d2f959e834dbee89"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED over %s, and records no step for it",
+          "line": 986,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2c230e5f509d11f0f7847b8c33f09c5778ecb4b8b3824146b7b3749f33bb237a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::records the seconds each step took",
+          "line": 1009,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3776971d746f9f065de3ae9565c03c4387a9ab097cb20eae891bb526e7560f43"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED naming the row when a step's seconds are missing",
+          "line": 1019,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5757371e9fe845bd540d5e8be323ce1d1f96b5c5a3171e6553c9d846f545e04c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryVerdict.test.ts::returns RED when the tree changed during the battery",
-          "line": 942,
+          "line": 1036,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4bd6ec6cbc4b93a55d69d4c2cb64350e4f92aea890b138d22ca007b5968516ca"
@@ -57906,7 +58049,7 @@
       "path": "apps/api/tests/unit/scripts/canonChildDocsStep.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 36,
       "blocks": [
@@ -58175,7 +58318,7 @@
       "path": "apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 9,
       "blocks": [
@@ -58255,7 +58398,7 @@
       "path": "apps/api/tests/unit/scripts/coverageFloorGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 31,
       "blocks": [
@@ -58489,7 +58632,7 @@
       "path": "apps/api/tests/unit/scripts/dependabotConfig.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 4,
       "blocks": [
@@ -58534,7 +58677,7 @@
       "path": "apps/api/tests/unit/scripts/dependencyLedger.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 68,
       "blocks": [
@@ -59027,7 +59170,7 @@
       "path": "apps/api/tests/unit/scripts/dependencySites.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 23,
       "blocks": [
@@ -59205,7 +59348,7 @@
       "path": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 82,
       "blocks": [
@@ -59796,7 +59939,7 @@
       "path": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 44,
       "blocks": [
@@ -60121,7 +60264,7 @@
       "path": "apps/api/tests/unit/scripts/dumpOpenapiSpec.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 1,
       "blocks": [
@@ -60145,7 +60288,7 @@
       "path": "apps/api/tests/unit/scripts/editorTasks.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 3,
       "blocks": [
@@ -60183,7 +60326,7 @@
       "path": "apps/api/tests/unit/scripts/enginesNodeGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 21,
       "blocks": [
@@ -60347,7 +60490,7 @@
       "path": "apps/api/tests/unit/scripts/environmentVariablesPage.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 1,
       "blocks": [
@@ -60371,7 +60514,7 @@
       "path": "apps/api/tests/unit/scripts/errorReferencePage.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 15,
       "blocks": [
@@ -60493,7 +60636,7 @@
       "path": "apps/api/tests/unit/scripts/errorRegistryGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 97,
       "blocks": [
@@ -61189,7 +61332,7 @@
       "path": "apps/api/tests/unit/scripts/errorScope.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 29,
       "blocks": [
@@ -61409,7 +61552,7 @@
       "path": "apps/api/tests/unit/scripts/errorSitesGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 132,
       "blocks": [
@@ -62350,7 +62493,7 @@
       "path": "apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 5,
       "blocks": [
@@ -62402,7 +62545,7 @@
       "path": "apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 71,
       "blocks": [
@@ -62913,10 +63056,139 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/fitnessSteps.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
+      "quarantined": null,
+      "blockCount": 16,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 0 and runs the numbered steps alone, in the workflow's order, when every one passes",
+          "line": 139,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "43b9f04a487c4409647bfb3706f17c7a5d8ef5c22420a7e5e22fb0aa8d46afc3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 1 naming the step that fails, stops it at its first failing command and runs the steps after it",
+          "line": 162,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "295613a7573e6a01c7543a902a2b98515acf35879f9cb6f126d8f076f95f46a7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 1 naming the step and the reason when it has %s",
+          "line": 184,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0a3335f1aed9f5160e7a6b2c771c13630609511c089cba91227e4fb80e14af29"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 1 naming the job's key when a job runs its steps in a container",
+          "line": 225,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d6a112d27377f11a691f974c527cb2942353f9955cad2cb3746fb83711850b5a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 1 when a step leaves a value for a later step, which CI would hand over and this does not",
+          "line": 236,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d22bf4c41d08928c873fe233a82c17deb309f1857844932145d845f8d410a373"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 1 when the workflow %s",
+          "line": 247,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "330f11741e1e29c9e82cdddbe8b1e86ec452c8125624896707b5deebe63d4e76"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::gives each step's exit code with the seconds it took",
+          "line": 263,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a77694a0deacfba350ba0bbafe0e6c0402402cd444ddf7e910ec5c52f1906699"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 1 when there is no workflow to read",
+          "line": 275,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a9c064e2530e5601f5fdc66cee5f43cb404021915f22d0cc0646bf66d6b68184"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 2 on an argument",
+          "line": 282,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "506212e4a18868aff5bca5e32e39cf7b6e80f853cee5a4d16969525d39ff4286"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::hands a comparing step the merge base of HEAD and origin/main, and a step that declares no base none",
+          "line": 302,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "16053263dee315162fc5dcb42a9d108f8722f9e3b80afe56188779d795f6670a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::hands a comparing step the commit FITNESS_BASE_REF names when it is set",
+          "line": 316,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3fdca52970af6df66e88c342f7724cf9d5ac38c44d26c94d42b140d6c2176426"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::exits 1 and runs no step when HEAD and origin/main share no commit",
+          "line": 328,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b66f36fc14101fddd614892aeb41fdee308b44893d76e99777f402cb7cd15afc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::leaves the token and the repository's name as the machine has them",
+          "line": 339,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a42e93bcbdb231548e921d7a0ea33104ab6dcbe2aefcaa43c0a7e51adc20ef0c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::runs in a repository whose path a shell would read as code",
+          "line": 352,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a1bf94f76edfb8228028b9cd0baec9785718c0adf6444c53fa7463523d1548bb"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::holds no numbered step the command cannot run",
+          "line": 369,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1852461457a47a9967e2f38367499031e0357d04853041d575a16603ebf061b7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/fitnessSteps.test.ts::gives every number from 1 to the last one, each once",
+          "line": 377,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9fd71968d2b8481421913a05192418d3f14a3f735a271f312e296078a2910b49"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/ghRunnerOptions.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 3,
       "blocks": [
@@ -62954,7 +63226,7 @@
       "path": "apps/api/tests/unit/scripts/gitEnvironment.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 2,
       "blocks": [
@@ -62985,7 +63257,7 @@
       "path": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 9,
       "blocks": [
@@ -63065,7 +63337,7 @@
       "path": "apps/api/tests/unit/scripts/guardedEgressLint.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 5,
       "blocks": [
@@ -63117,7 +63389,7 @@
       "path": "apps/api/tests/unit/scripts/hardProbe.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 63,
       "blocks": [
@@ -63575,7 +63847,7 @@
       "path": "apps/api/tests/unit/scripts/holdsGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 72,
       "blocks": [
@@ -64096,7 +64368,7 @@
       "path": "apps/api/tests/unit/scripts/i18nLint.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 27,
       "blocks": [
@@ -64302,7 +64574,7 @@
       "path": "apps/api/tests/unit/scripts/imageSupply.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 33,
       "blocks": [
@@ -64550,7 +64822,7 @@
       "path": "apps/api/tests/unit/scripts/instants.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 2,
       "blocks": [
@@ -64581,7 +64853,7 @@
       "path": "apps/api/tests/unit/scripts/instructionContextGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 91,
       "blocks": [
@@ -65235,7 +65507,7 @@
       "path": "apps/api/tests/unit/scripts/jscpdBaselineGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 13,
       "blocks": [
@@ -65343,7 +65615,7 @@
       "path": "apps/api/tests/unit/scripts/jsdocRules.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 11,
       "blocks": [
@@ -65437,7 +65709,7 @@
       "path": "apps/api/tests/unit/scripts/jsdocTouchedGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 18,
       "blocks": [
@@ -65580,7 +65852,7 @@
       "path": "apps/api/tests/unit/scripts/knipRatchet.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 6,
       "blocks": [
@@ -65639,7 +65911,7 @@
       "path": "apps/api/tests/unit/scripts/ledger.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 92,
       "blocks": [
@@ -66300,7 +66572,7 @@
       "path": "apps/api/tests/unit/scripts/legalInventoryLib.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 23,
       "blocks": [
@@ -66478,7 +66750,7 @@
       "path": "apps/api/tests/unit/scripts/legalSourceScan.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 8,
       "blocks": [
@@ -66551,7 +66823,7 @@
       "path": "apps/api/tests/unit/scripts/listedTestFiles.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 9,
       "blocks": [
@@ -66635,7 +66907,7 @@
       "path": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 54,
       "blocks": [
@@ -67030,7 +67302,7 @@
       "path": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 6,
       "blocks": [
@@ -67089,7 +67361,7 @@
       "path": "apps/api/tests/unit/scripts/mutationDiff.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 65,
       "blocks": [
@@ -67561,7 +67833,7 @@
       "path": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 29,
       "blocks": [
@@ -67781,7 +68053,7 @@
       "path": "apps/api/tests/unit/scripts/mutationRun.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 70,
       "blocks": [
@@ -68288,7 +68560,7 @@
       "path": "apps/api/tests/unit/scripts/nodeRuntimeAdvisoryGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 23,
       "blocks": [
@@ -68466,7 +68738,7 @@
       "path": "apps/api/tests/unit/scripts/nodeSummaryReporter.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 15,
       "blocks": [
@@ -68588,7 +68860,7 @@
       "path": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 11,
       "blocks": [
@@ -68682,7 +68954,7 @@
       "path": "apps/api/tests/unit/scripts/openPulls.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 2,
       "blocks": [
@@ -68713,7 +68985,7 @@
       "path": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 39,
       "blocks": [
@@ -69003,7 +69275,7 @@
       "path": "apps/api/tests/unit/scripts/patchedDependenciesGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 33,
       "blocks": [
@@ -69251,7 +69523,7 @@
       "path": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 3,
       "blocks": [
@@ -69289,7 +69561,7 @@
       "path": "apps/api/tests/unit/scripts/personalDataInventory.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 11,
       "blocks": [
@@ -69383,7 +69655,7 @@
       "path": "apps/api/tests/unit/scripts/planClosureGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 44,
       "blocks": [
@@ -69708,7 +69980,7 @@
       "path": "apps/api/tests/unit/scripts/planQueryCommand.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 44,
       "blocks": [
@@ -70033,7 +70305,7 @@
       "path": "apps/api/tests/unit/scripts/planReadersAgree.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 4,
       "blocks": [
@@ -70078,7 +70350,7 @@
       "path": "apps/api/tests/unit/scripts/planRecords.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 47,
       "blocks": [
@@ -70424,7 +70696,7 @@
       "path": "apps/api/tests/unit/scripts/platformStart.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 189,
       "blocks": [
@@ -71764,7 +72036,7 @@
       "path": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 33,
       "blocks": [
@@ -72012,7 +72284,7 @@
       "path": "apps/api/tests/unit/scripts/portalSharedTypesPath.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 1,
       "blocks": [
@@ -72036,7 +72308,7 @@
       "path": "apps/api/tests/unit/scripts/pullImage.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 20,
       "blocks": [
@@ -72193,7 +72465,7 @@
       "path": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 68,
       "blocks": [
@@ -72686,7 +72958,7 @@
       "path": "apps/api/tests/unit/scripts/redCheck.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 62,
       "blocks": [
@@ -73137,7 +73409,7 @@
       "path": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 6,
       "blocks": [
@@ -73196,7 +73468,7 @@
       "path": "apps/api/tests/unit/scripts/requestIdentityLint.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 4,
       "blocks": [
@@ -73257,7 +73529,7 @@
       "path": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 10,
       "blocks": [
@@ -73344,41 +73616,48 @@
       "path": "apps/api/tests/unit/scripts/shardReporters.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/shardReporters.test.ts::resolves to the shared selection $expected under $signals",
-          "line": 109,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "798bdcddfbc37fdcb1e5b0bbefb74a25eb76e1595cb06620a370b13bda00926d"
         },
         {
           "id": "apps/api/tests/unit/scripts/shardReporters.test.ts::is found exactly once in the workflow",
-          "line": 139,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "deb44fd3110351d649f55f957d5b952064d58c29fa75981ebbbda6e8532e5c36"
         },
         {
+          "id": "apps/api/tests/unit/scripts/shardReporters.test.ts::is told apart from a shard that measures no coverage, whose job uploads no blob",
+          "line": 147,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cc12c8c6eedb922fb7fe78656138418b8b29ef81d00a51892d0398cb24c068df"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/shardReporters.test.ts::names no reporter on its command, so the configured reporters are the ones installed",
-          "line": 143,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16092557e8a70f1e982012549456fe076535126edc8586ed9bae789c9eecba73"
         },
         {
           "id": "apps/api/tests/unit/scripts/shardReporters.test.ts::sets the variable that makes the api config write the blob beside the readable output",
-          "line": 150,
+          "line": 165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "587bae3db466cfcc796cb4d3f82bd6ae9cec4811cd6bc1b349bfb31f7eb023d9"
         },
         {
           "id": "apps/api/tests/unit/scripts/shardReporters.test.ts::is followed in its job by exactly one upload of the blob directory, failing when it is empty",
-          "line": 160,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7e1571a932bcba0c8e64a199c0c61fea0a0e10c893ab7e9e38d7b31edeb8a40"
@@ -73396,7 +73675,7 @@
       "path": "apps/api/tests/unit/scripts/singleVersionGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 10,
       "blocks": [
@@ -73483,7 +73762,7 @@
       "path": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 14,
       "blocks": [
@@ -73598,7 +73877,7 @@
       "path": "apps/api/tests/unit/scripts/storyPerComponentGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 13,
       "blocks": [
@@ -73706,7 +73985,7 @@
       "path": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 15,
       "blocks": [
@@ -73828,7 +74107,7 @@
       "path": "apps/api/tests/unit/scripts/supportFrontMatter.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 9,
       "blocks": [
@@ -73908,7 +74187,7 @@
       "path": "apps/api/tests/unit/scripts/supportIndex.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 10,
       "blocks": [
@@ -73995,7 +74274,7 @@
       "path": "apps/api/tests/unit/scripts/supportNonFeatures.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 9,
       "blocks": [
@@ -74075,7 +74354,7 @@
       "path": "apps/api/tests/unit/scripts/terminalText.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 3,
       "blocks": [
@@ -74113,7 +74392,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeFindings.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 16,
       "blocks": [
@@ -74242,7 +74521,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 19,
       "blocks": [
@@ -74392,7 +74671,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeGraph.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 27,
       "blocks": [
@@ -74598,7 +74877,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeLists.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 20,
       "blocks": [
@@ -74755,7 +75034,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeNames.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 17,
       "blocks": [
@@ -74891,7 +75170,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodePlanted.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 2,
       "blocks": [
@@ -74922,7 +75201,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeRoutes.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 19,
       "blocks": [
@@ -75072,7 +75351,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeRunRoots.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 22,
       "blocks": [
@@ -75243,7 +75522,7 @@
       "path": "apps/api/tests/unit/scripts/unusedCodeSweep.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 40,
       "blocks": [
@@ -75556,7 +75835,7 @@
       "path": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 22,
       "blocks": [
@@ -75727,7 +76006,7 @@
       "path": "apps/api/tests/unit/scripts/workersDevScript.test.ts",
       "shape": "test",
       "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
       "blockCount": 2,
       "blocks": [
@@ -75768,7 +76047,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 3
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts",
@@ -112538,95 +112817,109 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/test-contracts/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 13,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns each config's files, repository-relative, when vitest lists them",
-          "line": 61,
+          "line": 62,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f8f7758e39b696d7c882bdc44f44d86831cefc3e896c882cef560e46cb32032"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns one source per project when a config declares projects",
-          "line": 79,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07b9520d9bc9bc01b50f8c08f4ab42399a8b07eb24d87e9a907f5f2b0e618d94"
         },
         {
+          "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a package's gate-suite config as a source of its own when it sits beside the main one",
+          "line": 96,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b260323925c4d5d7c921bd9b9d03d0881ee79af3f443b0e021f22a1b63bc6d54"
+        },
+        {
+          "id": "packages/test-contracts/tests/vitest-collector.test.ts::reads %s as a config it collects from: %s",
+          "line": 119,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8dc89200b47ff110a9aebdacefb7476cf2c301bbbfb80e84e1d375835c486dcb"
+        },
+        {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a floor failure and no collection when fewer configs are tracked than the floor",
-          "line": 95,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d25a39f3361fcfcb7e0f8eb346ee4c73fb4f7cdf00d14609b840ee5d475cb937"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure naming a config that collects no file",
-          "line": 113,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "878182b8aa9d9cc0378862095c8f7a12f64e07b22a7bb2b86ab8596e044ef533"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns the CLI listing when the node API fails",
-          "line": 127,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db2545f3ad4d12b59883c8037aaa4deab0b244ef8f54de543c454edfeefe8641"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns both reasons when the CLI fallback fails too",
-          "line": 147,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e25e4bffb864841df9c53ecbf0da6528c8df2160c2d16730b298ae8c662cc698"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure naming a config vitest cannot load, through both listings",
-          "line": 161,
+          "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dba06279aa07d1f623272ece574006099d459f2f9c100c4985b4f419a4cf5dc9"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure naming a root that does not resolve",
-          "line": 180,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0740a84769958cacdc93b0d602ea0250b45ea68d5f9e3c694a69c465e7d2444"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure naming how stdout begins when it does not open with the JSON array",
-          "line": 203,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04af180a9f1c61eca640e93f1f056f2d00f15cb4600272b50ffe4077866d0b42"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure when vitest list exits cleanly with nothing on stdout",
-          "line": 219,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8dd18a54aca8aa4f42dcf5cf54a5cd63287a4fcd34d6b44aae3faa157ce5ad30"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure naming the config and the cap when vitest list times out",
-          "line": 231,
+          "line": 267,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "053ff9242e31c8631741aac46481096cac1a4ad39634d176e7b0127282323645"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure naming the config and the output cap when vitest list prints more than it",
-          "line": 242,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dae91f6363cb6aca408a4431cdd88708c17c22df43a366e4c928b0eaf1624c43"
         },
         {
           "id": "packages/test-contracts/tests/vitest-collector.test.ts::returns a failure naming the signal that stopped vitest list",
-          "line": 259,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "970c9dd5ceb01eb1ad88f233eca8c2ba5cd5a0990e858a627977ef940208e4d8"
