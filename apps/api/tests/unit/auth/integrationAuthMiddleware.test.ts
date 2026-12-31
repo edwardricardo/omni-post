@@ -11,6 +11,7 @@
  *   fails closed with 401 and never populates `integrationAuth`.
  * @layer infrastructure
  */
+import { randomUUID } from "node:crypto";
 import { describe, it, expect, beforeEach } from "vitest";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { IntegrationApiKey } from "@core/domain/entities/IntegrationApiKey.js";
@@ -23,8 +24,8 @@ import {
   integrationAuthBind,
 } from "../../../src/auth/integrationAuthMiddleware.js";
 
-// Fabricated fixture value, not a real credential.
-const TOKEN = "zap_livekey1234567890abcdef"; // gitleaks:allow
+/** A key of the shape the middleware accepts, made on each run. */
+const TOKEN = `zap_live${randomUUID().replaceAll("-", "")}`;
 
 interface Captured {
   systemReasonAtLookup?: string;

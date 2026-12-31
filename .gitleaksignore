@@ -8,7 +8,8 @@ ed57931127ebd1f8a72fd7bb1577f11344be1328:apps/api/tests/unit/security/nameDigest
 32e37c99093fdd32bc88143727477fdea65417c5:docs/architecture/APPLICATION_MIGRATION_ROADMAP_ES.md:generic-api-key:51
 44704e6573aceb66637e14f51a8f94e0057c1823:docs/architecture/APPLICATION_MIGRATION_ROADMAP_ES.md:generic-api-key:50
 
-# History: the root environment files, tracked until 2026-05-17. They held development values only
+# History: the root environment files, `.env` tracked until 2026-04-22 and `.env.test` until
+# 2026-05-17. They held development values only
 # (docs/security/T0A_SECRETS_ROTATION_RUNBOOK.md, Status).
 5603d6be8e89b182bfd2204387a3a87ad8c0206c:.env:generic-api-key:28
 5603d6be8e89b182bfd2204387a3a87ad8c0206c:.env:generic-api-key:29
@@ -44,7 +45,8 @@ b87dc0639d0406e34d7c4681b11ce6957cdec4df:apps/api/tests/unit/settings/settingsRo
 # History: the made-up password of a client suite.
 85b6b7e9fc7b635f44547c87e076f5479de2ee4c:packages/providers/bluesky/tests/BlueskyClient.test.ts:generic-api-key:132
 
-# History: cut-off tokens and `YOUR_API_KEY` in documents, two names a rule reads as keys, a suite's value.
+# History: cut-off tokens and `YOUR_API_KEY` in documents, two `<aes-256-key>`
+# placeholders and the name of a script, a suite's value.
 5603d6be8e89b182bfd2204387a3a87ad8c0206c:.claude/agents/dx-documentation-manager.md:curl-auth-header:1023
 5603d6be8e89b182bfd2204387a3a87ad8c0206c:.claude/agents/dx-documentation-manager.md:curl-auth-header:55
 5603d6be8e89b182bfd2204387a3a87ad8c0206c:apps/api/tests/unit/connectionManager.retrieval-config.test.ts:generic-api-key:148

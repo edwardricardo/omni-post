@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1232  |
+| Files                   | 1233  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
-| KEEP                    | 1101  |
+| KEEP                    | 1102  |
 | ADJUDICATE              | 75    |
 | unmeasured              | 0     |
-| Machine rows            | 1224  |
+| Machine rows            | 1225  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12920 |
+| Blocks                  | 12924 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -791,6 +791,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/infrastructure/adapters/AiServiceImageGenerationAdapter.test.ts`              | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts`                  | test             | 4      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/infrastructure/adapters/FetchHttpClient.test.ts`                              | test             | 8      | 0          | ADJUDICATE | machine                         | duplicate-union      |
+| `apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts`                           | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/adapters/NodeCryptoSingleUsePasswordGenerator.test.ts`         | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/adapters/PrismaAdminMfaUserRepository.test.ts`                 | test             | 22     | 0          | ADJUDICATE | machine                         | duplicate-union      |
 | `apps/api/tests/unit/infrastructure/adapters/PrismaAdminSessionStateAdapter.test.ts`               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
@@ -964,7 +965,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                         | test             | 71     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/ghRunnerOptions.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/gitEnvironment.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts`                                       | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts`                                       | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/guardedEgressLint.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                    | test             | 63     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                    | test             | 72     | 0          | KEEP       | machine                         | behavioural          |

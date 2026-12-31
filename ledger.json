@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1232,
+      "total": 1233,
       "byShape": {
-        "test": 979,
+        "test": 980,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1101,
+        "KEEP": 1102,
         "ADJUDICATE": 75,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1224,
+      "machine": 1225,
       "confirmed": 8,
-      "total": 1232
+      "total": 1233
     },
     "blocks": {
-      "total": 12920,
+      "total": 12924,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12725
+        "BEHAVIOURAL": 12729
       }
     },
     "deleted": {
@@ -27185,42 +27185,42 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::runs the key lookup + verify under the integration-key-auth system context, binding no tenant scope",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "775991a378f1959d58bcaba6ccc099e7b2470d376f6335c09d557ecdb99243a0"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::resolve stashes the matched account and user without binding a tenant context",
-          "line": 126,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ea382ad4c85bed5113b7cbe1845a4e7a9f0b8cb0889c34e79fa5d1cc8c18126"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::bind enters a tenant context scoped to the matched account before the lastUsedAt write",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa659f79893795adcd1571e9e7c7c5c313c965110de62f3a51fe5c19a79ef327"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::fails closed with 401 when the matched key has no account and never stashes auth",
-          "line": 159,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f487ebb34e9df9523f5af36e4aa197d5cf04292f3e5ca0409d7974b1c0a6f8f"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::returns 401 when no candidate key matches the presented token",
-          "line": 172,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c272cbd6645daaffc15c5d8707eb6f4b6f97ec3727f0959e40c7fda7c9fb910b"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::bind fails closed with 401 when resolution is absent (hooks mis-wired)",
-          "line": 185,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28bed69d955a40f79b6186ef2ec11584415ec85993765c6c4b6e22aab52033ea"
@@ -42110,6 +42110,48 @@
         "kind": "UNION",
         "of": ["apps/api/tests/unit/infrastructure/FetchHttpClient.test.ts"]
       },
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends the event to the measurement protocol with both values of its configuration",
+          "line": 40,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "05260213db17082abf5ee76e947d063ac5ff0b496260bcc48d48f28fe0e91122"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends nothing when %s is missing",
+          "line": 53,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9ec593e1b6a940445b607318bc09c5499769464427eb44db4bf0b0134eefd442"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::answers ok when GA4 refuses or does not answer, and logs no secret",
+          "line": 65,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cbf2da306a638168911e78794e183db4b9ffa7621255938a9c6eb743b5128a56"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "GA4TrackingAdapter",
+        "module": "apps/api/src/infrastructure/adapters/GA4TrackingAdapter.ts",
+        "imported": true
+      },
+      "duplicate": null,
       "importers": null
     },
     {
@@ -62938,7 +62980,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::are none in its configuration, which is the default ruleset and nothing else",
@@ -62948,50 +62990,57 @@
           "bodyHash": "d43b7d2bbc390be6e801597224374ec80fc51f1698f043f0e0a7dc57332c78c9"
         },
         {
-          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::name each the commit that holds the text, so none hides a line written today",
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::name each a commit, so none hides its line in any other",
           "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06766203951ddc411c1cc7fc3afc8b8d76a78a41642a71a5cf3db3061845a78e"
         },
         {
-          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::reports nothing when each planted key, and only it, was found",
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::holds no comment that makes gitleaks pass over its line",
           "line": 70,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3033796a154cc69347784a07138ba4bbd5be5615ba76cf76debca3328b6cd4ab"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::reports nothing when each planted key, and only it, was found",
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b539c639d18de87d7d965a5816ee86a1213af6ef2bd10eae2c6423a37cf3b359"
         },
         {
           "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::names a planted key gitleaks missed and another line it reported",
-          "line": 74,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80c87d98896e8e6d5afaf0024d528159796bec0090677abced427e17b6612ffe"
         },
         {
           "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::misses a key that another rule reported, and takes a second rule on its line",
-          "line": 81,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2df14b60ee59bd8d59ac932ca2326914267047b4dbc4d4bf6ad11f836fa734cf"
         },
         {
           "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::plants keys that repeat no character, so their entropy never varies",
-          "line": 90,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7562d86da7b76d1f45d1a3c108558878168a3367ba318cc3de69054389f308b"
         },
         {
           "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::exits 1 and names every planted key when gitleaks reports none",
-          "line": 111,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58ad783228d3c30e0e65a0bc3b5cbbc29cd462e0f91fb2e835a42b5c8ded3ff2"
         },
         {
           "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::exits 3 when gitleaks leaves no report",
-          "line": 120,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45e3e978691bd0b715f0c1b8c7b54d3578054b3bc1e9e6b03029e0911c7b1577"

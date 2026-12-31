@@ -58,11 +58,23 @@ describe("the exemptions of gitleaks", () => {
     expect(entriesOf(".gitleaks.toml")).toEqual(["[extend]", "useDefault = true"]);
   });
 
-  it("name each the commit that holds the text, so none hides a line written today", () => {
+  it("name each a commit, so none hides its line in any other", () => {
     const entries = entriesOf(".gitleaksignore");
 
     expect(entries.filter((entry) => !/^[0-9a-f]{40}:[^:]+:[a-z-]+:\d+$/.test(entry))).toEqual([]);
     expect(new Set(entries).size).toBe(entries.length);
+  });
+});
+
+describe("the source tree", () => {
+  it("holds no comment that makes gitleaks pass over its line", () => {
+    const marker = ["gitleaks", "allow"].join(":");
+    const { status, stdout } = spawnSync("git", ["grep", "-n", "-i", "-F", marker], {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+    });
+
+    expect({ status, stdout }).toEqual({ status: 1, stdout: "" });
   });
 });
 
