@@ -246,6 +246,14 @@ describe("SecurityValidator.validateString — XSS patterns individually", () =>
     expect(result.threats).toContain("XSS");
   });
 
+  it("detects the same XSS payload on every call, not on every other one", () => {
+    const threats = [1, 2, 3].map(
+      () => SecurityValidator.validateString("<iframe src=x></iframe>", "default").threats
+    );
+
+    expect(threats.map((found) => found.includes("XSS"))).toEqual([true, true, true]);
+  });
+
   it("detects case-insensitive XSS patterns", () => {
     const result = SecurityValidator.validateString("JAVASCRIPT:void(0)", "default");
     expect(result.threats).toContain("XSS");

@@ -20,24 +20,26 @@ export class SecurityValidator {
     /('\s*OR\s*'\w*'\s*=\s*'\w*)/i,
   ];
 
+  // No pattern carries the `g` flag: `test` on a global expression starts where its last match ended, so
+  // a payload that follows a detected one would pass unseen.
   private static readonly XSS_PATTERNS = [
-    /<script[^>]*>.*?<\/script>/gi,
-    /<script[^>]*>/gi,
-    /<\/script>/gi,
-    /<iframe[^>]*>.*?<\/iframe>/gi,
-    /<object[^>]*>.*?<\/object>/gi,
-    /<embed[^>]*>/gi,
-    /<link[^>]*>/gi,
-    /javascript:/gi,
-    /vbscript:/gi,
-    /onload\s*=/gi,
-    /onclick\s*=/gi,
-    /onerror\s*=/gi,
-    /onmouseover\s*=/gi,
-    /onfocus\s*=/gi,
-    /onblur\s*=/gi,
-    /alert\s*\(/gi,
-    /<.*on\w+\s*=/gi,
+    /<script[^>]*>.*?<\/script>/i,
+    /<script[^>]*>/i,
+    /<\/script>/i,
+    /<iframe[^>]*>.*?<\/iframe>/i,
+    /<object[^>]*>.*?<\/object>/i,
+    /<embed[^>]*>/i,
+    /<link[^>]*>/i,
+    /javascript:/i,
+    /vbscript:/i,
+    /onload\s*=/i,
+    /onclick\s*=/i,
+    /onerror\s*=/i,
+    /onmouseover\s*=/i,
+    /onfocus\s*=/i,
+    /onblur\s*=/i,
+    /alert\s*\(/i,
+    /<.*on\w+\s*=/i,
   ];
 
   private static readonly PATH_TRAVERSAL_PATTERNS = [
