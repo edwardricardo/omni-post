@@ -15,7 +15,6 @@
         "scripts/testing/battery-static.mjs",
         "scripts/testing/battery-repeat.mjs",
         "scripts/testing/fitness-steps.mjs",
-        "scripts/testing/lib/fitness-steps-core.mjs",
         "scripts/testing/sentry-init-probe.mjs",
         "scripts/testing/portal-build-compare.mjs",
         "scripts/testing/node-summary-reporter.mjs",

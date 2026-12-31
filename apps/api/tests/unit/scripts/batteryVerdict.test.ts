@@ -1045,12 +1045,20 @@ describe("battery verdict", () => {
       expect(verdict.reasons).toEqual([`${name}: 1 line(s) with Worker exited or Unhandled Error`]);
     });
 
-    it("counts no such line in the log of a step that runs no Vitest, such as a test's title", async () => {
+    it("returns RED when the log of a step no list names carries an unhandled error", async () => {
       const outDir = makeLogDir({
-        logs: { "lint.log": "RED when a log carries Unhandled Error\n" },
+        steps: [...passingSteps(), { name: "added-later", exit: 0, seconds: 7 }],
+        logs: { "added-later.log": "Unhandled Error\n" },
       });
 
-      expect((await evaluate(outDir)).status).toBe("GREEN");
+      const verdict = await evaluate(outDir, {
+        expectedSteps: [...passingSteps().map((step) => step.name), "added-later"],
+      });
+
+      expect(verdict.status).toBe("RED");
+      expect(verdict.reasons).toEqual([
+        "added-later: 1 line(s) with Worker exited or Unhandled Error",
+      ]);
     });
 
     it("counts no unhandled line for a slow test whose name holds the phrase", async () => {

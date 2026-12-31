@@ -34,7 +34,6 @@ interface FitnessStep {
  * import of an untyped `.mjs` would leave the tests' typecheck scope an implicit-any module.
  */
 interface FitnessStepsCore {
-  readonly CONDITIONS: readonly string[];
   readonly readFitnessSteps: (text: string, base: string) => FitnessStep[];
 }
 
@@ -434,14 +433,21 @@ describe("fitness-steps' environment", () => {
 });
 
 describe("the conditions a numbered step may run under", () => {
-  it("are the three under which a step runs on a pull request whatever came before", async () => {
-    const { CONDITIONS } = await loadCore();
+  it.each([
+    "success()",
+    "failure()",
+    "!cancelled()",
+    "false",
+    "github.event_name == 'pull_request'",
+    "${{ always() && github.event_name == 'push' }}",
+    "${{ always() || false }}",
+  ])("refuse the step under %s", (condition) => {
+    plant(workflowOf([`name: "#1 One"\nif: "${condition}"\nrun: echo x`]));
 
-    expect(CONDITIONS).toEqual([
-      "always()",
-      "${{ always() }}",
-      "${{ always() && github.event_name == 'pull_request' }}",
-    ]);
+    const result = run();
+
+    expect(result.status).toBe(1);
+    expect(result.lines[1]).toContain("fitness-steps: end #1 FAILED: cannot run here: ");
   });
 
   it.each([

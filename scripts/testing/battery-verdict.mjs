@@ -10,7 +10,8 @@
  *   GREEN needs ALL of: `steps.tsv` present and holding exactly the declared steps, by name, each
  *   with its log; every exit code 0; no toolchain warning line in any log; the `api` run and the
  *   `scripts` run each with a readable report and no failed test; no `Worker exited` /
- *   `Unhandled Error` outside a test's name in the log of any step that runs Vitest; and a tree that did not change while the battery ran.
+ *   `Unhandled Error` outside a test's name in any log; and a tree that did not change while the
+ *   battery ran.
  *   Anything else is RED, and every reason is named. A step that did not run has no other form than
  *   its missing row: any row but a run's is refused.
  *   Each check starts from what was actually written, so a verdict computed over missing inputs is
@@ -181,23 +182,6 @@ const NO_MESSAGE = "<no msg field>";
 const UNHANDLED_LINE = /Worker exited|Unhandled Error/;
 /** The steps whose vitest run leaves a JSON report the verdict reads, in the battery's order. */
 const REPORTED_STEPS = ["scripts", "api"];
-/**
- * The steps whose log is a Vitest run's: one that loses a worker, or an error no test caught, says so
- * there, and the exit code of a run that goes on past it is not the only witness.
- */
-const VITEST_STEPS = [
-  "stories",
-  "stories-admin",
-  "scripts",
-  "errors-plugin",
-  "packages",
-  "api-common",
-  "workers",
-  "admin",
-  "client",
-  "api",
-  "repeat",
-];
 const WARNING_TEXT_LIMIT = 220;
 const MESSAGE_LIMIT = 80;
 
@@ -351,7 +335,9 @@ function warningTextOf(text, { coverageGate, vitest }) {
 
 /**
  * Scans every `*.log` once: toolchain warning lines, application warn records, and the unhandled
- * lines of each Vitest run. Each line is read without its escape sequences, by every rule, the
+ * lines: a Vitest run that loses a worker, or meets an error no test caught, says so there, and the
+ * exit code of a run that goes on past it is not the only witness. Every log is read, so a step added
+ * later is read too. Each line is read without its escape sequences, by every rule, the
  * record's included; the warning and unhandled rules also read it without a test's name its tool
  * writes.
  *
@@ -380,7 +366,7 @@ function scanLogs(outDir, entries) {
       unreadable.push(log);
       continue;
     }
-    const run = VITEST_STEPS.find((step) => log === `${step}.log`);
+    const step = path.basename(log, ".log");
     let vitest = false;
     let section = "";
     content.split("\n").forEach((raw, index) => {
@@ -391,8 +377,8 @@ function scanLogs(outDir, entries) {
         section = SECTION_END.test(shown) ? "" : (SECTION_START.exec(shown)?.[1] ?? section);
       }
       const read = warningTextOf(shown, { coverageGate: section === COVERAGE_GATE_CHECK, vitest });
-      if (run !== undefined && UNHANDLED_LINE.test(read)) {
-        unhandled.set(run, (unhandled.get(run) ?? 0) + 1);
+      if (UNHANDLED_LINE.test(read)) {
+        unhandled.set(step, (unhandled.get(step) ?? 0) + 1);
       }
       if (isAppWarnRecord(shown)) {
         total += 1;

@@ -46,7 +46,7 @@ const JOB_KEYS = new Set(["name", "runs-on", "timeout-minutes", "permissions", "
 const STEP_KEYS = new Set(["name", "id", "if", "env", "run"]);
 
 /** The conditions under which a step runs on a pull request whatever the steps before it did. */
-export const CONDITIONS = Object.freeze([
+const CONDITIONS = Object.freeze([
   "always()",
   "${{ always() }}",
   "${{ always() && github.event_name == 'pull_request' }}",
