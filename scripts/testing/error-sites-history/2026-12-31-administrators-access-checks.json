@@ -1,6 +1,7 @@
 {
   "version": 1,
   "fixed": {
+    "admin": 1,
     "api/compliance": 1,
     "api/infrastructure": 2,
     "api/security": 3,

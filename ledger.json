@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1252,
+      "total": 1253,
       "byShape": {
         "test": 991,
-        "integration-test": 96,
+        "integration-test": 97,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -17,17 +17,17 @@
         "DELETE": 22,
         "REWRITE": 34,
         "KEEP": 1121,
-        "ADJUDICATE": 75,
+        "ADJUDICATE": 76,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1244,
+      "machine": 1245,
       "confirmed": 8,
-      "total": 1252
+      "total": 1253
     },
     "blocks": {
-      "total": 13010,
+      "total": 13016,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12815
+        "BEHAVIOURAL": 12821
       }
     },
     "deleted": {
@@ -4843,7 +4843,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::turns the list on for its author, and the next request from elsewhere is refused",
@@ -4888,57 +4888,50 @@
           "bodyHash": "1e22b899c649dfbfb5e14a70e2f3d83411a7da7982b6e50caa15174f69ef64f7"
         },
         {
-          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::admits nobody while the list is on and ${what}, and the command turns it off",
-          "line": 222,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "79190d85ccc9daa5791370a6fc96f50568ba27dae34bed8981ad7e5be67136b8"
-        },
-        {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses to turn it on without the author's address, and answers the address it saw",
-          "line": 235,
+          "line": 218,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "230a73bed92a2d00ac33c6b1b38bab22ad3dc591fa6143c288213404fc0c09fa"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses a list past its bounds before it reads any entry",
-          "line": 247,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7b9921f0416a4f9dc663aca5b864e5139d4a341545a36436513453d7e782520"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses an entry that is neither an address nor a range, and answers its position",
-          "line": 258,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9395ed99bb3f2fd911b788f8e5eab10589cebb6fe80273e585e74c94a955986"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::never leaves a list on that covers neither of two saves made at once, when ${what}",
-          "line": 280,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ac182a7d9e82d64c8fe05b02f8d7f53425547478e9dac90caf0c0cd54620754"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::is turned off by the command, run as an operator runs it, and prints one line",
-          "line": 303,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67985c64d3d7d22c43db7bc0a868f2ebd17dfb2338bab84b038707ae61d8fff1"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::is applied by another instance of the API on its next request",
-          "line": 342,
+          "line": 325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea6d31de7ffa04aba84eb04a2206fa590d631724bb747de5de2c3b3a5b955596"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses the save to an administrator who only reads the audit log, who still reads the settings",
-          "line": 366,
+          "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8c92a0163fa3a545825f332d273aafda9d233a1c46c46f409aa53a7b7654440"
@@ -7339,7 +7332,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 98
+      "importers": 99
     },
     {
       "path": "apps/api/tests/integration/inboxRoutes.live.test.ts",
@@ -9546,6 +9539,72 @@
       ],
       "verdict": "KEEP",
       "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 7,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts::refuses a new row whose list is on and ${what}",
+          "line": 109,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "367f2d00c5ce635f36af6d8a24b7ca4a2e39bee0b455f8d1f7f32f6946402425"
+        },
+        {
+          "id": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts::refuses to turn on a stored list that ${what}",
+          "line": 117,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "49e819c7b8ab911f5101862f71d4ef26cf5bc29455d7342fada97d58260a218a"
+        },
+        {
+          "id": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts::refuses to take the last entry of a list that is on",
+          "line": 129,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9fa6ab36ec2978f646f684db48685a58d4f6582d245299c3ec9dc86215605e99"
+        },
+        {
+          "id": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts::accepts a list that is on with an entry, and one that is off with or without entries",
+          "line": 140,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b5d8cb7711cd3298d56b7eb44733b6915cf991e680c70a3234eabbcb3c18f592"
+        },
+        {
+          "id": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts::turns off each list that is on with no entry, and changes nothing else",
+          "line": 168,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aef333d3d845ad9128037d336b0a9082e3840042450b77ab73ac1e3b060b923b"
+        },
+        {
+          "id": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts::keeps the rule after every statement of a run that follows an aborted one",
+          "line": 205,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "be0457e04e710d2626d0a34cc5dc53843875a6e3d531d2129f94e9e4c77230e3"
+        },
+        {
+          "id": "apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts::has the rule in force before it changes a row",
+          "line": 220,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "470ba6b0e01244db1b9720903c77277f5f89622b7e773ebd09f9a6817342dfbc"
+        }
+      ],
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
       "status": "machine",
       "sliceId": null,
       "subject": null,

@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1252  |
+| Files                   | 1253  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
 | KEEP                    | 1121  |
-| ADJUDICATE              | 75    |
+| ADJUDICATE              | 76    |
 | unmeasured              | 0     |
-| Machine rows            | 1244  |
+| Machine rows            | 1245  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13010 |
+| Blocks                  | 13016 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -398,7 +398,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/admin/administratorAudit.integration.test.ts`                          | integration-test | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/admin/administratorCsrf.integration.test.ts`                           | integration-test | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/admin/administratorRouteCoverage.integration.test.ts`                  | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts`                             | integration-test | 14     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts`                             | integration-test | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/adminPasswordResetClaim.integration.test.ts`                           | integration-test | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts`                       | integration-test | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/adminSignOut.integration.test.ts`                                      | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
@@ -473,6 +473,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/repositories/AnalyticsRepository.test-helpers.ts`                      | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/integration/repositories/ConversionRepository.integration.test.ts`                 | integration-test | 6      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/api/tests/integration/repositories/sagaAccountIdBackfill.integration.test.ts`                | integration-test | 10     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/repositories/securitySettingsAllowlistEntry.integration.test.ts`       | integration-test | 7      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/integration/repurposeRoutes.live.test.ts`                                          | live-test        | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/sagaCompensationRecovery.integration.test.ts`                          | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/sagaCrashRecovery.integration.test.ts`                                 | integration-test | 18     | 0          | ADJUDICATE | machine                         | opaque               |

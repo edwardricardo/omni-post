@@ -215,23 +215,6 @@ describe("Saving the IP allowlist (integration)", () => {
     assert.deepEqual(await prisma.securitySettings.findFirst(), before);
   });
 
-  for (const [what, turnOn] of [
-    ["was never given an entry", () => allowlist.turnOn()],
-    ["is empty", () => allowlist.write({ ipAllowlistEnabled: true, ipAllowlist: [] })],
-  ] as const) {
-    it(`admits nobody while the list is on and ${what}, and the command turns it off`, async () => {
-      await turnOn();
-      const whileOn = await send("GET", OFFICE);
-
-      const command = await runCommand();
-      const onceOff = await send("GET", OFFICE);
-
-      assert.equal(whileOn.status, 403);
-      assert.deepEqual(command, { code: 0, stdout: TURNED_OFF, stderr: "" });
-      assert.equal(onceOff.status, 200);
-    });
-  }
-
   it("refuses to turn it on without the author's address, and answers the address it saw", async () => {
     const refused = await send("PUT", OFFICE, {
       ipAllowlistEnabled: true,

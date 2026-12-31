@@ -42,9 +42,8 @@ export const UNSAVED_ROW_STATES = Object.keys(UNSAVED_ROWS) as readonly UnsavedR
  * @description Builds the fixture of one suite over its owner-channel client.
  * @param prisma - The owner-channel client
  * @returns `begin`, which puts the row in one of the states no list was saved in; `write`, which
- *   stores a list; `turnOn`, which turns on the list the row holds, whatever it is; `read`, which
- *   reads it as the application does; and `restore`, which gives the row back as it was before the
- *   first change
+ *   stores a list; `read`, which reads it as the application does; and `restore`, which gives the
+ *   row back as it was before the first change
  */
 export function makeIpAllowlistFixture(prisma: PrismaClient) {
   /** The row as the database holds it: null when there was none, undefined before the first change. */
@@ -79,14 +78,6 @@ export function makeIpAllowlistFixture(prisma: PrismaClient) {
       await keepFound();
       const { count } = await prisma.securitySettings.updateMany({ data: list });
       if (count === 0) await prisma.securitySettings.create({ data: { id: SETTINGS_ID, ...list } });
-    },
-
-    async turnOn(): Promise<void> {
-      await keepFound();
-      const { count } = await prisma.securitySettings.updateMany({
-        data: { ipAllowlistEnabled: true },
-      });
-      assert.equal(count, 1, "there is a row to turn on");
     },
 
     async restore(): Promise<void> {
