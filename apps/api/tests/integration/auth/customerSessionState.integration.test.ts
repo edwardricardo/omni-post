@@ -164,20 +164,25 @@ describe("The state of a Member's session on every request (integration)", () =>
   });
 
   it("closes the session with the refresh token alone, and nothing with a forged one", async () => {
-    const forged = jwt.sign(
-      jwt.decode(session.refreshToken) as Claims,
-      "not-the-secret-of-the-api"
-    );
+    const claims = jwt.decode(session.refreshToken) as Claims;
+    const forged = [
+      jwt.sign(claims, randomUUID(), { algorithm: "HS256" }),
+      jwt.sign(claims, env.CUSTOMER_JWT_SECRET, { algorithm: "HS512" }),
+      jwt.sign(claims, null, { algorithm: "none" }),
+    ];
 
-    const refused = await send("POST", "/customer/auth/logout", {
-      payload: { refreshToken: forged },
-    });
+    const refused: number[] = [];
+    for (const refreshToken of forged) {
+      refused.push(
+        (await send("POST", "/customer/auth/logout", { payload: { refreshToken } })).status
+      );
+    }
     const stillLive = await statusOf(session.accessToken);
     const signedOut = await send("POST", "/customer/auth/logout", {
       payload: { refreshToken: session.refreshToken },
     });
 
-    assert.deepEqual([refused.status, stillLive, signedOut.status], [401, 200, 200]);
+    assert.deepEqual([refused, stillLive, signedOut.status], [[401, 401, 401], 200, 200]);
     assert.equal(await statusOf(session.accessToken), 401);
   });
 
