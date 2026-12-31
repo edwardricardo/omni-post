@@ -28,16 +28,17 @@ export const updateGdprSettingsSchema = z.object({
  * How long the IP allowlist may be. The whole list is read on each administrator's request, so it
  * is held to a size one read stays small at: 500 entries, far past the offices and gateways a
  * platform has, each of at most 64 characters, past the 49 of the longest one there is, an IPv6
- * range that ends in a dotted IPv4 address. What an entry may say is the use case's to decide.
+ * range that ends in a dotted IPv4 address. What an entry may say, and the range
+ * of each number, are the use case's to decide.
  */
 const IP_ALLOWLIST_MAX_ENTRIES = 500;
 const IP_ALLOWLIST_ENTRY_MAX_LENGTH = 64;
 
 export const updateSecuritySettingsSchema = z.object({
   require2FA: z.boolean().exactOptional(),
-  sessionTimeoutMinutes: z.number().int().min(15).max(10080).exactOptional(),
-  maxLoginAttempts: z.number().int().min(3).max(20).exactOptional(),
-  passwordMinLength: z.number().int().min(6).max(128).exactOptional(),
+  sessionTimeoutMinutes: z.number().int().exactOptional(),
+  maxLoginAttempts: z.number().int().exactOptional(),
+  passwordMinLength: z.number().int().exactOptional(),
   requireUppercase: z.boolean().exactOptional(),
   requireSpecialChar: z.boolean().exactOptional(),
   ipAllowlistEnabled: z.boolean().exactOptional(),

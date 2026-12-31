@@ -116,9 +116,9 @@ describe("The CSRF token of an administrator's request (integration)", () => {
   });
 
   for (const [what, headerOf, refusal] of [
-    ["sent twice", (token: string) => [token, token], ["CSRF_MISSING", "CSRF_INVALID"]],
-    ["padded", (token: string) => ` ${token} `, ["CSRF_INVALID"]],
-    ["in upper case", (token: string) => token.toUpperCase(), ["CSRF_INVALID"]],
+    ["sent twice", (token: string) => [token, token], "CSRF_INVALID"],
+    ["padded", (token: string) => ` ${token} `, "CSRF_INVALID"],
+    ["in upper case", (token: string) => token.toUpperCase(), "CSRF_INVALID"],
   ] as const) {
     it(`refuses the session's own token ${what}`, async () => {
       const res = await app.inject({
@@ -133,7 +133,7 @@ describe("The CSRF token of an administrator's request (integration)", () => {
 
       assert.equal(res.statusCode, 403);
       const { code } = (res.json() as { error: { code: string } }).error;
-      assert.ok((refusal as readonly string[]).includes(code), code);
+      assert.equal(code, refusal);
     });
   }
 

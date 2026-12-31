@@ -179,6 +179,39 @@ describe("Saving the IP allowlist (integration)", () => {
     assert.equal((await send("PUT", OFFICE, { require2FA: true })).status, 200);
   });
 
+  it("gives each save a later version, though the stored one is ahead of the clock", async () => {
+    const ahead = new Date(Date.now() + 86_400_000);
+    await prisma.securitySettings.updateMany({ data: { updatedAt: ahead } });
+
+    const first = await send("PUT", OFFICE, { require2FA: true });
+    const afterFirst = await prisma.securitySettings.findFirstOrThrow();
+    const second = await send("PUT", OFFICE, { require2FA: false });
+    const afterSecond = await prisma.securitySettings.findFirstOrThrow();
+
+    assert.deepEqual([first.status, second.status], [200, 200]);
+    assert.ok(afterFirst.updatedAt > ahead, "the first save must leave a later version");
+    assert.ok(afterSecond.updatedAt > afterFirst.updatedAt, "and so must the second");
+  });
+
+  it("refuses a number outside its policy's range and stores nothing", async () => {
+    const before = await prisma.securitySettings.findFirst();
+
+    const answers = [];
+    for (const changes of [
+      { sessionTimeoutMinutes: 14 },
+      { sessionTimeoutMinutes: 10_081 },
+      { maxLoginAttempts: 2 },
+      { maxLoginAttempts: 21 },
+      { passwordMinLength: 5 },
+      { passwordMinLength: 129 },
+    ]) {
+      answers.push((await send("PUT", OFFICE, changes)).status);
+    }
+
+    assert.deepEqual(answers, [400, 400, 400, 400, 400, 400]);
+    assert.deepEqual(await prisma.securitySettings.findFirst(), before);
+  });
+
   for (const [what, turnOn] of [
     ["was never given an entry", () => allowlist.turnOn()],
     ["is empty", () => allowlist.write({ ipAllowlistEnabled: true, ipAllowlist: [] })],

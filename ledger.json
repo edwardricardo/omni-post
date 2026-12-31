@@ -27,7 +27,7 @@
       "total": 1252
     },
     "blocks": {
-      "total": 13005,
+      "total": 13007,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12810
+        "BEHAVIOURAL": 12812
       }
     },
     "deleted": {
@@ -4760,7 +4760,7 @@
           "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2070eaf0a12512f578a437a59e2dcb279de7e398491c0b6834e71ac99bbcaf6b"
+          "bodyHash": "47c3cecf1722004e01994ee837f6599b31a1a51b3e71d84bbd947306727702e6"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::serves a read with no token",
@@ -4822,7 +4822,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 14,
       "blocks": [
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::turns the list on for its author, and the next request from elsewhere is refused",
@@ -4853,57 +4853,71 @@
           "bodyHash": "4b31381bd3fde20fe89a9bbec1172cf1f65707abde8fcf46ad17503463b72fbd"
         },
         {
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::gives each save a later version, though the stored one is ahead of the clock",
+          "line": 182,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "799d6ec050a99865edb5e5a2977b66e58c68ef77ffbbfc49795418ab9c7c693a"
+        },
+        {
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses a number outside its policy's range and stores nothing",
+          "line": 196,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1e22b899c649dfbfb5e14a70e2f3d83411a7da7982b6e50caa15174f69ef64f7"
+        },
+        {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::admits nobody while the list is on and ${what}, and the command turns it off",
-          "line": 186,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79190d85ccc9daa5791370a6fc96f50568ba27dae34bed8981ad7e5be67136b8"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses to turn it on without the author's address, and answers the address it saw",
-          "line": 199,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "230a73bed92a2d00ac33c6b1b38bab22ad3dc591fa6143c288213404fc0c09fa"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses a list past its bounds before it reads any entry",
-          "line": 211,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7b9921f0416a4f9dc663aca5b864e5139d4a341545a36436513453d7e782520"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses an entry that is neither an address nor a range, and answers its position",
-          "line": 222,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9395ed99bb3f2fd911b788f8e5eab10589cebb6fe80273e585e74c94a955986"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::never leaves a list on that covers neither of two saves made at once, when ${what}",
-          "line": 244,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ac182a7d9e82d64c8fe05b02f8d7f53425547478e9dac90caf0c0cd54620754"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::is turned off by the command, run as an operator runs it, and prints one line",
-          "line": 267,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67985c64d3d7d22c43db7bc0a868f2ebd17dfb2338bab84b038707ae61d8fff1"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::is applied by another instance of the API on its next request",
-          "line": 306,
+          "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea6d31de7ffa04aba84eb04a2206fa590d631724bb747de5de2c3b3a5b955596"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses the save to an administrator who only reads the audit log, who still reads the settings",
-          "line": 330,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8c92a0163fa3a545825f332d273aafda9d233a1c46c46f409aa53a7b7654440"
