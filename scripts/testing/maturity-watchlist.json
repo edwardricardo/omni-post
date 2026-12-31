@@ -32,14 +32,31 @@
     {
       "kind": "package",
       "name": "minimatch",
-      "version": "11.0.25",
-      "published": "2026-12-25T21:29:13.651Z",
+      "version": "11.0.26",
+      "published": "2026-12-25T21:36:08.835Z",
       "members": ["@isaacs/nonrecursive-glob-match@1.1.13"],
       "entered": {
-        "date": "2026-12-30",
-        "commit": "e3fbe3d0",
-        "pr": 1212,
-        "via": "the CVE floor for GHSA-p9q2-3w37-w9wr (moderate, CVE-2026-162207: the time to compile a pattern; >=11.0.0 <11.0.25, fixed 11.0.25), which entered GitHub's global database on 2026-12-30T00:40Z and turned pnpm audit red on main; the band minimatch@>=9.0.0 <11.0.25 and its matcher 1.1.13, the minimal one its range admits; a security-tied deviation from the 7-day buffer under ADR-0036 point 1, 4.9 days after publication. Not reachable: no consumer takes a pattern from a request. 11.0.26 to 11.0.31 followed with corrections of brace expansion, dot portions, partial matching and UNC roots, so the reviews read whether one of them reaches a consumer, and the advisories of the three packages its entry point bundles, which no scan of the lockfile ties to it"
+        "date": "2026-12-31",
+        "commit": "7baee31a",
+        "pr": 1216,
+        "via": "the range of glob 15.0.14 (`^11.0.26`), which raised by one release the CVE floor for GHSA-p9q2-3w37-w9wr (moderate, CVE-2026-162207: the time to compile a pattern; >=11.0.0 <11.0.25, fixed 11.0.25), which entered GitHub's global database on 2026-12-30T00:40Z and turned pnpm audit red on main (11.0.25, #1212); the band minimatch@>=9.0.0 <11.0.26 and its matcher 1.1.13, the minimal one its range admits; a security-tied deviation from the 7-day buffer under ADR-0036 point 1, 5.2 days after publication. Not reachable: no consumer takes a pattern from a request. 11.0.27 to 11.0.31 followed with corrections of brace expansion, dot portions, partial matching and UNC roots, so the reviews read whether one of them reaches a consumer, and the advisories of the three packages its entry point bundles, which no scan of the lockfile ties to it"
+      },
+      "milestones": {
+        "maturity": "2027-01-01",
+        "final": "2027-01-08"
+      },
+      "reviews": {}
+    },
+    {
+      "kind": "package",
+      "name": "glob",
+      "version": "15.0.14",
+      "published": "2026-12-25T21:52:52.292Z",
+      "entered": {
+        "date": "2026-12-31",
+        "commit": "7baee31a",
+        "pr": 1216,
+        "via": "the CVE floor for GHSA-ph72-6qx5-m2gq (moderate, CVE-2026-162270; >=10.4.0 <=15.0.4, fixed 15.0.5), which entered GitHub's global database on 2026-12-30T21:25Z and turned pnpm audit red on main, and GHSA-w4g8-mp59-hhc3 (low, CVE-2026-162268; >=9.2.0 <15.0.14); the band glob@<15.0.14 forces a major over the `^14.0.6` of @sentry/bundler-plugins; a security-tied deviation from the 7-day buffer under ADR-0036 point 1, 5.2 days after publication. Not reachable: it runs in the builds of the two portals, over their own patterns. The reviews read the releases after it (15.0.20 closes GHSA-c239-qjhw-c3qg, low, mature on 2027-01-05), and the advisories of the packages its entry point bundles, which no scan of the lockfile ties to it"
       },
       "milestones": {
         "maturity": "2027-01-01",
@@ -124,7 +141,7 @@
       "refs": [
         "Opened 2026-12-24 by the sweep of the repository advisories of vercel/next.js, fastify/fastify, sidorares/node-mysql2, amannn/next-intl, nodejs/undici and isaacs/minimatch, read at 05:37Z. next 16.5.2, fastify 5.12.10, mysql2 3.27.0 and undici 8.14.1 are outside every range published since 2026-10-01; the advisories below reached an installed version, and nothing the product runs reaches them",
         "next-intl: closed on 2026-12-30, when 4.17.5 matured and was taken for GHSA-j99w-3q5v-q2cw, GHSA-j58q-rphr-6j2w and GHSA-c642-j4jg-pf7h; its row in docs/security/DEPENDENCY_AUDIT_RECORD.md holds the reading",
-        "minimatch: 11.0.25 was taken on 2026-12-30, inside the buffer, when GHSA-p9q2-3w37-w9wr entered GitHub's global database; it closes GHSA-x3pc-7mcg-p4r2, GHSA-69rp-mmxg-f33g and GHSA-5r2g-5pfx-4x5m too. Read again 2026-12-30T18:54Z, one is left: GHSA-j45f-28x4-x885 (low, published 2026-12-29, `>=11.0.0 <=11.0.30`, fixed in 11.0.31), a pattern of unclosed brackets whose compile time grows with the square of its length. It needs a pattern an attacker writes, and no consumer takes one. 11.0.31 (published 2026-12-29T16:50Z) matures on 2027-01-05T16:50Z",
+        "minimatch: 11.0.26 is in the tree since 2026-12-31, for the range of glob 15.0.14. 11.0.25 was taken on 2026-12-30, inside the buffer, when GHSA-p9q2-3w37-w9wr entered GitHub's global database; it closes GHSA-x3pc-7mcg-p4r2, GHSA-69rp-mmxg-f33g and GHSA-5r2g-5pfx-4x5m too. Read again 2026-12-30T18:54Z, one is left: GHSA-j45f-28x4-x885 (low, published 2026-12-29, `>=11.0.0 <=11.0.30`, fixed in 11.0.31), a pattern of unclosed brackets whose compile time grows with the square of its length. It needs a pattern an attacker writes, and no consumer takes one. 11.0.31 (published 2026-12-29T16:50Z) matures on 2027-01-05T16:50Z",
         "The review, on the due date, moved to the window of 2027-01-05 on 2026-12-30: take 11.0.31, or the newest mature release if one closes more, through the override band. Raise its row in docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with that change. The sweep of 2026-12-30 over the same six repositories found nothing else that reaches an installed version"
       ],
       "reviews": {}

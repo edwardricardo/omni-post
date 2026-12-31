@@ -322,12 +322,18 @@ overrides:
   # Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `cross-spawn`.
   "cross-spawn@<7.1.1": 7.1.1
   # CVE floor for GHSA-p9q2-3w37-w9wr (moderate, >=11.0.0 <11.0.25), GHSA-g3hv-75wg-m249 (moderate,
-  # >=7.0.0 <11.0.1) and GHSA-c859-jr93-m5j4 (moderate, >=7.4.0 <=11.0.7). One consumer needs the band:
-  # @stryker-mutator/core 10.2.0 (`~10.2.4`), a range with no release outside the last two; the others
-  # declare `^11` and need no band. The band starts at 9.0.0 because the 3.1.5 copy of the lint
-  # toolchain, outside the three ranges, cannot take 11. Development only. Measured, with the remove-when, in
+  # >=7.0.0 <11.0.1) and GHSA-c859-jr93-m5j4 (moderate, >=7.4.0 <=11.0.7), one release above the first
+  # because glob 15.0.14 declares `^11.0.26`. One consumer needs the band: @stryker-mutator/core 10.2.0
+  # (`~10.2.4`), a range with no release outside the last two; the others declare `^11` and need no
+  # band. The band starts at 9.0.0 because the 3.1.5 copy of the lint toolchain, outside the three
+  # ranges, cannot take 11. Development only. Measured, with the remove-when, in
   # DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `minimatch`.
-  "minimatch@>=9.0.0 <11.0.25": 11.0.25
+  "minimatch@>=9.0.0 <11.0.26": 11.0.26
+  # CVE floor for GHSA-ph72-6qx5-m2gq (moderate, >=10.4.0 <=15.0.4) and GHSA-w4g8-mp59-hhc3 (low,
+  # >=9.2.0 <15.0.14). Its one consumer, @sentry/bundler-plugins 11.29.0, declares `^14.0.6`, a line
+  # with no fixed release, so the band forces a major. It runs in the builds of the two portals.
+  # Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `glob`.
+  "glob@<15.0.14": 15.0.14
   # CVE floor for the four advisories that reach qs 6.15.1 (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx,
   # GHSA-4mjr-xmp4-gh2g and GHSA-6pq8-jhm2-2vcw, all moderate). One consumer needs it:
   # typed-rest-client 2.3.1, under @stryker-mutator/core, pins 6.15.1 exactly; 6.17.1 is the copy
