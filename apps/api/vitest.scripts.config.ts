@@ -6,11 +6,12 @@
  *              `pnpm --filter @apps/api test:scripts`, the battery's step `scripts`. A new suite
  *              in that folder is collected by the `include` glob, with no list to edit.
  *
- *              Everything but the two scope globs and the number of workers is vitest.config.ts's
- *              own: the aliases, the export conditions, the reporters and the setup file. Coverage is
- *              left out, because these suites exercise files outside apps/api/src and the floors
- *              measure the API's own suite; keeping the block would let a run with `--coverage`
- *              rewrite the floors of vitest.config.ts from the wrong measurement.
+ *              Everything but the two scope globs, the number of workers and a test's time budget is
+ *              vitest.config.ts's own: the aliases, the export conditions, the reporters and the
+ *              setup file. Coverage is left out, because these suites exercise files outside
+ *              apps/api/src and the floors measure the API's own suite; keeping the block would let a
+ *              run with `--coverage` rewrite the floors of vitest.config.ts from the wrong
+ *              measurement.
  * @layer infrastructure
  */
 import { defineConfig } from "vitest/config";
@@ -31,5 +32,9 @@ export default defineConfig({
     // two, three and four). The API's own configuration keeps one for the memory of its coverage,
     // which these suites do not measure.
     maxWorkers: 2,
+    // Vitest's five seconds are a unit test's budget. These cases start real processes and wait for
+    // them, and one takes 4.8 s on an idle machine, so on a loaded one it failed for its budget and
+    // not for what it holds. Each case still bounds its own waits.
+    testTimeout: 30_000,
   },
 });

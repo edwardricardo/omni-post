@@ -5,8 +5,7 @@
  *   the battery's step `repeat`. A test that passes once and fails once in a while is a failing test,
  *   and one run of the suite cannot show it; the file a branch writes is where such a test enters.
  *
- *   The files are the paths that differ from the merge base of `HEAD` and `origin/main`, untracked
- *   ones included. The reach engine (`packages/test-contracts`) says which config collects each, and
+ *   The files are the paths that differ from the base, untracked ones included. The reach engine (`packages/test-contracts`) says which config collects each, and
  *   each config runs its own files, from its own directory: once, which measures each file, and then
  *   again in one process with `--repeats`, by which Vitest runs a test's body and its `beforeEach` and
  *   `afterEach` hooks as many times more, and one failure among them fails the test
@@ -14,25 +13,37 @@
  *   only on the state a `beforeAll` left untouched fails here: it depends on running first.
  *
  *   A file runs ten times in total, and a slow one fewer ({@link RUNS_BY_SECONDS}), because ten runs
- *   of a file that takes minutes would outlast the rest of the battery. The log prints what each file
- *   took and how many runs it gets.
+ *   of a file that takes minutes would outlast the rest of the battery. Two processes share the runs,
+ *   so what a file does once per process (its imports, its `beforeAll` and `afterAll`) is sampled
+ *   twice whatever the count. The log says for each file how many runs its tests got, how many
+ *   samples its file-level hooks got, and why a count is under ten.
+ *
+ *   A changed file of a test tree that is no test itself (a helper, a fixture, a setup file) can make
+ *   the tests that use it unsteady without changing them: each test file that names it directly, by
+ *   an import or by a relative path, runs three times ({@link IMPORTER_RUNS}). One it reaches only
+ *   through another module, or through a config's `setupFiles`, is not found, and the log names a
+ *   changed file that no test file names.
  *
  *   A file another runner owns (node:test, Playwright, k6) is named and not run. A story is no test
  *   file: the stories' steps run it. The run is RED when a test fails in any run, when a changed test
  *   file has no collector, when Vitest ran no test of a file it was given, and when git or the reach
  *   engine could not be read.
  *
- *   Usage: `node scripts/testing/battery-repeat.mjs`. Exit codes: 0 every test passed in every run, or
- *   the branch changes no Vitest test file; 1 anything else.
+ *   Usage: `node scripts/testing/battery-repeat.mjs [--base <commit>]`; the base is by default the merge
+ *   base of `HEAD` and `origin/main`. Exit codes: 0 every test passed in every run, or
+ *   the branch gives nothing to repeat; 1 anything else; 2 a usage error.
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { baseCommit, changedPaths, repositoryRoot } from "./lib/battery-change.mjs";
+import { workspacePackages } from "./ledger.mjs";
+import { baseCommit, changedPaths, namedBase, repositoryRoot } from "./lib/battery-change.mjs";
 import { CANONICAL_TEST_SHAPED } from "./lib/ledger-core.mjs";
+import { moduleReferences } from "./lib/ledger-imports.mjs";
 import { reachLabels, reachReport } from "./lib/reach-report.mjs";
+import { listTrackedFiles } from "./lib/record-helpers.mjs";
 import { isEntryPoint } from "./lib/script-entry.mjs";
 import { escapeControls } from "./lib/terminal-text.mjs";
 
@@ -49,7 +60,15 @@ const RUNS_BY_SECONDS = Object.freeze([
   { upTo: 180, runs: 5 },
   { upTo: Infinity, runs: 3 },
 ]);
+/** How many runs a test file gets that did not change and names a helper or a fixture that did. */
+const IMPORTER_RUNS = 3;
+/** A file that lives with the tests, or is named as their helper. */
+const TEST_TREE = /(^|\/)(tests|__tests__|test-utils|e2e)\/|\.test-helpers\.[cm]?[jt]sx?$/;
 const VITEST = "vitest:";
+const USAGE = "usage: node scripts/testing/battery-repeat.mjs [--base <commit>]";
+
+/** @typedef {ReadonlyMap<string, string>} Importers A test file that did not change, by the changed
+ *   file it names. */
 
 /** @param {string} line */
 function print(line) {
@@ -147,18 +166,28 @@ function runVitest(root, config, files, { repeats, called }) {
  * @param {string} root
  * @param {string} config Repository-relative.
  * @param {readonly string[]} files Repository-relative.
+ * @param {Importers} importers
  * @returns {string | null} Why the runs are not a pass; null when they are one.
  */
-function repeatUnder(root, config, files) {
+function repeatUnder(root, config, files, importers) {
   const first = runVitest(root, config, files, { repeats: 0, called: "the first run" });
   if ("failure" in first) return first.failure;
   /** @type {Map<number, string[]>} */
   const byRuns = new Map();
   for (const [file, seconds] of first.seconds) {
-    const runs = runsFor(seconds);
+    const changed = importers.get(file);
+    const bySeconds = runsFor(seconds);
+    const runs = changed === undefined ? bySeconds : IMPORTER_RUNS;
     byRuns.set(runs, [...(byRuns.get(runs) ?? []), file]);
+    const why =
+      changed === undefined
+        ? bySeconds < runsFor(0)
+          ? "; fewer because one run is slow"
+          : ""
+        : `; fewer because it did not change, and names ${JSON.stringify(changed)}, which did`;
     print(
-      `${config}: ${JSON.stringify(file)} took ${seconds.toFixed(1)} s in one run: ${String(runs)} runs`
+      `${config}: ${JSON.stringify(file)} took ${seconds.toFixed(1)} s in one run: ` +
+        `${String(runs)} runs of its tests, 2 samples of its file-level hooks${why}`
     );
   }
   /** @type {string[]} */
@@ -203,40 +232,105 @@ function sortByRunner(files, labels) {
   return { byConfig, others, lost };
 }
 
-/** @returns {number} Process exit code. */
-function main() {
+/**
+ * Finds the test files that name a changed helper or fixture themselves.
+ *
+ * @param {string} root
+ * @param {readonly string[]} helpers The changed files of a test tree that are no tests.
+ * @param {readonly string[]} tests The test files a collector runs that did not change.
+ * @returns {Importers}
+ * @throws {Error} When an input could not be read.
+ */
+function importersOf(root, helpers, tests) {
+  /** @type {Map<string, string>} */
+  const importers = new Map();
+  if (helpers.length === 0) return importers;
+  /** @param {string} file */
+  const read = (file) => readFileSync(path.join(root, file), "utf8");
+  const listed = listTrackedFiles(root);
+  if ("error" in listed) throw new Error(listed.error);
+  const packages = workspacePackages(root, read("pnpm-workspace.yaml"), listed.value);
+  if ("error" in packages) throw new Error(packages.error);
+  const context = { tracked: new Set([...listed.value, ...helpers]), packages: packages.value };
+  // A module is named by its file's stem, or by its directory's when it is an index: a text that
+  // holds none of them names no helper, and is not parsed.
+  const stems = helpers.map((file) => {
+    const stem = path.posix.basename(file).replace(/\.[^.]+$/, "");
+    return stem === "index" ? path.posix.basename(path.posix.dirname(file)) : stem;
+  });
+  for (const file of tests) {
+    const text = read(file);
+    if (!stems.some((stem) => text.includes(stem))) continue;
+    const { references } = moduleReferences(file, text, context);
+    const named = helpers.find((helper) => references.includes(helper));
+    if (named !== undefined) importers.set(file, named);
+  }
+  return importers;
+}
+
+/**
+ * @param {readonly string[]} argv
+ * @returns {number} Process exit code.
+ */
+function main(argv) {
+  const named = namedBase(argv);
+  if (named === null) {
+    process.stderr.write(`battery-repeat: unknown argument\n${USAGE}\n`);
+    return 2;
+  }
   /** @type {string} */
   let root;
   /** @type {string} */
   let base;
   /** @type {string[]} */
   let files;
+  /** @type {string[]} */
+  let helpers;
   try {
     root = repositoryRoot(process.cwd());
-    base = baseCommit(root);
-    files = changedPaths(root, base)
-      .filter(({ path: file, present }) => present && CANONICAL_TEST_SHAPED.test(file))
+    base = baseCommit(root, named);
+    const changed = changedPaths(root, base)
+      .filter(({ present }) => present)
       .map(({ path: file }) => file);
+    files = changed.filter((file) => CANONICAL_TEST_SHAPED.test(file));
+    helpers = changed.filter((file) => TEST_TREE.test(file) && !CANONICAL_TEST_SHAPED.test(file));
   } catch (error) {
     print(`RED: ${error instanceof Error ? error.message : String(error)}`);
     return 1;
   }
-  const report = files.length === 0 ? null : reachReport(root);
+  const report = files.length + helpers.length === 0 ? null : reachReport(root);
   const labels = report === null || typeof report === "string" ? report : reachLabels(report);
   if (typeof labels === "string") {
     print(`RED: ${labels}`);
     return 1;
   }
-  const { byConfig, others, lost } = sortByRunner(files, labels ?? new Map());
+  const collected = labels ?? new Map();
+  /** @type {Importers} */
+  let importers;
+  try {
+    const unchanged = [...collected.keys()].filter((file) => !files.includes(file));
+    importers = importersOf(root, helpers, unchanged);
+  } catch (error) {
+    print(`RED: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
+  const { byConfig, others, lost } = sortByRunner([...files, ...importers.keys()], collected);
   const count = new Set([...byConfig.values()].flat()).size;
-  print(`${String(count)} Vitest test file(s) added or modified against ${base}`);
+  print(
+    `${String(count)} Vitest test file(s) added or modified, or naming a changed helper or fixture, ` +
+      `against ${base}`
+  );
+  const used = new Set(importers.values());
+  for (const helper of helpers.filter((file) => !used.has(file))) {
+    print(`${JSON.stringify(helper)} changed, and no other test file is repeated for it alone`);
+  }
   for (const line of others) print(line);
   /** @type {string[]} */
   const failures = lost.map(
     (file) => `no collector runs ${JSON.stringify(file)}, so it was not repeated`
   );
   for (const [config, own] of byConfig) {
-    const failure = repeatUnder(root, config, own);
+    const failure = repeatUnder(root, config, own, importers);
     if (failure !== null) failures.push(`${config}: ${failure}`);
   }
   for (const failure of failures) print(`RED: ${failure}`);
@@ -249,4 +343,4 @@ function main() {
   return 0;
 }
 
-if (isEntryPoint(import.meta.url)) process.exitCode = main();
+if (isEntryPoint(import.meta.url)) process.exitCode = main(process.argv.slice(2));

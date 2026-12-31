@@ -314,7 +314,7 @@ describe("rule R2", () => {
   });
 
   it("returns an R2 violation naming each check the ruleset does not require", () => {
-    const shards = { ...UNIT_ENTRY, jobId: "shards", entrypoint: "--shard=" };
+    const shards = { ...UNIT_ENTRY, jobId: "shards", entrypoint: "pnpm exec vitest run --shard=" };
 
     const verdict = checkExecutedBy(input([shards], { contexts: new Set(["Unit", "Shard 1"]) }));
 
@@ -343,6 +343,180 @@ describe("rule R2", () => {
           "its check names cannot be rendered: its name uses an expression other than a matrix value",
       },
     ]);
+  });
+
+  describe("the command a job runs", () => {
+    const PLAIN = "pnpm exec vitest run";
+    const SHARDED = `${PLAIN} --shard=`;
+
+    /** A job whose one step runs `run`, with more keys of the job and of the step. */
+    const jobOf = (
+      run: string,
+      { job = {}, step = {} }: { job?: object; step?: object } = {}
+    ): Record<string, unknown> => ({ name: "Unit", steps: [{ run, ...step }], ...job });
+
+    /** The messages R2 gives for one entry whose job is `job`. */
+    const messagesOf = (
+      job: Record<string, unknown>,
+      entry: Partial<ExecutedByEntry> = {},
+      overrides: Partial<ExecutedByInput> = {}
+    ): string[] =>
+      checkExecutedBy(
+        input([{ ...UNIT_ENTRY, ...entry }], {
+          contexts: new Set(["Unit", "Unit 1", "Unit 2", "Unit 3"]),
+          workflows: new Map([[CI_PATHS.workflow, ok({ jobs: { unit: job } })]]),
+          ...overrides,
+        })
+      ).violations.map(({ message }) => message);
+
+    const shards = (values: readonly number[]): object => ({
+      name: "Unit ${{ matrix.shard }}",
+      strategy: { matrix: { shard: values } },
+    });
+
+    it.each([
+      ["the entrypoint alone", jobOf(PLAIN), {}],
+      [
+        "every shard its matrix lists, with coverage",
+        jobOf(`${SHARDED}\${{ matrix.shard }}/3 --coverage.enabled`, { job: shards([1, 2, 3]) }),
+        { entrypoint: SHARDED },
+      ],
+      [
+        "a filter for each package the entry leaves out, over several lines",
+        jobOf("pnpm exec turbo run test \\\n  --continue \\\n  --filter=!@apps/api\n"),
+        { entrypoint: "pnpm exec turbo run test", exclude: ["apps/api"] },
+      ],
+      [
+        "a step that runs whatever came before",
+        jobOf(PLAIN, { step: { if: "${{ !cancelled() }}" } }),
+        {},
+      ],
+      ["a job that always runs", jobOf(PLAIN, { job: { if: "always()" } }), {}],
+    ])("returns no violation for %s", (_what, job, entry) => {
+      expect(messagesOf(job, entry)).toEqual([]);
+    });
+
+    it.each([
+      [
+        "fewer shards than it splits the suite into",
+        jobOf(`${SHARDED}\${{ matrix.shard }}/3`, { job: shards([1, 2]) }),
+        { entrypoint: SHARDED },
+        "its matrix runs shards 1, 2 and its command splits the suite in 3",
+      ],
+      [
+        "a shard the split does not have",
+        jobOf(`${SHARDED}\${{ matrix.shard }}/2`, { job: shards([1, 3]) }),
+        { entrypoint: SHARDED },
+        "its matrix runs shards 1, 3 and its command splits the suite in 2",
+      ],
+      [
+        "a shard no matrix gives",
+        jobOf(`${SHARDED}\${{ matrix.shard }}/2`),
+        { entrypoint: SHARDED },
+        "its matrix runs shards  and its command splits the suite in 2",
+      ],
+      [
+        "one fixed shard",
+        jobOf(`${SHARDED}1/2`),
+        { entrypoint: SHARDED },
+        'its command has an argument this check does not know: "--shard=1/2"',
+      ],
+      [
+        "a tolerated failure",
+        jobOf(`${PLAIN} || true`),
+        {},
+        [
+          'its command has an argument this check does not know: "||"',
+          'its command has an argument this check does not know: "true"',
+        ],
+      ],
+      [
+        "a file filter",
+        jobOf(`${PLAIN} tests/one.test.ts`),
+        {},
+        'its command has an argument this check does not know: "tests/one.test.ts"',
+      ],
+      [
+        "a test-name filter",
+        jobOf(`${PLAIN} -t=smoke`),
+        {},
+        'its command has an argument this check does not know: "-t=smoke"',
+      ],
+      [
+        "a filter for a package the entry does not leave out",
+        jobOf(`${PLAIN} --filter=!@apps/api`),
+        {},
+        'its command has an argument this check does not know: "--filter=!@apps/api"',
+      ],
+      [
+        "a second command",
+        jobOf(`${PLAIN}\nexit 0`),
+        {},
+        "its run text holds more than one command",
+      ],
+      [
+        "its entrypoint behind another command",
+        jobOf(`echo ${PLAIN}`),
+        {},
+        `its command does not start with "${PLAIN}"`,
+      ],
+      [
+        "a job condition it does not know",
+        jobOf(PLAIN, { job: { if: "github.ref == 'refs/heads/main'" } }),
+        {},
+        "its job runs under a condition this check does not know: github.ref == 'refs/heads/main'",
+      ],
+      [
+        "a step condition it does not know",
+        jobOf(PLAIN, { step: { if: "${{ matrix.shard == 1 }}" } }),
+        {},
+        "its step runs under a condition this check does not know: matrix.shard == 1",
+      ],
+      [
+        "a job whose failure is tolerated",
+        jobOf(PLAIN, { job: { "continue-on-error": true } }),
+        {},
+        "its job declares continue-on-error",
+      ],
+      [
+        "a step whose failure is tolerated",
+        jobOf(PLAIN, { step: { "continue-on-error": true } }),
+        {},
+        "its step declares continue-on-error",
+      ],
+      [
+        "a step with a shell of its own",
+        jobOf(PLAIN, { step: { shell: "bash {0} || true" } }),
+        {},
+        "its step declares shell",
+      ],
+    ])("returns an R2 violation for %s", (_what, job, entry, message) => {
+      expect(messagesOf(job, entry)).toEqual([message].flat());
+    });
+
+    it("holds every step that runs the entrypoint, not the first alone", () => {
+      const job = { name: "Unit", steps: [{ run: PLAIN }, { run: `${PLAIN} || true` }] };
+
+      expect(messagesOf(job)).toEqual([
+        'its command has an argument this check does not know: "||"',
+        'its command has an argument this check does not know: "true"',
+      ]);
+    });
+
+    it("returns an R2 violation naming each source whose config the command does not run", () => {
+      const collections = [vitest("pkg/vitest.config.ts"), vitest("pkg/vitest.scripts.config.ts")];
+
+      expect(messagesOf(jobOf(PLAIN), {}, { collections })).toEqual([
+        "its command runs vitest.config.*, not pkg/vitest.scripts.config.ts",
+      ]);
+      expect(
+        messagesOf(
+          jobOf(`${PLAIN} --config vitest.scripts.config.ts`),
+          { entrypoint: `${PLAIN} --config vitest.scripts.config.ts` },
+          { collections }
+        )
+      ).toEqual(["its command runs vitest.scripts.config.ts, not pkg/vitest.config.ts"]);
+    });
   });
 
   it("returns an R2 violation when the workflow cannot be read", () => {

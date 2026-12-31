@@ -35,6 +35,7 @@ const STATE_SCRIPT = path.join(REPO_ROOT, "scripts", "testing", "battery-state.m
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 const TREE = "89abcdef0123456789abcdef0123456789abcdef";
+const BASE = "fedcba9876543210fedcba9876543210fedcba98";
 const STARTED_AT = "2026-10-02T03:00:00.000Z";
 
 /** Log contents by file name; every log is one step, recorded with exit 0. */
@@ -47,6 +48,7 @@ interface StateDocument {
   readonly schema: string;
   readonly sha: string;
   readonly tree: string;
+  readonly base: string;
   readonly status: "GREEN" | "RED";
   readonly reasons: readonly string[];
   readonly startedAt: string;
@@ -101,7 +103,8 @@ const cliArguments = (
     "--sha": SHA,
     "--tree": TREE,
     "--state-dir": path.join(scratchRoot, "state"),
-    "--expected-steps": String(Object.keys(CLEAN_LOGS).length),
+    "--base": BASE,
+    "--expected-steps": "install,lint",
     "--started-at": STARTED_AT,
     "--dirty-at-end": "0",
     ...overrides,
@@ -154,6 +157,7 @@ describe("battery-state CLI", () => {
       "schema",
       "sha",
       "tree",
+      "base",
       "status",
       "reasons",
       "startedAt",
@@ -167,6 +171,7 @@ describe("battery-state CLI", () => {
       schema: "omnipost.battery/v2",
       sha: SHA,
       tree: TREE,
+      base: BASE,
       status: "GREEN",
       reasons: [],
       startedAt: STARTED_AT,
@@ -224,7 +229,7 @@ describe("battery-state CLI", () => {
       })
     );
 
-    const result = runCli(cliArguments(outDir, { "--expected-steps": "4" }));
+    const result = runCli(cliArguments(outDir, { "--expected-steps": "install,lint,scripts,api" }));
 
     expect(result.status).toBe(1);
     expect(result.stdout.split("\n")).toEqual([
@@ -243,6 +248,26 @@ describe("battery-state CLI", () => {
       `state: ${stateFile()}`,
       "BATTERY RED",
       "",
+    ]);
+  });
+
+  it("writes each reported run's counts in the state file", () => {
+    const outDir = writeLogDir({ "install.log": "done\n", "api.log": "done\n" });
+    writeFileSync(
+      path.join(outDir, "api.json"),
+      JSON.stringify({
+        numTotalTests: 3,
+        numPassedTests: 2,
+        numPendingTests: 1,
+        numFailedTests: 0,
+        testResults: [{ name: "first.test.ts" }],
+      })
+    );
+
+    runCli(cliArguments(outDir, { "--expected-steps": "install,api" }));
+
+    expect(readState().suiteRuns).toEqual([
+      { step: "api", files: 1, tests: 3, passed: 2, pending: 1, failed: 0, unhandled: 0 },
     ]);
   });
 
@@ -288,12 +313,15 @@ describe("battery-state CLI", () => {
 
     const dirty = runCli(cliArguments(outDir, { "--dirty-at-end": "yes" }));
     const sha = runCli(cliArguments(outDir, { "--sha": "../../escape" }));
-    const steps = runCli(cliArguments(outDir, { "--expected-steps": "0" }));
+    const base = runCli(cliArguments(outDir, { "--base": "origin/main" }));
+    const steps = runCli(cliArguments(outDir, { "--expected-steps": "install,,lint" }));
 
     expect(dirty.status).toBe(2);
     expect(dirty.stderr).toContain("--dirty-at-end");
     expect(sha.status).toBe(2);
     expect(sha.stderr).toContain("--sha");
+    expect(base.status).toBe(2);
+    expect(base.stderr).toContain("--base");
     expect(steps.status).toBe(2);
     expect(steps.stderr).toContain("--expected-steps");
   });

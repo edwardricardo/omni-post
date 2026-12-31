@@ -24,6 +24,12 @@
 #                     124), so a hung gate turns the verdict RED instead of
 #                     leaving the battery waiting with no verdict at all.
 #
+# Every step that compares the branch with a base gets one commit, the merge base
+# of HEAD and origin/main, which this script computes once and hands over; a
+# FITNESS_BASE_REF of the caller's is not read, so no caller can choose what a
+# branch is compared with. The state file records it. With no merge base the
+# battery refuses to start.
+#
 # Exit codes: 0 GREEN, 1 RED, 2 the battery refused to start.
 #
 # Every step is declared once, below, with its kind: `static` when it needs no
@@ -64,8 +70,8 @@
 #   - it writes no verdict: battery-state.mjs is never called;
 #   - battery-static.mjs judges its logs by the full verdict's own rules
 #     (battery-verdict.mjs) and writes nothing either: the run is GREEN only
-#     when every static step is recorded with exit 0 and its log, as many steps
-#     are recorded as are declared static, and no log holds a warning line; on
+#     when every step declared static, and no other, is recorded with exit 0 and
+#     its log, and no log holds a warning line; on
 #     RED it prints each warning line with its log and line.
 # So a static GREEN predicts the static steps' part of the full verdict: their
 # exit codes and the warning rule. It predicts nothing about the suite
@@ -90,9 +96,9 @@
 # A missing browser fails that step loudly; it is never fetched mid-run.
 set -uo pipefail
 
-# The verdict refuses a steps.tsv holding any other number of rows, so a step
-# added below without raising this number turns the battery RED, loudly. A full
-# run hands it to battery-state.mjs as --expected-steps, at the end of this file.
+# The number of steps declared below. The verdict holds steps.tsv to the declared
+# names; this number holds the declarations themselves, so a step that is dropped
+# or added without a decision to change it stops the battery before any gate runs.
 PLANNED_STEPS=27
 
 USAGE="usage: scripts/testing/battery.sh [--static] [--list] [<worktree>]"
@@ -175,7 +181,8 @@ step() {
 battery_steps() {
   step static install pnpm install --frozen-lockfile --offline
   step static hooks python3 -m unittest discover -s .claude/hooks-py/tests -t .claude/hooks-py
-  step static audit pnpm audit --audit-level moderate
+  # At `low`, one level under CI's Security Audit: no other gate turns red on a low advisory.
+  step static audit pnpm audit --audit-level low
   step static holds node scripts/testing/holds-gate.mjs
   step static engines node scripts/testing/engines-node-gate.mjs
   step static lint pnpm lint --max-warnings 0
@@ -208,14 +215,14 @@ battery_steps() {
   step static architecture pnpm check:architecture
   # Every numbered step of .github/workflows/fitness.yml, read from the workflow and run as it
   # writes it, so a violation CI would find on the pull request is found before the push. A step
-  # that compares with a base gets FITNESS_BASE_REF when the caller sets it, else the merge base of
-  # HEAD and origin/main, the local counterpart of the pull request's base. The tip of origin/main
+  # that compares with a base gets the merge base of HEAD and origin/main, the local counterpart
+  # of the pull request's base. The tip of origin/main
   # would not do: on a branch that lags it, a gate would read the main branch's later rows as
   # deleted and its later falls as rises. A change that appears only once the main branch is merged
   # is seen by CI, and here only once the branch takes the main branch. Two steps read the network,
   # as in CI: #59 the registry, and GitHub through `gh`. #60 builds one TypeScript program of the
   # whole tree and needs about 7 GB.
-  step static fitness node scripts/testing/fitness-steps.mjs
+  step static fitness node scripts/testing/fitness-steps.mjs --base "$BASE"
   # The step's own summary, which names each numbered step that did not pass; the gate is its exit code.
   if [ "$LIST" -eq 0 ]; then
     tail -n 1 "$OUT/fitness.log"
@@ -268,7 +275,7 @@ battery_steps() {
     --reporter=default --reporter=json --outputFile.json="$OUT/api.json"
   # A test that passes once and fails once is a failure, and only a repeated run can see it. The
   # tests the branch writes are where one enters.
-  step suite repeat env NODE_OPTIONS=--max-old-space-size=4096 node scripts/testing/battery-repeat.mjs
+  step suite repeat env NODE_OPTIONS=--max-old-space-size=4096 node scripts/testing/battery-repeat.mjs --base "$BASE"
   step suite -C apps/api tier env TIER=pr-integration bash scripts/run-tests.sh
   # Shows the tier's totals to the reader; it is not a gate. The gate is the tier
   # step's exit code above, and apps/api/scripts/run-tests.sh already fails on its
@@ -281,13 +288,25 @@ battery_steps() {
 # Every mode first walks the declarations as a listing: --list prints that walk,
 # and a run starts only once every declaration has named its kind, so a
 # malformed one refuses the run before any gate has run. The walk runs no gate,
-# but it expands each declaration's arguments as the shell does, and two name a
-# file in the log directory, which no run has chosen yet.
+# but it expands each declaration's arguments as the shell does, and some name a
+# file in the log directory or the base, which no run has chosen yet.
 OUT=
+BASE=
 PLAN=$(
   LIST=1
   battery_steps
 ) || exit 2
+DECLARED=$(
+  LIST=1
+  STATIC=0
+  battery_steps | wc -l
+) || exit 2
+if [ "$DECLARED" -ne "$PLANNED_STEPS" ]; then
+  echo "battery: $DECLARED steps are declared and PLANNED_STEPS says $PLANNED_STEPS" >&2
+  exit 2
+fi
+# The names, for the verdict: one argument, comma-separated.
+PLAN_NAMES=${PLAN//$'\n'/,}
 if [ "$LIST" -eq 1 ]; then
   printf '%s\n' "$PLAN"
   exit 0
@@ -358,6 +377,10 @@ if [ -n "$START_STATUS" ]; then
 fi
 SHA=$(git rev-parse HEAD) || exit 2
 TREE=$(git rev-parse 'HEAD^{tree}') || exit 2
+if ! BASE=$(git merge-base HEAD origin/main); then
+  echo "battery: HEAD and origin/main have no merge base in $WT, so there is nothing to compare the branch with" >&2
+  exit 2
+fi
 
 if [ "$STATIC" -eq 0 ]; then
   set -a
@@ -394,19 +417,18 @@ battery_steps
 # rules from the worktree's battery-verdict.mjs (the module a full run of this
 # worktree would use), so a warning the full battery would refuse turns this
 # run RED too. Neither module writes: the state file is battery-state.mjs's to
-# write, and it is not called. The expected step count is the static plan's,
+# write, and it is not called. The expected steps are the static plan's,
 # and no tree-change check is passed, because a static run accepts a dirty tree.
 if [ "$STATIC" -eq 1 ]; then
   date -u
   echo "static logs: $OUT"
-  # PLAN is the listing of THIS mode: the walk above ran with STATIC set, where
+  # PLAN_NAMES is the listing of THIS mode: the walk above ran with STATIC set, where
   # `step` skips a suite step before it prints, so these are the static steps.
-  STATIC_PLANNED=$(printf '%s\n' "$PLAN" | wc -l)
   # This script owns the promise of a STATIC last line: the module's output is
   # passed through, and it stands only when its last line agrees with its exit
   # code. A module that is missing, does not parse, prints nothing or disagrees
   # with itself ends the run RED, never on an exit 0 a caller would read as a pass.
-  STATIC_REPORT=$(node scripts/testing/battery-static.mjs "$OUT" "$STATIC_PLANNED")
+  STATIC_REPORT=$(node scripts/testing/battery-static.mjs "$OUT" "$PLAN_NAMES")
   STATIC_CODE=$?
   [ -z "$STATIC_REPORT" ] || printf '%s\n' "$STATIC_REPORT"
   case "$STATIC_CODE:${STATIC_REPORT##*$'\n'}" in
@@ -440,7 +462,8 @@ node scripts/testing/battery-state.mjs \
   --sha "$SHA" \
   --tree "$TREE" \
   --state-dir "$STATE_DIR" \
-  --expected-steps "$PLANNED_STEPS" \
+  --base "$BASE" \
+  --expected-steps "$PLAN_NAMES" \
   --started-at "$STARTED_AT" \
   --dirty-at-end "$DIRTY_AT_END"
 exit $?

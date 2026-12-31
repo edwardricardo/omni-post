@@ -40,7 +40,7 @@
  *     the file holds at least one IGNORE line: the action hands ZAP the file only then. It ignores
  *     Fetch Metadata [90005] and HTTP Only Site [10106] and names no other rule.
  *
- *   The files are read when the suite runs, by the reader of `workflowYaml.test-helpers.ts`; the
+ *   The files are read when the suite runs, by the reader of `scripts/testing/lib/workflow-yaml.mts`; the
  *   required contexts come from `.github/rulesets/main.json`.
  * @layer infrastructure
  */
@@ -65,7 +65,7 @@ import {
   readSequence,
   scalarOf,
   type Mapping,
-} from "./workflowYaml.test-helpers.js";
+} from "../../../../../scripts/testing/lib/workflow-yaml.mjs";
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 

@@ -25,6 +25,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   appendFileSync,
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -35,7 +36,12 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { collectionOf, readMapping, readSequence, scalarOf } from "./workflowYaml.test-helpers.js";
+import {
+  collectionOf,
+  readMapping,
+  readSequence,
+  scalarOf,
+} from "../../../../../scripts/testing/lib/workflow-yaml.mjs";
 
 const REPO_ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], {
   encoding: "utf8",
@@ -265,6 +271,7 @@ const createRepository = (): string => {
   git(repo, ["init", "--quiet"]);
   git(repo, ["add", "."]);
   git(repo, [...IDENTITY, "commit", "--quiet", "--no-verify", "-m", "fixture"]);
+  git(repo, ["update-ref", "refs/remotes/origin/main", "HEAD"]);
   return repo;
 };
 
@@ -382,20 +389,68 @@ describe("battery.sh --list", () => {
 
     expect(steps[at]).toEqual({ kind: "suite", name: "errors-plugin" });
     expect(steps[at - 1]).toEqual({ kind: "suite", name: "scripts" });
-    expect(declarationOf("errors-plugin")).toBe(
-      "step suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test"
-    );
   });
 
-  it("declares one run of the API's own suite and one of the gate suites, each under its config and with a report", () => {
-    expect(declarationOf("scripts")).toBe(
-      "step suite -C apps/api scripts pnpm exec vitest run --config vitest.scripts.config.ts " +
-        '--reporter=default --reporter=json --outputFile.json="$OUT/scripts.json"'
-    );
-    expect(declarationOf("api")).toBe(
-      "step suite -C apps/api api env NODE_OPTIONS=--max-old-space-size=4096 pnpm exec vitest run " +
-        '--reporter=default --reporter=json --outputFile.json="$OUT/api.json"'
-    );
+  it.each([
+    ["install", "static install pnpm install --frozen-lockfile --offline"],
+    [
+      "hooks",
+      "static hooks python3 -m unittest discover -s .claude/hooks-py/tests -t .claude/hooks-py",
+    ],
+    ["audit", "static audit pnpm audit --audit-level low"],
+    ["holds", "static holds node scripts/testing/holds-gate.mjs"],
+    ["engines", "static engines node scripts/testing/engines-node-gate.mjs"],
+    ["lint", "static lint pnpm lint --max-warnings 0"],
+    ["format", "static format pnpm format:check"],
+    [
+      "typecheck",
+      "static typecheck env NODE_OPTIONS=--max-old-space-size=6144 pnpm exec turbo run typecheck --concurrency=1",
+    ],
+    [
+      "syncpack",
+      "static syncpack pnpm exec syncpack lint --dependency-types prod,dev,peer,overrides",
+    ],
+    ["dedupe", "static dedupe node scripts/testing/red-check.mjs --gate dedupe"],
+    ["knip", "static knip node scripts/knip-ratchet.mjs"],
+    ["duplicates", "static duplicates pnpm check:duplicates"],
+    ["stories-gate", "static stories-gate pnpm check:stories"],
+    ["architecture", "static architecture pnpm check:architecture"],
+    ["fitness", 'static fitness node scripts/testing/fitness-steps.mjs --base "$BASE"'],
+    ["stories", 'suite stories bash -c "$(stories_command @apps/client stories apps/client)"'],
+    [
+      "stories-admin",
+      'suite stories-admin bash -c "$(stories_command @apps/admin stories-admin apps/admin)"',
+    ],
+    [
+      "scripts",
+      "suite -C apps/api scripts pnpm exec vitest run --config vitest.scripts.config.ts " +
+        '--reporter=default --reporter=json --outputFile.json="$OUT/scripts.json"',
+    ],
+    ["errors-plugin", "suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test"],
+    [
+      "packages",
+      "suite packages pnpm exec turbo run test --continue --force --log-order=grouped " +
+        "--log-prefix=none '--filter=!@apps/api' '--filter=!@apps/admin' '--filter=!@apps/client' " +
+        "'--filter=!@apps/workers' '--filter=!@packages/api-common' " +
+        "'--filter=!@packages/eslint-plugin-errors'",
+    ],
+    ["api-common", "suite api-common pnpm --filter @packages/api-common test"],
+    ["workers", "suite workers pnpm --filter @apps/workers test"],
+    ["admin", "suite admin pnpm --filter @apps/admin test"],
+    ["client", "suite client pnpm --filter @apps/client test"],
+    [
+      "api",
+      "suite -C apps/api api env NODE_OPTIONS=--max-old-space-size=4096 pnpm exec vitest run " +
+        '--reporter=default --reporter=json --outputFile.json="$OUT/api.json"',
+    ],
+    [
+      "repeat",
+      "suite repeat env NODE_OPTIONS=--max-old-space-size=4096 node scripts/testing/battery-repeat.mjs " +
+        '--base "$BASE"',
+    ],
+    ["tier", "suite -C apps/api tier env TIER=pr-integration bash scripts/run-tests.sh"],
+  ])("runs exactly its command in the step %s", (name, declaration) => {
+    expect(declarationOf(name)).toBe(`step ${declaration}`);
   });
 
   it("declares packages as the command of CI's Package Tests job, forced, without the packages another step runs", () => {
@@ -466,6 +521,22 @@ describe("battery.sh --list", () => {
     expect(lines(result.stdout)).toEqual(declaredSteps().map((step) => step.name));
   });
 
+  it("returns exit 2 naming both counts when a declared step is dropped and PLANNED_STEPS is not lowered", () => {
+    const text = readFileSync(BATTERY_SCRIPT, "utf8");
+    const dropped = text.replace(/^ {2}step static knip .*\n/m, "");
+    expect(dropped).not.toBe(text);
+    const copy = path.join(scratchRoot, "battery.sh");
+    writeFileSync(copy, dropped);
+
+    const result = runBattery(["--list"], { script: copy });
+
+    expect(result.status).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(lastLine(result.stderr)).toBe(
+      "battery: 26 steps are declared and PLANNED_STEPS says 27"
+    );
+  });
+
   it("returns exit 2 naming the missing kind when a step declaration names no kind", () => {
     const text = readFileSync(BATTERY_SCRIPT, "utf8");
     const broken = text.replace("step static lint pnpm lint", "step lint pnpm lint");
@@ -530,6 +601,68 @@ describe("battery.sh full run", () => {
     expect(result.stderr).toContain(
       "battery: the tree is not clean, and a battery certifies a commit:"
     );
+  });
+});
+
+describe("battery.sh base", () => {
+  /** The scratch repository, one commit ahead of a main branch that moved on without it. */
+  const divergedRepository = (): { readonly repo: string; readonly mergeBase: string } => {
+    const repo = createRepository();
+    const mergeBase = git(repo, ["rev-parse", "HEAD"]);
+    const later = git(repo, [
+      ...IDENTITY,
+      "commit-tree",
+      "HEAD^{tree}",
+      "-p",
+      "HEAD",
+      "-m",
+      "main moves on",
+    ]);
+    git(repo, ["update-ref", "refs/remotes/origin/main", later]);
+    git(repo, [...IDENTITY, "commit", "--quiet", "--no-verify", "--allow-empty", "-m", "branch"]);
+    return { repo, mergeBase };
+  };
+  const callsWith = (text: string): string[] =>
+    lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8")).filter((call) =>
+      call.includes(text)
+    );
+
+  it("hands every comparing step the merge base of HEAD and origin/main, whatever the caller's environment names, and records it", () => {
+    const { repo, mergeBase } = divergedRepository();
+    writeFileSync(
+      path.join(repo, "scripts", "testing", "battery-state.mjs"),
+      'import { writeFileSync } from "node:fs";\n' +
+        `writeFileSync(${JSON.stringify(path.join(scratchRoot, "state-arguments.json"))}, JSON.stringify(process.argv.slice(2)));\n`
+    );
+    git(repo, ["add", "."]);
+    git(repo, [...IDENTITY, "commit", "--quiet", "--no-verify", "-m", "state"]);
+
+    runFull(repo, { FITNESS_BASE_REF: "HEAD" });
+
+    const state = JSON.parse(
+      readFileSync(path.join(scratchRoot, "state-arguments.json"), "utf8")
+    ) as string[];
+    expect(callsWith("fitness-steps.mjs")).toEqual([
+      `--kill-after=30 3600 node scripts/testing/fitness-steps.mjs --base ${mergeBase}`,
+    ]);
+    expect(callsWith("battery-repeat.mjs")[0]).toContain(`battery-repeat.mjs --base ${mergeBase}`);
+    expect(state[state.indexOf("--base") + 1]).toBe(mergeBase);
+    expect(state[state.indexOf("--expected-steps") + 1]).toBe(
+      declaredSteps()
+        .map(({ name }) => name)
+        .join(",")
+    );
+  });
+
+  it("returns exit 2 before any step when HEAD and origin/main share no commit", () => {
+    const repo = createRepository();
+    git(repo, ["update-ref", "-d", "refs/remotes/origin/main"]);
+
+    const result = runStatic(repo);
+
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("battery: HEAD and origin/main have no merge base");
+    expect(existsSync(path.join(scratchRoot, "timeout-calls.txt"))).toBe(false);
   });
 });
 

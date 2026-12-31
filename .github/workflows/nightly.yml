@@ -73,12 +73,82 @@ jobs:
       - name: Run full test suite (cache bypassed)
         run: pnpm turbo run test --force
 
-      # The suites of the repository's own scripts and gates have a configuration of their own, which
-      # no package's `test` script runs, so the run above does not reach them. They run whatever it
-      # answered: one red does not hide the other.
-      - name: Run the gate suites
-        if: ${{ !cancelled() }}
-        run: pnpm --filter @apps/api run test:scripts
+      - name: Print the Postgres and Redis logs (the job failed or was cancelled)
+        if: failure() || cancelled()
+        uses: ./.github/actions/service-container-logs
+
+  # The API's unit suite and the gate suites, three times each, their files and their tests in an
+  # order drawn from a seed. Before a change is published a test it does not touch runs once on the
+  # author's machine and once per push here, always in one order, so a test that fails now and then,
+  # or passes only after another one, is sought at night. One failure in the six runs turns the night
+  # red, through the alarm below. No retry, for the reason the services tier's job gives.
+  unit-randomized:
+    name: Random order, ${{ matrix.suite }}, run ${{ matrix.repeat }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Scripts of apps/api/package.json: the API's own suite, and the suites of the repository's
+        # scripts and gates.
+        suite: ["test:unit", "test:scripts"]
+        repeat: [1, 2, 3]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js with pnpm and cache
+        uses: ./.github/actions/setup-node-pnpm-cache
+
+      # The route suites reach Redis through the API's cache. Nothing here reaches Postgres, whose
+      # schema is therefore not migrated.
+      - name: Start Postgres and Redis
+        uses: ./.github/actions/start-service-containers
+        with:
+          postgres-image: pgvector/pgvector:pg16
+          postgres-db: omnipostdb
+          postgres-user: postgres
+          postgres-password: password123
+          redis-image: redis:7-alpine
+
+      - name: Setup test environment
+        run: |
+          cp .env.example .env
+          export DATABASE_URL="postgresql://postgres:password123@localhost:5432/omnipostdb?schema=public"
+          export REDIS_URL="redis://localhost:6379"
+          bash scripts/ci-setup-test-env.sh
+
+      - name: Generate Prisma client
+        run: pnpm --filter @infra/prisma exec prisma generate
+
+      # The alarm job finds a red run's replay command by this annotation's title.
+      - name: Choose the seed
+        id: seed
+        env:
+          REPEAT: ${{ matrix.repeat }}
+          SUITE: ${{ matrix.suite }}
+        run: |
+          seed=$(( (GITHUB_RUN_ID * 10 + REPEAT) % 2147483647 ))
+          replay="pnpm --filter @apps/api run $SUITE --sequence.shuffle --sequence.seed=$seed"
+          echo "value=$seed" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Random-order seed::$replay"
+          {
+            echo "### $SUITE, run $REPEAT: seed \`$seed\`"
+            echo
+            echo "Replay, with the test environment exported: \`$replay\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run the suite (random order)
+        env:
+          NODE_OPTIONS: "--max-old-space-size=6144"
+          SEED: ${{ steps.seed.outputs.value }}
+          SUITE: ${{ matrix.suite }}
+        run: pnpm --filter @apps/api run "$SUITE" --sequence.shuffle --sequence.seed="$SEED"
 
       - name: Print the Postgres and Redis logs (the job failed or was cancelled)
         if: failure() || cancelled()
@@ -219,7 +289,7 @@ jobs:
   # issue would open one issue for every failing matrix entry, every night.
   alarm:
     name: Alarm
-    needs: [full-suite, integration-randomized]
+    needs: [full-suite, unit-randomized, integration-randomized]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -236,6 +306,7 @@ jobs:
         uses: actions/github-script@v9
         env:
           FULL_SUITE_RESULT: ${{ needs.full-suite.result }}
+          UNIT_RANDOMIZED_RESULT: ${{ needs.unit-randomized.result }}
           RANDOMIZED_RESULT: ${{ needs.integration-randomized.result }}
         with:
           script: |
@@ -250,6 +321,7 @@ jobs:
             const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
             const results = {
               "full-suite": process.env.FULL_SUITE_RESULT,
+              "unit-randomized": process.env.UNIT_RANDOMIZED_RESULT,
               "integration-randomized": process.env.RANDOMIZED_RESULT,
             };
             const verdict = Object.entries(results)

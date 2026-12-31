@@ -84,3 +84,18 @@ export function changedPaths(root, base) {
   }
   return [...paths].map(([path, present]) => ({ path, present }));
 }
+
+/**
+ * @function namedBase
+ * @description Reads the one argument the battery's steps take, `--base <commit>`: the commit the
+ *   battery computed for the whole run, so every step compares with the same one.
+ * @param {readonly string[]} argv
+ * @returns {string | null} The commit, empty when none is given, or null for any other argument.
+ */
+export function namedBase(argv) {
+  if (argv.length === 0) return "";
+  const [flag, commit] = argv;
+  return argv.length === 2 && flag === "--base" && commit !== undefined && commit !== ""
+    ? commit
+    : null;
+}

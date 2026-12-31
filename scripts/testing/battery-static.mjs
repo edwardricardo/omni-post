@@ -4,7 +4,7 @@
  * @description Prints the result of a static battery run. `scripts/testing/battery.sh --static`
  *   runs the static steps alone and calls this CLI after its last one; it asks `evaluateBattery`
  *   (`scripts/testing/battery-verdict.mjs`, which holds the rules) for the verdict over the static
- *   log directory, with the number of static steps as the expected count and no tree check, and
+ *   log directory, with the names of the static steps as the expected ones and no tree check, and
  *   prints each warning line, each reason and a last line, `STATIC GREEN` or `STATIC RED`, that
  *   names the failing steps and the logs holding warning lines.
  *
@@ -15,7 +15,7 @@
  *   lines to print and the exit code; the command line below only reads its two arguments, asks
  *   for the verdict and prints what that function returns.
  *
- *   Usage: `node scripts/testing/battery-static.mjs <log dir> <number of static steps>`.
+ *   Usage: `node scripts/testing/battery-static.mjs <log dir> <static steps' names, comma-separated>`.
  *   Exit codes: 0 GREEN; 1 RED, including a result that could not be computed, which still ends
  *   on a `STATIC RED` line; 2 a usage error.
  * @layer infrastructure
@@ -26,8 +26,9 @@ import { fileURLToPath } from "node:url";
 /** @typedef {import("./battery-verdict.mjs").Verdict} Verdict */
 
 const TAIL = "a static run certifies nothing";
-const USAGE = "usage: node scripts/testing/battery-static.mjs <log dir> <number of static steps>";
-const COUNT = /^\d+$/;
+const USAGE =
+  "usage: node scripts/testing/battery-static.mjs <log dir> <static steps' names, comma-separated>";
+const NAMES = /^[a-z][a-z0-9-]*(?:,[a-z][a-z0-9-]*)*$/;
 
 /**
  * @function staticReport
@@ -70,7 +71,7 @@ export function staticReport(verdict) {
     parts.push(`${String(verdict.warnings.length)} warning line(s) in ${logs.join(", ")}`);
   }
   // The verdict gives one reason per failing step and one for all warning lines; any further
-  // reason (a missing log, a step count off the static plan) is listed above.
+  // reason (a missing log, a step off the static plan) is listed above.
   const named = failed.length + (logs.length > 0 ? 1 : 0);
   if (verdict.reasons.length > named) {
     parts.push(`${String(verdict.reasons.length - named)} other reason(s) above`);
@@ -85,7 +86,7 @@ export function staticReport(verdict) {
  */
 async function main(argv) {
   const [outDir, planned] = argv;
-  if (argv.length !== 2 || outDir === undefined || planned === undefined || !COUNT.test(planned)) {
+  if (argv.length !== 2 || outDir === undefined || planned === undefined || !NAMES.test(planned)) {
     process.stderr.write(`battery-static: ${USAGE}\n`);
     return 2;
   }
@@ -96,7 +97,7 @@ async function main(argv) {
     // the run on a STATIC RED line instead of a bare stack trace.
     const { evaluateBattery } = await import("./battery-verdict.mjs");
     report = staticReport(
-      evaluateBattery({ outDir, expectedSteps: Number(planned), dirtyAtEnd: false })
+      evaluateBattery({ outDir, expectedSteps: planned.split(","), dirtyAtEnd: false })
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

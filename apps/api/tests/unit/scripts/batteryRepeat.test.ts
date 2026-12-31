@@ -105,12 +105,14 @@ const runsOf = (counter: string): number => {
 const configOf = (include: string, exclude: readonly string[] = []): string =>
   `export default { test: { include: [${JSON.stringify(include)}], exclude: ${JSON.stringify(exclude)} } };\n`;
 
-const run = (): { readonly status: number; readonly output: string; readonly own: string[] } => {
+const run = (
+  args: readonly string[] = []
+): { readonly status: number; readonly output: string; readonly own: string[] } => {
   writeFileSync(
     path.join(scratch, "reach.json"),
     JSON.stringify({ violations: [], errors: [], reach })
   );
-  const result = spawnSync(process.execPath, [COMMAND], {
+  const result = spawnSync(process.execPath, [COMMAND, ...args], {
     cwd: repo,
     env: childEnv(),
     encoding: "utf8",
@@ -170,8 +172,8 @@ describe("battery-repeat", { timeout: PROCESS_TIMEOUT_MS }, () => {
     const result = run();
 
     expect(result.own).toEqual([
-      `battery-repeat: 1 Vitest test file(s) added or modified against ${base}`,
-      'battery-repeat: pkg/vitest.config.mjs: "pkg/tests/new.test.ts" took <n> s in one run: 10 runs',
+      `battery-repeat: 1 Vitest test file(s) added or modified, or naming a changed helper or fixture, against ${base}`,
+      'battery-repeat: pkg/vitest.config.mjs: "pkg/tests/new.test.ts" took <n> s in one run: 10 runs of its tests, 2 samples of its file-level hooks',
       "battery-repeat: GREEN: every test of 1 file(s) passed in every run",
     ]);
     expect(result.status).toBe(0);
@@ -203,7 +205,7 @@ describe("battery-repeat", { timeout: PROCESS_TIMEOUT_MS }, () => {
     expect(result.status).toBe(1);
     expect(runsOf("gate")).toBe(10);
     expect(result.own).toContain(
-      'battery-repeat: pkg/vitest.scripts.config.mjs: "pkg/gates/gate.test.ts" took <n> s in one run: 10 runs'
+      'battery-repeat: pkg/vitest.scripts.config.mjs: "pkg/gates/gate.test.ts" took <n> s in one run: 10 runs of its tests, 2 samples of its file-level hooks'
     );
     expect(result.own.at(-1)).toContain("RED: pkg/vitest.config.mjs: ");
   });
@@ -260,9 +262,9 @@ writeFileSync(report, JSON.stringify({ testResults: files.map((name) => ({
       "--repeats=1 slowest.test.ts",
     ]);
     expect(result.own.slice(1, 4).map((line) => line.split(": ").at(-1))).toEqual([
-      "10 runs",
-      "5 runs",
-      "3 runs",
+      "10 runs of its tests, 2 samples of its file-level hooks",
+      "5 runs of its tests, 2 samples of its file-level hooks; fewer because one run is slow",
+      "3 runs of its tests, 2 samples of its file-level hooks; fewer because one run is slow",
     ]);
     expect(result.status).toBe(0);
   });
@@ -289,7 +291,7 @@ writeFileSync(report, JSON.stringify({ testResults: files.map((name) => ({
     const result = run();
 
     expect(result.own).toEqual([
-      `battery-repeat: 0 Vitest test file(s) added or modified against ${base}`,
+      `battery-repeat: 0 Vitest test file(s) added or modified, or naming a changed helper or fixture, against ${base}`,
       "battery-repeat: GREEN: nothing to repeat",
     ]);
     expect(result.status).toBe(0);
@@ -344,11 +346,91 @@ writeFileSync(report, JSON.stringify({ testResults: files.map((name) => ({
     const result = run();
 
     expect(result.own).toContain(
-      `battery-repeat: pkg/vitest.config.mjs: ${JSON.stringify(name)} took <n> s in one run: 10 runs`
+      `battery-repeat: pkg/vitest.config.mjs: ${JSON.stringify(name)} took <n> s in one run: 10 runs of its tests, 2 samples of its file-level hooks`
     );
     expect(result.status).toBe(0);
     expect(runsOf("odd")).toBe(10);
     expect(existsSync(path.join(repo, "pkg", "forged"))).toBe(false);
+  });
+
+  it("runs three times a test file that did not change and names a changed helper or fixture, and no other", () => {
+    put("pkg/tests/helpers/clock.ts", "export const now = 1;\n");
+    put("pkg/tests/fixtures/row.json", "{}\n");
+    put(
+      "pkg/tests/uses.test.ts",
+      `import { now } from "./helpers/clock.js";\n${counting("uses")}export const held = now;\n`
+    );
+    put(
+      "pkg/tests/reads.test.ts",
+      `${counting("reads")}export const row = new URL("./fixtures/row.json", import.meta.url);\n`
+    );
+    for (const name of ["uses", "reads"]) reach[`pkg/tests/${name}.test.ts`] = [PKG_CONFIG];
+    git("update-ref", "refs/remotes/origin/main", commitAll("main"));
+    put("pkg/tests/helpers/clock.ts", "export const now = 2;\n");
+    put("pkg/tests/fixtures/row.json", "[]\n");
+    commitAll("branch");
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect([runsOf("uses"), runsOf("reads"), runsOf("old")]).toEqual([3, 3, 0]);
+    expect(result.own).toContain(
+      'battery-repeat: pkg/vitest.config.mjs: "pkg/tests/uses.test.ts" took <n> s in one run: 3 runs of its tests, ' +
+        '2 samples of its file-level hooks; fewer because it did not change, and names "pkg/tests/helpers/clock.ts", which did'
+    );
+  });
+
+  it("gives a file that changed its own count though it also names a changed helper", () => {
+    put("pkg/tests/helpers/clock.ts", "export const now = 1;\n");
+    put(
+      "pkg/tests/new.test.ts",
+      `import { now } from "./helpers/clock.js";\n${counting("new")}export const held = now;\n`
+    );
+    commitAll("branch");
+    reach["pkg/tests/new.test.ts"] = [PKG_CONFIG];
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect(runsOf("new")).toBe(10);
+  });
+
+  it("names a changed setup file that no test file names", () => {
+    put("pkg/tests/setup.ts", "export {};\n");
+    commitAll("branch");
+
+    const result = run();
+
+    expect(result.own[1]).toBe(
+      'battery-repeat: "pkg/tests/setup.ts" changed, and no other test file is repeated for it alone'
+    );
+    expect(result.status).toBe(0);
+  });
+
+  it("samples a file's own hooks twice, whatever the count of its tests", () => {
+    put(
+      "pkg/tests/new.test.ts",
+      `${counting("new")}import { beforeAll } from "vitest";\nbeforeAll(() => appendFileSync(${JSON.stringify(
+        path.join(scratch, "hooks")
+      )}, "x"));\n`
+    );
+    commitAll("branch");
+    reach["pkg/tests/new.test.ts"] = [PKG_CONFIG];
+
+    run();
+
+    expect([runsOf("new"), runsOf("hooks")]).toEqual([10, 2]);
+  });
+
+  it("compares with the commit --base names, and exits 2 on any other argument", () => {
+    put("pkg/tests/new.test.ts", counting("new"));
+    const branch = commitAll("branch");
+
+    const compared = run(["--base", branch]);
+
+    expect(compared.own[0]).toContain(`against ${branch}`);
+    expect(compared.status).toBe(0);
+    expect(run(["--only"]).status).toBe(2);
   });
 
   it("exits 1 when HEAD and origin/main share no commit", () => {

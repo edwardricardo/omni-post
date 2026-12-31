@@ -1,11 +1,12 @@
 /**
- * @file workflowYaml.test-helpers.ts
- * @description The reader the suites of `tests/unit/scripts/` use to read a workflow, a composite
- *   action or the compose file, because a YAML parser is not a declared dependency of the root or
- *   of this package. It is line-based. What it understands: block mappings and block sequences
+ * @file workflow-yaml.mts
+ * @description Reads a workflow, a composite action or the compose file, for the scripts and for
+ *   the suites of `apps/api/tests/unit/scripts/`, because a YAML parser is not a declared
+ *   dependency of the root or of the API. It is line-based. What it understands: block mappings and block sequences
  *   nested by indentation, plain and single-line quoted scalars, plain scalars that continue on
  *   more-indented lines, and `|` / `>` block scalars, whose lines are returned with their line
- *   breaks kept (folding is not applied; the suites only look for text). Comment and blank lines
+ *   breaks kept: folding is not applied, so a caller that runs a `>` scalar's text, and does not only
+ *   look into it, asks `isFolded` first. Comment and blank lines
  *   are skipped outside block scalars. What it refuses, as a thrown error rather than an empty
  *   value: a key declared twice in one mapping, an entry that is neither `key: value` nor `- `
  *   where one is expected, a dedent that matches no enclosing level, and, for the values a suite
@@ -128,6 +129,17 @@ export function collectionOf(mapping: Mapping, key: string): readonly string[] {
     throw new Error(`${entry.where}: the value is not a block collection`);
   }
   return entry.body;
+}
+
+/**
+ * @description Tells whether a key's value is a folded block scalar (`>`), whose lines YAML joins and
+ *   `scalarOf` returns as they are written.
+ * @param mapping - The mapping holding the key.
+ * @param key - The key to read.
+ * @returns Whether it is; `false` when the key is not declared.
+ */
+export function isFolded(mapping: Mapping, key: string): boolean {
+  return mapping.get(key)?.inline.startsWith(">") === true;
 }
 
 /**

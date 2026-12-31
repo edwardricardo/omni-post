@@ -18,18 +18,13 @@
  *   name is left as the caller's environment has it, because `gh` then uses the machine's own login
  *   and the checkout's own remote.
  *
- *   The workflow is read by the suites' reader, `workflowYaml.test-helpers.ts`, whose header states
- *   what it understands and what it refuses by throwing.
+ *   The workflow is read by `workflow-yaml.mts`, whose header states what it understands and what it
+ *   refuses by throwing.
  * @layer infrastructure
  */
-import {
-  collectionOf,
-  readMapping,
-  readSequence,
-  scalarOf,
-} from "../../../apps/api/tests/unit/scripts/workflowYaml.test-helpers.ts";
+import { collectionOf, isFolded, readMapping, readSequence, scalarOf } from "./workflow-yaml.mts";
 
-/** @typedef {import("../../../apps/api/tests/unit/scripts/workflowYaml.test-helpers.ts").Mapping} Mapping */
+/** @typedef {import("./workflow-yaml.mts").Mapping} Mapping */
 
 /**
  * @typedef {object} FitnessStep
@@ -51,7 +46,7 @@ const JOB_KEYS = new Set(["name", "runs-on", "timeout-minutes", "permissions", "
 const STEP_KEYS = new Set(["name", "id", "if", "env", "run"]);
 
 /** The conditions under which a step runs on a pull request whatever the steps before it did. */
-const CONDITIONS = new Set([
+export const CONDITIONS = Object.freeze([
   "always()",
   "${{ always() }}",
   "${{ always() && github.event_name == 'pull_request' }}",
@@ -114,11 +109,13 @@ function readStep(step, name, job, base) {
   const foreign = unknownKeys(step, STEP_KEYS);
   if (foreign.length > 0) problems.push(`it declares ${foreign.join(", ")}`);
   const condition = scalarOf(step, "if");
-  if (condition !== undefined && !CONDITIONS.has(condition)) {
+  if (condition !== undefined && !CONDITIONS.includes(condition)) {
     problems.push(`its condition has no local value: ${condition}`);
   }
   const run = scalarOf(step, "run") ?? "";
   if (run === "") problems.push("it has no run text");
+  if (isFolded(step, "run"))
+    problems.push("its run text is a folded scalar, which YAML would join");
   if (run.includes("${{")) problems.push("its run text holds an expression");
   const own = readEnv(step, base);
   problems.push(...own.problems);

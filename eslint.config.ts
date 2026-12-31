@@ -66,6 +66,35 @@ const REQUEST_IDENTITY =
 const REQUEST_IDENTITY_MESSAGE =
   "Who acts and for which Organization come from the session (request.customerUser or request.adminUser), never from a field of the request.";
 
+/**
+ * `retry` as an option of a test or a suite: an argument of a call that starts at `it`, `test`,
+ * `describe` or `suite`, directly or through its modifiers and tables (`it.only`,
+ * `describe.concurrent.each(rows)`); and as a key of a Vitest configuration's `test` block, a
+ * project's included.
+ */
+const TEST_NAMES = "/^(it|test|describe|suite)$/";
+const TEST_CALLS = [
+  "callee.name",
+  "callee.object.name",
+  "callee.object.object.name",
+  "callee.callee.object.name",
+  "callee.callee.object.object.name",
+  "callee.callee.object.object.object.name",
+  "callee.tag.object.name",
+  "callee.tag.object.object.name",
+];
+const RETRY_KEY = ":matches([key.name='retry'], [key.value='retry'])";
+const RETRY_MESSAGE =
+  "A retried test passes when it fails once: find what makes it unsteady and repair it, with no `retry`.";
+const TEST_RETRIES = TEST_CALLS.map((called) => ({
+  selector: `CallExpression[${called}=${TEST_NAMES}] > ObjectExpression.arguments > Property${RETRY_KEY}`,
+  message: RETRY_MESSAGE,
+}));
+const CONFIG_RETRY = {
+  selector: `Property[key.name='test'] > ObjectExpression > Property${RETRY_KEY}`,
+  message: RETRY_MESSAGE,
+};
+
 export default defineConfig([
   {
     ignores: [
@@ -103,7 +132,9 @@ export default defineConfig([
   },
   js.configs.recommended,
   {
-    files: ["**/*.ts", "**/*.tsx"],
+    // A TypeScript module under scripts/ that Node loads itself is `.mts`: the root manifest names no
+    // module type, and Node warns on a `.ts` file it has to guess.
+    files: ["**/*.ts", "**/*.tsx", "scripts/**/*.mts"],
     languageOptions: {
       parser: tsParser,
       ecmaVersion: 2022,
@@ -340,6 +371,20 @@ export default defineConfig([
       "testing/no-tautological-assertion": "error",
     },
   },
+  // A test that fails now and then is a failing test, and a retry hides it: no test, suite or Vitest
+  // configuration names `retry`. The rule reads an options object written in the call or in the
+  // configuration; one built elsewhere and passed by name, and a `--retry` on a command line, are out
+  // of its sight. The portals' tests and the first administrator's journey carry other restricted
+  // syntax of their own, which a later block of the same rule would replace, so each of those blocks
+  // repeats these selectors. noRetryLint.test.ts holds each form.
+  {
+    files: testFiles,
+    rules: { "no-restricted-syntax": ["error", ...TEST_RETRIES] },
+  },
+  {
+    files: ["**/vitest*.config.*", "packages/vitest-shared/src/**/*.ts"],
+    rules: { "no-restricted-syntax": ["error", CONFIG_RETRY] },
+  },
   // The files of run-tests-gate are what the suite of the node:test runner feeds it, and no runner
   // collects them: their blocks reach nothing because the runner is what they are for.
   {
@@ -458,6 +503,8 @@ export default defineConfig([
           message:
             "Tailwind 4 removed this utility: write the opacity after the colour (bg-black/50), shrink-* and grow-*, text-ellipsis, or box-decoration-*.",
         })),
+        ...TEST_RETRIES,
+        CONFIG_RETRY,
       ],
     },
   },
@@ -516,6 +563,7 @@ export default defineConfig([
           message:
             "A failed page or locator matcher writes an aria snapshot of the page, with every typed password in it, to the error context file: assert with expect.poll over a value instead.",
         },
+        ...TEST_RETRIES,
       ],
     },
   },

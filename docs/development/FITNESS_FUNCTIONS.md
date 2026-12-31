@@ -12,7 +12,7 @@ The rules of the suite and its count are in [CLAUDE.md](../../CLAUDE.md) §Autom
 
 A check whose scope path does not exist is **worse than no check**: `grep -r` on an absent directory exits 2, prints nothing, and `| wc -l` renders that as `0` — a green annotation asserting an invariant nobody measured. #2, #3 and #4 spent the whole post-relocation period in exactly that state. The CI mirror therefore asserts every scope directory exists **before** running its grep, and fails loudly when one is missing rather than passing quietly.
 
-**In the local battery.** `scripts/testing/battery.sh` runs every numbered step of the workflow as its one static step `fitness` (`scripts/testing/fitness-steps.mjs`), with the text the workflow holds, and has no step of its own for any of them. A step that compares with a base gets `FITNESS_BASE_REF` when the caller sets it, else the merge base of `HEAD` and `origin/main`; a step the runner cannot run is red by name.
+**In the local battery.** `scripts/testing/battery.sh` runs every numbered step of the workflow as its one static step `fitness` (`scripts/testing/fitness-steps.mjs`), with the text the workflow holds, and has no step of its own for any of them. A step that compares with a base gets the merge base of `HEAD` and `origin/main`, whatever `FITNESS_BASE_REF` the caller has; a step the runner cannot run is red by name.
 
 Each check is one line below: its number, the name of its step in `fitness.yml`, and how it runs (`shell` is inline shell; anything else is its command). Its block (the threat it prevents, its scope and exclusions, its command, its fail-closed paths and its residual limits) is in §Check blocks below, under the same number. This document is read as a file and is never loaded ([ADR-0045](../technical/ADR-0045-instruction-context-budget.md)): before changing a check, its workflow step or the script it runs, find its block with `rg -n '^# <number>\.' docs/development/FITNESS_FUNCTIONS.md`, read it, and change it in the same pull request. Fitness #44 holds this list, the blocks and the numbered workflow steps to one set.
 
@@ -541,7 +541,12 @@ grep -rniE '"x-forwarded-for"|"x-real-ip"|headers\[.x-forwarded-for|headers\[.x-
 #   R1: outside the quarantine, each test-shaped file is collected exactly once, by a source a
 #       required check runs.
 #   R2: each collectors.json entry names a job that exists, a `run` of one of its steps contains
-#       the entry's entrypoint, and every check name the job renders is a required check.
+#       the entry's entrypoint, and every check name the job renders is a required check. Each step
+#       that holds the entrypoint is read whole (packages/test-contracts/src/lib/job-command.ts):
+#       one command that starts with it, followed only by arguments of a closed list, so a
+#       `|| true`, a file filter or any other argument breaks the rule; a matrix that gives every
+#       n of `--shard=n/N`; no `if:` on the job or the step but `always()` and `!cancelled()`, and no
+#       `continue-on-error`. A vitest entry covers only sources of the config its command names.
 #   R3: each quarantine entry is a tracked file that no source a required check runs collects, and
 #       the base commit's quarantine already holds it: the quarantine may only shrink.
 #   C1: each directory that holds one of those vitest configs has a tracked package.json whose
@@ -587,8 +592,8 @@ grep -rniE '"x-forwarded-for"|"x-real-ip"|headers\[.x-forwarded-for|headers\[.x-
 # a hand-kept mirror of the classic branch protection, which CI cannot read, so nothing compares
 # the two by machine and a change to a required check edits the mirror in the same pull request;
 # (4) test-shaped is a name: a test under another name (a `.disabled` or `.old` tail, a helper) is
-# invisible to the disk side; (5) R2 proves a required job runs the collector's entrypoint, not that
-# the run executes every file the source collects; (6) a source covered by a collectors.json entry
+# invisible to the disk side; (5) R2 reads the command, not the environment the step sets nor what a
+# package script runs, so a runner narrowed through either passes; (6) a source covered by a collectors.json entry
 # that breaks R2 still counts as run in the summary and in R1; the run fails on R2 all the same, so
 # the verdict holds and only the count reads high; (7) the static Part C clause that was to refuse a
 # factory-owned key in either `mergeConfig` argument was retired on 2026-10-14, because the factory
@@ -2632,7 +2637,7 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # and branch protection is what stops it. A base other than the merge base of what is compared
 # reads the main branch's changes after the merge base as the change's own. In the battery the
 # head is the branch and the base its merge base with origin/main, so a base ahead of it comes only
-# from a FITNESS_BASE_REF that names one: S6 can then name a count the main branch lowered since as
+# from a FITNESS_BASE_REF set for the gate alone: S6 can then name a count the main branch lowered since as
 # a rise, S10 a row it added since as deleted, and S9 any count that differs once it changed the
 # rule's files since, all false reds. A change that appears only once the main branch is merged is
 # seen by CI,

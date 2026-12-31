@@ -11,7 +11,7 @@
  *   only when the upload runs), and the upload's `if-no-files-found: error` relaxed (the missing
  *   blob then passes in silence).
  *
- *   The workflow is read by the line-based reader of `workflowYaml.test-helpers.ts`, whose header
+ *   The workflow is read by the line-based reader of `scripts/testing/lib/workflow-yaml.mts`, whose header
  *   states what it understands and what it refuses.
  * @layer infrastructure
  */
@@ -26,7 +26,7 @@ import {
   scalarOf,
   type Mapping,
   type MappingEntry,
-} from "./workflowYaml.test-helpers.js";
+} from "../../../../../scripts/testing/lib/workflow-yaml.mjs";
 
 const WORKFLOW = new URL("../../../../../.github/workflows/ci.yml", import.meta.url);
 

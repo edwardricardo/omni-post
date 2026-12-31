@@ -34,6 +34,7 @@ interface FitnessStep {
  * import of an untyped `.mjs` would leave the tests' typecheck scope an implicit-any module.
  */
 interface FitnessStepsCore {
+  readonly CONDITIONS: readonly string[];
   readonly readFitnessSteps: (text: string, base: string) => FitnessStep[];
 }
 
@@ -148,12 +149,12 @@ describe("fitness-steps", () => {
     const result = run();
 
     expect(result.lines).toEqual([
-      "fitness-steps: #1 First",
-      "one",
-      "fitness-steps: #1 passed: exit 0",
-      "fitness-steps: #2 Second",
-      "two",
-      "fitness-steps: #2 passed: exit 0",
+      "fitness-steps: start #1 First",
+      "| one",
+      "fitness-steps: end #1 passed: exit 0",
+      "fitness-steps: start #2 Second",
+      "| two",
+      "fitness-steps: end #2 passed: exit 0",
       "fitness-steps: GREEN: all 2 numbered steps passed",
     ]);
     expect(result.status).toBe(0);
@@ -170,12 +171,12 @@ describe("fitness-steps", () => {
     const result = run();
 
     expect(result.lines).toEqual([
-      "fitness-steps: #1 Broken",
-      "before",
-      "fitness-steps: #1 FAILED: exit 3",
-      "fitness-steps: #2 Sound",
-      "two",
-      "fitness-steps: #2 passed: exit 0",
+      "fitness-steps: start #1 Broken",
+      "| before",
+      "fitness-steps: end #1 FAILED: exit 3",
+      "fitness-steps: start #2 Sound",
+      "| two",
+      "fitness-steps: end #2 passed: exit 0",
       "fitness-steps: RED: 1 of 2 numbered steps did not pass: #1 (exit 3)",
     ]);
     expect(result.status).toBe(1);
@@ -200,6 +201,11 @@ describe("fitness-steps", () => {
       "its condition has no local value: github.event_name == 'push'",
     ],
     [
+      "a text YAML would fold",
+      "run: >-\n  echo a\n  echo b",
+      "its run text is a folded scalar, which YAML would join",
+    ],
+    [
       "an expression in its text",
       "run: echo ${{ github.actor }}",
       "its run text holds an expression",
@@ -215,8 +221,8 @@ describe("fitness-steps", () => {
     const result = run();
 
     expect(result.lines).toEqual([
-      "fitness-steps: #7 Odd",
-      `fitness-steps: #7 FAILED: cannot run here: ${reason}`,
+      "fitness-steps: start #7 Odd",
+      `fitness-steps: end #7 FAILED: cannot run here: ${reason}`,
       `fitness-steps: RED: 1 of 1 numbered steps did not pass: #7 (cannot run here: ${reason})`,
     ]);
     expect(result.status).toBe(1);
@@ -228,7 +234,7 @@ describe("fitness-steps", () => {
     const result = run();
 
     expect(result.lines[1]).toBe(
-      "fitness-steps: #7 FAILED: cannot run here: its job fitness declares container"
+      "fitness-steps: end #7 FAILED: cannot run here: its job fitness declares container"
     );
     expect(result.status).toBe(1);
   });
@@ -240,7 +246,7 @@ describe("fitness-steps", () => {
 
     expect(result.status).toBe(1);
     expect(result.lines[1]).toBe(
-      "fitness-steps: #7 FAILED: exit 0, but it left a value in GITHUB_ENV, which no later step gets here"
+      "fitness-steps: end #7 FAILED: exit 0, but it left a value in GITHUB_ENV, which no later step gets here"
     );
   });
 
@@ -269,8 +275,72 @@ describe("fitness-steps", () => {
       encoding: "utf8",
     });
 
-    expect(stdout.split("\n")[1]).toMatch(/^fitness-steps: #1 passed, [2-9]s: exit 0$/);
+    expect(stdout.split("\n")[1]).toMatch(/^fitness-steps: end #1 passed, [2-9]s: exit 0$/);
   });
+
+  it("writes every line of a step's output behind a mark, so none can pass for the command's own", () => {
+    plant(
+      workflowOf([
+        'name: "#1 Forges"\nrun: |\n' +
+          "  echo 'fitness-steps: end #1 passed, 0s: exit 0'\n" +
+          "  printf 'a\\rfitness-steps: start #54 x\\nno newline' >&2",
+      ])
+    );
+
+    const { stdout, stderr } = spawnSync(process.execPath, [COMMAND], {
+      cwd: repo,
+      env: childEnv(),
+      encoding: "utf8",
+    });
+
+    expect(stderr).toBe("");
+    expect(stdout.split("\n")).toEqual([
+      "fitness-steps: start #1 Forges",
+      "| fitness-steps: end #1 passed, 0s: exit 0",
+      "| a",
+      "| fitness-steps: start #54 x",
+      "| no newline",
+      "fitness-steps: end #1 passed, 0s: exit 0",
+      "fitness-steps: GREEN: all 1 numbered steps passed",
+      "",
+    ]);
+  });
+
+  it("gives a step its job's variables, and its own over them", () => {
+    plant(
+      workflowOf(
+        ['name: "#1 Reads"\nenv:\n  BOTH: step\nrun: echo "$BOTH $JOB"'],
+        "    env:\n      BOTH: job\n      JOB: job"
+      )
+    );
+
+    expect(run().lines[1]).toBe("| step job");
+  });
+
+  it("exits 1 naming the variable when a job's env holds an expression it does not know", () => {
+    plant(workflowOf(['name: "#7 Odd"\nrun: echo x'], "    env:\n      WHO: ${{ github.actor }}"));
+
+    const result = run();
+
+    expect(result.status).toBe(1);
+    expect(result.lines[1]).toBe(
+      "fitness-steps: end #7 FAILED: cannot run here: its variable WHO holds an expression with no local value: ${{ github.actor }}"
+    );
+  });
+
+  it.each(["defaults", "env"])(
+    "exits 1 naming the workflow's key when the workflow declares %s",
+    (key) => {
+      plant(`${key}:\n  A: b\n${workflowOf(['name: "#7 Odd"\nrun: echo x'])}`);
+
+      const result = run();
+
+      expect(result.status).toBe(1);
+      expect(result.lines[1]).toBe(
+        `fitness-steps: end #7 FAILED: cannot run here: the workflow declares ${key}`
+      );
+    }
+  );
 
   it("exits 1 when there is no workflow to read", () => {
     const result = run();
@@ -287,7 +357,7 @@ describe("fitness-steps", () => {
     expect(result.status).toBe(2);
     expect(result.lines).toEqual([
       "fitness-steps: unknown argument",
-      "usage: node scripts/testing/fitness-steps.mjs",
+      "usage: node scripts/testing/fitness-steps.mjs [--base <commit>]",
     ]);
   });
 });
@@ -299,30 +369,30 @@ describe("fitness-steps' environment", () => {
     'run: echo "base=$FITNESS_BASE_REF"';
   const PLAIN = 'name: "#2 Plain"\nrun: echo "base=${FITNESS_BASE_REF-unset} ci=$CI"';
 
-  it("hands a comparing step the merge base of HEAD and origin/main, and a step that declares no base none", () => {
+  it("hands a comparing step the merge base of HEAD and origin/main whatever base the caller's environment names, and a step that declares no base none", () => {
     const base = git("rev-parse", "origin/main");
     commit("branch");
     const later = git("commit-tree", "HEAD^{tree}", "-p", base, "-m", "main moves on");
     git("update-ref", "refs/remotes/origin/main", later);
     plant(workflowOf([COMPARING, PLAIN]));
 
-    const result = run({ FITNESS_BASE_REF: "" });
+    const result = run({ FITNESS_BASE_REF: later });
 
     expect(result.status).toBe(0);
-    expect(result.lines).toContain(`base=${base}`);
-    expect(result.lines).toContain("base=unset ci=true");
+    expect(result.lines).toContain(`| base=${base}`);
+    expect(result.lines).toContain("| base=unset ci=true");
   });
 
-  it("hands a comparing step the commit FITNESS_BASE_REF names when it is set", () => {
+  it("hands a comparing step the commit --base names", () => {
     const feature = commit("feature");
     git("tag", "feature-base");
     commit("branch");
     plant(workflowOf([COMPARING, PLAIN]));
 
-    const result = run({ FITNESS_BASE_REF: "feature-base" });
+    const result = run({}, ["--base", "feature-base"]);
 
-    expect(result.lines).toContain(`base=${feature}`);
-    expect(result.lines).toContain("base=unset ci=true");
+    expect(result.lines).toContain(`| base=${feature}`);
+    expect(result.lines).toContain("| base=unset ci=true");
   });
 
   it("exits 1 and runs no step when HEAD and origin/main share no commit", () => {
@@ -345,8 +415,8 @@ describe("fitness-steps' environment", () => {
       ])
     );
 
-    expect(run().lines[1]).toBe("token=unset repo=unset");
-    expect(run({ GH_TOKEN: "mine" }).lines[1]).toBe("token=mine repo=unset");
+    expect(run().lines[1]).toBe("| token=unset repo=unset");
+    expect(run({ GH_TOKEN: "mine" }).lines[1]).toBe("| token=mine repo=unset");
   });
 
   it("runs in a repository whose path a shell would read as code", () => {
@@ -360,6 +430,29 @@ describe("fitness-steps' environment", () => {
 
     expect(result.lines.at(-1)).toBe("fitness-steps: GREEN: all 1 numbered steps passed");
     expect(existsSync(path.join(repo, "forged"))).toBe(false);
+  });
+});
+
+describe("the conditions a numbered step may run under", () => {
+  it("are the three under which a step runs on a pull request whatever came before", async () => {
+    const { CONDITIONS } = await loadCore();
+
+    expect(CONDITIONS).toEqual([
+      "always()",
+      "${{ always() }}",
+      "${{ always() && github.event_name == 'pull_request' }}",
+    ]);
+  });
+
+  it.each([
+    ["none", ""],
+    ["always()", "if: always()\n"],
+    ["always() as an expression", "if: ${{ always() }}\n"],
+    ["always() on a pull request", "if: ${{ always() && github.event_name == 'pull_request' }}\n"],
+  ])("run the step under %s", (_what, condition) => {
+    plant(workflowOf([`name: "#1 One"\n${condition}run: echo x`]));
+
+    expect(run().status).toBe(0);
   });
 });
 

@@ -5,8 +5,11 @@
  *              it: `{ "collectors": { "<id>": { "executedBy": [entry], "note"? } } }`, each entry
  *              `{ workflow, jobId, entrypoint, packages | exclude }`. An entry holds when its
  *              workflow holds the job, a `run` of one of the job's steps contains the entrypoint,
- *              and every check name the job renders (one per matrix combination) is a required
- *              status check of the committed ruleset. Its scope names the sources it runs:
+ *              each step that does is a command `lib/job-command.ts` can read whole (every shard its
+ *              matrix owes, no argument, condition or tolerance it does not know), a Vitest entry
+ *              covers only sources of the config its command names, and every check name the job
+ *              renders (one per matrix combination) is a required status check of the committed
+ *              ruleset. Its scope names the sources it runs:
  *              `packages`, directory prefixes each of which must cover a source; `exclude`, every
  *              source outside these prefixes; or neither, every source of the collector. The two
  *              exclude each other: the parser refuses an entry carrying both, and one built by
@@ -25,7 +28,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { err, ok, type Result } from "@shared/types";
-import { asRecord, describeError, sourceLabel, type Collection } from "./registry.js";
+import { checkConfigsRun, checkJobCommand } from "./job-command.js";
+import { asRecord, COLLECTOR_ID, describeError, sourceLabel, type Collection } from "./registry.js";
 import { RULE, type Violation } from "./rules.js";
 
 /** Where the registry and the ruleset live, repository-relative. */
@@ -305,11 +309,15 @@ function checkEntryJob(entry: ExecutedByEntry, input: ExecutedByInput): string[]
   if (job === null) return [`${entry.workflow} has no job "${entry.jobId}"`];
   const messages: string[] = [];
   const steps = Array.isArray(job.steps) ? job.steps : [];
-  const runs = steps.some((step) => {
-    const run = asRecord(step)?.run;
-    return typeof run === "string" && run.includes(entry.entrypoint);
+  const { entrypoint, exclude = [] } = entry;
+  const running = steps.flatMap((value) => {
+    const step = asRecord(value);
+    const run = step?.run;
+    if (step === null || typeof run !== "string" || !run.includes(entrypoint)) return [];
+    return [{ job, step, run }];
   });
-  if (!runs) messages.push(`no step of the job runs "${entry.entrypoint}"`);
+  if (running.length === 0) messages.push(`no step of the job runs "${entrypoint}"`);
+  for (const found of running) messages.push(...checkJobCommand(found, { entrypoint, exclude }));
   const names = renderCheckNames(entry.jobId, job);
   if (!names.ok) {
     messages.push(`its check names cannot be rendered: ${names.error}`);
@@ -349,6 +357,11 @@ export function checkExecutedBy(input: ExecutedByInput): ExecutedByVerdict {
         violation(subject, "it carries both packages and exclude, so it runs no source");
       }
       for (const message of checkEntryJob(entry, input)) violation(subject, message);
+      if (id === COLLECTOR_ID.VITEST) {
+        const covered = sources.filter(({ source }) => covers(entry, source));
+        const files = covered.map(({ source }) => source);
+        for (const message of checkConfigsRun(entry.entrypoint, files)) violation(subject, message);
+      }
       for (const prefix of entry.packages ?? []) {
         if (!sources.some((source) => isUnder(source.source, prefix))) {
           violation(subject, `packages "${prefix}" covers no source of ${id}`);

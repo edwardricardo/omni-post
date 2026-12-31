@@ -7,10 +7,10 @@
  *   directory and decides GREEN or RED. It writes nothing: persisting the verdict and reporting it
  *   belong to its caller, so the rule can be read and tested on its own.
  *
- *   GREEN needs ALL of: `steps.tsv` present and holding exactly the planned number of steps, each
+ *   GREEN needs ALL of: `steps.tsv` present and holding exactly the declared steps, by name, each
  *   with its log; every exit code 0; no toolchain warning line in any log; the `api` run and the
- *   `scripts` run each with a readable report, no failed test and no `Worker exited` /
- *   `Unhandled Error` outside a test's name; and a tree that did not change while the battery ran.
+ *   `scripts` run each with a readable report and no failed test; no `Worker exited` /
+ *   `Unhandled Error` outside a test's name in the log of any step that runs Vitest; and a tree that did not change while the battery ran.
  *   Anything else is RED, and every reason is named. A step that did not run has no other form than
  *   its missing row: any row but a run's is refused.
  *   Each check starts from what was actually written, so a verdict computed over missing inputs is
@@ -51,9 +51,9 @@
  *
  *   The record-coverage gate (`scripts/testing/record-coverage-gate.mjs`) writes the title of a test
  *   block on the line where it lists that block; often a block of the base the change's author
- *   cannot edit. The exception holds only in the log of the step that runs the gate, named exactly
- *   `fitness.log` at the top of the log directory, and only on a line that is, from its first
- *   character to its last, the gate's grammar
+ *   cannot edit. The exception holds only in the log named exactly `fitness.log` at the top of the log
+ *   directory, only in the section of the numbered step that runs the gate, and only on a line that
+ *   is, from its first character to its last, `| ` and the gate's grammar
  *   `record-coverage-gate: <class>: <path>::<title> (<kind>): <detail>`, with `<class>` one of
  *   `refused`, `behaviour change`, `live`, `no-collector`, `playwright` and
  *   `moved`, and `<kind>` `deletion` or
@@ -78,8 +78,8 @@
  *   without its path. Everything else is read: the symbol and the duration, the output under a
  *   console header, the error under a failure header, every other line of the log (vitest's own
  *   warnings, a runtime's category), every line before the banner and every line of a log without
- *   one. The text the warning rule reads is also what the `api` and `scripts` runs' `Worker exited` /
- *   `Unhandled Error` count reads, so a test named after either is not counted.
+ *   one. The text the warning rule reads is also what the `Worker exited` / `Unhandled Error`
+ *   count reads, so a test named after either is not counted.
  *
  *   Its residual limits, stated rather than implied. (1) A title may not hold every character: a
  *   carriage return before the line's end, U+2028 or U+2029 makes the line read whole, so a
@@ -140,20 +140,24 @@ const WARNING_CATEGORY = new RegExp(
 );
 /** The log of the step that runs the record-coverage gate, one of the fitness workflow's. */
 const COVERAGE_GATE_LOG = "fitness.log";
+/** The numbered step that runs it, and the marks `fitness-steps.mjs` writes around a step's output. */
+const COVERAGE_GATE_CHECK = "#54";
+const SECTION_START = /^fitness-steps: start (#\d+) /;
+const SECTION_END = /^fitness-steps: end #\d+ /;
 /**
  * The record-coverage gate's line for one listed block of every class but `moved`. The groups are
  * the text before the title and the text after it; the title between them is greedy, so it runs to
  * the last ` (<kind>): `.
  */
 const COVERAGE_BLOCK_LINE =
-  /^(record-coverage-gate: (?:refused|behaviour change|live|no-collector|playwright): [^:]*::).*( \((?:deletion|rewrite)\): .*)$/;
+  /^(\| record-coverage-gate: (?:refused|behaviour change|live|no-collector|playwright): [^:]*::).*( \((?:deletion|rewrite)\): .*)$/;
 /**
  * The gate's `moved` line. The groups are the text before the first title and the text between the
  * two titles; the first title is greedy, so it runs to the last phrase a colon-free path and `::`
  * follow.
  */
 const COVERAGE_MOVED_LINE =
-  /^(record-coverage-gate: moved: [^:]*::).*( \(deletion\): its bodyHash reappears as [^:]*::).*$/;
+  /^(\| record-coverage-gate: moved: [^:]*::).*( \(deletion\): its bodyHash reappears as [^:]*::).*$/;
 /** The line vitest writes first for a run: ` RUN  v<version> <root>`. */
 const VITEST_BANNER = /^ RUN {2}v\d+\.\d+\.\d+\S* /;
 /**
@@ -177,6 +181,23 @@ const NO_MESSAGE = "<no msg field>";
 const UNHANDLED_LINE = /Worker exited|Unhandled Error/;
 /** The steps whose vitest run leaves a JSON report the verdict reads, in the battery's order. */
 const REPORTED_STEPS = ["scripts", "api"];
+/**
+ * The steps whose log is a Vitest run's: one that loses a worker, or an error no test caught, says so
+ * there, and the exit code of a run that goes on past it is not the only witness.
+ */
+const VITEST_STEPS = [
+  "stories",
+  "stories-admin",
+  "scripts",
+  "errors-plugin",
+  "packages",
+  "api-common",
+  "workers",
+  "admin",
+  "client",
+  "api",
+  "repeat",
+];
 const WARNING_TEXT_LIMIT = 220;
 const MESSAGE_LIMIT = 80;
 
@@ -309,29 +330,28 @@ function messageOf(line) {
 /**
  * The text of a log line the warning rule reads: the line whole, except a line that lists a test
  * by its name in the grammar of the tool that wrote it, which is read without the name. Those are
- * a line of the record-coverage gate's log that lists a test block, and a test line, a console
+ * a line of the record-coverage gate's section that lists a test block, and a test line, a console
  * header or a failure header in a log after vitest's banner.
  *
- * @param {string} log The log's file name.
  * @param {string} text The line as a terminal shows it: no line ending, no colour sequence.
- * @param {boolean} vitest Whether vitest's banner came earlier in the log.
+ * @param {{ coverageGate: boolean, vitest: boolean }} at Whether the line lies in the
+ *   record-coverage gate's section, and whether vitest's banner came earlier in the log.
  * @returns {string}
  */
-function warningTextOf(log, text, vitest) {
-  const hit =
-    log === COVERAGE_GATE_LOG
-      ? (COVERAGE_BLOCK_LINE.exec(text) ?? COVERAGE_MOVED_LINE.exec(text))
-      : vitest
-        ? (VITEST_TEST_LINE.exec(text) ??
-          VITEST_CONSOLE_HEADER.exec(text) ??
-          VITEST_FAIL_HEADER.exec(text))
-        : null;
+function warningTextOf(text, { coverageGate, vitest }) {
+  const hit = coverageGate
+    ? (COVERAGE_BLOCK_LINE.exec(text) ?? COVERAGE_MOVED_LINE.exec(text))
+    : vitest
+      ? (VITEST_TEST_LINE.exec(text) ??
+        VITEST_CONSOLE_HEADER.exec(text) ??
+        VITEST_FAIL_HEADER.exec(text))
+      : null;
   return hit === null ? text : hit.slice(1).join("");
 }
 
 /**
  * Scans every `*.log` once: toolchain warning lines, application warn records, and the unhandled
- * lines of each reported run. Each line is read without its escape sequences, by every rule, the
+ * lines of each Vitest run. Each line is read without its escape sequences, by every rule, the
  * record's included; the warning and unhandled rules also read it without a test's name its tool
  * writes.
  *
@@ -360,13 +380,17 @@ function scanLogs(outDir, entries) {
       unreadable.push(log);
       continue;
     }
-    const run = REPORTED_STEPS.find((step) => log === `${step}.log`);
+    const run = VITEST_STEPS.find((step) => log === `${step}.log`);
     let vitest = false;
+    let section = "";
     content.split("\n").forEach((raw, index) => {
       const text = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
       const shown = stripVTControlCharacters(text);
       if (VITEST_BANNER.test(shown)) vitest = true;
-      const read = warningTextOf(log, shown, vitest);
+      if (log === COVERAGE_GATE_LOG) {
+        section = SECTION_END.test(shown) ? "" : (SECTION_START.exec(shown)?.[1] ?? section);
+      }
+      const read = warningTextOf(shown, { coverageGate: section === COVERAGE_GATE_CHECK, vitest });
       if (run !== undefined && UNHANDLED_LINE.test(read)) {
         unhandled.set(run, (unhandled.get(run) ?? 0) + 1);
       }
@@ -435,7 +459,8 @@ function readReport(outDir, step) {
  * Computes the verdict over one battery log directory. It reads only what the battery wrote, so
  * every check has an input to fail on: nothing absent can pass for clean.
  *
- * @param {{ outDir: string, expectedSteps: number, dirtyAtEnd: boolean }} input
+ * @param {{ outDir: string, expectedSteps: readonly string[], dirtyAtEnd: boolean }} input What
+ *   the battery wrote, the names of the steps it declares, and whether the tree changed.
  * @returns {Verdict}
  */
 export function evaluateBattery({ outDir, expectedSteps, dirtyAtEnd }) {
@@ -445,8 +470,14 @@ export function evaluateBattery({ outDir, expectedSteps, dirtyAtEnd }) {
   const { present, steps, problems } = readSteps(outDir);
   if (!present) {
     reasons.push(`${STEPS_FILE} is missing from ${outDir}`);
-  } else if (steps.length !== expectedSteps) {
-    reasons.push(`expected ${String(expectedSteps)} steps, found ${String(steps.length)}`);
+  } else {
+    const recorded = steps.map(({ name }) => name);
+    for (const name of expectedSteps.filter((step) => !recorded.includes(step))) {
+      reasons.push(`step ${name} did not run`);
+    }
+    for (const name of recorded.filter((step) => !expectedSteps.includes(step))) {
+      reasons.push(`step ${name} is not one the battery declares`);
+    }
   }
   reasons.push(...problems);
 
@@ -477,9 +508,9 @@ export function evaluateBattery({ outDir, expectedSteps, dirtyAtEnd }) {
     });
     if (report === null) reasons.push(`${step}.json is missing or unreadable`);
     else if (report.failed > 0) reasons.push(`${step}: ${String(report.failed)} failed test(s)`);
-    if (unhandled > 0) {
-      reasons.push(`${step}: ${String(unhandled)} line(s) with Worker exited or Unhandled Error`);
-    }
+  }
+  for (const [step, count] of scan.unhandled) {
+    reasons.push(`${step}: ${String(count)} line(s) with Worker exited or Unhandled Error`);
   }
 
   if (dirtyAtEnd) reasons.push("tree changed during the battery");
