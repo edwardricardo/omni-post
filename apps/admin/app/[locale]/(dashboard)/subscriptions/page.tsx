@@ -20,7 +20,7 @@ import {
   toast,
 } from "@packages/ui";
 
-import { ApiError, isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { ApiError, isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { useSubscriptions } from "@/hooks/api/useSubscriptions";
 import { useEndTrial, useConvertTrial, useStartTrial } from "@/hooks/api/useSubscriptionMutations";
@@ -33,6 +33,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
 import { TabNav } from "@/components/ui/TabNav";
 import { StatCard } from "@/components/ui/StatCard";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 interface SubscriptionAccount {
   id: string;
@@ -95,6 +96,7 @@ function isBillingCycleKey(cycle: string): cycle is BillingCycleKey {
 }
 
 function SubscriptionsPageContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const t = useTranslations("nav");
   const ts = useTranslations("subscriptions");
   const tc = useTranslations("common");
@@ -129,7 +131,7 @@ function SubscriptionsPageContent() {
         }
       );
     },
-    [endTrialMutation, ts, refetch]
+    [endTrialMutation, ts, refetch, getErrorMessage]
   );
 
   const handleStartTrial = useCallback(() => {
@@ -168,7 +170,15 @@ function SubscriptionsPageContent() {
         },
       }
     );
-  }, [startTrialAccountId, startTrialDays, startTrialMutation, ts, refetch, queryClient]);
+  }, [
+    startTrialAccountId,
+    startTrialDays,
+    startTrialMutation,
+    ts,
+    refetch,
+    queryClient,
+    getErrorMessage,
+  ]);
 
   const handleConvertTrial = useCallback(
     (accountId: string) => {
@@ -189,7 +199,7 @@ function SubscriptionsPageContent() {
         }
       );
     },
-    [convertTrialMutation, ts, refetch]
+    [convertTrialMutation, ts, refetch, getErrorMessage]
   );
 
   const handleAutoRenewals = useCallback(async () => {
@@ -230,7 +240,7 @@ function SubscriptionsPageContent() {
     } finally {
       setRenewalProcessing(false);
     }
-  }, [ts, tc, refetch, queryClient]);
+  }, [ts, tc, refetch, queryClient, getErrorMessage]);
 
   const searchParams = useSearchParams();
   const selectedAccountId = searchParams.get("accountId");
@@ -333,7 +343,7 @@ function SubscriptionsPageContent() {
     } catch (e) {
       toast({ title: tc("error"), description: getErrorMessage(e), variant: "destructive" });
     }
-  }, [tc]);
+  }, [tc, getErrorMessage]);
 
   if (isLoading) {
     return (
@@ -351,7 +361,7 @@ function SubscriptionsPageContent() {
       return (
         <div>
           <PageHeader title={t("subscriptions")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

@@ -9,7 +9,7 @@
 import { useMemo, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { useCompliance, useComplianceScore } from "@/hooks/api/useCompliance";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
@@ -21,6 +21,7 @@ import { GdprSettingsForm } from "@/components/compliance/GdprSettingsForm";
 import { DsarTable } from "@/components/compliance/DsarTable";
 import { SecuritySettingsForm } from "@/components/compliance/SecuritySettingsForm";
 import { BreachTable } from "@/components/compliance/BreachTable";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 const TAB_KEYS = ["overview", "gdpr", "security", "breaches", "audit"] as const;
 
@@ -44,6 +45,7 @@ function checkKeyToTab(key: string): string {
 }
 
 function CompliancePageContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const tco = useTranslations("compliance");
   const tc = useTranslations("common");
   const { data, isLoading, error } = useCompliance();
@@ -94,7 +96,7 @@ function CompliancePageContent() {
       return (
         <div>
           <PageHeader title={tco("title")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

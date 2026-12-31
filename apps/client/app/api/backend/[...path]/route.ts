@@ -23,6 +23,9 @@
  * server, and a redirection the backend answers is handed to the browser, never
  * followed from here, where the session's token and the portal's network are.
  *
+ * A request that changes state is forwarded only when a page of this portal sent
+ * it: any other is refused before a cookie is read or anything is sent.
+ *
  * Usage:
  *   fetch("/api/backend/posts")        -> GET  http://localhost:3000/posts
  *   fetch("/api/backend/customer/auth/me")      -> GET  http://localhost:3000/customer/auth/me
@@ -35,7 +38,7 @@
 
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-import { backendTargetUrl } from "@shared/types";
+import { backendTargetUrl, isForeignWrite } from "@shared/types";
 
 import {
   SESSION_COOKIE_NAME,
@@ -64,6 +67,10 @@ const AUTH_LOGOUT_PATH = "customer/auth/logout";
 const AUTH_REGISTER_PATH = "customer/auth/register";
 
 async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse> {
+  if (isForeignWrite(req)) {
+    return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+  }
+
   const cookieStore = await cookies();
   const session = cookieStore.get(SESSION_COOKIE_NAME);
   const refreshCookie = cookieStore.get(REFRESH_COOKIE_NAME);

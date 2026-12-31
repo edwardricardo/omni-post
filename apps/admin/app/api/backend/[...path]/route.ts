@@ -3,13 +3,15 @@
  * @description Universal backend proxy route handler that forwards admin client-side API
  * calls to the Fastify backend, injecting the httpOnly "admin-session" JWT so the browser
  * never directly handles the token. Automatically refreshes expired access tokens using
- * the stored refresh token cookie.
+ * the stored refresh token cookie. A request that changes state is forwarded only when a page of
+ * this portal sent it, since the credentials the proxy attaches, the CSRF token among them, prove
+ * nothing of who asked.
  * @layer infrastructure
  */
 
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-import { backendTargetUrl } from "@shared/types";
+import { backendTargetUrl, isForeignWrite } from "@shared/types";
 import { env } from "../../../../lib/env";
 import { forwardedForHeaders } from "../../../../lib/http/forwardedFor";
 
@@ -115,6 +117,10 @@ function sendUpstream(
 }
 
 async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse> {
+  if (isForeignWrite(req)) {
+    return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+  }
+
   const hasBody = !["GET", "HEAD"].includes(req.method);
   const [cookieStore, bodyText] = await Promise.all([
     cookies(),

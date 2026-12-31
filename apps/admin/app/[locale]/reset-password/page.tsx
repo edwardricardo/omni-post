@@ -15,12 +15,14 @@ import { useTranslations } from "next-intl";
 import { Turnstile } from "@marsidev/react-turnstile";
 
 import { ActionButton } from "@/components/ui/ActionButton";
-import { ApiError, getErrorMessage } from "@packages/api-errors";
+import { ApiError } from "@packages/api-errors";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 const INPUT_CLASS =
   "w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]";
 
 function ResetPasswordForm() {
+  const { getErrorMessage } = useRefusalText();
   const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations("resetPassword");
@@ -107,7 +109,17 @@ function ResetPasswordForm() {
         setIsSubmitting(false);
       }
     },
-    [token, newPassword, confirmPassword, turnstileSiteKey, turnstileToken, t, ts, router]
+    [
+      token,
+      newPassword,
+      confirmPassword,
+      turnstileSiteKey,
+      turnstileToken,
+      t,
+      ts,
+      router,
+      getErrorMessage,
+    ]
   );
 
   if (!token) {

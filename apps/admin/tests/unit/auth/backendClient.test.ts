@@ -1,8 +1,9 @@
 /**
  * @file backendClient.test.ts
  * @description Pins how the portal's backend client reads the API's answers to the sign-in and to
- *   the required password change, and what it sends to sign out: what it sends, with the caller's address relayed, and the result
- *   it hands back for every answer the API gives. An error comes back as a code in text whether the
+ *   the required password change, and what it sends to sign out and to check a session: what it
+ *   sends, with the caller's address relayed, and the result it hands back for every answer the
+ *   API gives. An error comes back as a code in text whether the
  *   API sent it as a string or as an object with a code; a validation failure is read by its
  *   issues, not by its sentence, and keeps them; a body that is not JSON and a request that never
  *   reached the API come back as the portal's own code. `fetch` and the inbound request headers
@@ -16,6 +17,7 @@ import {
   authenticateAdmin,
   changeRequiredPassword,
   logoutFromBackend,
+  verifyAccessToken,
 } from "@/lib/auth/backend-client";
 import { ADMIN_AUTH_ERROR } from "@/lib/auth/types";
 
@@ -359,5 +361,20 @@ describe("changeRequiredPassword", () => {
     const result = await changeRequiredPassword(CHANGE_INPUT);
 
     expect(result).toEqual({ status: "error", error: ADMIN_AUTH_ERROR.UNKNOWN_ERROR });
+  });
+});
+
+describe("verifyAccessToken", () => {
+  it("relays the caller's address, which the API checks before it answers for the session", async () => {
+    const fetchStub = answerWith(jsonAnswer(200, { ok: true, data: { user: USER } }));
+
+    const user = await verifyAccessToken(TOKENS.accessToken);
+
+    expect(user).toEqual(USER);
+    const { url, init } = onlyCall(fetchStub);
+    expect(url.pathname).toBe("/admin/auth/me");
+    const headers = new Headers(init.headers);
+    expect(headers.get("x-forwarded-for")).toBe(CLIENT_CHAIN);
+    expect(headers.get("authorization")).toBe(`Bearer ${TOKENS.accessToken}`);
   });
 });

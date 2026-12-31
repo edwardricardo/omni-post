@@ -13,8 +13,8 @@
 
 import { useState } from "react";
 import { useProviderForceMassReauth } from "@/hooks/api/useProviderForceMassReauth";
-import { getErrorMessage } from "@packages/api-errors";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 const PROVIDERS = [
   "X",
@@ -27,7 +27,12 @@ const PROVIDERS = [
   "SNAPCHAT",
 ] as const;
 
+/**
+ * @component AdminProviderMassReauthPage
+ * @description Forces every channel of a provider to be authorized again.
+ */
 export default function AdminProviderMassReauthPage() {
+  const { getErrorMessage } = useRefusalText();
   const [provider, setProvider] = useState<(typeof PROVIDERS)[number]>("FACEBOOK");
   const [reason, setReason] = useState("");
   const [flagChannels, setFlagChannels] = useState(true);

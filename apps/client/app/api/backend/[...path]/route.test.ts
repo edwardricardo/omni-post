@@ -55,7 +55,12 @@ function upstreamJson(body: unknown, ok = true, status = 200) {
 function makeRequest(pathSegments: string[], jsonBody: unknown): NextRequest {
   return new NextRequest(`http://localhost/api/backend/${pathSegments.join("/")}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // A page of the portal sends it, which the proxy asks of a request that changes state.
+    headers: {
+      "Content-Type": "application/json",
+      origin: "http://localhost",
+      host: "localhost",
+    },
     body: JSON.stringify(jsonBody),
   });
 }

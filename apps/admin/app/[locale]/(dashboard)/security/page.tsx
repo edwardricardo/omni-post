@@ -9,15 +9,17 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { useSecurityOverview } from "@/hooks/api/useSecurity";
 import RbacManager from "@/components/security/RbacManager";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 function SecurityPageContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const t = useTranslations("nav");
   const ts = useTranslations("security");
   const tc = useTranslations("common");
@@ -39,7 +41,7 @@ function SecurityPageContent() {
       return (
         <div>
           <PageHeader title={t("security")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

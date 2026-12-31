@@ -8,6 +8,7 @@
 
 import { useState, useCallback, useEffect, useId } from "react";
 import { useTranslations } from "next-intl";
+import { ApiError } from "@packages/api-errors";
 import { toast } from "@packages/ui";
 import { ActionButton } from "@/components/ui/ActionButton";
 import {
@@ -16,6 +17,8 @@ import {
   type SecuritySettings,
 } from "@/hooks/api/useCompliance";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
+import { useCurrentUser } from "@/providers/AuthProvider";
 
 const SESSION_TIMEOUT_OPTIONS = [
   { value: 15, label: "15 min" },
@@ -27,15 +30,46 @@ const SESSION_TIMEOUT_OPTIONS = [
 ] as const;
 
 /**
+ * Words why the settings were not saved, by the code of the API's refusal and never by its text. A
+ * code this form does not name, and a failure with none, say only that the save did not complete.
+ */
+function saveFailureText(
+  t: ReturnType<typeof useTranslations<"compliance.security">>,
+  error: unknown
+): string {
+  const { code, details } = error instanceof ApiError ? error : { code: null, details: undefined };
+  const params = (details ?? {}) as { address?: unknown; position?: unknown };
+  switch (code) {
+    case "IP_ALLOWLIST_EXCLUDES_CALLER":
+      return t("ipAllowlistExcludesCaller", { address: String(params.address ?? "") });
+    case "IP_ALLOWLIST_ENTRY_INVALID":
+      return t("ipAllowlistEntryInvalid", { position: Number(params.position ?? 0) });
+    case "PERMISSION_DENIED":
+      return t("settingsReadOnly");
+    case "SECURITY_SETTINGS_CHANGED_SINCE_READ":
+      return t("settingsChangedSinceRead");
+    default:
+      return t("settingsNotSaved");
+  }
+}
+
+/**
  * @component SecuritySettingsForm
  * @description Form for managing security compliance settings including 2FA requirements,
- *   session timeouts, password policies, and IP allowlisting.
+ *   session timeouts, password policies, and IP allowlisting. A save the API refuses stays on the
+ *   form with its reason beside the button, so the administrator can correct it. Who may not
+ *   configure the system reads the settings and is offered no change.
  */
 export function SecuritySettingsForm() {
   const t = useTranslations("compliance.security");
   const tc = useTranslations("common");
   const { data, isLoading } = useSecuritySettings();
   const updateMutation = useUpdateSecuritySettings();
+  const { hasPermission, permissionsLoaded } = useCurrentUser();
+  // The server saves the settings only for this permission; the form offers no change the viewer
+  // would be refused, and the server stays the authority.
+  const canSave = hasPermission("system:configure");
+  const { deniedProps } = useRefusalText();
 
   const [form, setForm] = useState<Partial<SecuritySettings>>({});
   const [ipText, setIpText] = useState("");
@@ -44,6 +78,10 @@ export function SecuritySettingsForm() {
   const sessionTimeoutId = useId();
   const maxLoginAttemptsId = useId();
   const passwordMinLengthId = useId();
+  const saveErrorId = useId();
+  const saveError = updateMutation.isError
+    ? (deniedProps(updateMutation.error).message ?? saveFailureText(t, updateMutation.error))
+    : undefined;
 
   useEffect(() => {
     if (data) {
@@ -99,7 +137,11 @@ export function SecuritySettingsForm() {
   }
 
   return (
-    <div className="space-y-6">
+    <fieldset disabled={!canSave} className="space-y-6">
+      {permissionsLoaded && !canSave && (
+        <p className="text-sm text-[var(--text-secondary)]">{t("settingsReadOnly")}</p>
+      )}
+
       {/* 2FA Toggle */}
       <ToggleField
         label={t("require2FA")}
@@ -195,6 +237,8 @@ export function SecuritySettingsForm() {
           <div>
             <p className="text-[10px] text-[var(--text-tertiary)] mb-1">{t("ipAllowlistHelper")}</p>
             <textarea
+              aria-label={t("ipAllowlistEnabled")}
+              {...(saveError !== undefined && { "aria-describedby": saveErrorId })}
               value={ipText}
               onChange={(e) => handleIpTextChange(e.target.value)}
               rows={4}
@@ -205,6 +249,12 @@ export function SecuritySettingsForm() {
         )}
       </div>
 
+      {saveError !== undefined && (
+        <p id={saveErrorId} role="alert" className="text-sm text-[var(--error)]">
+          {saveError}
+        </p>
+      )}
+
       {/* Save + Footer */}
       <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
         <div className="text-xs text-[var(--text-tertiary)]">
@@ -212,17 +262,19 @@ export function SecuritySettingsForm() {
             data?.updatedAt &&
             `Last updated by ${data.updatedBy} at ${new Date(data.updatedAt).toLocaleString()}`}
         </div>
-        <ActionButton
-          variant="primary"
-          size="md"
-          loading={updateMutation.isPending}
-          disabled={!dirty}
-          onClick={handleSave}
-        >
-          {tc("save")}
-        </ActionButton>
+        {canSave && (
+          <ActionButton
+            variant="primary"
+            size="md"
+            loading={updateMutation.isPending}
+            disabled={!dirty}
+            onClick={handleSave}
+          >
+            {tc("save")}
+          </ActionButton>
+        )}
       </div>
-    </div>
+    </fieldset>
   );
 }
 

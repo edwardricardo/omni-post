@@ -10,10 +10,15 @@
 
 import { useState } from "react";
 import { useChannelForceReauth } from "@/hooks/api/useChannelForceReauth";
-import { getErrorMessage } from "@packages/api-errors";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
+/**
+ * @component AdminForceReauthPage
+ * @description Asks for a channel and a reason, and forces that channel to be authorized again.
+ */
 export default function AdminForceReauthPage() {
+  const { getErrorMessage } = useRefusalText();
   const [channelId, setChannelId] = useState("");
   const [reason, setReason] = useState("");
   const mutation = useChannelForceReauth();

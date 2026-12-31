@@ -12,11 +12,12 @@ import {
   useSecretRotationStatus,
   type SecretRotationStatusDTO,
 } from "@/hooks/api/useSecretRotationStatus";
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { DataTable } from "@/components/ui/DataTable";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 interface Column<T> {
   key: string;
@@ -92,7 +93,12 @@ const columns: Column<SecretRotationStatusDTO>[] = [
   },
 ];
 
+/**
+ * @component SecretsRotationPage
+ * @description Shows when each secret of the platform was last rotated and which is due.
+ */
 export default function SecretsRotationPage() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const { data, isLoading, error } = useSecretRotationStatus();
 
   if (isLoading) {
@@ -111,7 +117,7 @@ export default function SecretsRotationPage() {
       return (
         <div>
           <PageHeader title="Secret rotation status" />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }
