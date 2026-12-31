@@ -15,7 +15,7 @@ name: Error Sites Stall
 # row dated after today) fail the run at once, named, since a retry meets the same state; and a code
 # the step does not know, Node's 1 among them, is the alarm itself failing.
 # This mode reads tracked files only, so the job installs nothing. The rest of the same gate is
-# fitness #57 (fitness.yml, Dependency Consistency job) and the battery step errors; this half stays
+# fitness #57 (fitness.yml, Dependency Consistency job), which the battery runs too; this half stays
 # out of pull-request CI, so the calendar never blocks unrelated work. Pinned by
 # apps/api/tests/unit/scripts/errorSitesGate.test.ts.
 

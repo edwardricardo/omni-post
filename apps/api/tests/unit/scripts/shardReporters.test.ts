@@ -38,7 +38,11 @@ interface ReporterConfig {
 }
 
 interface ShardPairing {
-  /** Every step, in any job, whose command runs a vitest shard. */
+  /**
+   * Every step, in any job, whose command runs a vitest shard that measures coverage: the shards
+   * whose blobs a later job merges. A sharded run without coverage, such as the gate suites', has no
+   * merge to feed and writes no blob.
+   */
   readonly shardSteps: readonly Mapping[];
   /** The upload steps of the blob directory that follow the shard step in its own job. */
   readonly blobUploads: readonly Mapping[];
@@ -68,7 +72,7 @@ function readShardPairing(workflowText: string): ShardPairing {
     steps.forEach((lines, position) => {
       const where = `ci.yml > jobs > ${name} > steps[${String(position)}]`;
       const code = lines.filter(isStructural).join("\n");
-      if (/\bvitest run\b[\s\S]*--shard=/.test(code)) {
+      if (/\bvitest run\b[\s\S]*--shard=[\s\S]*--coverage\.enabled/.test(code)) {
         shardSteps.push(readMapping(lines, where));
         shardSeen = true;
         return;
@@ -138,6 +142,17 @@ describe("the CI shard step", () => {
 
   it("is found exactly once in the workflow", () => {
     expect(readPairing().shardSteps).toHaveLength(1);
+  });
+
+  it("is told apart from a shard that measures no coverage, whose job uploads no blob", () => {
+    const step = (command: string): string =>
+      `jobs:\n  one:\n    steps:\n      - name: Shard\n        run: pnpm exec vitest run ${command}\n`;
+
+    const measured = readShardPairing(step("--shard=1/2 --coverage.enabled")).shardSteps;
+    const plain = readShardPairing(step("--config vitest.scripts.config.ts --shard=1/3"));
+
+    expect(measured).toHaveLength(1);
+    expect(plain).toEqual({ shardSteps: [], blobUploads: [] });
   });
 
   it("names no reporter on its command, so the configured reporters are the ones installed", () => {

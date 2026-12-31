@@ -9,8 +9,8 @@ name: Patched Dependencies
 # three attempts 30 s then 60 s apart, and then fails the run under its own title, so a transient
 # failure never reads as a resolvable patch; the gate opens no second issue and posts no second
 # comment on the same day, so a retry repeats nothing it already did.
-# The consistency half of the same gate is fitness #48 (fitness.yml, Dependency Consistency job) and
-# the battery step patched-deps; this half stays out of pull-request CI, so an upstream release never
+# The consistency half of the same gate is fitness #48 (fitness.yml, Dependency Consistency job),
+# which the battery runs too; this half stays out of pull-request CI, so an upstream release never
 # blocks unrelated work. Pinned by apps/api/tests/unit/scripts/patchedDependenciesGate.test.ts.
 
 on:

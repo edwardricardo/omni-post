@@ -6,7 +6,13 @@
           "workflow": ".github/workflows/ci.yml",
           "jobId": "test",
           "entrypoint": "pnpm --filter @apps/api exec vitest run --shard=",
-          "packages": ["apps/api"]
+          "packages": ["apps/api/vitest.config.ts"]
+        },
+        {
+          "workflow": ".github/workflows/ci.yml",
+          "jobId": "gate-tests",
+          "entrypoint": "pnpm --filter @apps/api exec vitest run --config vitest.scripts.config.ts --shard=",
+          "packages": ["apps/api/vitest.scripts.config.ts"]
         },
         {
           "workflow": ".github/workflows/ci.yml",

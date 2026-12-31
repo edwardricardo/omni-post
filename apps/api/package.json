@@ -21,7 +21,8 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest watch",
     "test:unit:coverage": "vitest run --coverage",
-    "test:all": "pnpm test && pnpm test:integration",
+    "test:scripts": "vitest run --config vitest.scripts.config.ts",
+    "test:all": "pnpm test && pnpm test:scripts && pnpm test:integration",
     "test:integration": "bash scripts/run-tests.sh",
     "perf:memory": "NODE_ENV=test tsx ../../performance/monitoring/memory-leak-detector.ts"
   },

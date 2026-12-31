@@ -73,6 +73,13 @@ jobs:
       - name: Run full test suite (cache bypassed)
         run: pnpm turbo run test --force
 
+      # The suites of the repository's own scripts and gates have a configuration of their own, which
+      # no package's `test` script runs, so the run above does not reach them. They run whatever it
+      # answered: one red does not hide the other.
+      - name: Run the gate suites
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @apps/api run test:scripts
+
       - name: Print the Postgres and Redis logs (the job failed or was cancelled)
         if: failure() || cancelled()
         uses: ./.github/actions/service-container-logs

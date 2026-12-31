@@ -12,6 +12,7 @@ import { err } from "@shared/types";
 import {
   createVitestCollector,
   listWithCli,
+  VITEST_CONFIG,
   type VitestStrategies,
 } from "../src/lib/vitest-collector.js";
 import {
@@ -90,6 +91,41 @@ describe("vitest collector", () => {
       "pkg/vitest.config.mjs#one",
       "pkg/vitest.config.mjs#two",
     ]);
+  });
+
+  it("returns a package's gate-suite config as a source of its own when it sits beside the main one", async () => {
+    const tree = plant({
+      "pkg/vitest.config.mjs": configCollecting(["*.test.ts"]),
+      "pkg/vitest.scripts.config.mjs": configCollecting(["scripts/*.test.ts"]),
+      "pkg/product.test.ts": TEST_BODY,
+      "pkg/scripts/gate.test.ts": TEST_BODY,
+    });
+
+    const outcome = await createVitestCollector({ floor: 2 }).collect(tree);
+
+    expect(outcome).toEqual({
+      collections: [
+        { collector: "vitest", source: "pkg/vitest.config.mjs", files: ["pkg/product.test.ts"] },
+        {
+          collector: "vitest",
+          source: "pkg/vitest.scripts.config.mjs",
+          files: ["pkg/scripts/gate.test.ts"],
+        },
+      ],
+      failures: [],
+    });
+  });
+
+  it.each([
+    ["pkg/vitest.config.ts", true],
+    ["vitest.config.mts", true],
+    ["pkg/vitest.scripts.config.ts", true],
+    ["pkg/vitest.stories.config.ts", false],
+    ["vitest.mutation.config.ts", false],
+    ["pkg/vitest.scripts.ts", false],
+    ["pkg/my-vitest.config.ts", false],
+  ])("reads %s as a config it collects from: %s", (file, expected) => {
+    expect(VITEST_CONFIG.test(file)).toBe(expected);
   });
 
   it("returns a floor failure and no collection when fewer configs are tracked than the floor", async () => {

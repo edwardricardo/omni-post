@@ -8,7 +8,7 @@
  *              With every package on `vitest run`, `pnpm --filter <package> test` means one run
  *              everywhere, and that is the command collectors.json registers.
  *
- *              A package is the directory of a tracked `vitest.config.*`, the set the vitest
+ *              A package is the directory of a tracked vitest config, the set the vitest
  *              collector lists. C1 holds it to the collector's own floor,
  *              {@link VITEST_CONFIG_FLOOR}, instead of trusting the collector to fail first: fewer
  *              packages than that is an error, never a clean pass over a scope it did not read. A
@@ -52,8 +52,8 @@ export function checkScriptContract(
 ): ScriptContractVerdict {
   const trackedFiles = new Set(tracked);
   // One entry per directory, the first config listed there: a directory is one package with one
-  // manifest, so two matching configs in it (`vitest.config.ts` beside a `vitest.config.mjs`) must
-  // not report that manifest twice. A config under another name, such as
+  // manifest, so two matching configs in it (`vitest.config.ts` beside a `vitest.scripts.config.ts`)
+  // must not report that manifest twice. A config under another name, such as
   // `vitest.stories.config.ts`, does not match VITEST_CONFIG and is outside the scope altogether.
   const configs = new Map<string, string>();
   for (const config of tracked.filter((file) => VITEST_CONFIG.test(file))) {

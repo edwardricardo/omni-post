@@ -2,7 +2,9 @@
  * @file vitest.config.ts
  * @description Vitest configuration for apps/api unit tests.
  *              Collects tests/unit/** and tests/eval/** (the `include` globs below
- *              are the authority) — integration and flow tests remain
+ *              are the authority) except tests/unit/scripts/**, the suites of the
+ *              repository's own scripts and gates, which vitest.scripts.config.ts
+ *              collects — integration and flow tests remain
  *              on node:test via scripts/run-tests.sh. The workspace `resolve.alias`
  *              map is derived from `tsconfig.base.json` via the shared
  *              `buildWorkspaceAliases` factory (single source of truth shared with
@@ -57,7 +59,9 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.ts", "tests/eval/**/*.test.ts"],
     // The node:test tier lives under this same `tests/` tree, and `*.test.ts` matches
     // `*.integration.test.ts`: the reserved suffixes keep its files out of this collector.
-    exclude: ["**/node_modules/**", ...RESERVED_TIER_EXCLUDES],
+    // tests/unit/scripts/** has a collector of its own, vitest.scripts.config.ts; fitness #30 turns
+    // red on a suite both configs collect and on one neither does.
+    exclude: ["**/node_modules/**", ...RESERVED_TIER_EXCLUDES, "tests/unit/scripts/**"],
     pool: "forks",
     // Serialize to a single fork. Each fork loads the full monorepo module
     // graph and, under v8 coverage, accumulates raw coverage for every file it
