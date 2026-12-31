@@ -19,11 +19,6 @@
       "count": 2
     }
   },
-  "apps/admin/hooks/api/useAnalytics.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/admin/hooks/api/useAuditLogs.ts": {
     "errors/no-runtime-error": {
       "count": 1

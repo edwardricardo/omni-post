@@ -80,7 +80,7 @@ export const SECURITY_ERRORS = defineErrors("security", {
     category: ERROR_CATEGORY.INTERNAL,
     status: 500,
     message:
-      "the command could not be set up in this environment; it must run in the API's environment.",
+      "The command could not be set up in this environment; it must run in the API's environment.",
     params: {},
     fronts: [],
   },
@@ -95,7 +95,7 @@ export const SECURITY_ERRORS = defineErrors("security", {
     category: ERROR_CATEGORY.INTERNAL,
     status: 500,
     message:
-      "turning the IP allowlist off stopped without an answer, so whether it is off is not known: run this command again.",
+      "Turning the IP allowlist off stopped without an answer, so whether it is off is not known: run this command again.",
     params: {},
     fronts: [],
   },

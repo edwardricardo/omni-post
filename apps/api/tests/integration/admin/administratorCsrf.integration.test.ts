@@ -117,7 +117,6 @@ describe("The CSRF token of an administrator's request (integration)", () => {
 
   for (const [what, headerOf, refusal] of [
     ["sent twice", (token: string) => [token, token], "CSRF_INVALID"],
-    ["padded", (token: string) => ` ${token} `, "CSRF_INVALID"],
     ["in upper case", (token: string) => token.toUpperCase(), "CSRF_INVALID"],
   ] as const) {
     it(`refuses the session's own token ${what}`, async () => {

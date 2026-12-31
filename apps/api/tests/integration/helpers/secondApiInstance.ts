@@ -14,6 +14,9 @@ import { createApp } from "../../../src/index.js";
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 
+/** How long the second instance may take to listen. */
+const START_LIMIT_MS = 60_000;
+
 /** A running second instance. */
 export interface SecondApiInstance {
   /** Where it listens; its requests come from 127.0.0.1. */
@@ -34,6 +37,10 @@ export async function startSecondApiInstance(): Promise<SecondApiInstance> {
   const origin = await new Promise<string>((resolve, reject) => {
     child.once("message", (message) => resolve(String(message)));
     child.once("exit", (code) => reject(new Error(`the second instance ended with ${code}`)));
+    AbortSignal.timeout(START_LIMIT_MS).addEventListener("abort", () => {
+      child.kill("SIGKILL");
+      reject(new Error(`the second instance did not listen within ${START_LIMIT_MS} ms`));
+    });
   });
   return {
     origin,

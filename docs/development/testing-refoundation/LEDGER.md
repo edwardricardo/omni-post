@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1244  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13008 |
+| Blocks                  | 13010 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -357,7 +357,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/auth/loginForm.test.tsx`                                                    | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/auth/requiredPasswordChangeForm.test.tsx`                                   | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/billing/gatewaySwitchesDates.test.tsx`                                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx`                                   | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx`                                   | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/dashboard/dashboardQuickActions.test.tsx`                                   | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/help/helpPage.test.tsx`                                                     | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useAdminPasswordReset.test.tsx`                                       | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

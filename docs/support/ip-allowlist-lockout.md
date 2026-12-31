@@ -12,6 +12,7 @@ paths:
   - packages/core/compliance/src/TurnOffIpAllowlistUseCase.ts
   - packages/shared/src/error-registry/domains/security.ts
   - apps/api/src/auth/sessionStateGuard.ts
+  - apps/api/src/admin/auth/adminAuthMiddleware.ts
   - apps/api/src/cli/turnOffIpAllowlist.ts
   - apps/api/src/cli/turnOffIpAllowlistCommand.ts
   - apps/api/src/infrastructure/container/turnOffIpAllowlistProcess.ts

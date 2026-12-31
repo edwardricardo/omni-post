@@ -27,7 +27,7 @@
       "total": 1252
     },
     "blocks": {
-      "total": 13008,
+      "total": 13010,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12813
+        "BEHAVIOURAL": 12815
       }
     },
     "deleted": {
@@ -1926,53 +1926,67 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::names the address the API saw when the list would leave it out",
-          "line": 90,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7e8296cb50433a85bdc007eed3c1cf334abb10b07172b3de7397756377c74b7"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::names the entry that is neither an address nor a range",
-          "line": 105,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91fbae1be32e8aee64ecd6a12d1e0ee6b8f01b58afbfdaaa4a114e5ec94a6fbd"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::takes the reason of a refused save away once the list is corrected",
-          "line": 120,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6059b690fe4bfa758b9cf315c67dd550177f25a17e14758b286480765f4a970"
         },
         {
+          "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::keeps the save under way when the list is edited before its answer",
+          "line": 139,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "616cf03337ecd5af7f7a92a188c047cc90b81cdd89aee4bf384d2895e5f6781d"
+        },
+        {
+          "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::says that the save did not complete when the refusal names no position",
+          "line": 155,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a2c7d768dd93efd2fe3079cacefbfe71d26fe5ad1baf1d7fac597bba9a29f403"
+        },
+        {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::asks to reload when another administrator saved first",
-          "line": 135,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9818c8a944251d6f7ffc0b36eab71de851ff5bedb51e6de91f9e647ba723ddee"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::says so when %s before the save",
-          "line": 147,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "025716951843cdf7f644f2403e9cf6842a5e504dbab4fb2cbfd8cc03df26d5a9"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::shows the settings and offers no change to an administrator who only reads the audit log",
-          "line": 158,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88a396b30aa15582199a7ca45ceedf6e2e4a880b39a0d119048ad4fbf32bd332"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::says that the save did not complete for any other failure, and never the API's own text",
-          "line": 175,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e4af57ae5103750b580f4f4f23a95c247e6232ba7c129337a972e51dde109c2"
@@ -2114,31 +2128,31 @@
       "blocks": [
         {
           "id": "apps/admin/tests/unit/hooks/useAnalytics.test.tsx::fetches and maps analytics metrics for default 30d range",
-          "line": 97,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a03410c4335cd26bf058ff03e09e096838d862e682c55bbe510855970600042"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useAnalytics.test.tsx::calls the correct URLs with startDate/endDate params",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38ba49855da1e69bcf78b11bad181e3d31b181b423bd3b9ef24eb10eaa447cea"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useAnalytics.test.tsx::uses the timeRange in the query key",
-          "line": 135,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1226588c801a64878da056a4b4ea353970ff2896b59c48e04b70fbdb780cb0c2"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useAnalytics.test.tsx::surfaces the error via TanStack Query when the analytics endpoint fails",
-          "line": 152,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "06ab98da2152551a98bfc9a1755828413ddedaa0ee3e94b079368e4a8f972076"
+          "bodyHash": "5ef10e6da85df9355ccade077091b39850e0f56468c535fa013fbef8d4991d5a"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useAnalytics.test.tsx::succeeds with empty payload when body.data is absent",
@@ -4764,21 +4778,21 @@
         },
         {
           "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::refuses the session's own token ${what}",
-          "line": 123,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47c3cecf1722004e01994ee837f6599b31a1a51b3e71d84bbd947306727702e6"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::serves a read with no token",
-          "line": 140,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bad5412f491c1023459209332373922d8a4f0614f476e1098ccea1211bfb200"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::asks a Member for none on a route the two kinds share",
-          "line": 144,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "518e12d348373fbd6d542d68a6a23663954f2084cced27f1b2b6606e66e26565"

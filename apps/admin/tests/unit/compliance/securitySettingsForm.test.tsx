@@ -41,17 +41,21 @@ const SETTINGS = {
 /** The refusal of the next save, as the API's problem body states it. */
 let refusal: { status: number; code: string; detail: string; params?: Record<string, unknown> };
 const requests = vi.fn();
+/** What the answer of a save waits for. */
+let waitBeforeAnswer: Promise<void> | undefined;
 /** What the signed-in administrator's role grants. */
 let permissions: string[];
 
 beforeEach(() => {
   requests.mockReset();
+  waitBeforeAnswer = undefined;
   permissions = ["audit:read", "system:configure"];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (url.endsWith("/auth/permissions"))
       return Response.json({ ok: true, data: { permissions } });
     if (init?.method !== "PUT") return Response.json({ ok: true, data: SETTINGS });
     requests(url, JSON.parse(String(init.body)));
+    await waitBeforeAnswer;
     return Response.json(refusal, { status: refusal.status });
   });
 });
@@ -130,6 +134,30 @@ describe.each(LOCALES)("SecuritySettingsForm in $locale", ({ locale, messages })
     await userEvent.type(screen.getByRole("textbox", { name: TEXTS.ipAllowlistEnabled }), "1");
 
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("keeps the save under way when the list is edited before its answer", async () => {
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    refusal = { status: 409, code: "SECURITY_SETTINGS_CHANGED_SINCE_READ", detail: "" };
+    waitBeforeAnswer = answered;
+    await save("10.0.0.1");
+
+    await userEvent.type(screen.getByRole("textbox", { name: TEXTS.ipAllowlistEnabled }), "1");
+    const during = screen.getByRole("button", { name: messages.common.save });
+    expect(during).toBeDisabled();
+    answer();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(TEXTS.settingsChangedSinceRead);
+    expect(requests).toHaveBeenCalledTimes(1);
+  });
+
+  it("says that the save did not complete when the refusal names no position", async () => {
+    refusal = { status: 422, code: "IP_ALLOWLIST_ENTRY_INVALID", detail: "" };
+
+    await save("office");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(TEXTS.settingsNotSaved);
   });
 
   it("asks to reload when another administrator saved first", async () => {

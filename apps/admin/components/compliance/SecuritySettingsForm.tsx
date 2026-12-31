@@ -41,9 +41,13 @@ function saveFailureText(
   const params = (details ?? {}) as { address?: unknown; position?: unknown };
   switch (code) {
     case "IP_ALLOWLIST_EXCLUDES_CALLER":
-      return t("ipAllowlistExcludesCaller", { address: String(params.address ?? "") });
+      return typeof params.address === "string"
+        ? t("ipAllowlistExcludesCaller", { address: params.address })
+        : t("settingsNotSaved");
     case "IP_ALLOWLIST_ENTRY_INVALID":
-      return t("ipAllowlistEntryInvalid", { position: Number(params.position ?? 0) });
+      return typeof params.position === "number"
+        ? t("ipAllowlistEntryInvalid", { position: params.position })
+        : t("settingsNotSaved");
     case "PERMISSION_DENIED":
       return t("settingsReadOnly");
     case "SECURITY_SETTINGS_CHANGED_SINCE_READ":
@@ -65,7 +69,11 @@ export function SecuritySettingsForm() {
   const tc = useTranslations("common");
   const { data, isLoading } = useSecuritySettings();
   const updateMutation = useUpdateSecuritySettings();
-  const { reset: forgetRefusal } = updateMutation;
+  const { isError: wasRefused, reset } = updateMutation;
+  // Only a refusal is forgotten: a reset during a save would take the save itself for finished.
+  const forgetRefusal = useCallback(() => {
+    if (wasRefused) reset();
+  }, [wasRefused, reset]);
   const { hasPermission, permissionsLoaded } = useCurrentUser();
   // The server saves the settings only for this permission; the form offers no change the viewer
   // would be refused, and the server stays the authority.

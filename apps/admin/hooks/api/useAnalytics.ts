@@ -5,6 +5,7 @@
  * @layer infrastructure
  */
 import { useQuery } from "@tanstack/react-query";
+import { ApiError } from "@packages/api-errors";
 
 export interface AnalyticsSummary {
   businessMetrics: {
@@ -53,7 +54,7 @@ export interface AnalyticsSummary {
 async function fetchJSON(url: string): Promise<Record<string, unknown>> {
   const res = await fetch(url, { credentials: "include" });
   if (!res.ok) {
-    throw new Error(`Analytics request failed: ${res.status} ${res.statusText} (${url})`);
+    throw ApiError.fromResponse(res.status, await res.text());
   }
   const json = await res.json();
   return (json.data ?? json) as Record<string, unknown>;
