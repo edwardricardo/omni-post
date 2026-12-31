@@ -264,7 +264,7 @@ describe("notificationRoutes Integration Tests", () => {
   describe("PATCH /notifications/:id/read", () => {
     let readableNotificationId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       const notifModel = mockPrisma.prisma as Record<string, { create: Function }>;
       const notification = await notifModel.notification.create({
         data: {

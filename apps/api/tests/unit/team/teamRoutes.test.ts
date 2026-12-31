@@ -203,7 +203,8 @@ describe("teamRoutes Unit Tests", () => {
     });
 
     it("rejects duplicate email in same account", async () => {
-      const memberEmail = `member-${timestamp}@example.com`;
+      const memberId = await seedMember("MEMBER", "duplicate");
+      const memberEmail = `duplicate-${timestamp}@example.com`;
       const response = await app.inject({
         method: "POST",
         url: "/team/invite",
@@ -218,6 +219,9 @@ describe("teamRoutes Unit Tests", () => {
       const body = JSON.parse(response.body);
       expect(response.statusCode).toBe(409);
       expect(body.ok).toBe(false);
+      expect(body.error).toBe(`Member with email "${memberEmail}" already exists in this account`);
+      const holders = await customerUserMock.findMany({ where: { email: memberEmail } });
+      expect(holders.map((member: { id: string }) => member.id)).toEqual([memberId]);
     });
 
     it("rejects invalid email format", async () => {
@@ -318,6 +322,13 @@ describe("teamRoutes Unit Tests", () => {
     });
 
     it("lists team members for account", async () => {
+      const email = `listed-${timestamp}@example.com`;
+      const invited = await app.inject({
+        method: "POST",
+        url: "/team/invite",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { accountId: testAccountId, email, name: "Listed Member" },
+      });
       const response = await app.inject({
         method: "GET",
         url: `/team?accountId=${testAccountId}`,
@@ -331,13 +342,16 @@ describe("teamRoutes Unit Tests", () => {
       expect(body.data.length >= 2).toBeTruthy();
 
       // Verify DTO shape
-      const first = body.data[0];
-      expect(first.id).toBeTruthy();
-      expect(first.email).toBeTruthy();
-      expect(first.fullName).toBeTruthy();
-      expect(first.roleName).toBeTruthy();
-      expect(typeof first.isActive === "boolean").toBeTruthy();
-      expect(first.joinedAt).toBeTruthy();
+      const listed = body.data.find((member: { email: string }) => member.email === email);
+      expect(listed).toMatchObject({
+        id: invited.json().data.id,
+        email,
+        fullName: "Listed Member",
+        roleName: "MEMBER",
+        isActive: true,
+        isPendingInvitation: true,
+      });
+      expect(Number.isNaN(Date.parse(listed.joinedAt))).toBe(false);
     });
   });
 

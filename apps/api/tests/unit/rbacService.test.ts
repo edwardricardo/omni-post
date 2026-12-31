@@ -6,7 +6,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
+import { describe, it, beforeEach, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule } from "./helpers/mockPrisma.js";
 import { makeAdminUser, resetFactoryCounter } from "./helpers/factories.js";
 import { InMemoryAdminUserRepository } from "./helpers/InMemoryAdminUserRepository.js";
@@ -142,7 +142,7 @@ function seedStores(): void {
 // ---------------------------------------------------------------------------
 
 describe("RbacService Tests", () => {
-  beforeAll(() => {
+  beforeEach(() => {
     resetFactoryCounter();
     seedStores();
   });
@@ -299,16 +299,24 @@ describe("RbacService Tests", () => {
 
   describe("getUsersByRole", () => {
     it("should return users by role", async () => {
+      await rbacService.updateUserRole(superAdminUser.id, supportUser.id, "ADMIN", "Promotion");
+
       const adminUsers = await rbacService.getUsersByRole("ADMIN");
 
       expect(adminUsers.ok).toBe(true);
-      expect(adminUsers.ok && adminUsers.value.length >= 2).toBeTruthy();
-
-      if (adminUsers.ok) {
-        const emails = adminUsers.value.map((u) => u.email);
-        expect(emails.includes(adminUser.email)).toBeTruthy();
-        expect(emails.includes(supportUser.email)).toBeTruthy(); // Now ADMIN after promotion
-      }
+      if (!adminUsers.ok) return;
+      const held = adminUsers.value.map(({ id, email, name, role }) => ({ id, email, name, role }));
+      expect(held).toHaveLength(2);
+      expect(held).toEqual(
+        expect.arrayContaining(
+          [adminUser, supportUser].map(({ id, email, name }) => ({
+            id,
+            email,
+            name,
+            role: "ADMIN",
+          }))
+        )
+      );
     });
 
     it("should reject invalid role", async () => {

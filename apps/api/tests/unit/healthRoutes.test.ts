@@ -183,6 +183,7 @@ describe("healthRoutes - Unit Tests", () => {
     const { healthRoutes } = await import("../../src/health/healthRoutes.js");
     // The manager double records at registration, so the record holds this registration only.
     registrations.clear();
+    vi.mocked(healthChecks.createHealthCheckManager).mockClear();
     await app.register(healthRoutes, { scheduler, checkers });
     managerConstruction.args = vi.mocked(healthChecks.createHealthCheckManager).mock.calls[0] ?? [];
   });

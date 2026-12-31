@@ -426,7 +426,9 @@ describe("schedulingRoutes Unit Tests", () => {
     };
 
     beforeEach(async () => {
-      const schedulingRule = prisma.schedulingRule as { create: Function };
+      const schedulingRule = prisma.schedulingRule as { create: Function; deleteMany: Function };
+      // The cases of the suite that create rules of the same project leave them behind.
+      await schedulingRule.deleteMany({ where: { projectId: testProjectId } });
       const active = await schedulingRule.create({
         data: { projectId: testProjectId, name: "Active rule", isActive: true },
       });
