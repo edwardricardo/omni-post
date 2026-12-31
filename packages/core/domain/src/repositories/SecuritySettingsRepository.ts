@@ -26,16 +26,27 @@ export interface SecuritySettings {
   updatedBy: string | null;
 }
 
+/** Whether the IP allowlist is on, and its entries. */
+export type AllowlistState = Readonly<Pick<SecuritySettings, "ipAllowlistEnabled" | "ipAllowlist">>;
+
 export interface SecuritySettingsRepository {
   /** Read the singleton row, or `null` when uninitialised. */
   findSingleton(): Promise<Result<SecuritySettings | null, SecuritySettingsStoreError>>;
 
+  /** Read the IP allowlist alone, or `null` when the row is uninitialised. */
+  readAllowlist(): Promise<Result<AllowlistState | null, SecuritySettingsStoreError>>;
+
   /** Create the singleton row with the caller-supplied id. */
   createDefault(id: string): Promise<Result<SecuritySettings, SecuritySettingsStoreError>>;
 
-  /** Apply a partial update to the singleton row. */
-  update(
+  /**
+   * Apply a partial update to the singleton row only while its IP allowlist is still the one that
+   * was read, so of two changes decided on the same read only one is stored. Answers the updated
+   * row, or `null`, with nothing written, when the allowlist changed since the read.
+   */
+  updateWhileAllowlistIs(
     id: string,
+    read: AllowlistState,
     fields: Partial<Omit<SecuritySettings, "id" | "updatedAt">>
-  ): Promise<Result<SecuritySettings, SecuritySettingsStoreError>>;
+  ): Promise<Result<SecuritySettings | null, SecuritySettingsStoreError>>;
 }

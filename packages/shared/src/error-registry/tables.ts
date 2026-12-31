@@ -11,6 +11,7 @@ import { COMMON_ERRORS } from "./domains/common.js";
 import { CREDENTIALS_ERRORS } from "./domains/credentials.js";
 import { HTTP_ERRORS } from "./domains/http.js";
 import { PLATFORM_ERRORS } from "./domains/platform.js";
+import { SECURITY_ERRORS } from "./domains/security.js";
 
 export const ERROR_TABLES = [
   COMMON_ERRORS,
@@ -18,6 +19,7 @@ export const ERROR_TABLES = [
   AUTH_ERRORS,
   PLATFORM_ERRORS,
   CREDENTIALS_ERRORS,
+  SECURITY_ERRORS,
 ] as const;
 
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
