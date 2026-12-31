@@ -167,7 +167,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/campaigns`                      | 26           | 26   |
 | `api/channels`                       | 32           | 31   |
 | `api/comments`                       | 15           | 15   |
-| `api/compliance`                     | 17           | 16   |
+| `api/compliance`                     | 17           | 15   |
 | `api/config`                         | 1            | 1    |
 | `api/content`                        | 33           | 0    |
 | `api/cqrs`                           | 2            | 1    |
@@ -178,7 +178,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/first-comment`                  | 11           | 11   |
 | `api/health`                         | 8            | 8    |
 | `api/inbox`                          | 52           | 51   |
-| `api/infrastructure`                 | 294          | 243  |
+| `api/infrastructure`                 | 294          | 241  |
 | `api/integrations`                   | 42           | 42   |
 | `api/lib`                            | 17           | 5    |
 | `api/links`                          | 11           | 11   |
@@ -197,7 +197,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/repurpose`                      | 5            | 5    |
 | `api/saga`                           | 37           | 37   |
 | `api/scheduling`                     | 1            | 1    |
-| `api/security`                       | 11           | 9    |
+| `api/security`                       | 11           | 6    |
 | `api/services`                       | 6            | 3    |
 | `api/settings`                       | 24           | 24   |
 | `api/src`                            | 2            | 0    |
@@ -226,7 +226,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/campaigns`                     | 29           | 29   |
 | `core/channels`                      | 12           | 12   |
 | `core/comments`                      | 9            | 9    |
-| `core/compliance`                    | 36           | 36   |
+| `core/compliance`                    | 36           | 31   |
 | `core/crisis`                        | 14           | 14   |
 | `core/crm`                           | 24           | 0    |
 | `core/custom-reports`                | 32           | 25   |
@@ -279,7 +279,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 58   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3023 |
+| **Total**                            | 4025         | 3012 |
 
 ### Rows
 
@@ -321,3 +321,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-26-census-ideas.json`                             | 4 in `core/ai`, 1 in `providers/facebook`, 2 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | none                                                                                                                                                                                                                       |
 | `2026-12-26-census-second-removal.json`                    | 2 in `adapters/cache-redis`, 1 in `adapters/dead-letter-queue`, 1 in `adapters/queue-bullmq`, 2 in `api/ai`, 3 in `api/billing`, 1 in `api/events`, 10 in `api/infrastructure`, 1 in `api/lib`, 2 in `api/services`, 3 in `api/tasks`, 6 in `api/templates`, 3 in `core/analytics`, 8 in `core/assets`, 4 in `core/billing`, 3 in `core/domain`, 5 in `core/first-comment`, 3 in `core/posts`, 10 in `monitoring/health-checks`, 22 in `providers/_template`, 1 in `providers/facebook`                                                                                                                                                                                       | none                                                                                                                                                                                                                       |
 | `2026-12-27-unused-code-gate.json`                         | 2 in `adapters/queue-bullmq`, 3 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | none                                                                                                                                                                                                                       |
+| `2026-12-31-administrators-access-checks.json`             | 1 in `api/compliance`, 2 in `api/infrastructure`, 3 in `api/security`, 5 in `core/compliance`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | none                                                                                                                                                                                                                       |
