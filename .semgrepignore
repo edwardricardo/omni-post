@@ -1,7 +1,7 @@
 node_modules/
 dist/
 .next/
-reports/
+/reports/
 coverage/
 infra/prisma/generated/
 *.min.js

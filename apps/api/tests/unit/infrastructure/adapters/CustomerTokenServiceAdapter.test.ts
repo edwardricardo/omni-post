@@ -9,6 +9,7 @@
 
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { CustomerTokenServiceAdapter } from "../../../../src/infrastructure/adapters/CustomerTokenServiceAdapter.js";
 import { env } from "../../../../src/config/env.js";
@@ -49,43 +50,31 @@ describe("CustomerTokenServiceAdapter", () => {
     });
   });
 
-  it("returns INVALID_TOKEN when a token of another secret or algorithm is to close a session", () => {
-    const claims = { sub: "attacker", sessionId: "s", type: "customer-refresh" };
+  it("refuses, to renew a session or to close it, a token not signed with HS256 and the API's secret", () => {
+    const claims = { sub: "user-3", sessionId: "session-3", type: "customer-refresh" };
+    const tokens = {
+      own: jwt.sign(claims, env.CUSTOMER_JWT_SECRET, { algorithm: "HS256" }),
+      anotherSecret: jwt.sign(claims, randomUUID(), { algorithm: "HS256" }),
+      hs384: jwt.sign(claims, env.CUSTOMER_JWT_SECRET, { algorithm: "HS384" }),
+      hs512: jwt.sign(claims, env.CUSTOMER_JWT_SECRET, { algorithm: "HS512" }),
+      unsigned: jwt.sign(claims, null, { algorithm: "none" }),
+      garbage: "not-a-jwt",
+    };
     const refused = { ok: false, error: "INVALID_TOKEN" };
+    const expected = {
+      own: { ok: true, value: { sub: "user-3", sessionId: "session-3" } },
+      anotherSecret: refused,
+      hs384: refused,
+      hs512: refused,
+      unsigned: refused,
+      garbage: refused,
+    };
+    const answers = (verify: (token: string) => unknown) =>
+      Object.fromEntries(Object.entries(tokens).map(([name, token]) => [name, verify(token)]));
 
-    assert.deepStrictEqual(
-      [
-        jwt.sign(claims, "fixture-secret-of-someone-else"),
-        jwt.sign(claims, env.CUSTOMER_JWT_SECRET, { algorithm: "HS512" }),
-        jwt.sign(claims, "", { algorithm: "none" }),
-        "not-a-jwt",
-      ].map((token) => adapter.verifyRefreshTokenToClose(token)),
-      [refused, refused, refused, refused]
-    );
-  });
+    const renewing = answers((token) => adapter.verifyRefreshToken(token));
+    const closing = answers((token) => adapter.verifyRefreshTokenToClose(token));
 
-  it("rejects a refresh token signed with a non-HS256 algorithm (RFC 8725)", () => {
-    // Correct shared secret + valid type, but HS512 instead of the pinned HS256.
-    const forged = jwt.sign(
-      { sub: "attacker", sessionId: "s", type: "customer-refresh" },
-      env.CUSTOMER_JWT_SECRET,
-      { algorithm: "HS512" }
-    );
-
-    const result = adapter.verifyRefreshToken(forged);
-
-    assert.ok(!result.ok, "Algorithm-confused token must be rejected");
-    assert.strictEqual(result.error, "INVALID_TOKEN");
-  });
-
-  it('rejects a refresh token with alg:"none" (RFC 8725)', () => {
-    const forged = jwt.sign({ sub: "attacker", sessionId: "s", type: "customer-refresh" }, "", {
-      algorithm: "none",
-    });
-
-    const result = adapter.verifyRefreshToken(forged);
-
-    assert.ok(!result.ok, 'alg:"none" token must be rejected');
-    assert.strictEqual(result.error, "INVALID_TOKEN");
+    assert.deepStrictEqual({ renewing, closing }, { renewing: expected, closing: expected });
   });
 });

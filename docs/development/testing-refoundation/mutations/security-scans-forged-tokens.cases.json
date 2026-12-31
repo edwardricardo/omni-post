@@ -1,0 +1,39 @@
+[
+  {
+    "id": "forged-tokens-01-another-hmac-algorithm",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::returns INVALID_TOKEN when a token of another secret or algorithm is to close a session",
+      "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::rejects a refresh token signed with a non-HS256 algorithm (RFC 8725)"
+    ],
+    "subject": "apps/api/src/auth/customerJwt.ts",
+    "search": "algorithms: [ALGORITHM],\n    ignoreExpiration,",
+    "replace": "algorithms: [ALGORITHM, \"HS512\"],\n    ignoreExpiration,",
+    "note": "One block replaces the three that forged a refresh token. It presents each forged token both to renew a session and to close it, beside one the API signed, and it adds HS384 and, on the renewal, a foreign secret, which no block of the file presented."
+  },
+  {
+    "id": "forged-tokens-02-an-unsigned-token",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::rejects a refresh token with alg:\"none\" (RFC 8725)"
+    ],
+    "subject": "apps/api/src/auth/customerJwt.ts",
+    "search": "const decoded = jwt.verify(token, CUSTOMER_JWT_SECRET, {\n    algorithms: [ALGORITHM],\n    ignoreExpiration,\n  }) as CustomerRefreshPayload;",
+    "replace": "const decoded = jwt.decode(token) as CustomerRefreshPayload;",
+    "note": "A refresh token read without its signature accepts an unsigned one. The block that replaces it presents the unsigned token to both operations."
+  },
+  {
+    "id": "forged-tokens-03-the-sign-out-route",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::closes the session with the refresh token alone, and nothing with a forged one"
+    ],
+    "subject": "apps/api/src/auth/customerJwt.ts",
+    "search": "algorithms: [ALGORITHM],\n    ignoreExpiration,",
+    "replace": "algorithms: [ALGORITHM, \"HS512\"],\n    ignoreExpiration,",
+    "note": "The route was presented a token of another secret alone. It is now presented one of another algorithm and an unsigned one too, so a verifier that admits a second algorithm is red over HTTP."
+  }
+]

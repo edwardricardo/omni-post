@@ -1,0 +1,201 @@
+{
+  "base": "8a35d2742928cacd6bcf682e8e0ef5597ca1cae9",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "40e8c9d019bc058776466ead9a88a04457825d776e7379a87e78763a2b601931",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::rejects a refresh token signed with a non-HS256 algorithm (RFC 8725)"
+        },
+        {
+          "bodyHash": {
+            "base": "8b1b279469a02babd73d2dc586ac668f84316a5d543e54d700cb34b864955fa0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::returns INVALID_TOKEN when a token of another secret or algorithm is to close a session"
+        }
+      ],
+      "id": "forged-tokens-01-another-hmac-algorithm",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > rejects a refresh token signed with a non-HS256 algorithm (RFC 8725)",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > returns INVALID_TOKEN when a token of another secret or algorithm is to close a session"
+        ],
+        "head": [
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > refuses, to renew a session or to close it, a token not signed with HS256 and the API's secret"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/accountRoutes.test.ts",
+          "apps/api/tests/unit/accounts/accountDeleteOwnership.test.ts",
+          "apps/api/tests/unit/accounts/accountDeletePermission.test.ts",
+          "apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts",
+          "apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/approvals/approvalRoutes.test.ts",
+          "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts",
+          "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts",
+          "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/auth/customerOrAdminAuth.test.ts",
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts",
+          "apps/api/tests/unit/comments/commentRoutes.test.ts",
+          "apps/api/tests/unit/customerAuthUseCases.test.ts",
+          "apps/api/tests/unit/customerJwt.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/notifications/notificationRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/projectRoutes.test.ts",
+          "apps/api/tests/unit/softDeletedIdentifierReuse.test.ts",
+          "apps/api/tests/unit/tasks/taskRoutes.test.ts",
+          "apps/api/tests/unit/team/teamRoutes.test.ts",
+          "apps/api/tests/unit/usage/usageRoutesOwnership.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/accountRoutes.test.ts",
+          "apps/api/tests/unit/accounts/accountDeleteOwnership.test.ts",
+          "apps/api/tests/unit/accounts/accountDeletePermission.test.ts",
+          "apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts",
+          "apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/approvals/approvalRoutes.test.ts",
+          "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts",
+          "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts",
+          "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/auth/customerOrAdminAuth.test.ts",
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts",
+          "apps/api/tests/unit/comments/commentRoutes.test.ts",
+          "apps/api/tests/unit/customerAuthUseCases.test.ts",
+          "apps/api/tests/unit/customerJwt.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/notifications/notificationRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/projectRoutes.test.ts",
+          "apps/api/tests/unit/softDeletedIdentifierReuse.test.ts",
+          "apps/api/tests/unit/tasks/taskRoutes.test.ts",
+          "apps/api/tests/unit/team/teamRoutes.test.ts",
+          "apps/api/tests/unit/usage/usageRoutesOwnership.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ba69036afd293c0e9567c123f29f7faf34b5398db23ca5bb273d01bf65ed0cf7",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::rejects a refresh token with alg:\"none\" (RFC 8725)"
+        }
+      ],
+      "id": "forged-tokens-02-an-unsigned-token",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts::POST /customer/auth/logout > answers 401 and closes nothing for a text signed with another secret",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > rejects a refresh token signed with a non-HS256 algorithm (RFC 8725)",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > rejects a refresh token with alg:\"none\" (RFC 8725)",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > returns INVALID_TOKEN when a token of another secret or algorithm is to close a session",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > verifies an expired refresh token to close its session, and never to renew it"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts::POST /customer/auth/logout > answers 401 and closes nothing for a text signed with another secret",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > refuses, to renew a session or to close it, a token not signed with HS256 and the API's secret",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::CustomerTokenServiceAdapter > verifies an expired refresh token to close its session, and never to renew it"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/accountRoutes.test.ts",
+          "apps/api/tests/unit/accounts/accountDeleteOwnership.test.ts",
+          "apps/api/tests/unit/accounts/accountDeletePermission.test.ts",
+          "apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts",
+          "apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/approvals/approvalRoutes.test.ts",
+          "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts",
+          "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts",
+          "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/auth/customerOrAdminAuth.test.ts",
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts",
+          "apps/api/tests/unit/comments/commentRoutes.test.ts",
+          "apps/api/tests/unit/customerAuthUseCases.test.ts",
+          "apps/api/tests/unit/customerJwt.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/notifications/notificationRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/projectRoutes.test.ts",
+          "apps/api/tests/unit/softDeletedIdentifierReuse.test.ts",
+          "apps/api/tests/unit/tasks/taskRoutes.test.ts",
+          "apps/api/tests/unit/team/teamRoutes.test.ts",
+          "apps/api/tests/unit/usage/usageRoutesOwnership.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/accountRoutes.test.ts",
+          "apps/api/tests/unit/accounts/accountDeleteOwnership.test.ts",
+          "apps/api/tests/unit/accounts/accountDeletePermission.test.ts",
+          "apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts",
+          "apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/approvals/approvalRoutes.test.ts",
+          "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts",
+          "apps/api/tests/unit/auth/actorOfTheOtherRoutes.test.ts",
+          "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts",
+          "apps/api/tests/unit/auth/customerOrAdminAuth.test.ts",
+          "apps/api/tests/unit/auth/customerSignOutRoute.test.ts",
+          "apps/api/tests/unit/comments/commentRoutes.test.ts",
+          "apps/api/tests/unit/customerAuthUseCases.test.ts",
+          "apps/api/tests/unit/customerJwt.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/notifications/notificationRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/projectRoutes.test.ts",
+          "apps/api/tests/unit/softDeletedIdentifierReuse.test.ts",
+          "apps/api/tests/unit/tasks/taskRoutes.test.ts",
+          "apps/api/tests/unit/team/teamRoutes.test.ts",
+          "apps/api/tests/unit/usage/usageRoutesOwnership.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "4ed37c4dffbcc191fe172805bc8348fa9fdbefa764eabc1a48e5196d430f3112",
+            "head": "c4ce59e68fef44ab83a9180b4fcae61a648f77c929a9974b315db81b9894ab7e"
+          },
+          "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::closes the session with the refresh token alone, and nothing with a forged one"
+        }
+      ],
+      "id": "forged-tokens-03-the-sign-out-route",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::The state of a Member's session on every request (integration) > closes the session with the refresh token alone, and nothing with a forged one"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/integration/admin/adminSessionState.integration.test.ts",
+          "apps/api/tests/integration/auth/customerSessionState.integration.test.ts",
+          "apps/api/tests/integration/cacheHitBeforeAuth.integration.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/integration/admin/adminSessionState.integration.test.ts",
+          "apps/api/tests/integration/auth/customerSessionState.integration.test.ts",
+          "apps/api/tests/integration/cacheHitBeforeAuth.integration.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

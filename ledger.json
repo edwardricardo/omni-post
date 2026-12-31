@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1230,
+      "total": 1233,
       "byShape": {
-        "test": 977,
+        "test": 980,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1100,
-        "ADJUDICATE": 74,
+        "KEEP": 1102,
+        "ADJUDICATE": 75,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1222,
+      "machine": 1225,
       "confirmed": 8,
-      "total": 1230
+      "total": 1233
     },
     "blocks": {
-      "total": 12892,
+      "total": 12925,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12697
+        "BEHAVIOURAL": 12730
       }
     },
     "deleted": {
@@ -5166,46 +5166,46 @@
           "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4ed37c4dffbcc191fe172805bc8348fa9fdbefa764eabc1a48e5196d430f3112"
+          "bodyHash": "c4ce59e68fef44ab83a9180b4fcae61a648f77c929a9974b315db81b9894ab7e"
         },
         {
           "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::leaves another session of the same Member open when one signs out",
-          "line": 184,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "577c9f8ea97d3039f28eb4713315d529a77cb367aafaa8d390a57a43ccbc08fe"
         },
         {
           "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::refuses the access token and the renewal after the Owner removes the Member",
-          "line": 192,
+          "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f8d10571db6cce4f9d38d49ed364ab90332480252c946d3f16ebad6a2650679"
         },
         {
           "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::refuses the access token after the role changes, and the renewed one carries the new role",
-          "line": 202,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c23d6274a8508bb3368e884d7140b3c12d4809d54a589b93ab6dab91bf843305"
         },
         {
           "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::refuses a token that names an Organization its Member does not belong to",
-          "line": 218,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79468e81ac5c3982eab738067fe9d62d5f5023d8a93cdc3dc4cbb49f924be2e1"
         },
         {
           "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::refuses a token that names no session",
-          "line": 226,
+          "line": 231,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bf9c839664a5e25fc03b3de904dbea2b9a80436b045bc974a6f34c2a4666a3a"
         },
         {
           "id": "apps/api/tests/integration/auth/customerSessionState.integration.test.ts::answers 503 to a request and to a renewal while the store of closed sessions does not answer",
-          "line": 232,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e7728cac38874e6bc405b77b7a371a47a711803c2175c24556be701cbbe45b9"
@@ -5954,24 +5954,24 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts::completes the two-step login, then rejects a replay of the consumed challenge (jti single-use)",
-          "line": 148,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b6cd48107838721d5e7892ee153719bc4dcdac5635c2273e112dd62380bcced"
         },
         {
           "id": "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts::rejects a malformed challenge token with a generic 401",
-          "line": 192,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "111552935104abd2eca964658a76754f1ca73ff08dc1053504391c0fc9179da6"
         },
         {
           "id": "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts::rejects a forged/expired challenge token with a generic 401",
-          "line": 201,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "55160695ceb4029f64db4f21342a4fb5ef5a7f4688a4b2149e0bf5e3231cb867"
+          "bodyHash": "fb27fdffbb310f01cebeaa4b89fa35d30f606bbb17d548fbd024eb7807eef5b3"
         }
       ],
       "verdict": "KEEP",
@@ -27185,42 +27185,42 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::runs the key lookup + verify under the integration-key-auth system context, binding no tenant scope",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "775991a378f1959d58bcaba6ccc099e7b2470d376f6335c09d557ecdb99243a0"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::resolve stashes the matched account and user without binding a tenant context",
-          "line": 126,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ea382ad4c85bed5113b7cbe1845a4e7a9f0b8cb0889c34e79fa5d1cc8c18126"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::bind enters a tenant context scoped to the matched account before the lastUsedAt write",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa659f79893795adcd1571e9e7c7c5c313c965110de62f3a51fe5c19a79ef327"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::fails closed with 401 when the matched key has no account and never stashes auth",
-          "line": 159,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f487ebb34e9df9523f5af36e4aa197d5cf04292f3e5ca0409d7974b1c0a6f8f"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::returns 401 when no candidate key matches the presented token",
-          "line": 172,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c272cbd6645daaffc15c5d8707eb6f4b6f97ec3727f0959e40c7fda7c9fb910b"
         },
         {
           "id": "apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts::bind fails closed with 401 when resolution is absent (hooks mis-wired)",
-          "line": 185,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28bed69d955a40f79b6186ef2ec11584415ec85993765c6c4b6e22aab52033ea"
@@ -41989,53 +41989,39 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 6,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::verifies a refresh token it signed (round-trip)",
-          "line": 19,
+          "line": 20,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70530651c9a577c4e0fbc7fbee154ac44cc828eac22b9252e204148bf48b083b"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::returns INVALID_TOKEN for a garbage refresh token",
-          "line": 28,
+          "line": 29,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c2c661016f9587276593e44fec257e90e986ba5c38311d2d76ce1f565bc98c6"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::verifies an expired refresh token to close its session, and never to renew it",
-          "line": 35,
+          "line": 36,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "126bbcfdfaff9b45106cdc8f4648326617e255f3b9a7b87c42e60c49da5351be"
         },
         {
-          "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::returns INVALID_TOKEN when a token of another secret or algorithm is to close a session",
-          "line": 52,
+          "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::refuses, to renew a session or to close it, a token not signed with HS256 and the API's secret",
+          "line": 53,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8b1b279469a02babd73d2dc586ac668f84316a5d543e54d700cb34b864955fa0"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::rejects a refresh token signed with a non-HS256 algorithm (RFC 8725)",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "40e8c9d019bc058776466ead9a88a04457825d776e7379a87e78763a2b601931"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts::rejects a refresh token with alg:\"none\" (RFC 8725)",
-          "line": 81,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ba69036afd293c0e9567c123f29f7faf34b5398db23ca5bb273d01bf65ed0cf7"
+          "bodyHash": "6de84bb5708b712d7547db31b0ad269d8bf81c7078c988f990e8e25db4aaca7e"
         }
       ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
       "status": "machine",
       "sliceId": null,
       "subject": {
@@ -42124,6 +42110,55 @@
         "kind": "UNION",
         "of": ["apps/api/tests/unit/infrastructure/FetchHttpClient.test.ts"]
       },
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends the event to the measurement protocol with both values of its configuration",
+          "line": 40,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "36c4cb6e422831478da3565daa6a226760989a1c3da919bd431b1d72f3071dc0"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends the event to the endpoint of its configuration when it names one",
+          "line": 54,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "644779b972508bf73aad060ac66230c36baa9ef6e094ab4925d2dad824676e4a"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::sends nothing when %s is missing",
+          "line": 64,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9ec593e1b6a940445b607318bc09c5499769464427eb44db4bf0b0134eefd442"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/adapters/GA4TrackingAdapter.test.ts::answers ok when GA4 refuses or does not answer, and logs no secret",
+          "line": 76,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cbf2da306a638168911e78794e183db4b9ffa7621255938a9c6eb743b5128a56"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "GA4TrackingAdapter",
+        "module": "apps/api/src/infrastructure/adapters/GA4TrackingAdapter.ts",
+        "imported": true
+      },
+      "duplicate": null,
       "importers": null
     },
     {
@@ -62947,6 +62982,86 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 9,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::are none in its configuration, which is the default ruleset and nothing else",
+          "line": 57,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d43b7d2bbc390be6e801597224374ec80fc51f1698f043f0e0a7dc57332c78c9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::name each a commit, so none hides its line in any other",
+          "line": 61,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "06766203951ddc411c1cc7fc3afc8b8d76a78a41642a71a5cf3db3061845a78e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::holds no comment that makes gitleaks pass over its line",
+          "line": 70,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3033796a154cc69347784a07138ba4bbd5be5615ba76cf76debca3328b6cd4ab"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::reports nothing when each planted key, and only it, was found",
+          "line": 82,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b539c639d18de87d7d965a5816ee86a1213af6ef2bd10eae2c6423a37cf3b359"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::names a planted key gitleaks missed and another line it reported",
+          "line": 86,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "80c87d98896e8e6d5afaf0024d528159796bec0090677abced427e17b6612ffe"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::misses a key that another rule reported, and takes a second rule on its line",
+          "line": 93,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2df14b60ee59bd8d59ac932ca2326914267047b4dbc4d4bf6ad11f836fa734cf"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::plants keys that repeat no character, so their entropy never varies",
+          "line": 102,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c7562d86da7b76d1f45d1a3c108558878168a3367ba318cc3de69054389f308b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::exits 1 and names every planted key when gitleaks reports none",
+          "line": 123,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "58ad783228d3c30e0e65a0bc3b5cbbc29cd462e0f91fb2e835a42b5c8ded3ff2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/gitleaksAllowlistProbe.test.ts::exits 3 when gitleaks leaves no report",
+          "line": 132,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "45e3e978691bd0b715f0c1b8c7b54d3578054b3bc1e9e6b03029e0911c7b1577"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/guardedEgressLint.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -75438,6 +75553,177 @@
       "importers": 9
     },
     {
+      "path": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 22,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 when the scan covers the history and reports nothing",
+          "line": 107,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "34412a80e87a305b68e7a7a2593de17fe709b78779364f73555814733e1a97e9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 with the count of findings when a credential still works",
+          "line": 116,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "39ab94891aaa9a15bab0493c81ce0d1866e8440ee0052f0a01d300d5db92868a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::prints no file, detector or value of a finding",
+          "line": 125,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba2fb3a80dca43bc2e3eb35a0ae4bf8589d759a4858e2ee7de9d60f3342e80e7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when %s",
+          "line": 131,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ceb471ffe582ffedfd412ce52bc1833624fc765f618b15cfbd9725a3e8b918a6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 with the count of the findings no provider confirmed or refused",
+          "line": 148,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "58141ad91ca75d69d0d15ece3ca00575d269d9cded29550f3a7cad0b7e4fb206"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 and counts an unchecked URL whose host has no public address",
+          "line": 158,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3534caba3cf96bebf465029a8b84024a890cf2d445385b2316f78e45c8e37814"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 for a credential that works, whatever its host",
+          "line": 170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cfde8a32f866a21ffd3848a982a99764add98f85acbda4d73fb445349a44899c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::reads the host of %s as without a public address: %s",
+          "line": 181,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a4cde43cc99bc00ad4cac90344145e78a6857ea9ad4a9f323af40776680b51ce"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 when a scan that failed midway had already reported a finding",
+          "line": 201,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b491c260b0be4913909f8d5b50eec78a76c05b40f61dcc56460accca2ffa728e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 without a scan when the checkout %s",
+          "line": 209,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4db6d9adfc7da624298e0baa94edd3a36694a7477b832e410e4b95090b99eaa"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::asks TruffleHog to fail on findings and on scan errors, and never to update itself",
+          "line": 219,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e152dae823059a6092f389380dfd15f6c43101ea10fdf2056c470370ede6bda7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::keeps the GitHub token out of the scan's environment",
+          "line": 234,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0446afa3da9104f2d07bed0dfe56ea8601100db32d01f640814a3e4990a79e20"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 2 and runs nothing on an argument it does not know",
+          "line": 240,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1744c51ee2c114f7d611edf965c46a6f02417e8d1b436b1c42ce3db1de498cd"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::calls no GitHub without --remind",
+          "line": 247,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "46bbab6939f0de3b9f2ed9927fde5e5d73b9116064e7081f16dbb3d3ba4609ff"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::opens the issue on a red scan, with nothing the scan read",
+          "line": 253,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "df40b1cbbe64f80a2d3c02bbb5d2bec271001cfaf85af1d2b8bf2aecfc04069f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::opens the issue, and closes none, on an incomplete scan",
+          "line": 266,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9a487cd7cf1f684bf0dd84203903cc9dcfaa858b7c3319cfaa1307120537ec3c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::closes its own issue, and no other of the label, on a clean scan",
+          "line": 274,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0665732aa188e4bd58d8017cbc74d8a22f82be58f7dc9844864c36bafbea400d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits %s when the issue cannot be kept",
+          "line": 289,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a18bd97c5acd2cd20120d6209b47c2654643d4f3d19a3e7f1e7478eea228522d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 and prints on neither stream what TruffleHog said",
+          "line": 321,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b509774d8a92e506703600363aa48fe5606fb167f0581467d45f343cf37ca329"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when there is no TruffleHog to start",
+          "line": 332,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "96247c193ffeecafa6ef441342e85e8c2c1539ff015816721aff5bc3488a915d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::names the signal that ended a command from outside",
+          "line": 341,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "39d9ce12c22767cd7f639f16cd3467b28d916d4ed277843bc3a85e5ea4fe8b0b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::ends a command that never ends, and says it ran out of time",
+          "line": 351,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "253cd37753b7a09aa2cb566e5deafdeb922c57aeca889ae3a12518633f58d0b4"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/workersDevScript.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -77680,203 +77966,203 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::resolves the complete parameter set from a pinned version alone",
-          "line": 52,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c901d2752b6fefc3447659041286dcab4c3a739b341d8e4beea9727df7766f5"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::encodes the empty string as left_encode(0) followed by nothing",
-          "line": 64,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af4dabe796ca59d30fe180346094a78f75610484e3944ba75d859e9ee1f947df"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::encodes a one-byte string as its BIT length then the byte",
-          "line": 69,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b44cf3f0213d0821cd0fbdb4cb6e9c22fd83f4e142b492569244cebaa055dbe"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::encodes the 39-byte domain tag with a two-byte length prefix",
-          "line": 74,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac7872363247bd851947e5cdaec07ad9a3db9957bbe81140ffd327a274d88f2a"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::removes the split ambiguity that bare concatenation leaves open",
-          "line": 83,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff1e7700baf75c993df0a3ebdfa4aa3a1739117271f03085c5937eacafd73138"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::reproduces the committed digest for a canonical ASCII name",
-          "line": 100,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "891257b3688ac3645121864d1f48784056752b53d3d5b7c33a11bc33bb2de348"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::reproduces the committed digest for a canonical accented name",
-          "line": 106,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "361b0522e3bf1c7c99d7326124ef94ce8c1d3e9b2eea064810e7e3f5cb864000"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::reproduces the committed digest for the empty canonical form",
-          "line": 112,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff8a1f9ee73a70335ec46248fa2d34d3ed4efec76db5e4ad89445e3bf3c2ef66"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::emits the FULL 32 bytes as 64 lowercase hex characters, never truncated",
-          "line": 118,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca489135aac99dd5df7c9b2a4762811490169a5559075f6e785b53e89e1a0f37"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::agrees with HMAC-SHA-256 over the framed input computed independently",
-          "line": 124,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f6285b06ecf39512e7aa42b726bc9043f0aa681f447faf96bdcbb2c156554d8"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::keeps NUL-bearing names apart from the names a delimiter would conflate",
-          "line": 138,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14d84bcf9933d7c734274c367bad3387ff70169241dfa4e198f3ee6ae757f976"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::keeps a name that repeats the domain tag apart from the tag's own framing",
-          "line": 149,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "497addc0725eb09ce88a596ace1f8ff22447c21c0bc7421e3c2e7ad928395d18"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::produces a different digest under a different ring generation",
-          "line": 155,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b06a7d6e46055cc42b3d1596b5b0c8b5023028e6336dd4ae2e869d2c27d6e21"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::refuses a key version the ring does not hold, instead of guessing one",
-          "line": 159,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29acb14254895f7313eda8dac9cafa66399e55e97403b7a58059c535d0c4c7a2"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::refuses a name holding an unassigned codepoint, producing no digest",
-          "line": 166,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "619cbb76263247dd598f0b4cb7df096804c6fed29cc329156e85b52650159534"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::verifies the original name",
-          "line": 178,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79d39464b5c75bfb7b593d481dff95d6bd99a9f5f8f5356a24069331d716b384"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::verifies any canonically equivalent spelling of it",
-          "line": 182,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89e471c34bb254a6f20bfd044becc73c631e8e7bc3a4ee2c9d6c87a0c265d9db"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::does not verify a different name",
-          "line": 187,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7dc2e3d528c8404a33a79a1bdf7acb5a3236afc005c142a053e5b287423b05fe"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::resolves the key from the ROW's pin, never from the active version",
-          "line": 192,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "041eee7b0efbcd5195d28cdc47d4be819a6d5bcc21b45f5441b8d32bf9a62bfc"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::does not verify against a pin the ring no longer holds",
-          "line": 206,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65c1f72cda10b87375ab4264bb8d64f3b56d25036e113409a918840aa2904a10"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::does not verify a name that canonicalisation refuses",
-          "line": 212,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7db1cd235176e0621037f83971d467c586420fcf3ad6eb5bb59b04ab417a103"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::does not verify against a malformed or short stored digest",
-          "line": 216,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4091c88455f35124532b4eb0f3507881b4a6f14aba162fe2a5d8c958d665721"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::resolves a generation with no explicit entry to generation 1's parameters",
-          "line": 231,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ff1a18d40bc62d6b1175f033f89f8f99451c60db29c64d30758044131d44fe8"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::returns the explicit entry for a generation that has one",
-          "line": 242,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bf8babe94266f398d6c16a028437d9782c973ec8a90d3f724e5308c730f977e"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::MACs a key-only rotation under generation 1's domain tag, with the rotated key",
-          "line": 246,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b0d1f5cbf9236dc02222bd58b84390a6ba051f30575f3792c8d5335f279c2e6c"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::holds generation 1 as the only explicit entry until vectors exist for a new one",
-          "line": 256,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08fe352134ee3aee468a709c8b51ec5f2a37399fc3dcd3b9d7e2697b36eda8bf"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::canonicalises $label to its committed bytes",
-          "line": 333,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02c033bc3c58e96bb23f9504bf3a34f75bab2d2d170da876a8778b4bfcb89ff6"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::digests $label to its committed value",
-          "line": 341,
+          "line": 345,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "151adfcc5baa6438a7d5cb09b8cd992bfdeda10c72498bfcf68cb93aa444fb66"
         },
         {
           "id": "apps/api/tests/unit/security/nameDigest.test.ts::refuses a basic-plane and a supplementary-plane unassigned codepoint",
-          "line": 345,
+          "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "747334131ef0133a72833f5abfa18088eb686947c176a67e25b07b79b90f4b52"

@@ -34,6 +34,7 @@
 
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { totpCode } from "../unit/helpers/totp.js";
 import type { PrismaClient } from "@infra/prisma";
@@ -213,7 +214,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
         uah: "y",
         type: "customer-mfa-challenge",
       },
-      "not-the-real-customer-jwt-secret",
+      randomUUID(),
       {
         algorithm: "HS256",
         expiresIn: 180,

@@ -41,7 +41,7 @@ import { uploadAndAttachMedia, uploadDocument } from "./mediaUpload.js";
 
 const REQUIRED_FIELDS: (keyof LinkedInCredentials)[] = ["accessToken", "refreshToken", "personUrn"];
 
-const LINKEDIN_LIMITS: ProviderLimits = {
+const LIMITS: ProviderLimits = {
   maxChars: 3000,
   allowedMedia: ["image", "video"],
   aspectRatios: ["1:1", "4:5", "16:9", "9:16"],
@@ -49,7 +49,7 @@ const LINKEDIN_LIMITS: ProviderLimits = {
   threadingSupported: false,
 };
 
-const LINKEDIN_METADATA: ProviderMetadata = {
+const METADATA: ProviderMetadata = {
   id: "linkedin",
   name: "linkedin",
   displayName: "LinkedIn",
@@ -95,9 +95,9 @@ export interface LinkedInAdapterDeps {
  */
 export class LinkedInAdapter implements ProviderAdapter {
   readonly id: ProviderId = "linkedin";
-  readonly limits: ProviderLimits = LINKEDIN_LIMITS;
+  readonly limits: ProviderLimits = LIMITS;
   readonly capabilities = LINKEDIN_CAPABILITIES;
-  readonly metadata: ProviderMetadata = LINKEDIN_METADATA;
+  readonly metadata: ProviderMetadata = METADATA;
   readonly constraints: ProviderConstraints = {};
 
   private readonly logger: Logger;

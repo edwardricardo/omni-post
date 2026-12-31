@@ -1,6 +1,6 @@
 name: Pre-merge Audit Toolkit
 
-# 7-tool audit pipeline executed on every push + PR. Each tool runs in its
+# Audit pipeline of nine tools: eight on every push + PR, one nightly. Each tool runs in its
 # own job (parallel) so a slow/failing tool doesn't block the others. SARIF
 # output where supported uploads to GitHub Code Scanning UI for inline PR
 # annotations.
@@ -10,9 +10,11 @@ name: Pre-merge Audit Toolkit
 #
 # Tools wired (canon: ~/.claude/.../canon_research_index.md §Pre-merge audit toolkit):
 #   - dependency-cruiser  (hexagonal layer rules + dependency cycles, ERROR-level fail)
-#   - Semgrep CE          (TS/Node SAST, ERROR-level fail)
+#   - Semgrep CE          (TS/Node SAST, fail on ERROR and WARNING)
 #   - OSV-Scanner         (dep vulnerabilities, report-only baseline)
-#   - gitleaks            (secret scanning, hard fail on NEW secrets)
+#   - gitleaks            (secret scanning, hard fail: a PR's commits, and the whole
+#                          history on push)
+#   - secretlint          (rule-based secret scanning of the tree, hard fail)
 #   - Squawk              (DB migration safety, hard fail on ANY finding in
 #                          changed migrations, one file per invocation. It also
 #                          hard-fails on a diff that EDITS an already-applied
@@ -21,7 +23,9 @@ name: Pre-merge Audit Toolkit
 #                          lint step, each pinned to the file's sha256 with its
 #                          adjudication, a trigger and a remove-when)
 #   - size-limit          (bundle regression, fail on threshold breach)
-#   - TruffleHog          (verified secrets, NIGHTLY schedule)
+#   - lychee              (markdown links, hard fail)
+#   - TruffleHog          (credentials of the history that still work, NIGHTLY, hard
+#                          fail and an issue)
 
 on:
   push:
@@ -36,8 +40,9 @@ on:
     # Daily 03:00 UTC for heavier scans (TruffleHog full history verification)
     - cron: "0 3 * * *"
 
+# The event is part of the group, so a push to main never cancels the nightly scan.
 concurrency:
-  group: audit-${{ github.ref }}
+  group: audit-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Minimal permissions baseline; OSV-Scanner upload-sarif needs write.
@@ -80,13 +85,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
-      image: returntocorp/semgrep:latest
+      # 1.189.0, by digest: a tag moves, and what this job enforces would move with it.
+      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
     steps:
       - uses: actions/checkout@v7
       - name: Run Semgrep
         # `semgrep ci` is for the AppSec Platform; we have no platform login.
         # `semgrep scan` accepts --error / --severity and exits non-zero
         # on findings at the requested severity (canonical OSS-rules CI flow).
+        # WARNING is included: most rules that read this stack (Fastify, React)
+        # carry that severity, and ERROR alone passes an open redirect.
         run: |
           semgrep scan \
             --config p/typescript \
@@ -96,7 +104,8 @@ jobs:
             --metrics off \
             --error \
             --severity ERROR \
-            apps/api/src apps/admin/app apps/client/app packages
+            --severity WARNING \
+            apps packages infra scripts
 
   # ──────────────────────────────────────────────────────────────────────
   # 3. OSV-Scanner — dependency vulnerabilities (report-only baseline)
@@ -130,7 +139,7 @@ jobs:
           category: osv-scanner
 
   # ──────────────────────────────────────────────────────────────────────
-  # 4. gitleaks — secret scanning (HARD FAIL on new secrets)
+  # 4. gitleaks — secret scanning (HARD FAIL: a PR's commits, the history on push)
   # ──────────────────────────────────────────────────────────────────────
   gitleaks:
     if: github.event_name != 'schedule'
@@ -159,6 +168,8 @@ jobs:
           tar -xzf /tmp/gl.tgz -C /usr/local/bin gitleaks
           chmod +x /usr/local/bin/gitleaks
           gitleaks version
+      - name: Prove that gitleaks finds planted keys
+        run: node scripts/testing/gitleaks-allowlist-probe.mjs
       - name: Scan the PR's commits (block new secrets)
         if: github.event_name == 'pull_request'
         env:
@@ -212,7 +223,7 @@ jobs:
           gitleaks git \
             --config .gitleaks.toml \
             --log-opts="$RANGE" \
-            --no-banner \
+            --no-banner --ignore-gitleaks-allow \
             --redact \
             --verbose \
             --log-level error \
@@ -237,15 +248,34 @@ jobs:
           fi
 
           echo "gitleaks: no findings in the ${COMMITS} commit(s) of ${RANGE}."
-      - name: Scan repository (informational — baseline has historical hits)
+      - name: Scan the history (block any secret)
         if: github.event_name == 'push'
         run: |
-          set +e
-          gitleaks detect --config .gitleaks.toml --no-banner --redact > /dev/null
-          CODE=$?
-          if [ "$CODE" -gt 0 ]; then
-            echo "::warning::gitleaks detect found historical secrets in git history (baseline: 56 hits — see PR-39 backlog for BFG plan)"
+          # Every known finding of the history is judged by its fingerprint in
+          # `.gitleaksignore`, so any finding is a new one. The error stream must stay
+          # empty, for the reason the step above gives. The scan reads the history of this
+          # commit, not of every branch: an unmerged branch is judged by its own pull request.
+          set -euo pipefail
+          ERRORS="$RUNNER_TEMP/gitleaks-errors.log"
+          STATUS=0
+          gitleaks git \
+            --config .gitleaks.toml \
+            --log-opts="--full-history HEAD" \
+            --no-banner --ignore-gitleaks-allow \
+            --redact \
+            --verbose \
+            --log-level error \
+            2> "$ERRORS" || STATUS=$?
+          if [ -s "$ERRORS" ]; then
+            cat "$ERRORS"
+            echo "::error title=gitleaks did not complete the scan::gitleaks exited ${STATUS} and wrote the errors above, so it may have read less than the history. Refusing to report a clean run."
+            exit 1
           fi
+          if [ "$STATUS" -ne 0 ]; then
+            echo "::error title=gitleaks found a secret in the history::gitleaks exited ${STATUS}. The log above names each file, line and commit; the value is redacted. Rotate the credential."
+            exit 1
+          fi
+          echo "gitleaks: no findings in the history."
 
   # ──────────────────────────────────────────────────────────────────────
   # 4b. secretlint — defense-in-depth secret scan (rule-based, complements gitleaks regex)
@@ -771,40 +801,46 @@ jobs:
           fail: true
 
   # ──────────────────────────────────────────────────────────────────────
-  # 8. TruffleHog — verified secrets (NIGHTLY only)
+  # 8. TruffleHog — credentials of the history that still work (NIGHTLY only)
   # ──────────────────────────────────────────────────────────────────────
   trufflehog-nightly:
     if: github.event_name == 'schedule'
     name: TruffleHog (nightly verification)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # issues: open, comment on and close the scan's one issue.
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install TruffleHog
+        env:
+          # Pinned version AND pinned artifact, as the gitleaks job above does; the
+          # digest is the linux_amd64 entry of the release's own checksums file.
+          TRUFFLEHOG_VERSION: 3.95.2
+          TRUFFLEHOG_SHA256: fded1c139fe4d3872d9fde65e1428d82d5556d655439e82f492d87ae8d846779
         run: |
-          curl -sSL "https://github.com/trufflesecurity/trufflehog/releases/download/v3.95.2/trufflehog_3.95.2_linux_amd64.tar.gz" -o /tmp/th.tgz
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-all-errors \
+            "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz" \
+            -o /tmp/th.tgz
+          echo "${TRUFFLEHOG_SHA256}  /tmp/th.tgz" | sha256sum -c -
           tar -xzf /tmp/th.tgz -C /usr/local/bin trufflehog
           chmod +x /usr/local/bin/trufflehog
-          trufflehog --version
-      - name: Verified secret scan
-        run: |
-          set +e
-          trufflehog git file://. --only-verified --json > trufflehog.json
-          CODE=$?
-          if [ "$CODE" -gt 0 ]; then
-            echo "::error::TruffleHog found VERIFIED LIVE credentials in git history. Rotate immediately."
-            cat trufflehog.json
-            exit 1
-          fi
-          echo "::notice::TruffleHog scan complete — no verified live credentials found"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: trufflehog-results
-          path: trufflehog.json
-          retention-days: 90
+      - name: Scan the history for working credentials
+        # The log, the artifacts and the issues of this repository are public: the
+        # script prints a count and never what it found, and nothing is uploaded.
+        # It runs after a failed install too: the missing scanner is an incomplete
+        # scan, which opens the issue.
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/testing/verified-secrets-gate.mjs --remind
 
   # ──────────────────────────────────────────────────────────────────────
   # Summary
