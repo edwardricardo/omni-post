@@ -168,7 +168,7 @@ jobs:
           tar -xzf /tmp/gl.tgz -C /usr/local/bin gitleaks
           chmod +x /usr/local/bin/gitleaks
           gitleaks version
-      - name: Prove the allowlists hide no key
+      - name: Prove that gitleaks finds planted keys
         run: node scripts/testing/gitleaks-allowlist-probe.mjs
       - name: Scan the PR's commits (block new secrets)
         if: github.event_name == 'pull_request'
@@ -223,7 +223,7 @@ jobs:
           gitleaks git \
             --config .gitleaks.toml \
             --log-opts="$RANGE" \
-            --no-banner \
+            --no-banner --ignore-gitleaks-allow \
             --redact \
             --verbose \
             --log-level error \
@@ -261,7 +261,7 @@ jobs:
           gitleaks git \
             --config .gitleaks.toml \
             --log-opts="--full-history HEAD" \
-            --no-banner \
+            --no-banner --ignore-gitleaks-allow \
             --redact \
             --verbose \
             --log-level error \
