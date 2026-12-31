@@ -1,9 +1,9 @@
 /**
  * @file changeSecuritySettings.ts
  * @description The one way the security settings are changed: in one transaction the row is read,
- *   the change is decided on what was read, the write lands only while the IP allowlist is still
- *   the one the decision read, and the audit record goes with it. The save from the portal and the
- *   operator's command both go through it, so neither can store a list the other replaced.
+ *   the change is decided on what was read, the write lands only while the row is still the version
+ *   the decision read, and the audit record goes with it. The save from the portal and the
+ *   operator's command both go through it, so neither can overwrite what the other stored.
  * @layer application
  */
 
@@ -21,11 +21,14 @@ import type {
 /** The id of the one row of an installation. */
 const SETTINGS_ID = "security-singleton";
 
-/** The stores a change reads and writes, and the transaction it runs in. */
+/**
+ * The stores a change reads and writes, and the transaction it runs in, which production always
+ * gives.
+ */
 export interface SecuritySettingsStores {
   readonly settings: SecuritySettingsRepository;
   readonly auditLog: Pick<AuditLogRepository, "create">;
-  readonly unitOfWork: UnitOfWork;
+  readonly unitOfWork?: UnitOfWork | undefined;
 }
 
 /** The change a decision makes, and what its audit record says of it. */
@@ -92,14 +95,14 @@ async function record(
 async function changeWithinTransaction(
   { settings, auditLog }: SecuritySettingsStores,
   decide: SecuritySettingsDecision
-): Promise<Result<SecuritySettings, RegisteredError>> {
+): Promise<Result<void, RegisteredError>> {
   const read = await readOrCreate(settings);
   if (!read.ok) return read;
   const decided = decide(read.value);
   if (!decided.ok) return decided;
 
   const { fields, administratorId } = decided.value;
-  const written = await settings.updateWhileAllowlistIs(read.value.id, read.value, {
+  const written = await settings.updateWhileUnchanged(read.value.id, read.value.updatedAt, {
     ...fields,
     updatedBy: administratorId,
   });
@@ -108,19 +111,18 @@ async function changeWithinTransaction(
     return err(RegisteredError.of(SECURITY_ERRORS.SECURITY_SETTINGS_CHANGED_SINCE_READ));
   }
 
-  const recorded = await record(auditLog, decided.value, written.value.id);
-  return recorded.ok ? ok(written.value) : recorded;
+  return record(auditLog, decided.value, written.value.id);
 }
 
 /**
  * @function changeSecuritySettings
  * @description Reads the settings, applies the change decided on them and records it, all in one
- *   transaction. Of two changes at once that decided on the same IP allowlist, one is stored and
- *   the other is refused with nothing written.
+ *   transaction. Of two changes at once that decided on the same version of the row, one is stored
+ *   and the other is refused with nothing written.
  * @param stores - The settings, the audit log and the Unit of Work
  * @param decide - Decides the change on the settings as they were read
- * @returns The stored settings; the decision's own error when it refuses;
- *   SECURITY_SETTINGS_CHANGED_SINCE_READ when the allowlist changed since the read;
+ * @returns `ok` once stored; the decision's own error when it refuses;
+ *   SECURITY_SETTINGS_CHANGED_SINCE_READ when the settings were written since the read;
  *   SECURITY_SETTINGS_READ_FAILED, SECURITY_SETTINGS_WRITE_FAILED or
  *   SECURITY_SETTINGS_AUDIT_WRITE_FAILED when a store fails, with nothing written; and
  *   SECURITY_SETTINGS_OUTCOME_UNKNOWN when the transaction itself does
@@ -128,11 +130,10 @@ async function changeWithinTransaction(
 export async function changeSecuritySettings(
   stores: SecuritySettingsStores,
   decide: SecuritySettingsDecision
-): Promise<Result<SecuritySettings, RegisteredError>> {
+): Promise<Result<void, RegisteredError>> {
+  const change = () => changeWithinTransaction(stores, decide);
   try {
-    return await stores.unitOfWork.executeResultInTransaction(() =>
-      changeWithinTransaction(stores, decide)
-    );
+    return await (stores.unitOfWork?.executeResultInTransaction(change) ?? change());
   } catch (error: unknown) {
     return err(
       RegisteredError.of(SECURITY_ERRORS.SECURITY_SETTINGS_OUTCOME_UNKNOWN, {

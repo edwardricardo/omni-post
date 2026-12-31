@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1244  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12998 |
+| Blocks                  | 13005 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -394,11 +394,11 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/fixtures/run-tests-gate/brokenHook.fixture.ts`                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/fixtures/run-tests-gate/cleanExitNonZero.fixture.ts`                               | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/integration/admin/adminSessionState.integration.test.ts`                           | integration-test | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/admin/administratorAddress.integration.test.ts`                        | integration-test | 11     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/admin/administratorAddress.integration.test.ts`                        | integration-test | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/admin/administratorAudit.integration.test.ts`                          | integration-test | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/admin/administratorCsrf.integration.test.ts`                           | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/admin/administratorCsrf.integration.test.ts`                           | integration-test | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/admin/administratorRouteCoverage.integration.test.ts`                  | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts`                             | integration-test | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts`                             | integration-test | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/adminPasswordResetClaim.integration.test.ts`                           | integration-test | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts`                       | integration-test | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/adminSignOut.integration.test.ts`                                      | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |

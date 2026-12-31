@@ -28,7 +28,7 @@ export const SECURITY_ERRORS = defineErrors("security", {
     category: ERROR_CATEGORY.CONFLICT,
     status: 409,
     message:
-      "The IP allowlist changed between the read and the write, so nothing was saved: read the settings again before repeating the change",
+      "The security settings were written between the read and the write, so nothing was saved: read them again before repeating the change",
     params: {},
     fronts: [ERROR_FRONT.ADMIN],
   },

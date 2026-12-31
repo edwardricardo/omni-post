@@ -25,7 +25,7 @@ describe("runTurnOffIpAllowlistCommand", () => {
   beforeEach(() => {
     stdout = "";
     stderr = "";
-    execute.mockReset().mockResolvedValue(ok({ entries: 3 }));
+    execute.mockReset().mockResolvedValue(ok(undefined));
     connect.mockReset().mockResolvedValue(undefined);
     close.mockReset().mockResolvedValue(undefined);
     load.mockReset().mockResolvedValue({ turnOffIpAllowlist: { execute }, connect, close });
@@ -47,7 +47,7 @@ describe("runTurnOffIpAllowlistCommand", () => {
 
     expect([exitCode, stdout, stderr]).toEqual([
       0,
-      "The IP allowlist is off and keeps its entries (3): the API applies it from its next request.\n",
+      "The IP allowlist is off and keeps its entries: the API applies it from its next request.\n",
       "",
     ]);
     expect(close).toHaveBeenCalledTimes(1);

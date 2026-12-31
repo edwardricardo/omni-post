@@ -117,7 +117,7 @@ describe.each(LOCALES)("SecuritySettingsForm in $locale", ({ locale, messages })
     );
   });
 
-  it("asks to reload when another administrator changed the list first", async () => {
+  it("asks to reload when another administrator saved first", async () => {
     refusal = {
       status: 409,
       code: "SECURITY_SETTINGS_CHANGED_SINCE_READ",

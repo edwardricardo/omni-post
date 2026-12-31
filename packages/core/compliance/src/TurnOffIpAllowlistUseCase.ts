@@ -15,12 +15,6 @@ import { changeSecuritySettings } from "./changeSecuritySettings.js";
 /** The task the audit record names as what turned the list off. */
 const TASK = "turn-off-ip-allowlist";
 
-/** What turning the list off left behind. */
-export interface TurnOffIpAllowlistOutput {
-  /** How many entries the list keeps for the day it is turned on again. */
-  readonly entries: number;
-}
-
 /**
  * @class TurnOffIpAllowlistUseCase
  * @description Turns the IP allowlist off, keeps its entries, and records it with the system as
@@ -30,18 +24,18 @@ export class TurnOffIpAllowlistUseCase {
   constructor(
     private readonly settings: SecuritySettingsRepository,
     private readonly auditLog: Pick<AuditLogRepository, "create">,
-    private readonly unitOfWork: UnitOfWork
+    private readonly unitOfWork?: UnitOfWork
   ) {}
 
   /**
    * @method execute
    * @description Turns the list off and writes its audit record in one transaction.
-   * @returns How many entries the list keeps; IP_ALLOWLIST_ALREADY_OFF, of the conflict category,
-   *   when there was nothing to turn off; or the error of `changeSecuritySettings`
+   * @returns `ok` once the list is off; IP_ALLOWLIST_ALREADY_OFF, of the conflict category, when
+   *   there was nothing to turn off; or the error of `changeSecuritySettings`
    */
-  async execute(): Promise<Result<TurnOffIpAllowlistOutput, RegisteredError>> {
+  async execute(): Promise<Result<void, RegisteredError>> {
     const { settings, auditLog, unitOfWork } = this;
-    const changed = await changeSecuritySettings({ settings, auditLog, unitOfWork }, (read) =>
+    return changeSecuritySettings({ settings, auditLog, unitOfWork }, (read) =>
       read.ipAllowlistEnabled
         ? ok({
             fields: { ipAllowlistEnabled: false },
@@ -52,6 +46,5 @@ export class TurnOffIpAllowlistUseCase {
           })
         : err(RegisteredError.of(SECURITY_ERRORS.IP_ALLOWLIST_ALREADY_OFF))
     );
-    return changed.ok ? ok({ entries: changed.value.ipAllowlist.length }) : changed;
   }
 }

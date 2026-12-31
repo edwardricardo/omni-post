@@ -57,11 +57,12 @@ describe("UpdateSecuritySettingsUseCase", () => {
   it("stores the changes, names who made them and records them", async () => {
     const saved = await save({ require2FA: true, maxLoginAttempts: 3 });
 
-    expect(saved).toMatchObject({
-      ok: true,
-      value: { require2FA: true, maxLoginAttempts: 3, updatedBy: "admin-1" },
+    expect(saved).toEqual({ ok: true, value: undefined });
+    expect(settings.row).toMatchObject({
+      require2FA: true,
+      maxLoginAttempts: 3,
+      updatedBy: "admin-1",
     });
-    expect(settings.row).toMatchObject({ require2FA: true, maxLoginAttempts: 3 });
     expect(auditLog.records).toEqual([
       {
         action: "SECURITY_SETTINGS_UPDATED",
@@ -106,7 +107,8 @@ describe("UpdateSecuritySettingsUseCase", () => {
     [{ sessionTimeoutMinutes: 15, maxLoginAttempts: 3, passwordMinLength: 6 }],
     [{ sessionTimeoutMinutes: 10_080, maxLoginAttempts: 20, passwordMinLength: 128 }],
   ])("accepts each policy at its bound: %o", async (changes) => {
-    expect(await save(changes)).toMatchObject({ ok: true, value: changes });
+    expect(await save(changes)).toEqual({ ok: true, value: undefined });
+    expect(settings.row).toMatchObject(changes);
   });
 
   it.each([
@@ -186,7 +188,8 @@ describe("UpdateSecuritySettingsUseCase", () => {
   ])("accepts %s", async (_what, enabled, list, changes) => {
     stored(enabled, list);
 
-    expect(await save(changes)).toMatchObject({ ok: true, value: changes });
+    expect(await save(changes)).toEqual({ ok: true, value: undefined });
+    expect(settings.row).toMatchObject(changes);
   });
 
   it("asks nothing of the caller's address when the list is saved as it was", async () => {
@@ -198,14 +201,21 @@ describe("UpdateSecuritySettingsUseCase", () => {
         ipAllowlist: [...EXCLUDES_CALLER],
         require2FA: true,
       })
-    ).toMatchObject({ ok: true, value: { require2FA: true } });
+    ).toEqual({ ok: true, value: undefined });
+    expect(settings.row).toMatchObject({ require2FA: true });
   });
 
-  it("writes nothing when another save replaced the list it decided on", async () => {
-    stored(false, COVERS_CALLER);
-    const replaced = makeSecuritySettings({ ipAllowlist: EXCLUDES_CALLER });
+  it.each([
+    ["replaced the list", { ipAllowlist: EXCLUDES_CALLER }],
+    ["changed another setting", { ipAllowlist: COVERS_CALLER, require2FA: true }],
+  ])("writes nothing when another save %s since the read", async (_what, change) => {
+    const read = stored(false, COVERS_CALLER);
+    const written = makeSecuritySettings({
+      ...change,
+      updatedAt: new Date(read.updatedAt.getTime() + 1),
+    });
     settings.afterRead = () => {
-      settings.row = replaced;
+      settings.row = written;
     };
 
     expect(await save({ ipAllowlistEnabled: true })).toMatchObject({

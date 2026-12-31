@@ -115,6 +115,28 @@ describe("The CSRF token of an administrator's request (integration)", () => {
     assert.equal(olderWithItsOwn, 404);
   });
 
+  for (const [what, headerOf, refusal] of [
+    ["sent twice", (token: string) => [token, token], ["CSRF_MISSING", "CSRF_INVALID"]],
+    ["padded", (token: string) => ` ${token} `, ["CSRF_INVALID"]],
+    ["in upper case", (token: string) => token.toUpperCase(), ["CSRF_INVALID"]],
+  ] as const) {
+    it(`refuses the session's own token ${what}`, async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: `/admin/users/${randomUUID()}/deactivate`,
+        headers: {
+          authorization: `Bearer ${session.accessToken}`,
+          "x-csrf-token": headerOf(session.csrfToken) as string,
+        },
+        payload: {},
+      });
+
+      assert.equal(res.statusCode, 403);
+      const { code } = (res.json() as { error: { code: string } }).error;
+      assert.ok((refusal as readonly string[]).includes(code), code);
+    });
+  }
+
   it("serves a read with no token", async () => {
     assert.deepEqual(await send("GET", "/admin/auth/me", session.accessToken), [200, undefined]);
   });

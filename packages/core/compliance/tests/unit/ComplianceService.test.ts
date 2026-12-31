@@ -85,7 +85,7 @@ function makeMockSecurityRepo(): SecuritySettingsRepository {
   return {
     findSingleton: vi.fn(async () => ok(settings)),
     createDefault: vi.fn(async () => ok(settings)),
-    updateWhileAllowlistIs: vi.fn(async () => ok(settings)),
+    updateWhileUnchanged: vi.fn(async () => ok(settings)),
   } as unknown as SecuritySettingsRepository;
 }
 

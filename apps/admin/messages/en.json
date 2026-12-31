@@ -590,7 +590,7 @@
       "settingsSaved": "Security settings saved successfully",
       "ipAllowlistExcludesCaller": "Nothing was saved: the IP allowlist would be on without covering {address}, the address you are connecting from. Add it, or a range that includes it, and save again.",
       "ipAllowlistEntryInvalid": "Nothing was saved: entry {position} of the IP allowlist is neither an IP address nor a CIDR range.",
-      "settingsChangedSinceRead": "Nothing was saved: another administrator changed the IP allowlist while you were editing. Reload the page and make your change again.",
+      "settingsChangedSinceRead": "Nothing was saved: another administrator saved these settings at the same moment. Reload the page and make your change again.",
       "settingsReadOnly": "Only an administrator who may configure the system can change these settings.",
       "settingsNotSaved": "The save did not complete. Reload the page to see the settings as they are stored before you try again."
     },

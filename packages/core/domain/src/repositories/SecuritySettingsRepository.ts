@@ -40,13 +40,14 @@ export interface SecuritySettingsRepository {
   createDefault(id: string): Promise<Result<SecuritySettings, SecuritySettingsStoreError>>;
 
   /**
-   * Apply a partial update to the singleton row only while its IP allowlist is still the one that
-   * was read, so of two changes decided on the same read only one is stored. Answers the updated
-   * row, or `null`, with nothing written, when the allowlist changed since the read.
+   * Apply a partial update to the singleton row only while it is the version that was read, so of
+   * two changes decided on the same read only one is stored. The version is the row's `updatedAt`,
+   * which every write moves forward. Answers the updated row, or `null`, with nothing written,
+   * when the row was written since the read.
    */
-  updateWhileAllowlistIs(
+  updateWhileUnchanged(
     id: string,
-    read: AllowlistState,
+    readVersion: Date,
     fields: Partial<Omit<SecuritySettings, "id" | "updatedAt">>
   ): Promise<Result<SecuritySettings | null, SecuritySettingsStoreError>>;
 }

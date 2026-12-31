@@ -112,7 +112,8 @@ export const complianceRoutes: FastifyPluginAsync<ComplianceRoutesOptions> = asy
       if (!result.ok) {
         return sendProblem(request, reply, result.error, request.log);
       }
-      return reply.send({ ok: true, data: result.value });
+      // The command answers no settings, so the route reads them for its caller.
+      return reply.send({ ok: true, data: await service.getSecuritySettings() });
     }
   );
 

@@ -1,7 +1,7 @@
 /**
  * @file securitySettingsDoubles.ts
  * @description The stores the security settings' suites share: a settings row held in memory that
- *   applies a guarded write as the database does, a Unit of Work that gives the row back what it
+ *   applies a guarded write as the database does, by the version of the row and nothing it holds, a Unit of Work that gives the row back what it
  *   held when the work fails, and an audit log that keeps its records.
  * @layer infrastructure
  */
@@ -97,29 +97,22 @@ export class InMemorySecuritySettings implements SecuritySettingsRepository {
   }
 
   /**
-   * @method updateWhileAllowlistIs
-   * @description Changes the row while its list is still the one that was read.
+   * @method updateWhileUnchanged
+   * @description Changes the row while it is still the version that was read.
    * @param id - The id of the row
-   * @param read - The state of the list the change was decided on
+   * @param readVersion - The `updatedAt` of the row the change was decided on
    * @param fields - The fields to change
-   * @returns The changed row, `null` when the list is another by now, or the failure a case set
+   * @returns The changed row, `null` when it was written meanwhile, or the failure a case set
    */
-  async updateWhileAllowlistIs(
+  async updateWhileUnchanged(
     id: string,
-    read: AllowlistState,
+    readVersion: Date,
     fields: Partial<Omit<SecuritySettings, "id" | "updatedAt">>
   ): Promise<Result<SecuritySettings | null, SecuritySettingsStoreError>> {
     if (this.writeFailure !== undefined) return err(this.writeFailure);
     const row = this.row;
-    if (
-      row === null ||
-      row.id !== id ||
-      row.ipAllowlistEnabled !== read.ipAllowlistEnabled ||
-      row.ipAllowlist.join() !== read.ipAllowlist.join()
-    ) {
-      return ok(null);
-    }
-    this.row = { ...row, ...fields };
+    if (row?.id !== id || row.updatedAt.getTime() !== readVersion.getTime()) return ok(null);
+    this.row = { ...row, ...fields, updatedAt: new Date(readVersion.getTime() + 1) };
     return ok(this.row);
   }
 }

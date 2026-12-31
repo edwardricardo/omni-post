@@ -20,7 +20,7 @@ import {
   makeAdministratorFixtures,
   type AdministratorSession,
 } from "../helpers/administratorFixtures.js";
-import { makeIpAllowlistFixture } from "../helpers/ipAllowlistFixture.js";
+import { UNSAVED_ROW_STATES, makeIpAllowlistFixture } from "../helpers/ipAllowlistFixture.js";
 import { startSecondApiInstance } from "../helpers/secondApiInstance.js";
 import {
   assertSeedChannelConfigured,
@@ -38,6 +38,10 @@ const OFFICE_RANGE = "192.0.2.0/24";
 const ELSEWHERE = "203.0.113.9";
 const NOBODY = "198.51.100.1";
 const SETTINGS = "/admin/compliance/settings/security";
+
+/** The one line of the command that turned the list off. */
+const TURNED_OFF =
+  "The IP allowlist is off and keeps its entries: the API applies it from its next request.\n";
 
 /** How many times the race is run: each round starts both saves in the same turn. */
 const ROUNDS = 25;
@@ -61,7 +65,7 @@ describe("Saving the IP allowlist (integration)", () => {
 
   beforeEach(async () => {
     startedAt = new Date();
-    await allowlist.write({ ipAllowlistEnabled: false, ipAllowlist: [] });
+    await allowlist.begin("as the seed leaves it");
   });
 
   after(async () => {
@@ -135,6 +139,63 @@ describe("Saving the IP allowlist (integration)", () => {
     ]);
   });
 
+  for (const state of UNSAVED_ROW_STATES) {
+    describe(`from the row ${state}`, () => {
+      beforeEach(() => allowlist.begin(state));
+
+      it("saves another setting, and a second one after it", async () => {
+        const first = await send("PUT", OFFICE, { require2FA: true });
+        const second = await send("PUT", OFFICE, { maxLoginAttempts: 7 });
+
+        assert.deepEqual([first.status, second.status], [200, 200]);
+        const { body } = await send("GET", OFFICE);
+        const { require2FA, maxLoginAttempts } = body.data as Record<string, unknown>;
+        assert.deepEqual(
+          { require2FA, maxLoginAttempts },
+          { require2FA: true, maxLoginAttempts: 7 }
+        );
+      });
+
+      it("turns the list on with the author's address, and answers the settings as stored", async () => {
+        const saved = await send("PUT", OFFICE, {
+          ipAllowlistEnabled: true,
+          ipAllowlist: [OFFICE_RANGE],
+        });
+
+        assert.equal(saved.status, 200);
+        assert.deepEqual((saved.body.data as { ipAllowlist: unknown }).ipAllowlist, [OFFICE_RANGE]);
+        assert.deepEqual(await allowlist.read(), {
+          ipAllowlistEnabled: true,
+          ipAllowlist: [OFFICE_RANGE],
+        });
+      });
+    });
+  }
+
+  it("saves over a row whose time of change has more precision than the client reads", async () => {
+    await prisma.$executeRaw`
+      UPDATE "SecuritySettings" SET "updatedAt" = '2026-01-01T00:00:00.123456Z'`;
+
+    assert.equal((await send("PUT", OFFICE, { require2FA: true })).status, 200);
+  });
+
+  for (const [what, turnOn] of [
+    ["was never given an entry", () => allowlist.turnOn()],
+    ["is empty", () => allowlist.write({ ipAllowlistEnabled: true, ipAllowlist: [] })],
+  ] as const) {
+    it(`admits nobody while the list is on and ${what}, and the command turns it off`, async () => {
+      await turnOn();
+      const whileOn = await send("GET", OFFICE);
+
+      const command = await runCommand();
+      const onceOff = await send("GET", OFFICE);
+
+      assert.equal(whileOn.status, 403);
+      assert.deepEqual(command, { code: 0, stdout: TURNED_OFF, stderr: "" });
+      assert.equal(onceOff.status, 200);
+    });
+  }
+
   it("refuses to turn it on without the author's address, and answers the address it saw", async () => {
     const refused = await send("PUT", OFFICE, {
       ipAllowlistEnabled: true,
@@ -147,6 +208,17 @@ describe("Saving the IP allowlist (integration)", () => {
     assert.deepEqual(await allowlist.read(), { ipAllowlistEnabled: false, ipAllowlist: [] });
   });
 
+  it("refuses a list past its bounds before it reads any entry", async () => {
+    const tooMany = await send("PUT", OFFICE, { ipAllowlist: Array(501).fill(OFFICE) });
+    const tooLong = await send("PUT", OFFICE, { ipAllowlist: ["1".repeat(65)] });
+    const atBound = await send("PUT", OFFICE, { ipAllowlist: Array(500).fill(OFFICE) });
+
+    assert.deepEqual(
+      [tooMany.status, tooMany.body.error, tooLong.status, tooLong.body.error, atBound.status],
+      [400, "VALIDATION_ERROR", 400, "VALIDATION_ERROR", 200]
+    );
+  });
+
   it("refuses an entry that is neither an address nor a range, and answers its position", async () => {
     const refused = await send("PUT", OFFICE, { ipAllowlist: [OFFICE, "10.0.0.0/33"] });
 
@@ -155,30 +227,42 @@ describe("Saving the IP allowlist (integration)", () => {
     assert.deepEqual(refused.body.params, { position: 2 });
   });
 
-  it("never leaves a list on that covers neither of two saves made at once", async () => {
-    const leftOut: unknown[] = [];
-    const statuses = new Set<number>();
-    for (let round = 0; round < ROUNDS; round += 1) {
-      await allowlist.write({ ipAllowlistEnabled: false, ipAllowlist: [OFFICE] });
+  // Each first save leaves the list on and covering its author. The second, which reads the list
+  // while it is off, replaces it with one that covers neither.
+  for (const [what, prepare, turnsOn] of [
+    [
+      "a list was saved",
+      () => allowlist.write({ ipAllowlistEnabled: false, ipAllowlist: [OFFICE] }),
+      { ipAllowlistEnabled: true },
+    ],
+    [
+      "no list was ever saved",
+      () => allowlist.begin("as the seed leaves it"),
+      { ipAllowlistEnabled: true, ipAllowlist: [OFFICE] },
+    ],
+  ] as const) {
+    it(`never leaves a list on that covers neither of two saves made at once, when ${what}`, async () => {
+      const wrong: unknown[] = [];
+      for (let round = 0; round < ROUNDS; round += 1) {
+        await prepare();
 
-      // The first turns on the stored list, which covers it; the second replaces that list, still
-      // off as it read it, with one that covers neither.
-      const answers = await Promise.all([
-        send("PUT", OFFICE, { ipAllowlistEnabled: true }),
-        send("PUT", ELSEWHERE, { ipAllowlist: [NOBODY] }),
-      ]);
+        const answers = await Promise.all([
+          send("PUT", OFFICE, turnsOn),
+          send("PUT", ELSEWHERE, { ipAllowlist: [NOBODY] }),
+        ]);
 
-      for (const { status } of answers) statuses.add(status);
-      const stored = await allowlist.read();
-      if (stored?.ipAllowlistEnabled && !stored.ipAllowlist.includes(OFFICE)) leftOut.push(stored);
-    }
+        const statuses = answers.map(({ status }) => status);
+        const stored = await allowlist.read();
+        const coversItsAuthor = !stored?.ipAllowlistEnabled || stored.ipAllowlist.includes(OFFICE);
+        const answered =
+          statuses.includes(200) &&
+          statuses.every((status) => [200, 403, 409, 422].includes(status));
+        if (!coversItsAuthor || !answered) wrong.push({ statuses, stored });
+      }
 
-    assert.deepEqual(leftOut, []);
-    assert.deepEqual(
-      [...statuses].filter((status) => ![200, 403, 409, 422].includes(status)),
-      []
-    );
-  });
+      assert.deepEqual(wrong, []);
+    });
+  }
 
   it("is turned off by the command, run as an operator runs it, and prints one line", async () => {
     await allowlist.write({ ipAllowlistEnabled: true, ipAllowlist: [LOOPBACK, OFFICE_RANGE] });
@@ -191,8 +275,7 @@ describe("Saving the IP allowlist (integration)", () => {
     assert.equal(whileOn.status, 403);
     assert.deepEqual(first, {
       code: 0,
-      stdout:
-        "The IP allowlist is off and keeps its entries (2): the API applies it from its next request.\n",
+      stdout: TURNED_OFF,
       stderr: "",
     });
     assert.equal(onceOff.status, 200);

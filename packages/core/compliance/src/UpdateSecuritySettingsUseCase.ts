@@ -70,16 +70,16 @@ export class UpdateSecuritySettingsUseCase {
     private readonly settings: SecuritySettingsRepository,
     private readonly auditLog: Pick<AuditLogRepository, "create">,
     private readonly ranges: AddressRanges,
-    private readonly unitOfWork: UnitOfWork
+    private readonly unitOfWork?: UnitOfWork
   ) {}
 
   /**
    * @method execute
    * @description Checks the changes, then stores them with their audit record. The allowlist is
-   *   judged as it would be stored, the changes laid over the row as it was read, and a list
-   *   another save replaced since that read is not overwritten.
+   *   judged as it would be stored, the changes laid over the row as it was read, and settings
+   *   another save stored since that read are not overwritten.
    * @param input - The changes, the administrator and the address they come from
-   * @returns The stored settings; VALIDATION_FAILED for a policy outside its range;
+   * @returns `ok` once stored; VALIDATION_FAILED for a policy outside its range;
    *   IP_ALLOWLIST_ENTRY_INVALID with the entry's position; IP_ALLOWLIST_EXCLUDES_CALLER with the
    *   address the API saw; or the error of `changeSecuritySettings`. Every error but
    *   SECURITY_SETTINGS_OUTCOME_UNKNOWN means that nothing was stored
@@ -88,7 +88,7 @@ export class UpdateSecuritySettingsUseCase {
     changes,
     updatedBy,
     callerAddress,
-  }: UpdateSecuritySettingsInput): Promise<Result<SecuritySettings, RegisteredError>> {
+  }: UpdateSecuritySettingsInput): Promise<Result<void, RegisteredError>> {
     if (!areInRange(changes)) {
       return err(RegisteredError.of(COMMON_ERRORS.VALIDATION_FAILED));
     }

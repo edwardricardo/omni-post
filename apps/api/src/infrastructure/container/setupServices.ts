@@ -56,6 +56,7 @@ import { providerRegistry } from "../../providers/providerRegistry.js";
 import { createRedisConnection } from "../../lib/redis.js";
 import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
+import type { AddressRanges } from "@core/compliance/addressAllowlist.js";
 import { AdministratorAddressPolicy } from "@core/compliance/AdministratorAddressPolicy.js";
 import { ComplianceService } from "@core/compliance/ComplianceService.js";
 import { UpdateSecuritySettingsUseCase } from "@core/compliance/UpdateSecuritySettingsUseCase.js";
@@ -355,12 +356,13 @@ export function setupServices(container: Container): void {
     () => new PrismaAdminSessionStateAdapter(container.resolve(TOKENS.PrismaClient)),
     true
   );
+  container.register<AddressRanges>(TOKENS.AddressRanges, () => new IpaddrAddressRanges(), true);
   container.register<AdministratorAddressPolicy>(
     TOKENS.AdministratorAddressPolicy,
     () =>
       new AdministratorAddressPolicy(
         container.resolve<SecuritySettingsRepository>(TOKENS.SecuritySettingsRepository),
-        new IpaddrAddressRanges()
+        container.resolve<AddressRanges>(TOKENS.AddressRanges)
       ),
     true
   );
@@ -510,7 +512,7 @@ export function setupServices(container: Container): void {
       new UpdateSecuritySettingsUseCase(
         container.resolve<SecuritySettingsRepository>(TOKENS.SecuritySettingsRepository),
         container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository),
-        new IpaddrAddressRanges(),
+        container.resolve<AddressRanges>(TOKENS.AddressRanges),
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
       ),
     true

@@ -88,33 +88,34 @@ export class PrismaSecuritySettingsRepository implements SecuritySettingsReposit
   }
 
   /**
-   * @method updateWhileAllowlistIs
-   * @description Updates the row in one statement whose predicate names the allowlist as it was
-   *   read, so the database decides whether it is still that one: under Read Committed a change
-   *   committed meanwhile makes the statement read the row again, and it then matches nothing.
+   * @method updateWhileUnchanged
+   * @description Updates the row in one statement whose predicate names the version that was read,
+   *   so the database decides whether it is still that one: under Read Committed a write committed
+   *   meanwhile makes the statement read the row again, and it then matches nothing. The column
+   *   keeps microseconds and the client reads milliseconds, so the version is the millisecond that
+   *   was read; and the version written is always a later one, whatever the clock says.
    * @param id - The row's id
-   * @param read - The allowlist the caller decided on
+   * @param readVersion - The row's `updatedAt` as the caller read it
    * @param fields - The fields to write
-   * @returns The updated row, null when the allowlist changed since it was read, or
-   *   DATABASE_ERROR
+   * @returns The updated row, null when the row was written since it was read, or DATABASE_ERROR
    */
-  async updateWhileAllowlistIs(
+  async updateWhileUnchanged(
     id: string,
-    read: AllowlistState,
+    readVersion: Date,
     fields: Partial<Omit<SecuritySettings, "id" | "updatedAt">>
   ): Promise<Result<SecuritySettings | null, SecuritySettingsStoreError>> {
+    const nextMillisecond = new Date(readVersion.getTime() + 1);
     try {
       const [row] = await this.client.securitySettings.updateManyAndReturn({
-        where: {
-          id,
-          ipAllowlistEnabled: read.ipAllowlistEnabled,
-          ipAllowlist: { equals: read.ipAllowlist },
+        where: { id, updatedAt: { gte: readVersion, lt: nextMillisecond } },
+        data: {
+          ...fields,
+          updatedAt: new Date(Math.max(Date.now(), nextMillisecond.getTime())),
         },
-        data: { ...fields, updatedAt: new Date() },
       });
       return ok(row ?? null);
     } catch (error: unknown) {
-      return storeFailed(error, "updateWhileAllowlistIs");
+      return storeFailed(error, "updateWhileUnchanged");
     }
   }
 }

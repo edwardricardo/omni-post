@@ -38,8 +38,13 @@ describe("TurnOffIpAllowlistUseCase", () => {
   it("turns the list off, keeps its entries and every other setting, and names no person", async () => {
     const done = await turnOff();
 
-    expect(done).toEqual({ ok: true, value: { entries: 2 } });
-    expect(settings.row).toEqual({ ...ON, ipAllowlistEnabled: false, updatedBy: null });
+    expect(done).toEqual({ ok: true, value: undefined });
+    expect(settings.row).toMatchObject({
+      ipAllowlistEnabled: false,
+      ipAllowlist: ENTRIES,
+      require2FA: true,
+      updatedBy: null,
+    });
     expect(auditLog.records).toEqual([
       {
         action: "IP_ALLOWLIST_TURNED_OFF",
@@ -66,10 +71,11 @@ describe("TurnOffIpAllowlistUseCase", () => {
     expect(auditLog.records).toEqual([]);
   });
 
-  it("changes nothing when an administrator saved another list meanwhile", async () => {
+  it("changes nothing when an administrator saved the settings meanwhile", async () => {
     const replaced = makeSecuritySettings({
       ipAllowlistEnabled: true,
       ipAllowlist: ["192.0.2.0/24"],
+      updatedAt: new Date(ON.updatedAt.getTime() + 1),
     });
     settings.afterRead = () => {
       settings.row = replaced;

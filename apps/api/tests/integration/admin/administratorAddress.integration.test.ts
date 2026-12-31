@@ -11,6 +11,10 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { text } from "node:stream/consumers";
 import type { FastifyInstance } from "fastify";
 import type { PrismaClient } from "@infra/prisma";
 import { AdministratorAddressPolicy } from "@core/compliance/AdministratorAddressPolicy.js";
@@ -37,6 +41,7 @@ const LOOPBACK = "127.0.0.1";
 const OFFICE_RANGE = "192.0.2.0/24";
 const OFFICE = "192.0.2.40";
 const ELSEWHERE = "203.0.113.9";
+const LIST = { ipAllowlistEnabled: true, ipAllowlist: [LOOPBACK, OFFICE_RANGE] };
 
 const NOT_ALLOWED = {
   status: 403,
@@ -57,10 +62,7 @@ describe("The address of an administrator's request (integration)", () => {
   before(async () => {
     app = await createApp();
     await app.ready();
-    await allowlist.write({
-      ipAllowlistEnabled: true,
-      ipAllowlist: [LOOPBACK, OFFICE_RANGE],
-    });
+    await allowlist.write(LIST);
   });
 
   beforeEach(async () => {
@@ -95,16 +97,54 @@ describe("The address of an administrator's request (integration)", () => {
     return { status: res.statusCode, body: res.json() as Record<string, unknown> };
   }
 
-  for (const url of [
-    "/admin/auth/me",
-    "/%61dmin/auth/me",
-    "/auth/permissions",
-    "/sagas/health",
-  ] as const) {
+  for (const url of ["/admin/auth/me", "/auth/permissions", "/sagas/health"] as const) {
     it(`refuses GET ${url} from an address outside the list`, async () => {
       assert.deepEqual(await send("GET", url, ELSEWHERE), NOT_ALLOWED);
     });
   }
+
+  describe("over a connection, which sends the path as it is written", () => {
+    let port: number;
+
+    before(async () => {
+      await app.listen({ host: LOOPBACK, port: 0 });
+      port = (app.server.address() as AddressInfo).port;
+    });
+
+    for (const [path, refusal] of [
+      ["/%61dmin/auth/me", "403 IP_NOT_ALLOWED"],
+      ["/admin/auth/%6De", "403 IP_NOT_ALLOWED"],
+      ["/admin/auth/me/", "404 ROUTE_NOT_FOUND"],
+      ["//admin/auth/me", "404 ROUTE_NOT_FOUND"],
+      ["/ADMIN/auth/me", "404 ROUTE_NOT_FOUND"],
+      ["/admin%2Fauth/me", "404 ROUTE_NOT_FOUND"],
+      ["/admin/auth/me;a=b", "404 ROUTE_NOT_FOUND"],
+      ["/admin/./auth/me", "404 ROUTE_NOT_FOUND"],
+      ["/x/../admin/auth/me", "404 ROUTE_NOT_FOUND"],
+    ] as const) {
+      it(`refuses GET ${path} from an address outside the list`, async () => {
+        await allowlist.write({ ipAllowlistEnabled: true, ipAllowlist: [OFFICE_RANGE] });
+        try {
+          assert.equal(await answerTo(path), refusal);
+        } finally {
+          await allowlist.write(LIST);
+        }
+      });
+    }
+
+    /** What the API answers to the path, sent with a live session from the loopback address. */
+    async function answerTo(path: string): Promise<string> {
+      const request = http.get({
+        host: LOOPBACK,
+        port,
+        path,
+        headers: { authorization: `Bearer ${session.accessToken}` },
+      });
+      const [response] = (await once(request, "response")) as [http.IncomingMessage];
+      const body = await text(response);
+      return `${response.statusCode} ${/"code":"(\w+)"/.exec(body)?.[1] ?? ""}`.trim();
+    }
+  });
 
   for (const [what, from] of [
     ["an address inside a range of the list", OFFICE],

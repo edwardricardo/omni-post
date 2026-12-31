@@ -33,7 +33,7 @@ function makeSecurityRepo(): SecuritySettingsRepository {
     findSingleton: vi.fn().mockResolvedValue({ ok: true, value: null }),
     createDefault: vi.fn(),
     readAllowlist: vi.fn(),
-    updateWhileAllowlistIs: vi.fn(),
+    updateWhileUnchanged: vi.fn(),
   };
 }
 

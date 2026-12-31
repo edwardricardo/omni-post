@@ -27,7 +27,7 @@
       "total": 1252
     },
     "blocks": {
-      "total": 12998,
+      "total": 13005,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12803
+        "BEHAVIOURAL": 12810
       }
     },
     "deleted": {
@@ -1943,7 +1943,7 @@
           "bodyHash": "91fbae1be32e8aee64ecd6a12d1e0ee6b8f01b58afbfdaaa4a114e5ec94a6fbd"
         },
         {
-          "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::asks to reload when another administrator changed the list first",
+          "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::asks to reload when another administrator saved first",
           "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
@@ -4586,81 +4586,88 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::refuses GET ${url} from an address outside the list",
-          "line": 104,
+          "line": 101,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "211410937d19d110a4e2d5333d5b974cd91dadda15538fbff0bf3d32bda921c4"
         },
         {
+          "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::refuses GET ${path} from an address outside the list",
+          "line": 125,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c15c2c44227d558e7f60999f12e14bdb24424ee8848fd3d2d3fac363dc48bffd"
+        },
+        {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::admits ${what}",
-          "line": 114,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5be9ecafb6b75cbcfefa504fc778bdb79eeab96511086be6ab6ebe6afe82d88c"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::refuses the IPv4-mapped spelling of an address outside the list",
-          "line": 121,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a0bc343c7fbc5e01b179ccac918cc0165c25eef609b782f3fa0838dfb9ee8fa3"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::reads the address of the connection, and not the one a forwarding header claims",
-          "line": 125,
+          "line": 165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c1dabf26b7deb7a0eb022e8b94ae56c2774573bf39828aa19f8ba8bac50bac2"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::refuses an administrator on a route that also serves Members",
-          "line": 144,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3af3b5a1e5542256e7ea91d1ffa04a342ea747dd863a9fa00acdd9d57fbc724b"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::never asks the address of a request with no administrator",
-          "line": 151,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7766ceb8caacab7c942e2ce6c0b5e01b5f30f0fdc00c9d8c9910760a5fdb1d85"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::refuses the sign-in from outside with the right credentials, and opens no session",
-          "line": 170,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7106e55ff0d5ea12b2197d033699f069ffab5ee4fa2517171faedfda31800f8"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::refuses the renewal from outside, and the same renewal from inside is served",
-          "line": 186,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e97739ef145788e48318b867d6058ba34aa68d48ba1827c5cde9efe954c5548e"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::refuses the required password change and both steps of a reset from outside, and changes nothing",
-          "line": 193,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f605b24c8ae0ecf6537fdcfb71f39fc1b7adb28fee504de1543da020b2283400"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::serves the sign-out from outside, and the session is ended",
-          "line": 233,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15bb17b14534d185f008e9675f78513fd619083f60450adf5672e0019a160dd4"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorAddress.integration.test.ts::answers 503 to every one of them while the settings cannot be read",
-          "line": 247,
+          "line": 287,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f85f29ebac3c5598bd64893e50031c50fe08ce662afb0b5750c61197693c9ef6"
@@ -4732,7 +4739,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::asks ${method} ${urlOf(\":id\")} for the token of the session",
@@ -4749,15 +4756,22 @@
           "bodyHash": "0fe788d9a3eef6a9e7f461405dd331d41130da27bfcb1c0320e2229ab192514a"
         },
         {
+          "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::refuses the session's own token ${what}",
+          "line": 123,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2070eaf0a12512f578a437a59e2dcb279de7e398491c0b6834e71ac99bbcaf6b"
+        },
+        {
           "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::serves a read with no token",
-          "line": 118,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bad5412f491c1023459209332373922d8a4f0614f476e1098ccea1211bfb200"
         },
         {
           "id": "apps/api/tests/integration/admin/administratorCsrf.integration.test.ts::asks a Member for none on a route the two kinds share",
-          "line": 122,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "518e12d348373fbd6d542d68a6a23663954f2084cced27f1b2b6606e66e26565"
@@ -4808,53 +4822,88 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::turns the list on for its author, and the next request from elsewhere is refused",
-          "line": 109,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23ae5baadcd618a07ab0c6938590ce7bcde6d2038c41ad1b871110d108bc0c2e"
         },
         {
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::saves another setting, and a second one after it",
+          "line": 146,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "75f6536bf7e438e6ef8eebacf3bdb50aeedf7721676253cb29254fc0f28ae78d"
+        },
+        {
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::turns the list on with the author's address, and answers the settings as stored",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3b2d3d36a93b7480b56675c0847789a4e3fc22765f2ab50230c00857f9267c5e"
+        },
+        {
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::saves over a row whose time of change has more precision than the client reads",
+          "line": 175,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4b31381bd3fde20fe89a9bbec1172cf1f65707abde8fcf46ad17503463b72fbd"
+        },
+        {
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::admits nobody while the list is on and ${what}, and the command turns it off",
+          "line": 186,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "79190d85ccc9daa5791370a6fc96f50568ba27dae34bed8981ad7e5be67136b8"
+        },
+        {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses to turn it on without the author's address, and answers the address it saw",
-          "line": 138,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "230a73bed92a2d00ac33c6b1b38bab22ad3dc591fa6143c288213404fc0c09fa"
         },
         {
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses a list past its bounds before it reads any entry",
+          "line": 211,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a7b9921f0416a4f9dc663aca5b864e5139d4a341545a36436513453d7e782520"
+        },
+        {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses an entry that is neither an address nor a range, and answers its position",
-          "line": 150,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9395ed99bb3f2fd911b788f8e5eab10589cebb6fe80273e585e74c94a955986"
         },
         {
-          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::never leaves a list on that covers neither of two saves made at once",
-          "line": 158,
+          "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::never leaves a list on that covers neither of two saves made at once, when ${what}",
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f4952e36500ab5a1d12813436903a36ce08927635ebc111125dce1d859ddebad"
+          "bodyHash": "1ac182a7d9e82d64c8fe05b02f8d7f53425547478e9dac90caf0c0cd54620754"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::is turned off by the command, run as an operator runs it, and prints one line",
-          "line": 183,
+          "line": 267,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "754664cf41d7135a2a5096a96aade5aa5cbcf4b845f68dcdb69d840ed2423512"
+          "bodyHash": "67985c64d3d7d22c43db7bc0a868f2ebd17dfb2338bab84b038707ae61d8fff1"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::is applied by another instance of the API on its next request",
-          "line": 223,
+          "line": 306,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea6d31de7ffa04aba84eb04a2206fa590d631724bb747de5de2c3b3a5b955596"
         },
         {
           "id": "apps/api/tests/integration/admin/ipAllowlistSave.integration.test.ts::refuses the save to an administrator who only reads the audit log, who still reads the settings",
-          "line": 247,
+          "line": 330,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8c92a0163fa3a545825f332d273aafda9d233a1c46c46f409aa53a7b7654440"
@@ -31001,7 +31050,7 @@
           "line": 45,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f11a314cfcf461b9167098666b6b90732fadf172bb93b6adc4d71a40f11f1901"
+          "bodyHash": "e34c406bcbc2d11454f89b4c2a2acb302f2e8b4fcf998ad380c17b63d5ff2a3e"
         },
         {
           "id": "apps/api/tests/unit/cli/turnOffIpAllowlistCommand.test.ts::exits 1 when the list was already off",
@@ -99303,25 +99352,25 @@
           "line": 38,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b4c6efd60be4c4dec4a556faa2601cd5e8ed5401fd57f2b97c60376a4621b5b1"
+          "bodyHash": "f8103697b35456727de13e3b355db38ac2dbd946a37e6d5f17d09d803668f8bd"
         },
         {
           "id": "packages/core/compliance/tests/unit/TurnOffIpAllowlistUseCase.test.ts::changes nothing, and says so, when the list %s",
-          "line": 55,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56c3b1937e027473640a8fd5e1e20f647b105402586e18d86c10950fa17b128c"
         },
         {
-          "id": "packages/core/compliance/tests/unit/TurnOffIpAllowlistUseCase.test.ts::changes nothing when an administrator saved another list meanwhile",
-          "line": 69,
+          "id": "packages/core/compliance/tests/unit/TurnOffIpAllowlistUseCase.test.ts::changes nothing when an administrator saved the settings meanwhile",
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "32206d4b23557d47387ccf567ab5ef8deab4bea1733c9c413967bcba75db3004"
+          "bodyHash": "47c8719d20351d2982c98c4b231c8e5e9d7c6e3c1fd35fdfcbb554fb707b8f5c"
         },
         {
           "id": "packages/core/compliance/tests/unit/TurnOffIpAllowlistUseCase.test.ts::leaves the list on when the audit record cannot be written",
-          "line": 85,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2f6db5cf6437ec9ca7df33eee5780c033c6c5cbb91697d7d5dda4b7aec18307"
@@ -99352,88 +99401,88 @@
           "line": 57,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "401e5d1be9488cba408c7dca27a285da581e07c762e909db635ebff8fe1f1681"
+          "bodyHash": "b657127b2a4821d4d10c23294600dcd3d137151da4627f2257b0b03f59622c2e"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::creates the row of an installation that never saved its settings",
-          "line": 83,
+          "line": 84,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d555e99c2d8775d28f70e26460128b16fa82376ca1cb3b572cc03e9b60551af8"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::refuses %s and writes nothing",
-          "line": 90,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "110b236ff337a44ea55d88303f1cb96403f25df37e35813723d7c29f56659374"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::accepts each policy at its bound: %o",
-          "line": 105,
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "571b1ca883ea1ae7af44893f6604581446ddaa6814f7fd06f9e8ae35b171509d"
+          "bodyHash": "6fdfa74cb4da02cfdeb6afe3cb4ca62a99b4a8bb5a722a07d74712f4a436d4fd"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::refuses an entry that is neither an address nor a range, %s",
-          "line": 112,
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7140d2950eb250c0d340313d696f4d76838e8f162c0b78344372f79633984a85"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::refuses %s, and names the caller's address",
-          "line": 127,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb337dab351305fde9c85a0378c822a99ed442a885a4b252028c4da3463ec0fe"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::accepts %s",
-          "line": 161,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4742d838613658891a958fd7954832c0a0a5630e1a380fb1f6402635f87fc4b3"
+          "bodyHash": "838a69803312175225673e60cfe30cd4a1b3a7bc45fddaba3c0d87d4a2eb6802"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::asks nothing of the caller's address when the list is saved as it was",
-          "line": 192,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2bbe424ed1a089e31815b24d3e0a5b25c5c1b8cadf0cd147ed8479c9b45f2a37"
+          "bodyHash": "c87d5706128f83a0aca173944934df523798aaa0b2ccfbc55deccc724745c189"
         },
         {
-          "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::writes nothing when another save replaced the list it decided on",
-          "line": 204,
+          "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::writes nothing when another save %s since the read",
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3e49017dee062fd1e7c813ed8d8a373ae0473c357637bdf02647f30d4c1018a9"
+          "bodyHash": "42ce299ce6e2a4cbfbb2cd7bac4186fba34f1972a6e9324947f8276418bfca5d"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::returns the read's own code when the settings cannot be read",
-          "line": 219,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "371e63a6c23973471ded04d1f27175c81119cdcb3a2636623503b35d56ef87bb"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::returns the write's own code when the settings cannot be written",
-          "line": 228,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "322ebf0b03a9070b665834453f41c5ea3e5df4a744a75c2910f2cb208d8c697f"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::changes nothing when the audit record cannot be written",
-          "line": 237,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81ae13d7f43e194956a039316a1c4b04fab95712aeded3c9caf813e49fc7e05e"
         },
         {
           "id": "packages/core/compliance/tests/unit/UpdateSecuritySettingsUseCase.test.ts::says that the outcome is unknown when the transaction itself fails",
-          "line": 248,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bfc81809d292e88f2942f218df1caea8b2dc0ccda2373a26c5afb367c3143f51"

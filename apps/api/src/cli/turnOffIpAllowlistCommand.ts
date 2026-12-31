@@ -12,10 +12,7 @@
 
 import { parseArgs } from "node:util";
 import { RegisteredError, SECURITY_ERRORS } from "@shared/types";
-import type {
-  TurnOffIpAllowlistOutput,
-  TurnOffIpAllowlistUseCase,
-} from "@core/compliance/TurnOffIpAllowlistUseCase.js";
+import type { TurnOffIpAllowlistUseCase } from "@core/compliance/TurnOffIpAllowlistUseCase.js";
 import {
   EXIT,
   runComposition,
@@ -75,9 +72,8 @@ function readArguments(args: readonly string[]): "help" | "run" | "unknown" {
 }
 
 /** The one line written when the list was turned off. */
-function doneLine({ entries }: TurnOffIpAllowlistOutput): string {
-  return `The IP allowlist is off and keeps its entries (${entries}): the API applies it from its next request.\n`;
-}
+const DONE =
+  "The IP allowlist is off and keeps its entries: the API applies it from its next request.\n";
 
 /**
  * @function runTurnOffIpAllowlistCommand
@@ -112,7 +108,7 @@ export async function runTurnOffIpAllowlistCommand(
       run: async ({ turnOffIpAllowlist }) => {
         const outcome = await turnOffIpAllowlist.execute();
         if (!outcome.ok) return writeFailure(outcome.error, USAGE, streams);
-        streams.stdout.write(doneLine(outcome.value));
+        streams.stdout.write(DONE);
         return EXIT.OK;
       },
       usage: USAGE,
