@@ -1,10 +1,11 @@
 /**
  * @file gitleaksAllowlistProbe.test.ts
- * @description Holds `.gitleaks.toml` and the cases of `scripts/testing/gitleaks-allowlist-probe.mjs`
- *   together, and pins how the probe compares a report with what it planted. gitleaks itself runs
- *   in the gitleaks job, where the probe plants its keys; here the configuration is read as text,
- *   so an allowlist that could hide a whole file, or that no case proves, is red before that job.
- *   The cases of the command start it with a stand-in `gitleaks` as the only command of its `PATH`.
+ * @description Holds `.gitleaks.toml` to no exemption, and `.gitleaksignore` to texts of named
+ *   commits, so a line written today is always read; and pins how
+ *   `scripts/testing/gitleaks-allowlist-probe.mjs` compares a report with what it planted. gitleaks
+ *   itself runs in the gitleaks job, where the probe plants its keys; here both files are read as
+ *   text. The cases of the command start it with a stand-in `gitleaks` as the only command of its
+ *   `PATH`.
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
@@ -30,7 +31,6 @@ interface Site {
 interface ProbeModule {
   readonly CASES: readonly {
     readonly file: string;
-    readonly allowlisted: boolean;
     readonly planted: readonly { readonly rule: string; readonly text: string }[];
   }[];
   readonly compareSites: (planted: readonly Site[], reported: readonly Site[]) => string[];
@@ -39,32 +39,11 @@ interface ProbeModule {
 
 const { CASES, compareSites, plantedKey } = (await import(SCRIPT)) as ProbeModule;
 
-/** The keys an allowlist sets, and the literals of its `paths` and `regexes`. */
-interface Allowlist {
-  readonly keys: readonly string[];
-  readonly paths: readonly string[];
-  readonly regexes: readonly string[];
-  readonly text: string;
-}
-
-/** The literals of one array of an allowlist, without its comments. */
-const literalsOf = (text: string, key: string): string[] => {
-  const array = new RegExp(`^${key} = \\[(.*?)\\]$`, "ms").exec(text)?.[1] ?? "";
-  return [...array.replaceAll(/^\s*#.*$/gm, "").matchAll(/'''(.*?)'''/g)].flatMap(
-    ([, literal]) => literal ?? []
-  );
-};
-
-const allowlists: Allowlist[] = readFileSync(path.join(REPO_ROOT, ".gitleaks.toml"), "utf8")
-  .split(/^\[\[allowlists\]\]$/m)
-  .slice(1)
-  .map((text) => ({
-    text,
-    keys: [...text.matchAll(/^(\w+) = /gm)].flatMap(([, key]) => key ?? []),
-    paths: literalsOf(text, "paths"),
-    regexes: literalsOf(text, "regexes"),
-  }));
-const scoped = allowlists.filter(({ keys }) => keys.includes("regexes"));
+/** The lines of a file of the root, without its comments and its blank lines. */
+const entriesOf = (file: string): string[] =>
+  readFileSync(path.join(REPO_ROOT, file), "utf8")
+    .split("\n")
+    .filter((line) => line.trim() !== "" && !line.startsWith("#"));
 
 /** A site of the default rule. */
 const makeSite = (overrides: Partial<Site> = {}): Site => ({
@@ -74,50 +53,16 @@ const makeSite = (overrides: Partial<Site> = {}): Site => ({
   ...overrides,
 });
 
-describe(".gitleaks.toml", () => {
-  it("allows a text only on a path, on the line and for named rules", () => {
-    expect(scoped).toHaveLength(2);
-    for (const { keys, text } of scoped) {
-      expect(keys).toEqual(expect.arrayContaining(["paths", "targetRules"]));
-      expect(text).toMatch(/^condition = "AND"$/m);
-      expect(text).toMatch(/^regexTarget = "line"$/m);
-    }
+describe("the exemptions of gitleaks", () => {
+  it("are none in its configuration, which is the default ruleset and nothing else", () => {
+    expect(entriesOf(".gitleaks.toml")).toEqual(["[extend]", "useDefault = true"]);
   });
 
-  it("allows no whole commit, which would hide every line it added", () => {
-    expect(allowlists.filter(({ keys }) => keys.includes("commits"))).toEqual([]);
-  });
+  it("name each the commit that holds the text, so none hides a line written today", () => {
+    const entries = entriesOf(".gitleaksignore");
 
-  it("holds no stopword, which would hide a key wherever it sits", () => {
-    expect(allowlists.filter(({ keys }) => keys.includes("stopwords"))).toEqual([]);
-  });
-
-  it("has a planted key for every rule an allowlist acts on, in the file it names", () => {
-    const unproven = scoped.flatMap(({ text, paths }) => {
-      const rules = [...(/^targetRules = \[(.*)\]$/m.exec(text)?.[1] ?? "").matchAll(/"(.*?)"/g)];
-      return paths.flatMap((pattern) => {
-        const planted = CASES.filter(({ file }) => new RegExp(pattern).test(file)).flatMap(
-          (entry) => entry.planted.map(({ rule }) => rule)
-        );
-        return rules.flatMap(([, rule]) => (planted.includes(rule ?? "") ? [] : [rule]));
-      });
-    });
-
-    expect(unproven).toEqual([]);
-  });
-
-  it("allows no text that its file does not hold, in a file the probe plants a key in", () => {
-    const probed = CASES.filter(({ allowlisted }) => allowlisted).map(({ file }) => file);
-    const unproven = scoped.flatMap(({ paths, regexes }) =>
-      paths.flatMap((pattern) => {
-        const file = probed.find((candidate) => new RegExp(pattern).test(candidate));
-        const lines =
-          file === undefined ? [] : readFileSync(path.join(REPO_ROOT, file), "utf8").split("\n");
-        return regexes.filter((text) => !lines.some((line) => new RegExp(text).test(line)));
-      })
-    );
-
-    expect(unproven).toEqual([]);
+    expect(entries.filter((entry) => !/^[0-9a-f]{40}:[^:]+:[a-z-]+:\d+$/.test(entry))).toEqual([]);
+    expect(new Set(entries).size).toBe(entries.length);
   });
 });
 

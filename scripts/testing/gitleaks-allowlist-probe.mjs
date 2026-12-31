@@ -1,14 +1,13 @@
 // @ts-check
 /**
  * @file gitleaks-allowlist-probe.mjs
- * @description Proves that no allowlist of `.gitleaks.toml` hides more than the text it was written
- *   for. For each file an allowlist names, it copies the file into a scratch tree and adds a planted
- *   key at its end; it plants others in files no allowlist names. gitleaks then reads the tree with
- *   the repository's configuration, and must report every planted key, at its line, and nothing
- *   else: the text each allowlist was written for is in the copied file.
+ * @description Proves that gitleaks, with the repository's configuration, reads the files that hold
+ *   the product's code, its suites and its documents. It plants keys in a scratch tree: in source
+ *   files, in a suite, in a report, and in files whose names only resemble a generated one. gitleaks
+ *   then reads the tree and must report every planted key, at its line, and nothing else.
  *
- *   The keys are computed when it runs, so this file holds none. A new allowlist that names a path
- *   and a text takes its case in `CASES`; the suite of this module holds the two together.
+ *   The keys are computed when it runs, so this file holds none. `.gitleaks.toml` holds no
+ *   allowlist, which the suite of this module checks.
  *
  *   EXIT CODES: 0 every planted key was found and nothing else; 1 a key was missed or another
  *   line was reported; 3 the probe or gitleaks did not run.
@@ -46,9 +45,7 @@ export function plantedKey(length) {
 /**
  * @typedef {object} Case
  * @property {string} file Where the scratch tree holds it.
- * @property {boolean} allowlisted Whether an allowlist names the file: the tree then holds a copy of
- *   the repository's, and the planted lines follow its last one.
- * @property {readonly Planted[]} planted One line per rule the file's allowlist acts on.
+ * @property {readonly Planted[]} planted One line per rule that must report the file.
  */
 
 const apiKey = Object.freeze({ rule: "generic-api-key", text: `api_key=${plantedKey(32)}` });
@@ -57,21 +54,17 @@ const apiKey = Object.freeze({ rule: "generic-api-key", text: `api_key=${planted
 export const CASES = Object.freeze([
   {
     file: "apps/api/src/infrastructure/adapters/GA4TrackingAdapter.ts",
-    allowlisted: true,
     planted: [{ rule: "generic-api-key", text: `const apiSecret = "${plantedKey(32)}";` }],
   },
   {
     file: "packages/providers/linkedin/src/LinkedInAdapter.ts",
-    allowlisted: true,
     planted: [
       { rule: "linkedin-client-id", text: `const linkedinClientId = "${plantedKey(14)}";` },
       { rule: "linkedin-client-secret", text: `const linkedinSecret = "${plantedKey(16)}";` },
     ],
   },
-  // A test-mode key, a report, and files whose names only resemble an excluded one.
   {
     file: "apps/api/src/billing.ts",
-    allowlisted: false,
     planted: [
       {
         rule: "stripe-access-token",
@@ -79,18 +72,19 @@ export const CASES = Object.freeze([
       },
     ],
   },
-  { file: "docs/reports/scan.md", allowlisted: false, planted: [apiKey] },
-  { file: "scripts/deploy-ico", allowlisted: false, planted: [apiKey] },
-  { file: "docs/pnpm-lock.yaml.md", allowlisted: false, planted: [apiKey] },
-  { file: "docs/infra/prisma/generated/notes.md", allowlisted: false, planted: [apiKey] },
+  { file: "apps/api/tests/unit/plant.test.ts", planted: [apiKey] },
+  { file: "docs/reports/scan.md", planted: [apiKey] },
+  { file: "scripts/deploy-ico", planted: [apiKey] },
+  { file: "docs/pnpm-lock.yaml.md", planted: [apiKey] },
+  { file: "docs/infra/prisma/generated/notes.md", planted: [apiKey] },
 ]);
 
 /** @typedef {{ file: string, line: number, rule: string }} Site */
 
 /**
  * @description Compares what gitleaks reported with what was planted. A key counts as found only by
- *   its own rule: an allowlist that silences that rule for a whole file can leave a broader rule to
- *   report the line. A second rule on a planted line is no problem.
+ *   its own rule: a configuration that silences that rule can leave a broader one to report the
+ *   line. A second rule on a planted line is no problem.
  * @param {readonly Site[]} planted
  * @param {readonly Site[]} reported
  * @returns {string[]} One line per key its rule missed and per other line gitleaks reported.
@@ -116,13 +110,11 @@ if (isEntryPoint(import.meta.url)) {
   try {
     const tree = path.join(scratch, "tree");
     const report = path.join(scratch, "report.json");
-    const sites = CASES.flatMap(({ file, allowlisted, planted }) => {
-      const held = allowlisted ? readFileSync(path.join(root, file), "utf8") : "";
+    const sites = CASES.flatMap(({ file, planted }) => {
       const target = path.join(tree, file);
       mkdirSync(path.dirname(target), { recursive: true });
-      writeFileSync(target, `${held}${planted.map(({ text }) => text).join("\n")}\n`);
-      const first = held.split("\n").length;
-      return planted.map(({ rule }, index) => ({ file, line: first + index, rule }));
+      writeFileSync(target, `${planted.map(({ text }) => text).join("\n")}\n`);
+      return planted.map(({ rule }, index) => ({ file, line: index + 1, rule }));
     });
     const { status } = spawnSync(
       "gitleaks",

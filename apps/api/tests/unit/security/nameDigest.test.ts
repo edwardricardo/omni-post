@@ -30,11 +30,15 @@ import {
   ringParametersFor,
 } from "../../../src/security/nameDigest/ringParameters.js";
 
-/** A fixed, non-secret 32-byte test key. Never used outside this suite. */
-const TEST_KEY_HEX = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
+/** 32 bytes in hexadecimal, each one computed from its place. */
+const bytesInHex = (byteAt: (index: number) => number): string =>
+  Buffer.from(Array.from({ length: 32 }, (_, index) => byteAt(index))).toString("hex");
 
-/** A second fixed test key, so a rotation can be exercised without a real ring. */
-const SECOND_KEY_HEX = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100";
+/** A fixed, non-secret 32-byte test key, 00112233… twice. Never used outside this suite. */
+const TEST_KEY_HEX = bytesInHex((index) => (index % 16) * 0x11);
+
+/** A second fixed test key, ffeeddcc… twice, so a rotation can be exercised without a real ring. */
+const SECOND_KEY_HEX = bytesInHex((index) => (15 - (index % 16)) * 0x11);
 
 const RING: NameDigestKeyRing = new Map([
   [1, Buffer.from(TEST_KEY_HEX, "hex")],

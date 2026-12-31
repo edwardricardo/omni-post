@@ -1,80 +1,11 @@
 # gitleaks: secret scanning at pre-commit + CI.
 #
-# Inherits the default ruleset and adds the allowlists below. An allowlist hides a finding only
-# where it was judged: no value is allowed everywhere, since a real key can carry the same prefix, and
-# no commit is, since that hides every line it added. One line of the history is judged by its
-# fingerprint in `.gitleaksignore`.
+# The default ruleset, with no allowlist of this repository: no path, text, word, rule or commit is
+# left out. A finding in the tree is repaired in the code that sets it off. A text of an old commit
+# cannot be repaired, so it is judged alone, by the fingerprint of its commit, in `.gitleaksignore`.
 #
-# An allowlist that names a path and a text carries three keys, and needs the three:
-#   - `condition = "AND"`: without it gitleaks allows on the path OR the text, so the whole file
-#     goes unread;
-#   - `regexTarget = "line"`: the text is looked for in the line, not in the secret alone;
-#   - `targetRules`: the entry acts on the rules it was judged against and on no other.
-# `scripts/testing/gitleaks-allowlist-probe.mjs` plants a key in a copy of each file named here and
-# fails when gitleaks misses one; the gitleaks job runs it before its scan.
+# `scripts/testing/gitleaks-allowlist-probe.mjs` plants keys and fails when gitleaks misses one; the
+# gitleaks job runs it before its scan, and its suite refuses an allowlist in this file.
 
 [extend]
 useDefault = true
-
-[[allowlists]]
-description = "Project-wide ignore list (binary assets + generated output + lock files + gitignored env files)"
-
-paths = [
-  '''\.(jpg|jpeg|png|gif|webp|ico|svg|woff2?|ttf|eot|mp4|webm|pdf)$''',
-  '''(^|/)node_modules/''',
-  '''(^|/)dist/''',
-  '''(^|/)\.next/''',
-  '''^coverage/''',
-  '''^pnpm-lock\.yaml$''',
-  # Prisma generated client (no secrets, large file)
-  '''^infra/prisma/generated/''',
-  # Local-dev env files: gitignored, never reach a commit, but `gitleaks
-  # --no-git` reads them from disk. The canon path is `apps/api/src/config/env.ts`
-  # (Zod-validated typed env constant) — these files hold dev-only values.
-  '''^\.env$''',
-  '''^\.env\.test$''',
-  # Hook + session logs: gitignored, written by Claude Code hooks at runtime.
-  # `gitleaks --no-git` would otherwise flag rule-pattern matches that show
-  # up in the log text (e.g. an example payload echoed back). Never commit.
-  '''\.claude/.*\.log$''',
-]
-
-# ─── Path-scoped allowlists (audited 2026-05-20) ─────────────────────────
-#
-# Every entry below carves out a known-safe finding from the default
-# ruleset. Each entry justifies itself in `description` so a future reader
-# can audit the carve-out. Anything not listed here is a real leak — the
-# canon expects it to be sanitised at source, not silenced.
-
-[[allowlists]]
-condition = "AND"
-regexTarget = "line"
-targetRules = ["generic-api-key"]
-description = """
-GA4TrackingAdapter reads `env.GA4_API_SECRET` from the typed Zod env
-constant (`apps/api/src/config/env.ts`). The variable name `apiSecret`
-triggers the generic-api-key rule by pattern, but the value is
-constructor-injected from the validated env constant per CWE-798 canon —
-no literal secret lives in this file.
-"""
-paths = ['''apps/api/src/infrastructure/adapters/GA4TrackingAdapter\.ts''']
-regexes = ['''const apiSecret = env\.GA4_API_SECRET;''']
-
-[[allowlists]]
-condition = "AND"
-regexTarget = "line"
-targetRules = ["linkedin-client-id", "linkedin-client-secret"]
-description = """
-LinkedIn adapter declares two stateless metadata constants (rate-limit
-hints and provider metadata). The default ruleset matches them as
-`linkedin-client-id` / `linkedin-client-secret` by the symbol name
-pattern, but neither line stores credentials — `LINKEDIN_LIMITS` is a
-`ProviderLimits` object and `LINKEDIN_METADATA` is a `ProviderMetadata`
-object. Real credentials are injected per-call by the application's
-CredentialResolver.
-"""
-paths = ['''packages/providers/linkedin/src/LinkedInAdapter\.ts''']
-regexes = [
-  '''const LINKEDIN_LIMITS: ProviderLimits =''',
-  '''const LINKEDIN_METADATA: ProviderMetadata =''',
-]

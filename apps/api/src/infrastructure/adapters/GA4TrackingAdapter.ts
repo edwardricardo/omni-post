@@ -41,14 +41,11 @@ export class GA4TrackingAdapter implements GA4TrackingPort {
   ) {
     this.logger = logger;
 
-    const measurementId = env.GA4_MEASUREMENT_ID;
-    const apiSecret = env.GA4_API_SECRET;
-
-    if (measurementId && apiSecret) {
+    if (env.GA4_MEASUREMENT_ID && env.GA4_API_SECRET) {
       this.config = {
         endpoint: env.GA4_ENDPOINT ?? "https://www.google-analytics.com/mp/collect",
-        measurementId,
-        apiSecret,
+        measurementId: env.GA4_MEASUREMENT_ID,
+        apiSecret: env.GA4_API_SECRET,
       };
     }
   }
