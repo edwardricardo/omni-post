@@ -2774,6 +2774,7 @@
             "apps/api/tests/unit/accounts/accountDeletePermission.test.ts",
             "apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts",
             "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts",
+            "apps/api/tests/unit/adminAuthRoutes.address.test.ts",
             "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts",
             "apps/api/tests/unit/adminAuthRoutes.resetConfirm.test.ts",
             "apps/api/tests/unit/auditRoutes.test.ts",

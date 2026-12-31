@@ -13,7 +13,8 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `credentials` | 4     |
 | `http`        | 24    |
 | `platform`    | 2     |
-| **Total**     | 73    |
+| `security`    | 12    |
+| **Total**     | 85    |
 
 ## Domain `auth`
 
@@ -112,6 +113,23 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | ----------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------- | ------------------------ | --------- |
 | `DATABASE_UNREACHABLE`  | unavailable   | 503    | The database cannot be reached: no connection could be opened, and nothing was read or written | none                     | logs only |
 | `ENV_VARIABLES_REFUSED` | configuration | 500    | The environment was refused: these variables are missing or not valid: {variables}             | `variables` (string\[\]) | logs only |
+
+## Domain `security`
+
+| Code                                    | Category   | Status | Message                                                                                                                                      | Parameters          | Portals   |
+| --------------------------------------- | ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------- |
+| `IP_ALLOWLIST_ALREADY_OFF`              | conflict   | 409    | The IP allowlist is already off, so nothing was changed                                                                                      | none                | logs only |
+| `IP_ALLOWLIST_COMMAND_ARGUMENT_UNKNOWN` | validation | 400    | This command takes only --help.                                                                                                              | none                | logs only |
+| `IP_ALLOWLIST_COMMAND_CLOSE_FAILED`     | internal   | 500    | Closing the database connection failed.                                                                                                      | none                | logs only |
+| `IP_ALLOWLIST_COMMAND_SETUP_FAILED`     | internal   | 500    | the command could not be set up in this environment; it must run in the API's environment.                                                   | none                | logs only |
+| `IP_ALLOWLIST_ENTRY_INVALID`            | validation | 422    | Entry {position} of the IP allowlist is neither an IP address nor a CIDR range, so nothing was saved                                         | `position` (number) | admin     |
+| `IP_ALLOWLIST_EXCLUDES_CALLER`          | validation | 422    | The IP allowlist would be on without covering {address}, the address this change comes from, so nothing was saved                            | `address` (string)  | admin     |
+| `IP_ALLOWLIST_TURN_OFF_NO_ANSWER`       | internal   | 500    | turning the IP allowlist off stopped without an answer, so whether it is off is not known: run this command again.                           | none                | logs only |
+| `SECURITY_SETTINGS_AUDIT_WRITE_FAILED`  | internal   | 500    | Writing the audit record of the change of the security settings failed, and nothing was changed                                              | none                | admin     |
+| `SECURITY_SETTINGS_CHANGED_SINCE_READ`  | conflict   | 409    | The IP allowlist changed between the read and the write, so nothing was saved: read the settings again before repeating the change           | none                | admin     |
+| `SECURITY_SETTINGS_OUTCOME_UNKNOWN`     | internal   | 500    | The transaction that changes the security settings failed and its outcome is unknown: read the settings to see whether the change was stored | none                | admin     |
+| `SECURITY_SETTINGS_READ_FAILED`         | internal   | 500    | Reading the security settings failed                                                                                                         | none                | admin     |
+| `SECURITY_SETTINGS_WRITE_FAILED`        | internal   | 500    | Writing the security settings failed, and nothing was changed                                                                                | none                | admin     |
 
 ## Existing sites
 

@@ -190,7 +190,8 @@ Every capability candidate the tree yields, and what covers it for support: the 
 
 ## Documented
 
-| Support page                                  | Candidates it documents                             |
-| --------------------------------------------- | --------------------------------------------------- |
-| [first-administrator](first-administrator.md) |                                                     |
-| [outbox-dead-letter](outbox-dead-letter.md)   | `admin:outbox`, `route:outbox/outboxAdminRoutes.ts` |
+| Support page                                    | Candidates it documents                             |
+| ----------------------------------------------- | --------------------------------------------------- |
+| [first-administrator](first-administrator.md)   |                                                     |
+| [ip-allowlist-lockout](ip-allowlist-lockout.md) |                                                     |
+| [outbox-dead-letter](outbox-dead-letter.md)     | `admin:outbox`, `route:outbox/outboxAdminRoutes.ts` |

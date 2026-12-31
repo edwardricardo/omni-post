@@ -32,7 +32,7 @@ All five carry the same attributes: `httpOnly: true`, `sameSite: "lax"`, `path: 
 
 Exception: after a `TOKEN_EXPIRED` retry, the admin backend proxy (`apps/admin/app/api/backend/[...path]/route.ts`) rewrites `admin-session` itself, with the same attributes and a 24-hour `maxAge`, so that cookie can outlive the 15-minute token it holds.
 
-Browser code never reads `admin-csrf`: the admin backend proxy copies it server-side into the `X-CSRF-Token` request header.
+Browser code never reads `admin-csrf`: the admin backend proxy copies it server-side into the `X-CSRF-Token` request header, on a request a page of the portal sent ([What an administrator's request must carry](#what-an-administrators-request-must-carry)).
 
 The access-token cookie lives as long as the backend access token: 15 minutes in both apps. The customer token expires after `CUSTOMER_JWT_EXPIRY` (`15 * 60` seconds, `apps/api/src/auth/customerJwt.ts`) and the admin token after `accessTokenExpiration` (`"15m"`, `apps/api/src/admin/auth/adminAuthConfig.ts`). The admin app has no "Remember me" option.
 
@@ -131,7 +131,7 @@ The admin access token lasts 15 minutes; two places renew it with the `admin-ref
 - **Page loads**: when the dashboard layout cannot verify the token it redirects to `GET /api/auth/refresh` (`app/api/auth/refresh/route.ts`), which refreshes and redirects to the admin root, or clears every auth cookie and redirects to login. It takes no return target, so no link can send a signed-in admin to another origin (CWE-601).
 - **API calls**: the backend proxy retries a request once after a refresh when the backend answers 401 with error code `TOKEN_EXPIRED`; any other 401, or a failed refresh, is passed through.
 
-The renewal answers the same refresh token, not a new one. It is refused with 401 when the session is closed or has expired, and with 403 when the CSRF token is not the session's or the administrator is inactive.
+The renewal answers the same refresh token, not a new one. It is refused with 401 when the session is closed or has expired, and with 403 when the CSRF token is not the session's, the administrator is inactive or the address is outside the IP allowlist.
 
 A Member's session is renewed by a timer in the auth context every twelve minutes, through `POST /customer/auth/refresh`. The renewal issues a new token pair in the same session, and an earlier refresh token keeps renewing until the session closes or that token expires. The client proxy renews on no answer of its own.
 
@@ -151,6 +151,29 @@ Each access token names its session in the claim `sid`, and one without it is re
 - **An administrator's session** is its `AdminSession` row, read with the administrator's active flag and role in one query (`PrismaAdminSessionStateAdapter`). `TOKEN_EXPIRED` makes the admin proxy renew, and the renewal reads the new role.
 - **A Member's session** has no row. Its end is a marker in Redis, kept for seven days and an hour, which the guard reads before the Member's row (`PrismaCustomerSessionStateAdapter`). The marker's port tells "no marker" from "no answer" (`SessionRevocationPort`), and the renewal and the sign-out answer 503 too when Redis does not answer.
 - No cached value takes part in the decision.
+
+## What an administrator's request must carry
+
+A live session is not enough for an administrator. `admitAdministrator` (`apps/api/src/auth/sessionStateGuard.ts`), which every guard that accepts an administrator's token calls, checks in this order, and a request it refuses reaches no handler:
+
+| Order | Check                                                                                                                         | Refused with                                                                     |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1     | The access token's signature and expiry                                                                                       | 401                                                                              |
+| 2     | The session it names is live                                                                                                  | 401, or 503 when the store does not answer                                       |
+| 3     | The client's address, while the IP allowlist of the security settings is on                                                   | 403 `IP_NOT_ALLOWED`, or 503 when the settings cannot be read                    |
+| 4     | On a request that changes state, `X-CSRF-Token` equals the CSRF token of the session the access token names, in constant time | 403 `CSRF_MISSING` or 403 `CSRF_INVALID`, or 503 when the session cannot be read |
+
+The checks are decided at the admission and not by the path, so a route takes part in them by having a guard. A Member's request, on a route that serves both kinds included, is asked for neither the address nor the token.
+
+### The IP allowlist
+
+While the list is on, everything of an administrator is refused from an address outside it. The routes an administrator calls with no session have no guard, so each checks the address itself, before its rate limit spends an attempt (`requireAdministratorAddress`, `apps/api/src/admin/auth/adminAuthMiddleware.ts`): the sign-in, the renewal, the required password change, and the request and the confirmation of a reset. The sign-out alone stays open, since it only ends a session. `administratorRouteCoverage.integration.test.ts` walks the routes the application registers and fails on one that is neither checked, nor another principal's, nor listed there as public with a reason.
+
+- **The address** is the one `resolveClientIp` gives ([SECURITY_CANON.md §Rate Limiting](SECURITY_CANON.md#rate-limiting--client-ip-derivation-behind-proxies)). Behind a portal that is each administrator's own address only with `TRUSTED_PROXY_MODE=trusted-ranges`.
+- **An entry** is an IP address or a CIDR range. An IPv4 address and its IPv4-mapped IPv6 spelling are the same address. A list that is on with no entry covers nobody.
+- **Saving it** (`PUT /admin/compliance/settings/security`, `UpdateSecuritySettingsUseCase`) asks for the permission `system:configure`; reading it asks for `audit:read`. A list that is turned on, or changed while it is on, must cover the address the save comes from, or it is refused with 422 `IP_ALLOWLIST_EXCLUDES_CALLER` and that address. Of two saves at once that decided on the same list, one is stored and the other is refused with 409 `SECURITY_SETTINGS_CHANGED_SINCE_READ`.
+- **When a change applies.** The stored list is read on each of these requests, as the session's state is, and nothing is kept between two of them, so a change applies in every process of the API on its next request (`AdministratorAddressPolicy`, `packages/core/compliance/src/AdministratorAddressPolicy.ts`).
+- **Turning it off from the server**, when no administrator is at an address it covers: the command `turn-off-ip-allowlist` ([support page](../support/ip-allowlist-lockout.md)).
 
 ## Proxy Pattern
 
@@ -335,7 +358,7 @@ All routes are in `apps/api/src/auth/customerAuthRoutes.ts`; the client app reac
 - Access tokens are **never stored in localStorage or sessionStorage**
 - Tokens live only in httpOnly cookies, which are not accessible to JavaScript
 - The `secure` flag ensures cookies are only sent over HTTPS in production
-- The `sameSite: lax` setting provides CSRF protection while allowing top-level navigation
+- The `sameSite: lax` setting keeps the cookies off another site's requests that change state, while allowing top-level navigation; it is one of the layers of [CSRF Protection](#csrf-protection)
 
 ### Token Injection
 
@@ -372,7 +395,7 @@ A seed has 160 bits, the length RFC 4226 §4 recommends, and one shorter than 12
 
 Each single-use credential is consumed by one compare-and-swap the database serialises. Three costs of that design are accepted, and each is named at its site so a reader meets it where the code is; a change that closes one updates its site and this list.
 
-- **Admin password reset confirm.** The `PASSWORD_RESET_COMPLETED` security event and the session revocation run after the claim, outside it: a throw in either leaves the password already changed while the caller receives a 500 (`apps/api/src/admin/auth/PasswordService.ts:381-385`).
+- **Admin password reset confirm.** The `PASSWORD_RESET_COMPLETED` security event and the session revocation run after the claim, outside it: a throw in either leaves the password already changed while the caller receives a 500 (`apps/api/src/admin/auth/PasswordService.ts:489-493`).
 - **Backup-code sibling claims.** Two concurrent verifications of different backup codes for the same user can collide: the refused one raises the `MFA_BACKUP_CODE_REUSE_REJECTED` audit event and the reuse alarm it did not earn, but its code stays unconsumed and a retry succeeds (`packages/ports/src/MfaUserRepositoryPort.ts:106-112`; [runbook](../runbooks/alert-mfa-backup-code-reuse.md)).
 - **The used-index filter is a cost optimisation, not the control.** `MfaService` skips a backup-code index its snapshot already shows consumed only to save argon2 work; the snapshot predates the hashing window, so it is stale exactly when it would matter. The adapter claim is the single-use authority, and removing the skip changes cost and nothing else (`apps/api/src/admin/auth/MfaService.ts:251-257`).
 
@@ -380,9 +403,10 @@ A refresh token is not a single-use credential in either application: the admin 
 
 ### CSRF Protection
 
-- The `sameSite: lax` cookie setting prevents cross-site request forgery
-- All state-changing operations (POST, PUT, DELETE) require proper cookies
-- Server Actions inherently provide CSRF protection through Next.js request validation
+- **The portal's proxy, in both applications.** A request that changes state (any method but `GET`, `HEAD` and `OPTIONS`) is forwarded only when its `Origin` names the host it is addressed to, `X-Forwarded-Host` first when a proxy sets it. Any other, one with no origin or with `null` included, is refused with 403 before a cookie is read, anything is sent to the API or a session is renewed (`isForeignWrite`, `packages/shared/src/requestOrigin.ts`). The admin sign-out route asks the same.
+- **The API, for an administrator.** The request carries the CSRF token of the session its access token names ([What an administrator's request must carry](#what-an-administrators-request-must-carry)).
+- **The cookies** are `sameSite: lax`.
+- **Server Actions** are held to the same origin by Next.js itself.
 
 ## Environment Variables
 
