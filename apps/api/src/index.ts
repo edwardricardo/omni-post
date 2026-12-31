@@ -90,6 +90,13 @@ import { processTriageInboxJob } from "./ai/consumers/triageInboxHandler.js";
 import { processTrendRadarJob } from "./ai/consumers/trendRadarHandler.js";
 import type { DetectTrendsUseCase } from "@core/trends/DetectTrendsUseCase.js";
 import type { DispatchDetectTrendsUseCase } from "@core/trends/DispatchDetectTrendsUseCase.js";
+import type { DispatchAnalyticsIngestionUseCase } from "@core/analytics/DispatchAnalyticsIngestionUseCase.js";
+import type { SubscriptionService } from "@core/billing/SubscriptionService.js";
+import type { DataRetentionService } from "@core/compliance/DataRetentionService.js";
+import type { DispatchInboxSyncUseCase } from "@core/inbox/DispatchInboxSyncUseCase.js";
+import type { DispatchMentionSearchUseCase } from "@core/listening/DispatchMentionSearchUseCase.js";
+import type { DeletionRecordDegrader } from "./infrastructure/retention/DeletionRecordDegrader.js";
+import { registerRecurringTasks } from "./bootstrap/recurringTasks.js";
 import {
   TriageDispatchEventHandler,
   TRIAGE_HANDLED_EVENT_TYPES,
@@ -188,7 +195,6 @@ import { customReportRoutes } from "./custom-reports/customReportRoutes.js";
 import { customerAuthRoutes } from "./auth/customerAuthRoutes.js";
 
 import { SecurityManager } from "./security/securityHeaders.js";
-import { withSystemContext } from "./security/tenantContext.js";
 import { analyticsRoutes } from "./analytics/analyticsRoutes.js";
 import aiRoutes from "./ai/routes.js";
 
@@ -697,7 +703,7 @@ async function createApp(): Promise<FastifyInstance> {
     ...(sagaCQRSBus && { cqrsBus: sagaCQRSBus }),
     redis,
     sagaSubscriber: container.resolve<Redis>(TOKENS.SagaSubscriberConnection),
-    queue: queueAdapter,
+    queues: queueRegistry,
     scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
     projectRepository: container.resolve(TOKENS.ProjectRepository),
     channelRepository: container.resolve(TOKENS.ChannelRepository),
@@ -794,189 +800,31 @@ async function start() {
     >(TOKENS.RecurrenceScheduler);
     recurrenceScheduler.start();
 
-    // Resolve the background task scheduler once and register daily maintenance jobs.
-    //
-    // Every tick registered below is a sweep ACROSS accounts: the clock dispatches it, not a
-    // request, so there is no tenant context to inherit and the accounts it must visit are
-    // precisely the ones it is about to discover. `withSystemContext(reason)` declares that to
-    // the tenant guard — the same wrap `RecurrenceScheduler` uses for its own tick. Without it
-    // the tick's first read of a guard-enrolled model raises `TenantContextMissingError`, the
-    // use case's own catch turns it into an `err(...)`, and the tick reports a dead job as a
-    // `logger.warn`: nothing fails, nothing alerts, and the sweep silently stops happening.
-    // Pinned by `tests/unit/bootstrap/schedulerTickTenantScope.test.ts`.
-    const scheduler = app.container!.resolve<BackgroundTaskScheduler>(
-      TOKENS.BackgroundTaskScheduler
-    );
-
-    // Data retention cleanup — daily
-    const { DataRetentionService: _DataRetentionType } =
-      await import("@core/compliance/DataRetentionService.js");
-    const dataRetention = app.container!.resolve<InstanceType<typeof _DataRetentionType>>(
-      TOKENS.DataRetentionService
-    );
-    scheduler.register(
-      "data-retention-cleanup",
-      () =>
-        withSystemContext("system:data-retention-cleanup", async () => {
-          await dataRetention.runRetentionCleanup();
-        }),
-      24 * 60 * 60 * 1000
-    );
-
-    // Stage two of the tombstone retention lifecycle — daily. Once a
-    // DeletionRecord passes its own `retainUntil`, the plaintext name it holds
-    // has outlived the lawful basis written on the row, so it is replaced by a
-    // keyed digest: the erasure evidence survives, the personal data does not.
-    // The sweep reads across every account, which is exactly what
-    // `withSystemContext` exists to declare.
-    const { DeletionRecordDegrader: _DeletionRecordDegraderType } =
-      await import("./infrastructure/retention/DeletionRecordDegrader.js");
-    const deletionRecordDegrader = app.container!.resolve<
-      InstanceType<typeof _DeletionRecordDegraderType>
-    >(TOKENS.DeletionRecordDegrader);
-    scheduler.register(
-      "deletion-record-degrader",
-      () =>
-        withSystemContext("system:deletion-record-degrader", async () => {
-          // The triple is AWAITED and logged rather than discarded: a run that
-          // flagged or failed every row must be distinguishable from one that
-          // found nothing to do, and a `.then(() => undefined)` would throw that
-          // difference away at the only place anyone watches.
-          const summary = await deletionRecordDegrader.degrade();
-          logger.info({ ...summary }, "DeletionRecord degradation tick finished");
-        }),
-      24 * 60 * 60 * 1000
-    );
-
-    // Auto-renewal of expired trials — daily. Canonical SoT: the api
-    // SubscriptionService (the duplicate apps/workers autoRenewalWorker was
-    // removed — FN-004 dual-write/double-charge risk).
-    const { SubscriptionService: _SubscriptionServiceType } =
-      await import("@core/billing/SubscriptionService.js");
-    const subscriptionSvc = app.container!.resolve<InstanceType<typeof _SubscriptionServiceType>>(
-      TOKENS.SubscriptionService
-    );
-    scheduler.register(
-      "auto-renewal",
-      () =>
-        withSystemContext("system:auto-renewal", async () => {
-          const result = await subscriptionSvc.processAutoRenewals();
-          if (!result.ok) {
-            logger.warn({ err: result.error }, "Auto-renewal processing failed");
-          }
-        }),
-      24 * 60 * 60 * 1000
-    );
-
-    // Inbox sync coordinator — every 30 minutes.
-    // Enqueues one inbox-sync job per active channel into BullMQ; the in-process
-    // inbox-sync consumer (apps/api, below) consumes QUEUE_NAMES.INBOX_SYNC and
-    // ingests comments into SocialMessage via SyncProviderCommentsUseCase.
-    // (Audit finding FN-015.)
-    const { DispatchInboxSyncUseCase: _DispatchInboxSyncType } =
-      await import("@core/inbox/DispatchInboxSyncUseCase.js");
-    const dispatchInboxSync = app.container!.resolve<InstanceType<typeof _DispatchInboxSyncType>>(
-      TOKENS.DispatchInboxSyncUseCase
-    );
-    scheduler.register(
-      "inbox-sync-dispatch",
-      () =>
-        withSystemContext("system:inbox-sync-dispatch", async () => {
-          const result = await dispatchInboxSync.execute({});
-          if (!result.ok) {
-            logger.warn({ err: result.error }, "Inbox sync dispatch failed");
-          }
-        }),
-      30 * 60 * 1000
-    );
-
-    // Mention search coordinator — frequent recent-window pass every 30 minutes,
-    // plus a wide-window reconciliation every 12 hours as a safety net for
-    // mentions missed by transient search failures. Both enqueue
-    // jobs into QUEUE_NAMES.MENTION_INGEST consumed by the workers' bootstrap.
-    const { DispatchMentionSearchUseCase: _DispatchMentionSearchType } =
-      await import("@core/listening/DispatchMentionSearchUseCase.js");
-    const dispatchMentionSearch = app.container!.resolve<
-      InstanceType<typeof _DispatchMentionSearchType>
-    >(TOKENS.DispatchMentionSearchUseCase);
-    scheduler.register(
-      "mention-search-dispatch",
-      () =>
-        withSystemContext("system:mention-search-dispatch", async () => {
-          const result = await dispatchMentionSearch.execute({});
-          if (!result.ok) {
-            logger.warn({ err: result.error }, "Mention search dispatch failed");
-          }
-        }),
-      30 * 60 * 1000
-    );
-    scheduler.register(
-      "mention-reconcile-dispatch",
-      () =>
-        withSystemContext("system:mention-reconcile-dispatch", async () => {
-          const result = await dispatchMentionSearch.execute({
-            lookbackMs: 48 * 60 * 60 * 1000,
-          });
-          if (!result.ok) {
-            logger.warn({ err: result.error }, "Mention reconcile dispatch failed");
-          }
-        }),
-      12 * 60 * 60 * 1000
-    );
-
-    // Analytics ingestion coordinator — every 6 hours.
-    // Enqueues one analytics-ingest job per active channel into BullMQ; the
-    // in-process analytics consumer (apps/api, below) consumes
-    // QUEUE_NAMES.ANALYTICS_AGGREGATION and upserts metrics into
-    // AnalyticsDailySummary via IngestChannelAnalyticsUseCase. (Audit finding FN-016.)
-    const { DispatchAnalyticsIngestionUseCase: _DispatchAnalyticsType } =
-      await import("@core/analytics/DispatchAnalyticsIngestionUseCase.js");
-    const dispatchAnalyticsIngestion = app.container!.resolve<
-      InstanceType<typeof _DispatchAnalyticsType>
-    >(TOKENS.DispatchAnalyticsIngestionUseCase);
-    scheduler.register(
-      "analytics-ingest-dispatch",
-      () =>
-        withSystemContext("system:analytics-ingest-dispatch", async () => {
-          const result = await dispatchAnalyticsIngestion.execute({});
-          if (!result.ok) {
-            logger.warn({ err: result.error }, "Analytics ingest dispatch failed");
-          }
-        }),
-      6 * 60 * 60 * 1000
-    );
-
-    // Repurpose detection coordinator — daily. Enqueues one
-    // DETECT_REPURPOSE job per account with active channels.
-    const dispatchDetectRepurpose = app.container!.resolve<DispatchDetectRepurposeUseCase>(
-      TOKENS.DispatchDetectRepurposeUseCase
-    );
-    scheduler.register(
-      "detect-repurpose-dispatch",
-      () =>
-        withSystemContext("system:detect-repurpose-dispatch", async () => {
-          const result = await dispatchDetectRepurpose.execute({});
-          if (!result.ok) {
-            logger.warn({ err: result.error }, "Detect repurpose dispatch failed");
-          }
-        }),
-      24 * 60 * 60 * 1000
-    );
-
-    const dispatchDetectTrends = app.container!.resolve<DispatchDetectTrendsUseCase>(
-      TOKENS.DispatchDetectTrendsUseCase
-    );
-    scheduler.register(
-      "trend-radar-dispatch",
-      () =>
-        withSystemContext("system:trend-radar-dispatch", async () => {
-          const result = await dispatchDetectTrends.execute({});
-          if (!result.ok) {
-            logger.warn({ err: result.error }, "Trend radar dispatch failed");
-          }
-        }),
-      24 * 60 * 60 * 1000
-    );
+    const container = app.container!;
+    registerRecurringTasks({
+      scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
+      logger,
+      dataRetention: container.resolve<DataRetentionService>(TOKENS.DataRetentionService),
+      deletionRecordDegrader: container.resolve<DeletionRecordDegrader>(
+        TOKENS.DeletionRecordDegrader
+      ),
+      subscriptions: container.resolve<SubscriptionService>(TOKENS.SubscriptionService),
+      dispatchInboxSync: container.resolve<DispatchInboxSyncUseCase>(
+        TOKENS.DispatchInboxSyncUseCase
+      ),
+      dispatchMentionSearch: container.resolve<DispatchMentionSearchUseCase>(
+        TOKENS.DispatchMentionSearchUseCase
+      ),
+      dispatchAnalyticsIngestion: container.resolve<DispatchAnalyticsIngestionUseCase>(
+        TOKENS.DispatchAnalyticsIngestionUseCase
+      ),
+      dispatchDetectRepurpose: container.resolve<DispatchDetectRepurposeUseCase>(
+        TOKENS.DispatchDetectRepurposeUseCase
+      ),
+      dispatchDetectTrends: container.resolve<DispatchDetectTrendsUseCase>(
+        TOKENS.DispatchDetectTrendsUseCase
+      ),
+    });
 
     // GENERATE_REPURPOSE consumer — runs the plan→act→reflect agent graph
     // per target platform and persists each draft as a pending repurpose

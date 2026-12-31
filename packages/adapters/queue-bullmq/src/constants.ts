@@ -53,3 +53,6 @@ export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
  * requirement is stated over this narrow set and not over every queue.
  */
 export const PUBLISH_PIPELINE_QUEUES = [QUEUE_NAMES.PUBLISH] as const;
+
+/** The name of a queue the post-publishing pipeline may enqueue to. */
+export type PublishPipelineQueueName = (typeof PUBLISH_PIPELINE_QUEUES)[number];

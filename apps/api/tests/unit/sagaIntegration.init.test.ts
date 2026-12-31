@@ -33,6 +33,7 @@ import {
   type MockPrisma,
   type MockQueue,
 } from "./sagaIntegration.helpers.js";
+import { publishQueues } from "./helpers/publishQueues.js";
 
 // Suppress verbose background-execution logs so they don't corrupt the TAP
 // stream when this file runs as a subprocess in the full test suite.
@@ -79,7 +80,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(() => mockQueue),
       scheduler,
     });
 
@@ -99,7 +100,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(() => mockQueue),
       scheduler,
     });
 
@@ -119,7 +120,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(() => mockQueue),
       scheduler,
     });
 
@@ -138,7 +139,7 @@ describe("SagaIntegration - Initialization", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(() => mockQueue),
       scheduler,
     });
 
@@ -183,7 +184,7 @@ describe("SagaIntegration - Saga Definition Registration", () => {
       cqrsBus: mockCQRSBus as any,
       redis: mockRedis as any,
       sagaSubscriber: mockSubscriber as any,
-      queue: mockQueue,
+      queues: publishQueues(() => mockQueue),
       scheduler,
     });
   });

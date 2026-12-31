@@ -20,6 +20,7 @@ import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler
 import { untilValue } from "@packages/vitest-shared/determinism";
 import { SagaIntegration } from "../../src/saga/SagaIntegration.js";
 import { sagaRowWrites, type SagaRowWrites } from "./sagaManager.test-helpers.js";
+import { publishQueues } from "./helpers/publishQueues.js";
 
 export const TEST_CUSTOMER_ID = "11111111-1111-4111-8111-111111111111";
 export const TEST_ACCOUNT_ID = "22222222-2222-4222-8222-222222222222";
@@ -390,7 +391,7 @@ export async function buildIntegration(): Promise<{
     cqrsBus: mockCQRSBus as any,
     redis: mockRedis as any,
     sagaSubscriber: mockSubscriber as any,
-    queue: mockQueue,
+    queues: publishQueues(() => mockQueue),
     scheduler: new NoopBackgroundTaskScheduler(),
     projectRepository: createMockProjectRepo() as any,
     channelRepository: createMockChannelRepo() as any,
@@ -483,7 +484,8 @@ export const passthroughReply = { send: (data: any) => data };
  * @returns Its queue double, with the jobs enqueued so far.
  */
 export function queueOf(integration: SagaIntegration): MockQueue {
-  return (integration as unknown as { config: { queue: MockQueue } }).config.queue;
+  type Held = { config: { queues: ReturnType<typeof publishQueues<MockQueue>> } };
+  return (integration as unknown as Held).config.queues.forQueue("publish");
 }
 
 /** The statuses a saga never leaves. */

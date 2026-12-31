@@ -2,7 +2,7 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1228,
+      "total": 1230,
       "byShape": {
         "test": 977,
         "integration-test": 92,
@@ -10,24 +10,24 @@
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 126,
+        "helper": 128,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1098,
+        "KEEP": 1100,
         "ADJUDICATE": 74,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1220,
+      "machine": 1222,
       "confirmed": 8,
-      "total": 1228
+      "total": 1230
     },
     "blocks": {
-      "total": 12890,
+      "total": 12892,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12695
+        "BEHAVIOURAL": 12697
       }
     },
     "deleted": {
@@ -9347,14 +9347,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sagaCompensationRecovery.integration.test.ts::leaves COMPENSATING behind when the process dies mid-walk, and a fresh process resumes the WALK",
-          "line": 478,
+          "line": 479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92b11ee94ee63e6be01eced030d9670a47ca9f7d9c7b58021db04be942f44ea3"
         },
         {
           "id": "apps/api/tests/integration/sagaCompensationRecovery.integration.test.ts::lets an operator re-drive a COMPENSATING row to a terminal state read back from the row",
-          "line": 554,
+          "line": 555,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc683415098f0d019d3a952ad3b592aec26fbb3592e54e1cd5e8e3863c39de3c"
@@ -9378,126 +9378,126 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::resumes the saga interrupted before its pivot and drives it to a terminal state",
-          "line": 1042,
+          "line": 1043,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90fbbc5ddc7d40df79cae02c894fa5770a6b3df94a5294e20d9bbf64886d697d"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::reports one resume and one parked row in the boot summary",
-          "line": 1067,
+          "line": 1068,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "228ff797f6d06c470cbf6ad33c925a1d5cce3ee24eb9875d6491db1e64991f64"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::parks the saga interrupted at the pivot instead of replaying it",
-          "line": 1081,
+          "line": 1082,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5b725c18dd2730816c7084f833ba5c106363ff5df359596fa958fce379d322"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::counts the parked saga and names it in the logs",
-          "line": 1109,
+          "line": 1110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb26cc97c98592769be467bee70a77b0a4cbc162faca73e02b0448c8f602c053"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::dispatches nothing at all for the parked saga",
-          "line": 1141,
+          "line": 1142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9923611edd995f1ef486824644afbfdffcdea6062eed06008d8156c862fc8268"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves the parked saga's post in a single consistent state",
-          "line": 1169,
+          "line": 1170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a53903ce8c0603602e2bdd966d218a464521b7c24bc031db423d79634dd499ba"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::records what a replay actually does: the queue absorbs the pivot, the step after it is rejected",
-          "line": 1227,
+          "line": 1228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0002a395028f10396c4dd5c28e5245c05ccdd166a306a7536099b73412810029"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::does not terminalize a parked row whose ordinary timeout has already passed",
-          "line": 1317,
+          "line": 1318,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf946f42365e79ac1af3807ddd1ed0c763077bb0cdf22e3d2dcc128bbd87058b"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::terminalizes the parked row once its operator window expires, exactly once and as parked-expired",
-          "line": 1349,
+          "line": 1350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad8d9ef990aaedb910ac2275855a0365678daee719a15d7c3d116f5894da9853"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::aborts the pivot re-entry through its reread countermeasure instead of re-enqueueing",
-          "line": 1478,
+          "line": 1479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a01def91a227971fecf03bfc90a1e4cc5acac9b7dbec197f053f0db1b2a3d8f"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::produces no second job and no second publish for the same post and channel",
-          "line": 1501,
+          "line": 1502,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48cc5d092232c30c9aac84c9d3a2d921308c5d622b3dc32dd66ba412f828abc3"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::really re-enters the pivot: the reread countermeasure does NOT refuse a DRAFT post",
-          "line": 1585,
+          "line": 1586,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98b2ac5889e4e84a216e19d3d956cd4c42899da771ea96862198b8d29a19cde7"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::re-enters the pivot, and the retained job id is what absorbs it",
-          "line": 1613,
+          "line": 1614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e1d232e52a713e81a7c3498dbecbd10315cd9d4ac1dfc88476c5894935da59c0"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::adds no second job for the post and channel when it re-enters the pivot",
-          "line": 1637,
+          "line": 1638,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e480d96990208f52d6dfb3a940ec2ca23cc7ebb61326aa15dd23a3329720320e"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::keeps the saga COMPLETED: the stale engine's late failure never overwrites a terminal row",
-          "line": 1727,
+          "line": 1728,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd15a4c80ee3f52d6c4d4f5f3294e4e13d931675551c5b26cbf511503bb66505"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves a saga that was already terminal untouched when a manager boots",
-          "line": 1759,
+          "line": 1760,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e607977166506d1d211ebd258655768f6f37b366c650170868f0416eabd9aad5"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::compensates no pivot or post-pivot step when a post-pivot failure ends the saga",
-          "line": 1842,
+          "line": 1843,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1f786da54e6ec3d9461e23a0ab523c84a08cba82d7b5621418a76b6218033ba"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::is claimed by the retry checker and reaches a terminal state",
-          "line": 1903,
+          "line": 1904,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03ea1073f2e1e906a2567f7279569ca37dcd2c79d03c4b29f5074748eec4848c"
@@ -10588,45 +10588,45 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::rolls the post back when the nested content write fails inside the repository transaction",
-          "line": 199,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f487af5386d4a236ccca31aec7fe676478a8a20b5b612dba013f44290de999b"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::keeps operations inside the repository transaction on that transaction's connection",
-          "line": 227,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84b1d9d629bc8dfb08326a913eeefe62d9a91b0236c30fa851c3af14d0bf44e9"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::rolls the unit of work back together with every write issued inside it",
-          "line": 266,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b09591e1e1429d9c804d7c367e1adf84c31c290ed4e065a32c410a365d2e9160"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::persists a crisis-mode change through the unit of work instead of failing the tenant policy",
-          "line": 378,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d509bf3322250a358f3b528dacd79afb6241ee1004481c5aa56958799b61ceca"
         },
         {
           "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::persists a tracked link through the unit of work instead of failing the tenant policy",
-          "line": 420,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "85c62b5c168610b3be65d8e6ed3e7222b03e577f62e876ad8139b1bb7b3adb5a"
         },
         {
-          "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::every scheduler.register tick in the bootstrap declares a system: scope within its callback window",
+          "id": "apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts::runs every recurring task of the process under a system scope that names it",
           "line": 458,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c38ef70fdbd20ad5105be8507439eb907ca7a222f131329c32c939ddb0781107"
+          "bodyHash": "7c8df059ed16747ce297636167e75fb0958f834dabb8845491a1303204035ac4"
         }
       ],
       "verdict": "KEEP",
@@ -29140,35 +29140,56 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 7,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::still sees the recurring ticks the bootstrap registers",
-          "line": 177,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::registers each task once, at its interval, with no option, and no other",
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fa0732f71d41a121a251caaad4ff78d59a8745b7675284b687e7013768269377"
+          "bodyHash": "d9254abb8e5574c6ddeb921422d8dac5386e07441481f9c4064d5d6d6e079150"
         },
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reads a task id for every registration it found",
-          "line": 181,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::runs %s under a system scope that names it and starts its own work",
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "293c714b7f89f3e8a81414b47a76d29c7ba36c808ce071109ed8c670bbf3ece3"
+          "bodyHash": "c852fa2ac5b25be2200a26b6aff0ab4d695b0ecf81b3a822d15ad6b9a3aa1d85"
         },
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::wraps every tick body in a declared system scope",
-          "line": 190,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::leaves no system scope bound once a task ends",
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3b50c9031ede8d666138ab75984d5c5b895ce7db7e29786c3ae5fe9f7aec96e0"
+          "bodyHash": "eef20e3f46ac6ddbd81dbbb01c5c015bb82921ab00754c1dd1b98c42812a4a28"
         },
         {
-          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::names each tick in its own scope reason instead of inheriting a neighbour's",
-          "line": 205,
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reports the error when the work of %s fails",
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b3b6b450a52da658ecc7b4ccca74a71bc04ca32c4519f4585769b5f337ad056d"
+          "bodyHash": "509445bab0c8cb31725f3e7bf701100c578b0e8e102b9306afe0b7cec8798c82"
+        },
+        {
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::writes no warning when the work of %s succeeds",
+          "line": 144,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e343e3bf8e23f80ff32aaff69d7c981044f6f6c9e6f232ccfcd2079559c9324e"
+        },
+        {
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::reports how many deletion records it degraded, flagged and failed",
+          "line": 152,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a132dcae56dbcf75d9807c01fe677fab8071a208a84cf4e6144ca362d3988341"
+        },
+        {
+          "id": "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts::hands the scheduler the error the work of %s raises",
+          "line": 162,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ef131bbb8b4b799a6edd3c0494560c809321643aff10a7d86a74d600fc0f67db"
         }
       ],
       "verdict": "KEEP",
@@ -39924,6 +39945,22 @@
       "subject": null,
       "duplicate": null,
       "importers": 15
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/publishQueues.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/helpers/seedCustomerRoles.ts",
@@ -53126,56 +53163,20 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "path": "apps/api/tests/unit/saga/publishPipelineQueues.type-test.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
       "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::finds every source the assertions read",
-          "line": 147,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3e5e8d7c9c077ce33c3cb254077cd27a396f4de3ef6f39fb7b37f6bf1b1cc124"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::blanks comments and literals without blanking code",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "592acd00ceb4772572dfd1f9a108e005a17e02379ce1c15e23e3a6e64d88ec8f"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::lists every queue the publish pipeline enqueues to",
-          "line": 163,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8259d038f6c4dcf6506cb2f922da30f3016ba68b712b56ede2ffda0e51fe0459"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::keeps the pipeline's only publish producer inside the constant",
-          "line": 176,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "14a2c231cd768d4f7a48ca45b91bbe48138daa8a0ed14e787bdc5312090077fd"
-        },
-        {
-          "id": "apps/api/tests/unit/saga/publishPipelineQueues.static.test.ts::registers exactly one consumer-presence checker per queue in the constant",
-          "line": 189,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7315d9d94788fe34dd1b1d9286a6f513a55ef3acc171683024df6ee6a4893a4"
-        }
-      ],
+      "blockCount": 0,
+      "blocks": [],
       "verdict": "KEEP",
-      "basis": "behavioural",
+      "basis": "imported",
       "status": "machine",
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": null
+      "importers": 1
     },
     {
       "path": "apps/api/tests/unit/saga/publishQueueUnattendedAlert.static.test.ts",
@@ -55803,35 +55804,35 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register saga definitions during initialization",
-          "line": 74,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ad1fd549dfdbcf8682afc8c96c8bd51f9b5099edd368c370ab7ad18cc9e015ad"
+          "bodyHash": "79a44adb20532661115e5ae500d11903879f613f84684373a46a371164d083cf"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register API routes during initialization",
-          "line": 94,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5cc63493700a55ca7b5aacdde149c433a4254f6bddc1b684b406751136b29380"
+          "bodyHash": "732a67a061231d0c82cb583dd2cf7f04ad9a9a148f30b8d62be3b0eea3d09ee6"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register monitoring routes during initialization",
-          "line": 114,
+          "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c6169d238d5ab2e792040c1bf6175f366e3dd20b95e1cd6a4d6b031a04ed335e"
+          "bodyHash": "89af6cfc9540493a3337f6c57dc87a821c6c2fb8b132cafc527fb08eb6dfd49d"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::uses the injected sagaSubscriber for pub/sub (no self-constructed connection) (R11)",
-          "line": 133,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "64277a9bddc26ab5cb6cf99d8a467854e612a9cda382b091ed56966448e57138"
+          "bodyHash": "e4ef79f307dce38ce5a4ca752df4cd396b41bce218ebc296d60f1ed7c3480c8c"
         },
         {
           "id": "apps/api/tests/unit/sagaIntegration.init.test.ts::should register post publishing saga definition",
-          "line": 195,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af439514a4335393e24987b0cb3ba54516ec3eebadc56fddb35b07df82c11a7e"
@@ -92035,6 +92036,55 @@
       "status": "machine",
       "sliceId": null,
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/workers/tests/unit/publishConsumers.unit.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/workers/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::names one dependency for each queue of the pipeline",
+          "line": 36,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9502d1b92e41f57559506a87c772b80d3fcf6867cd8217175e31fe6d7d8437f7"
+        },
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::is ready while every queue of the pipeline has a consumer",
+          "line": 42,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "009af86667f8e7b1a35eb71c3586ccdf432b5e5ee0d90f8b64a3296888e5c935"
+        },
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::is not ready, and names it, when nothing consumes %s",
+          "line": 51,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6748556288b8d17a6d010cfc73976acdbabdad5e55595e552f3e5c381ed03bd4"
+        },
+        {
+          "id": "apps/workers/tests/unit/publishConsumers.unit.test.ts::reports the whole process unhealthy when a queue has no consumer",
+          "line": 66,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1e118af089a0e879bd76781966f73261f7081f86253a89d5cc7239ffd5800a7e"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "publishConsumers",
+        "module": "apps/workers/src/health/publishConsumers.ts",
+        "imported": true
+      },
       "duplicate": null,
       "importers": null
     },

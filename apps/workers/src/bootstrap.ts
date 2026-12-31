@@ -43,16 +43,15 @@ import client from "prom-client";
 import { createLogger } from "@observability/logger";
 import {
   createHealthCheckManager,
-  ConsumerPresenceHealthChecker,
   DatabaseHealthChecker,
   RedisHealthChecker,
 } from "@monitoring/health-checks";
-import { BullMQQueuePortRegistry, PUBLISH_PIPELINE_QUEUES } from "@adapters/queue-bullmq";
+import { BullMQQueuePortRegistry } from "@adapters/queue-bullmq";
 import { workerPrisma } from "./container/workerContainer.js";
 import { startPublishWorker } from "./publishWorker.js";
 import { startMentionIngestWorker } from "./mentionIngestWorker.js";
 import { env } from "./config/env.js";
-import { publishConsumerDependencyName } from "./health/readiness.js";
+import { registerPublishConsumerChecks } from "./health/publishConsumers.js";
 import { createHealthRequestHandler } from "./health/healthRequestHandler.js";
 import { createHealthRedisConnection } from "./healthConnection.js";
 import { registerGracefulShutdown, type ShutdownTarget } from "./lib/gracefulShutdown.js";
@@ -91,23 +90,14 @@ async function main(): Promise<void> {
     critical: true,
   });
 
-  // Consumer-presence probes, one per queue the publish pipeline enqueues to.
-  // The set comes from PUBLISH_PIPELINE_QUEUES rather than from a literal here,
-  // so a queue added to that pipeline adds a readiness requirement by
-  // construction. Built on `healthRedis` — finite retries and a 5s command
-  // timeout are exactly the failure semantics a probe wants, and sharing the
-  // publish worker's own connection would make the probe depend on the thing it
-  // is supposed to observe.
+  // The consumer checks ask on `healthRedis`: finite retries and a 5s command timeout are the
+  // failure semantics a probe wants, and on the publish worker's own connection the probe would
+  // depend on the thing it is supposed to observe.
   const healthQueueRegistry = new BullMQQueuePortRegistry({ connection: healthRedis });
-  const publishConsumerDependencies = PUBLISH_PIPELINE_QUEUES.map((queueName) => {
-    const dependencyName = publishConsumerDependencyName(queueName);
-    healthManager.register(
-      dependencyName,
-      new ConsumerPresenceHealthChecker(queueName, healthQueueRegistry.forQueue(queueName)),
-      { type: "queue", critical: true }
-    );
-    return dependencyName;
-  });
+  const publishConsumerDependencies = registerPublishConsumerChecks(
+    healthManager,
+    healthQueueRegistry
+  );
 
   /**
    * Every dependency whose absence makes this process unable to do its job. The

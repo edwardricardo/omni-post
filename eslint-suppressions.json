@@ -1417,11 +1417,6 @@
       "count": 1
     }
   },
-  "apps/api/tests/unit/bootstrap/schedulerTickTenantScope.test.ts": {
-    "vitest/valid-expect": {
-      "count": 3
-    }
-  },
   "apps/api/tests/unit/cache/deleteInvalidatesCachedFeed.test.ts": {
     "vitest/expect-expect": {
       "count": 3

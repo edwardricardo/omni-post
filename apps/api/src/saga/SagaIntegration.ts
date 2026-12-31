@@ -33,6 +33,7 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { PrismaClient } from "@infra/prisma";
+import { QUEUE_NAMES, type PublishPipelineQueueName } from "@adapters/queue-bullmq";
 import type { QueuePort } from "@ports/core";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import { SagaManagerImpl } from "./SagaManager.js";
@@ -60,7 +61,7 @@ import type { SemanticLockPort } from "@ports/core";
 /** Channel used by workers to notify saga completions/failures */
 const SAGA_EVENTS_CHANNEL = "saga:events";
 
-interface SagaIntegrationConfig {
+export interface SagaIntegrationConfig {
   fastify: FastifyInstance;
   prisma: PrismaClient;
   /** Required for full operation; omitted when schemaOnly=true (routes register
@@ -78,7 +79,12 @@ interface SagaIntegrationConfig {
    * this integration disconnects it on shutdown but never self-constructs it.
    */
   sagaSubscriber: Redis;
-  queue: QueuePort;
+  /**
+   * The queues the publishing saga may enqueue to. A name outside `PUBLISH_PIPELINE_QUEUES` does not
+   * compile: the workers' readiness requires a consumer for that set alone, so a job sent to
+   * another queue could wait with nothing to say so.
+   */
+  queues: { forQueue(queueName: PublishPipelineQueueName): QueuePort };
   scheduler: BackgroundTaskScheduler;
   /** Required for the customer-facing /start endpoint to verify project ownership */
   projectRepository: ProjectRepositoryPort;
@@ -279,7 +285,7 @@ export class SagaIntegration {
    * event back to the "saga:events" Redis channel.
    */
   private registerSagaDefinitions(): void {
-    const { queue } = this.config;
+    const queue = this.config.queues.forQueue(QUEUE_NAMES.PUBLISH);
 
     // Post Publishing Saga
     const postPublishingSaga = createPostPublishingSagaDefinition(
