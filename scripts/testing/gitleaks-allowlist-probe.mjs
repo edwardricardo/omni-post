@@ -3,7 +3,8 @@
  * @file gitleaks-allowlist-probe.mjs
  * @description Proves that gitleaks, with the repository's configuration, reads the files that hold
  *   the product's code, its suites and its documents. It plants keys in a scratch tree: in source
- *   files, in a suite, in a report, and in files whose names only resemble a generated one. gitleaks
+ *   files, in a suite, in a report, in files whose names only resemble a generated one, and on a
+ *   line whose comment asks gitleaks to pass over it, which no scan of this repository obeys. gitleaks
  *   then reads the tree and must report every planted key, at its line, and nothing else.
  *
  *   The keys are computed when it runs, so this file holds none. `.gitleaks.toml` holds no
@@ -73,6 +74,10 @@ export const CASES = Object.freeze([
     ],
   },
   { file: "apps/api/tests/unit/plant.test.ts", planted: [apiKey] },
+  {
+    file: "apps/api/src/marked.ts",
+    planted: [{ ...apiKey, text: `${apiKey.text} // ${["gitleaks", "allow"].join(":")}` }],
+  },
   { file: "docs/reports/scan.md", planted: [apiKey] },
   { file: "scripts/deploy-ico", planted: [apiKey] },
   { file: "docs/pnpm-lock.yaml.md", planted: [apiKey] },
@@ -118,7 +123,17 @@ if (isEntryPoint(import.meta.url)) {
     });
     const { status } = spawnSync(
       "gitleaks",
-      ["dir", ".", "--config", config, "--no-banner", "--redact", "--report-path", report],
+      [
+        "dir",
+        ".",
+        "--config",
+        config,
+        "--ignore-gitleaks-allow",
+        "--no-banner",
+        "--redact",
+        "--report-path",
+        report,
+      ],
       { cwd: tree, stdio: ["ignore", "ignore", "inherit"] }
     );
     /** @type {unknown} */

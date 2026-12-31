@@ -42,6 +42,9 @@ b87dc0639d0406e34d7c4681b11ce6957cdec4df:apps/api/tests/unit/settings/settingsRo
 6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/LOCAL.md:generic-api-key:178
 6fb361a2734682a3dc1f97352cd922ae605c10c7:docs/deployment/LOCAL.md:stripe-access-token:210
 
+# History: the made-up key of a middleware suite, whose line asked gitleaks to pass over it.
+aecd8f6f58b3894aafdcb66bff5323dddcfadbe6:apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts:generic-api-key:27
+
 # History: the made-up password of a client suite.
 85b6b7e9fc7b635f44547c87e076f5479de2ee4c:packages/providers/bluesky/tests/BlueskyClient.test.ts:generic-api-key:132
 
