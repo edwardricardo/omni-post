@@ -6,7 +6,7 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
 import type { InviteTeamMemberUseCase } from "@core/team/InviteTeamMemberUseCase.js";
 import type { UpdateTeamMemberRoleUseCase } from "@core/team/UpdateTeamMemberRoleUseCase.js";
@@ -158,7 +158,12 @@ describe("teamRoutes Unit Tests", () => {
       },
     });
     testAccountId = account.id;
+  });
 
+  // Each run of a case starts from the one Member who signs in, so what a case invites, changes or
+  // removes reaches neither the next one nor the same one run again.
+  beforeEach(async () => {
+    customerUserStore.data.clear();
     principalId = await seedMember("OWNER", "principal");
     adminToken = tokenOf(principalId, "OWNER");
   });
@@ -360,7 +365,7 @@ describe("teamRoutes Unit Tests", () => {
     let viewerMemberId: string;
     let targetMemberId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       ownerMemberId = await seedMember("OWNER", "owner");
       viewerMemberId = await seedMember("VIEWER", "role-viewer");
 
@@ -499,7 +504,7 @@ describe("teamRoutes Unit Tests", () => {
     let removableMemberId: string;
     let ownerForRemovalId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       ownerForRemovalId = await seedMember("OWNER", "removal-owner");
 
       // Create a member to remove

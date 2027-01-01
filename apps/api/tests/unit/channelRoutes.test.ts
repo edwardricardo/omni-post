@@ -780,7 +780,7 @@ describe("channelRoutes", () => {
   describe("DELETE /channels/:channelId", () => {
     let softDeleteChannelId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       const res = await injectCustomer({
         method: "POST",
         url: "/channels",
@@ -816,7 +816,7 @@ describe("channelRoutes", () => {
     let hardDeleteChannelId: string;
     let superAdminToken: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       superAdminToken = generateAdminToken({
         id: `admin-${timestamp}`,
         email: adminEmail,
