@@ -34,6 +34,7 @@
           { "context": "CodeQL (javascript)", "integration_id": 15368 },
           { "context": "CodeQL (typescript)", "integration_id": 15368 },
           { "context": "gitleaks (secrets)", "integration_id": 15368 },
+          { "context": "TruffleHog (PR commits)", "integration_id": 15368 },
           { "context": "secretlint (rule-based secrets)", "integration_id": 15368 },
           { "context": "OSV-Scanner (deps)", "integration_id": 15368 },
           { "context": "dependency-cruiser (hexagonal)", "integration_id": 15368 },

@@ -1,6 +1,6 @@
 name: Pre-merge Audit Toolkit
 
-# Audit pipeline of nine tools: eight on every push + PR, one nightly. Each tool runs in its
+# Audit pipeline of nine tools: eight on every push + PR, one on every PR and nightly. Each tool runs in its
 # own job (parallel) so a slow/failing tool doesn't block the others. SARIF
 # output where supported uploads to GitHub Code Scanning UI for inline PR
 # annotations.
@@ -24,8 +24,8 @@ name: Pre-merge Audit Toolkit
 #                          adjudication, a trigger and a remove-when)
 #   - size-limit          (bundle regression, fail on threshold breach)
 #   - lychee              (markdown links, hard fail)
-#   - TruffleHog          (credentials of the history that still work, NIGHTLY, hard
-#                          fail and an issue)
+#   - TruffleHog          (credentials that still work, hard fail: those of a PR's
+#                          commits, and NIGHTLY those of the whole history, with an issue)
 
 on:
   push:
@@ -801,8 +801,37 @@ jobs:
           fail: true
 
   # ──────────────────────────────────────────────────────────────────────
-  # 8. TruffleHog — credentials of the history that still work (NIGHTLY only)
+  # 8. TruffleHog — credentials that still work (HARD FAIL: a PR's commits, and the
+  #    whole history NIGHTLY)
   # ──────────────────────────────────────────────────────────────────────
+  trufflehog-pr:
+    if: github.event_name == 'pull_request'
+    name: TruffleHog (PR commits)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install TruffleHog
+        uses: ./.github/actions/install-trufflehog
+      - name: Scan the PR's commits for working credentials
+        # The checkout is the merge GitHub made of the PR into its base: its first parent is the
+        # base, so the commits HEAD has and that parent does not are the PR's own and the merge. The
+        # event's `base.sha` can be older than that parent, and would add commits of the base. A
+        # checkout that is no merge has no second parent, and the step fails. A commit that reaches
+        # main stays in its history, where the nightly scan reads it: here it can still be rewritten.
+        run: |
+          set -euo pipefail
+          git rev-parse --verify --quiet "HEAD^2" >/dev/null || {
+            echo "::error title=The checkout is not the PR's merge::HEAD has no second parent, so the commits of the PR are unknown. Refusing to scan."
+            exit 1
+          }
+          node scripts/testing/verified-secrets-gate.mjs --since "$(git rev-parse --verify "HEAD^1")"
+
   trufflehog-nightly:
     if: github.event_name == 'schedule'
     name: TruffleHog (nightly verification)
@@ -818,19 +847,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install TruffleHog
-        env:
-          # Pinned version AND pinned artifact, as the gitleaks job above does; the
-          # digest is the linux_amd64 entry of the release's own checksums file.
-          TRUFFLEHOG_VERSION: 3.95.2
-          TRUFFLEHOG_SHA256: fded1c139fe4d3872d9fde65e1428d82d5556d655439e82f492d87ae8d846779
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 3 --retry-all-errors \
-            "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz" \
-            -o /tmp/th.tgz
-          echo "${TRUFFLEHOG_SHA256}  /tmp/th.tgz" | sha256sum -c -
-          tar -xzf /tmp/th.tgz -C /usr/local/bin trufflehog
-          chmod +x /usr/local/bin/trufflehog
+        uses: ./.github/actions/install-trufflehog
       - name: Scan the history for working credentials
         # The log, the artifacts and the issues of this repository are public: the
         # script prints a count and never what it found, and nothing is uploaded.
@@ -858,6 +875,7 @@ jobs:
       - squawk
       - size-limit
       - lychee-link-check
+      - trufflehog-pr
     steps:
       - name: Render summary
         run: |
@@ -873,4 +891,5 @@ jobs:
           echo "| Squawk             | ${{ needs.squawk.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| size-limit         | ${{ needs.size-limit.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| lychee             | ${{ needs.lychee-link-check.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| TruffleHog         | ${{ needs.trufflehog-pr.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
