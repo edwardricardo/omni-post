@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1245  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13016 |
+| Blocks                  | 13023 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -536,9 +536,9 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/admin/massReauthRoutes.test.ts`                                               | test             | 6      | 0          | ADJUDICATE | machine                         | title-contradiction  |
 | `apps/api/tests/unit/admin/oidcAdminRoutes.test.ts`                                                | test             | 7      | 0          | ADJUDICATE | machine                         | title-contradiction  |
 | `apps/api/tests/unit/admin/secretsRotationRoutes.test.ts`                                          | test             | 4      | 0          | ADJUDICATE | machine                         | title-contradiction  |
-| `apps/api/tests/unit/adminAuthMiddleware.rateLimit.test.ts`                                        | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/adminAuthMiddleware.rateLimit.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts`                                      | test             | 24     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/adminAuthRoutes.address.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/adminAuthRoutes.address.test.ts`                                              | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts`                                       | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/adminAuthRoutes.resetConfirm.test.ts`                                         | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/adminSystemRoles.test.ts`                                                     | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
@@ -703,11 +703,11 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/comments/commentRoutes.test.ts`                                               | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/compliance/DataRetentionService.test.ts`                                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/coverageThresholds.test.ts`                                            | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/config/env.test.ts`                                                           | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/config/env.test.ts`                                                           | test             | 39     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/envRefusal.test.ts`                                                    | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/nameDigestRing.test.ts`                                                | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/publicAddresses.test.ts`                                               | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/config/refusalNamesEveryCause.test.ts`                                        | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/config/refusalNamesEveryCause.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/retiredApiAddress.test.ts`                                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/retiredSecrets.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/shadowDatabaseUrl.test.ts`                                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |

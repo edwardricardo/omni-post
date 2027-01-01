@@ -9,6 +9,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import type { RateLimiterPort } from "@ports/core";
 import type { AdminAuthService } from "./AdminAuthService.js";
+import { env } from "../../config/env.js";
 import { TOKENS } from "../../infrastructure/container/types.js";
 import { resolveClientIp } from "../../security/resolveClientIp.js";
 import { sendProblem } from "../../lib/errors/sendProblem.js";
@@ -240,7 +241,8 @@ export const requireSuperAdmin = requireRole(["SUPER_ADMIN"]);
  *              from the container. Replies HTTP 429 when the per-window limit is
  *              exceeded. Fail-open when the limiter is unavailable (e.g. tests
  *              without a wired container) so admin auth never hard-blocks on a
- *              limiter outage.
+ *              limiter outage. It is off while `ENABLE_RATE_LIMITING` is, as the
+ *              rules over every route are, which only a test run may ask for.
  * @param maxRequests - Maximum requests allowed inside the window.
  * @param windowMs - Window size in milliseconds.
  * @param bucket - The route pattern whose bucket the route spends, so routes that name one
@@ -249,6 +251,7 @@ export const requireSuperAdmin = requireRole(["SUPER_ADMIN"]);
  */
 export function rateLimit(maxRequests: number, windowMs: number, bucket?: string) {
   return async function (request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    if (!env.ENABLE_RATE_LIMITING) return;
     const limiter = request.server.container?.resolve<RateLimiterPort>(TOKENS.HttpRateLimiter);
     if (!limiter) return;
 

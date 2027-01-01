@@ -757,7 +757,7 @@ Every code, with its status, its category and its message: [docs/api/ERROR_CODES
 
 ## Rate Limiting
 
-Rate limiting is on by default and is switched off with `ENABLE_RATE_LIMITING=false`. Each request takes one permit from a bucket keyed by client IP and route.
+Rate limiting is on by default and is switched off with `ENABLE_RATE_LIMITING=false`, which the API accepts only under `NODE_ENV=test`: with any other it refuses to start. Each request takes one permit from a bucket keyed by client IP and route.
 
 ### Rate Limit Headers
 

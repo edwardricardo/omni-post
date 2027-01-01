@@ -36,6 +36,12 @@ vi.mock("../../src/lib/logger.js", () => {
   };
 });
 
+// The limits are on whatever the run's environment says: the shared test environment turns them off.
+vi.mock("../../src/config/env.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../src/config/env.js")>();
+  return { ...original, env: { ...original.env, ENABLE_RATE_LIMITING: true } };
+});
+
 const Fastify = (await import("fastify")).default;
 const fastifySwagger = (await import("@fastify/swagger")).default;
 const { jsonSchemaTransform, serializerCompiler, validatorCompiler } =

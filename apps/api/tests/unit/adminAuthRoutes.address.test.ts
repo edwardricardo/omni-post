@@ -18,6 +18,12 @@ import { Container } from "../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
 import { IpaddrAddressRanges } from "../../src/security/IpaddrAddressRanges.js";
 
+// The limits are on whatever the run's environment says: the shared test environment turns them off.
+vi.mock("../../src/config/env.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../src/config/env.js")>();
+  return { ...original, env: { ...original.env, ENABLE_RATE_LIMITING: true } };
+});
+
 const OFFICE = "192.0.2.40";
 const ELSEWHERE = "203.0.113.9";
 const UUID = "0f1e2d3c-4b5a-4968-8776-5a4b3c2d1e0f";
@@ -100,6 +106,14 @@ describe("The administrators' routes with no session, from outside the allowlist
     await post(url, body, OFFICE);
 
     expect(reached).toHaveBeenCalledTimes(1);
+  });
+
+  it("spends one attempt of the sign-in from inside the list", async () => {
+    const [url, body] = CHECKED[0];
+
+    await post(url, body, OFFICE);
+
+    expect(tryConsume).toHaveBeenCalledTimes(1);
   });
 
   it("serves the sign-out", async () => {

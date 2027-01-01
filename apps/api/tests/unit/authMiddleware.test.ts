@@ -21,6 +21,12 @@ import { makeOpenAddressPolicy } from "./helpers/addressPolicyDouble.js";
 import { InMemoryTokenBucketRateLimiter } from "./helpers/InMemoryTokenBucketRateLimiter.js";
 import { FIXTURE_SESSION_ID, makeSessionStateDouble } from "./helpers/sessionStateDouble.js";
 
+// The limits are on whatever the run's environment says: the shared test environment turns them off.
+vi.mock("../../src/config/env.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../src/config/env.js")>();
+  return { ...original, env: { ...original.env, ENABLE_RATE_LIMITING: true } };
+});
+
 // Shared limiter the mock container hands back for TOKENS.HttpRateLimiter, so
 // repeated calls in a single test accumulate against the same buckets.
 const httpRateLimiter = new InMemoryTokenBucketRateLimiter();

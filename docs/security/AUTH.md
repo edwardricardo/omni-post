@@ -372,6 +372,7 @@ Auth endpoints are subject to rate limiting to prevent brute force attacks:
 
 - **Client:** `/customer/auth/login` (MFA step 2 included) and `/customer/auth/refresh` get the `AUTH` preset of the global limiter, **5 requests per 15 minutes** per client IP and route (`apps/api/src/security/httpRateLimitPreHandler.ts`)
 - **Admin:** `/admin/auth/login` carries its own route limit, 15 requests per minute per client IP (`apps/api/src/admin/auth/adminAuthRoutes.ts`)
+- `ENABLE_RATE_LIMITING=false` turns both off, and the API starts with it only under `NODE_ENV=test`
 - The global limiter sets `X-RateLimit-Remaining` (requests left in the bucket) and `X-RateLimit-Reset` (the reset time in epoch milliseconds) on every response it governs; it sends no `X-RateLimit-Limit` header
 - An exceeded limit returns HTTP 429 (Too Many Requests) with `Retry-After` in seconds
 

@@ -27,7 +27,7 @@
       "total": 1253
     },
     "blocks": {
-      "total": 13016,
+      "total": 13023,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12821
+        "BEHAVIOURAL": 12828
       }
     },
     "deleted": {
@@ -15919,21 +15919,35 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/adminAuthMiddleware.rateLimit.test.ts::keys the bucket by the address and the route's own pattern when no bucket is named",
-          "line": 57,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89e9c6521f5f898afdd18bc68e0da22919b602626ba24c4fbc81cc38fc75a2a5"
         },
         {
           "id": "apps/api/tests/unit/adminAuthMiddleware.rateLimit.test.ts::keys the bucket by the address and the named pattern when a bucket is named",
-          "line": 67,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a66d9c6808d7a20fde33d58e520145dfaec154e894bb6cae7b03e2d070a9c5a"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthMiddleware.rateLimit.test.ts::lets the request through when the limiter cannot answer",
+          "line": 98,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a57937f1c19c9e437898e3dedd959946da68798fac55dc4cc6bbec433a1cf796"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthMiddleware.rateLimit.test.ts::spends nothing and answers nothing when the limits are off",
+          "line": 108,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0ce954be4a5f49c57491fba9a7c6e5ab01d7a39e1e0105fd50290b14166aee27"
         }
       ],
       "verdict": "KEEP",
@@ -16143,25 +16157,32 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.address.test.ts::refuses %s, spends no attempt and reaches no service",
-          "line": 85,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc7a14d4126492bf4f5b06e8ba3919ecf6f2fa2ec693abcbb86c12867224b738"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.address.test.ts::hands %s from inside the list to the service",
-          "line": 99,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd9e2cf981ad5336192e42a17870026a48d9b337bd59040bbe575d5e3740b900"
         },
         {
+          "id": "apps/api/tests/unit/adminAuthRoutes.address.test.ts::spends one attempt of the sign-in from inside the list",
+          "line": 111,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "182831612dc2ec537a83d181f03a58e38825b88684602d39926c084c2b13e3b7"
+        },
+        {
           "id": "apps/api/tests/unit/adminAuthRoutes.address.test.ts::serves the sign-out",
-          "line": 105,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d9c4991127b176e93c87bbd3a038074f9fb3d615e05d8768ca7efef1df67fc2"
@@ -16189,112 +16210,112 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::answers 200 with a message, without a session, and hands the service the normalized e-mail and both passwords",
-          "line": 126,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bb36d7bad0f72a2fb44a96e69db34b74062afae25a119a5a755a4904383ee87"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::hands the service the second factor's code when one is given",
-          "line": 142,
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0666fe4abb9dfaf104a9e39b447218639936457b5e3a642d031b05f345d2d170"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::refuses %s with 400 before the service runs",
-          "line": 156,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0139eb278afdadbd759d4468a2fbcdf114b213b85a8f1f0cde93eff81f89d2ef"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::hands the service a new password of 128 characters, the longest the schema takes",
-          "line": 183,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c8e0e3dc3276378ad7953791c45c070f482adfd5a18f113dcad5df50ef20870c"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::answers %s with %i and the code",
-          "line": 195,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c91c8520fc26c53db9278f86fd15b6d173da88c126a00962dc80e5d5f88e469f"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::answers %s with the status the sign-in gives it",
-          "line": 218,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9f466ae4f8c6b72182a23fbf2aab0a45d4fbbbf33c7dda9e6354472ee42603e"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::spends the sign-in's rate-limit bucket, with the sign-in's allowance",
-          "line": 235,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ae939a95f0f81c20e339b6f3765756aaa7a6e7317915e676928ae0918ca0d89"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::spends the sign-in's rate-limit bucket on a body the schema refuses, before the handler answers it",
-          "line": 251,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df8d4bc02edee3fe1d5fac397a2dfa2b6be4aac6e208d80093fbf9d506ecfe48"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::answers 429 and does not run the service when the rate limit refuses",
-          "line": 262,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7af988b068924c5cd0e0a1b7d1c8a624a569822272b19c87509d2787550106b1"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::writes neither password into a response or a logged object",
-          "line": 271,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e44a01e482f47801ddf026b96c7d6eb05794d6215382f1435c65860dec564d79"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::declares its body in the OpenAPI document the API publishes: the e-mail and both passwords required, the second factor's code optional",
-          "line": 290,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecfcd5a7cdf62e25e610e297456b7933358a7dc0e42a76a60eb8b8ae61322810"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::refuses to start, naming the route, rather than serving it unvalidated",
-          "line": 334,
+          "line": 340,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "645f0aefb1591bcf381e79aa2284e1ff06595f095b686f0b963e9cfd51c84ed4"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::answers 200 with the profile and the tokens, and hands the service the normalized e-mail",
-          "line": 393,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47748bd2b3cec074e2372c34f32be1b97219c7bfb36f6a33ebabe13093556d6e"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::answers %s with %i and the code #2",
-          "line": 405,
+          "line": 411,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "41e137f937fef2a00d03a42fbf62179e09c86b592632dbed62321fca80e5e509"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::answers a missing second factor with 200 and a body that asks for it",
-          "line": 420,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b9b254b2987e18fa52c5a1b0e966870bc2c4642970bef16af1f448a65791b94"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::keys the sign-in and the change by the sign-in's pattern when the routes are registered under a prefix",
-          "line": 429,
+          "line": 435,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a54d3b08348772f59a7d62a03238e545b8820e220f267e58f9f4797b929c830"
@@ -28790,84 +28811,84 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::populates request.auth when given a valid Bearer token",
-          "line": 121,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db42b5851326776739b7790c2ccf5510a593a8d2a93d5b858a0c50a7b2b6a764"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::populates request.auth with deviceId when payload includes it",
-          "line": 141,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4142fee386bd87a527006288be00e680498b6fac7156f0c7e9ee7a8fd7ebee20"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when no Authorization header is present",
-          "line": 159,
+          "line": 165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d32b5eb56ecbc615b02acda924814399ad653f0b252b04aa3ed9f0bc9b58aea4"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when Authorization header lacks Bearer prefix",
-          "line": 172,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c649d2d4fd8b3e17f3503a175884f699f5832c3e6df563eea40a30078b5c7beb"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when token verification fails with INVALID_TOKEN",
-          "line": 185,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5079159e08994131f1de172ad078a51ed98d5e75c6a42567fbe785da8f8b267c"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when token verification fails with TOKEN_EXPIRED",
-          "line": 201,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe65ed1d76dd15706cf97377b502989d3fb410abee63ec91efbcc305bb1362a6"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::passes when user has SUPER_ADMIN role",
-          "line": 227,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e10a5f35d38246967f7e12cc68bd694fcdcc28b90735ffecec608e04df9e03e6"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when request.auth is not set",
-          "line": 256,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8973dffd0d0df22ab5f6e549932ad4f321d0fcb0d6e64538181591f2331a1876"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 403 when user has ADMIN role",
-          "line": 266,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c5072c2580680eb635554845a0bebf740259032473f540cea77bd9e90c231cf"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 403 when user has SUPPORT role",
-          "line": 296,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdd21c98ea7c53d42ea3cfb46401166909f88f7ededa2fc2eef01ba2265857ff"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::allows requests under the limit",
-          "line": 331,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "102546e1864d8df6f50a2d26d7190539c55613b30c260d34d9fdfb4c634a5362"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 429 when rate limit is exceeded",
-          "line": 344,
+          "line": 350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e06532bb5b1e486f422488a6bf9eeb9ea3a3e2b3cbdc28f41b33a43f632e6d83"
@@ -31805,256 +31826,277 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 36,
+      "blockCount": 39,
       "blocks": [
         {
           "id": "apps/api/tests/unit/config/env.test.ts::loads when all required keys present and ≥32 chars",
-          "line": 80,
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "edcb889888e56d1408ba17e4daa145aa39942f05cc567ad262f3ea2e020901f5"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects boot when JWT_ACCESS_SECRET is missing",
-          "line": 85,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea220c36c65244426277959ab1fde7babcd589a37019a574dca8c547b593c5e7"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects boot when JWT_ACCESS_SECRET is < 32 chars",
-          "line": 91,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ad09a4691cf6c9b929f896f5d53f465d4038c83f36d921510ad7c5b8d689b70"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects boot when DATABASE_URL is missing",
-          "line": 97,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6863f56f12e6c416c3f04c2f54a4d73c657eb438c08bae9db0cefcb655c2c872"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects boot when DATABASE_URL is malformed (not a URL)",
-          "line": 101,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bdd3902036382d38e26ccddf79208fbdcc1420577c60276d88b21805dc80fb4d"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::applies PORT default of 3000",
-          "line": 107,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "094929a8d97eb46155aa27a92bf2c8e5c166ebc78c5a780bdd0634f158a421be"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::applies NODE_ENV default of 'development' when unset",
-          "line": 112,
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3492fa744b9b44c0cb1de29f0cc320f1092961093fe537d6ea8fa727dbdcb370"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::applies LOG_LEVEL default of 'info'",
-          "line": 117,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "183f9570c4200f947ef2a2c077c23dd61398f8a8658ed4b375983c7a43b97857"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::coerces TRACING_ENABLED='true' to boolean true",
-          "line": 122,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e9c101fa8aaa5119145461d36a82800914d2e95f2e1538041ca9a89bae4dbb63"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::leaves API_DOCS_ENABLED off when unset",
-          "line": 129,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1c1dcca259952c52bc526253c4e9f084b1450d686ec685961af7595fc4043a2"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::coerces API_DOCS_ENABLED='true' to boolean true",
-          "line": 136,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba181a0e9fe6ebfade2ad6aacb034b3758782a0a6ec0b77ca4e3b33139921290"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::refuses to boot on an API_DOCS_ENABLED value that is not a boolean",
-          "line": 143,
+          "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca7e40b1cd10155ae022ca45a109b28e0253dae01ebc72b7bdb0524efb161ad4"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::coerces PORT='5000' to number 5000",
-          "line": 147,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09031b616927471e75de5fbee445f05780d1791ca2cdd8d5ef7478b11ce34ca8"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::applies the 7-year policy default when unset",
-          "line": 159,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b6f725182d25f4208d02982d80cd83823b60c4fbc706daea8b8f59320ff2be3"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::accepts a value inside the window",
-          "line": 166,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0fde16bf41effad40e61c3a5474f715a1f633cb4e1a475aed07f1710dd0927f6"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects boot below the 1-year floor",
-          "line": 173,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dfa8583cc659bac05f27c0c9c6298ae41469d5f27c40c15d3ee7866d3791c9ce"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects boot above the 7-year policy ceiling",
-          "line": 179,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99ee240bb7c8e1def82d3a3b9f7402fd050a6328d0634a9142dcb99224246407"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects boot on a non-integer window",
-          "line": 185,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0422c9d3dd141181b7a4fe6740c79093902d6c4aaa1fd288d53d427612afad5f"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::treats KEY='' (empty string) as undefined so defaults apply",
-          "line": 193,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1007415caa871249f3cab5924f4c2f5ed9ae4692fe9b3a12c3924c91715be2a6"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::treats LOG_LEVEL='' as undefined so default 'info' applies",
-          "line": 198,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f4e82834bd63dee131ae0b9f24e91dc8ef6b6c84b76c285218ff9bc91a9a3d7"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects invalid NODE_ENV value",
-          "line": 205,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a59791a27e336c40ca1cb8d0514a86dc0d746911993d1f5987c3a37fa2faab0e"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects invalid STORAGE_PROVIDER value",
-          "line": 209,
+          "line": 211,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ffdee3a637cb4f11166c92a8d147031424fd81578e4f7898bf9fe623caca5e6"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects %j, naming the bare-host shape it expects",
-          "line": 219,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "efb27ba73b42e1800dd9bb2482ca73629860c3315727ffd8413d9a6d41399fb1"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::accepts a bare host",
-          "line": 232,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62b496e5e4b6eb8ace499b9d2afe20322d50b5cff5475d9e42d47c9d4bad8259"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::defaults to socket-only when nothing is configured",
-          "line": 244,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4e81067ecdf8fc53aefa08d5b58f2e1635ba98bd943b1d6c012461a423c5618"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::accepts trusted-ranges when ranges are configured",
-          "line": 249,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03644203b7689547504e484c2ef45043527dd3d6664e7c7e6afe5f76fc9cfb96"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot when trusted-ranges is selected with no ranges",
-          "line": 258,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1375ac43784e8ef6189b340fea577c76e4d3cda9c21af01e2dbf2838b8dc7dd"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot when trusted-ranges is selected with an empty range list",
-          "line": 264,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b14ca575de2f8cd3ddcd33e10e2ef07c2d33da0e51d3d183c6858a7e0d20e6d"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot on a malformed CIDR and names the offending entry",
-          "line": 270,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9bab033990714dd985cfaa1d5dae83fc804fd421a8dcf972278b5430e7d1d83"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot on a hostname — proxy trust is by address, never by name",
-          "line": 279,
+          "line": 281,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92dd05b836291c997a84990bb4a59de361749f4ccd2d2bc9f39202f8da176bfd"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot on socket-only paired with ranges that would never be consulted",
-          "line": 288,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "608f26acfb73cb6b37abd77d74ce8e08a0006a6e4ecacd9b530ad6099faebe17"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects an unknown mode rather than falling back to a default",
-          "line": 294,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61d453f614bec0450abf5366cbbf4fd70639ebed3b50912503d7d5daa7b1611c"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot when the removed TRUSTED_PROXY_HOP_COUNT is still set",
-          "line": 300,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22f113a9935b1f03b9644592394cbfbb78c75a7bbe000f39b53abf611da5293f"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::still refuses when the removed variable is set to its old safe default of 0",
-          "line": 309,
+          "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9d7299a801056973329a74e7d2c010471e3321ebceea20859cfbe7b2964b13b"
         },
         {
+          "id": "apps/api/tests/unit/config/env.test.ts::is on when nothing sets it",
+          "line": 319,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7412ff3294efc9b3247176547056c7e333b03ba5ae5334071058eeba18927036"
+        },
+        {
+          "id": "apps/api/tests/unit/config/env.test.ts::refuses to boot with the limits off when NODE_ENV is %s and the switch is %s",
+          "line": 327,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7c2efd51b3efc97cc3f4039375a4593b806623c94c7a8a6d8713df9d0c468768"
+        },
+        {
+          "id": "apps/api/tests/unit/config/env.test.ts::turns off under NODE_ENV=test",
+          "line": 349,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6784eb673daab5cda73e59291a911b6154a7eaef184fb12377f32c7cad9c5e70"
+        },
+        {
           "id": "apps/api/tests/unit/config/env.test.ts::includes 'Refusing to boot' phrase to flag intentional fail-fast",
-          "line": 317,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66a0f9f139b19a05ca33d924012220b255cb38e6b35436a2c10b45d3e997391f"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::references the architecture doc for guidance",
-          "line": 323,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffd12b1c23a9e62ead92f40d0e33e9e52830cc515263ca22c35d14a04974ccaa"
@@ -32388,7 +32430,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts::covers every name the schema retires, and no other",
@@ -32405,8 +32447,15 @@
           "bodyHash": "520a09f8564f1d25dd997afacd2e1a15532887fc7f277716429c64fa0d32e0f9"
         },
         {
-          "id": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts::names a retired name beside a variable that a rule over the whole environment refuses",
+          "id": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts::names the limits turned off outside a test run beside every other cause",
           "line": 97,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ca6a951c1a1b8bfd00115101c0915dc1c1ba46c9c760a15cb3e071a43c006018"
+        },
+        {
+          "id": "apps/api/tests/unit/config/refusalNamesEveryCause.test.ts::names a retired name beside a variable that a rule over the whole environment refuses",
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11f83d3791419789a35126a31ad56bafd28d8437497a7123bdb08dd864e35ff9"
@@ -77108,7 +77157,7 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/adminRateLimit.test.ts::keys by the resolver's IP (socket), not the leftmost X-Forwarded-For",
-          "line": 48,
+          "line": 54,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f654c8bd6619f0dbf7849275fd15f45259eb82b6863c60ab488965f41e1b4840"

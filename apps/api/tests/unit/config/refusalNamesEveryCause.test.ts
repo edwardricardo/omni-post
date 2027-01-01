@@ -94,6 +94,31 @@ describe("one refusal names every cause", () => {
     }
   );
 
+  it("names the limits turned off outside a test run beside every other cause", () => {
+    const refusal = refusalUnder(
+      parseApiEnv,
+      makeApiEnv({
+        NODE_ENV: "production",
+        ENABLE_RATE_LIMITING: "false",
+        TRUSTED_PROXY_MODE: "trusted-ranges",
+        JWT_ACCESS_SECRET: undefined,
+        OAUTH_ENCRYPTION_KEY: PLANTED,
+      })
+    );
+
+    expect(refusal).toMatchObject({
+      code: "ENV_VARIABLES_REFUSED",
+      params: {
+        variables: [
+          "ENABLE_RATE_LIMITING",
+          "JWT_ACCESS_SECRET",
+          "OAUTH_ENCRYPTION_KEY",
+          "TRUSTED_PROXY_RANGES",
+        ],
+      },
+    });
+  });
+
   it("names a retired name beside a variable that a rule over the whole environment refuses", () => {
     const refusal = refusalUnder(
       parseApiEnv,
