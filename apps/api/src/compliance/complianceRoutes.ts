@@ -112,8 +112,9 @@ export const complianceRoutes: FastifyPluginAsync<ComplianceRoutesOptions> = asy
       if (!result.ok) {
         return sendProblem(request, reply, result.error, request.log);
       }
-      // The command answers no settings, so the route reads them for its caller.
-      return reply.send({ ok: true, data: await service.getSecuritySettings() });
+      // Nothing is read after the save: a read that failed would answer an error for a change
+      // that is stored. The caller reads the settings again from their own route.
+      return reply.send({ ok: true });
     }
   );
 

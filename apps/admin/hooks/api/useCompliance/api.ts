@@ -202,13 +202,11 @@ function saveRefusal(status: number, body: string): ApiError {
 
 /**
  * @description Saves the security settings. When the API refuses it throws an `ApiError` whose
- *   details are the parameters of the refusal.
+ *   details are the parameters of the refusal. The API answers no settings: who shows them reads
+ *   them again.
  * @param settings - The settings to change
- * @returns The settings as stored
  */
-export async function updateSecuritySettings(
-  settings: Partial<SecuritySettings>
-): Promise<SecuritySettings> {
+export async function updateSecuritySettings(settings: Partial<SecuritySettings>): Promise<void> {
   const res = await fetch("/api/backend/admin/compliance/settings/security", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -219,8 +217,6 @@ export async function updateSecuritySettings(
     const body = await res.text().catch(() => "");
     throw saveRefusal(res.status, body);
   }
-  const json = (await res.json()) as { ok: boolean; data: SecuritySettings };
-  return json.data;
 }
 
 // ---------------------------------------------------------------------------

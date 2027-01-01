@@ -34,13 +34,19 @@ export async function startSecondApiInstance(): Promise<SecondApiInstance> {
     execArgv: ["--conditions", "development", "--import", "tsx"],
     stdio: ["ignore", "ignore", "inherit", "ipc"],
   });
+  const limit = AbortSignal.timeout(START_LIMIT_MS);
   const origin = await new Promise<string>((resolve, reject) => {
-    child.once("message", (message) => resolve(String(message)));
-    child.once("exit", (code) => reject(new Error(`the second instance ended with ${code}`)));
-    AbortSignal.timeout(START_LIMIT_MS).addEventListener("abort", () => {
+    const endIt = () => {
       child.kill("SIGKILL");
       reject(new Error(`the second instance did not listen within ${START_LIMIT_MS} ms`));
+    };
+    limit.addEventListener("abort", endIt);
+    child.once("message", (message) => {
+      // The limit is the start's: an instance that listens lives until the suite stops it.
+      limit.removeEventListener("abort", endIt);
+      resolve(String(message));
     });
+    child.once("exit", (code) => reject(new Error(`the second instance ended with ${code}`)));
   });
   return {
     origin,

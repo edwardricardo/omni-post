@@ -159,14 +159,13 @@ describe("Saving the IP allowlist (integration)", () => {
         );
       });
 
-      it("turns the list on with the author's address, and answers the settings as stored", async () => {
+      it("turns the list on with the author's address, and answers that it was saved and nothing more", async () => {
         const saved = await send("PUT", OFFICE, {
           ipAllowlistEnabled: true,
           ipAllowlist: [OFFICE_RANGE],
         });
 
-        assert.equal(saved.status, 200);
-        assert.deepEqual((saved.body.data as { ipAllowlist: unknown }).ipAllowlist, [OFFICE_RANGE]);
+        assert.deepEqual(saved, { status: 200, body: { ok: true } });
         assert.deepEqual(await allowlist.read(), {
           ipAllowlistEnabled: true,
           ipAllowlist: [OFFICE_RANGE],
