@@ -2,7 +2,8 @@
  * @file securitySettingsForm.test.tsx
  * @description What the security settings' form shows when the API refuses to save the IP
  *   allowlist: the reason in the reader's own language, with the address the API saw or the
- *   position of the entry it refused, and never the API's code or its English sentence; and that
+ *   position of the entry it refused, and never the API's code or its English sentence; that after
+ *   a save it shows the settings as the API stored them, which the answer does not carry; and that
  *   an administrator who may not configure the system reads the settings and is offered no change.
  *   The form, its hooks and the provider of the current user run whole; `fetch` stands in for the
  *   API.
@@ -38,8 +39,13 @@ const SETTINGS = {
   updatedAt: "2026-12-01T00:00:00.000Z",
 };
 
-/** The refusal of the next save, as the API's problem body states it. */
-let refusal: { status: number; code: string; detail: string; params?: Record<string, unknown> };
+/** The refusal of the next save, as the API's problem body states it; undefined when it is stored. */
+let refusal:
+  { status: number; code: string; detail: string; params?: Record<string, unknown> } | undefined;
+/** The settings the API holds. */
+let stored: typeof SETTINGS;
+/** What another administrator's save adds to the list at the same moment. */
+const ADDED = "192.0.2.0/24";
 const requests = vi.fn();
 /** What the answer of a save waits for. */
 let waitBeforeAnswer: Promise<void> | undefined;
@@ -49,14 +55,19 @@ let permissions: string[];
 beforeEach(() => {
   requests.mockReset();
   waitBeforeAnswer = undefined;
+  refusal = undefined;
+  stored = SETTINGS;
   permissions = ["audit:read", "system:configure"];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (url.endsWith("/auth/permissions"))
       return Response.json({ ok: true, data: { permissions } });
-    if (init?.method !== "PUT") return Response.json({ ok: true, data: SETTINGS });
-    requests(url, JSON.parse(String(init.body)));
+    if (init?.method !== "PUT") return Response.json({ ok: true, data: stored });
+    const changes = JSON.parse(String(init.body)) as Partial<typeof SETTINGS>;
+    requests(url, changes);
     await waitBeforeAnswer;
-    return Response.json(refusal, { status: refusal.status });
+    if (refusal !== undefined) return Response.json(refusal, { status: refusal.status });
+    stored = { ...stored, ...changes, ipAllowlist: [...(changes.ipAllowlist ?? []), ADDED] };
+    return Response.json({ ok: true });
   });
 });
 
@@ -90,6 +101,17 @@ describe.each(LOCALES)("SecuritySettingsForm in $locale", ({ locale, messages })
     await user.click(screen.getByRole("button", { name: messages.common.save }));
     await waitFor(() => expect(requests).toHaveBeenCalledTimes(1));
   }
+
+  it("shows the settings as the API stored them once they are saved", async () => {
+    await save("198.51.100.1");
+
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: TEXTS.ipAllowlistEnabled })).toHaveValue(
+        `198.51.100.1\n${ADDED}`
+      )
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 
   it("names the address the API saw when the list would leave it out", async () => {
     refusal = {

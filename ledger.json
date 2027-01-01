@@ -27,7 +27,7 @@
       "total": 1256
     },
     "blocks": {
-      "total": 13127,
+      "total": 13128,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12932
+        "BEHAVIOURAL": 12933
       }
     },
     "deleted": {
@@ -1926,67 +1926,74 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 10,
       "blocks": [
         {
+          "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::shows the settings as the API stored them once they are saved",
+          "line": 105,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9ac2372dcd998661b497714bf6f4dd9f8295766d4f6ece8062a412b91a6eeba8"
+        },
+        {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::names the address the API saw when the list would leave it out",
-          "line": 94,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7e8296cb50433a85bdc007eed3c1cf334abb10b07172b3de7397756377c74b7"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::names the entry that is neither an address nor a range",
-          "line": 109,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91fbae1be32e8aee64ecd6a12d1e0ee6b8f01b58afbfdaaa4a114e5ec94a6fbd"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::takes the reason of a refused save away once the list is corrected",
-          "line": 124,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6059b690fe4bfa758b9cf315c67dd550177f25a17e14758b286480765f4a970"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::keeps the save under way when the list is edited before its answer",
-          "line": 139,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "616cf03337ecd5af7f7a92a188c047cc90b81cdd89aee4bf384d2895e5f6781d"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::says that the save did not complete when the refusal names no position",
-          "line": 155,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a2c7d768dd93efd2fe3079cacefbfe71d26fe5ad1baf1d7fac597bba9a29f403"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::asks to reload when another administrator saved first",
-          "line": 163,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9818c8a944251d6f7ffc0b36eab71de851ff5bedb51e6de91f9e647ba723ddee"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::says so when %s before the save",
-          "line": 175,
+          "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "025716951843cdf7f644f2403e9cf6842a5e504dbab4fb2cbfd8cc03df26d5a9"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::shows the settings and offers no change to an administrator who only reads the audit log",
-          "line": 186,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88a396b30aa15582199a7ca45ceedf6e2e4a880b39a0d119048ad4fbf32bd332"
         },
         {
           "id": "apps/admin/tests/unit/compliance/securitySettingsForm.test.tsx::says that the save did not complete for any other failure, and never the API's own text",
-          "line": 203,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e4af57ae5103750b580f4f4f23a95c247e6232ba7c129337a972e51dde109c2"
@@ -84108,7 +84115,7 @@
           "line": 205,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c403f29866ce2a9889db9752f5e5f779cbb9a0fd838ad7d831592b57cde5eb66"
+          "bodyHash": "687fed5858848e7d2afd105c2bf14611f918f703da4db301254d4f92e85a9f30"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid email format",
