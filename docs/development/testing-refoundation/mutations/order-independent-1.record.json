@@ -78,7 +78,7 @@
         {
           "bodyHash": {
             "base": "613b77037c1da8522edf25910eea4a0af049b37c1f7acd16d8d2ec0e0a122ced",
-            "head": "c403f29866ce2a9889db9752f5e5f779cbb9a0fd838ad7d831592b57cde5eb66"
+            "head": "687fed5858848e7d2afd105c2bf14611f918f703da4db301254d4f92e85a9f30"
           },
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects duplicate email in same account"
         }

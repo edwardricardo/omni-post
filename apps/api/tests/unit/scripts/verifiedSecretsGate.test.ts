@@ -750,7 +750,7 @@ describe("verified-secrets gate, over a real repository", () => {
     ],
     [
       "a file whose name git quotes",
-      { ".gitattributes": "*.q -diff\n", 'a "ñ"\t.q': "written by the merge\n" },
+      { ".gitattributes": "*.q -diff\n", 'a "\u00e9"\t.q': "written by the merge\n" },
     ],
   ])("hands the scanner what a merge wrote in %s", (_what, files) => {
     mergeWith(files);

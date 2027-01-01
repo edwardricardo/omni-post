@@ -221,7 +221,7 @@ describe("teamRoutes Unit Tests", () => {
       expect(body.ok).toBe(false);
       expect(body.error).toBe(`Member with email "${memberEmail}" already exists in this account`);
       const holders = await customerUserMock.findMany({ where: { email: memberEmail } });
-      expect(holders.map((member: { id: string }) => member.id)).toEqual([memberId]);
+      expect(holders.map(({ id }) => id)).toEqual([memberId]);
     });
 
     it("rejects invalid email format", async () => {
