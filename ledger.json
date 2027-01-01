@@ -27,7 +27,7 @@
       "total": 1236
     },
     "blocks": {
-      "total": 13029,
+      "total": 13032,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12834
+        "BEHAVIOURAL": 12837
       }
     },
     "deleted": {
@@ -57465,7 +57465,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
-      "blockCount": 17,
+      "blockCount": 18,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 0 having run an added file's test ten times, and no file the branch left alone",
@@ -57552,36 +57552,43 @@
           "bodyHash": "34c4a074f38f0423e4dfddccc54ca1af8d8a8c328eb7f5ce6c5b7436809e4479"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::gives a file that changed its own count though it also names a changed helper",
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::takes for a helper a file named as one outside the tests' folders, and not the source beside it",
           "line": 383,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4817013323c6d4c339456b0d155dbc101daaff132fd11dffe937c9c6c206dcef"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::gives a file that changed its own count though it also names a changed helper",
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ec623474d86cdd3387944b4d254202167aec1f5afbe9fc58b106e201a51860f"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::names a changed setup file that no test file names",
-          "line": 398,
+          "line": 421,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae072ea9dcfd0ef85a9276caedfe0ffdf731504848c368ac15a1bac11c36079c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::samples a file's own hooks twice, whatever the count of its tests",
-          "line": 410,
+          "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94cfb027f593b7bdc7291f25f169f54f943ad7edc045d5d27a74253bd39e0592"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::compares with the commit --base names, and exits 2 on any other argument",
-          "line": 425,
+          "line": 448,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba0043647d6f599a167b711a316a7d8df6ba4230efb80db8c208c2d78b74be57"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryRepeat.test.ts::exits 1 when HEAD and origin/main share no commit",
-          "line": 436,
+          "line": 459,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b89c1ce8870fa7ef6b7ca3189d8220edd854648062ec507810090624d6d7424a"
@@ -77601,7 +77608,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 137,
+      "blockCount": 139,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects SELECT keyword",
@@ -77779,785 +77786,799 @@
           "bodyHash": "40a786a4551bc2c71f0c9b2e679237892d440bb61bb5f97b009991d26664e588"
         },
         {
-          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects </script> close tag alone",
+          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects the close tag %j, which a browser takes as one",
           "line": 174,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "92bd40dc56d80dfabfb6bf0a3a398dc56295d1c2f99c659ddfd1126f180a8d18"
+        },
+        {
+          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::takes %j, the close tag of another name, for no script",
+          "line": 181,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b2ba0e5a0f16a3152490cdc619e46aa9bf4ff74c3efa71b6035f2b79c401de89"
+        },
+        {
+          "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects </script> close tag alone",
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90e17c23371e0a5a219d0674d533e816751bb077dbb2a4c6b1e83cf233e9da85"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <iframe> tag",
-          "line": 179,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7a29f95d42ec410601599fedfe43e5be624e12e49965b27cc817042e8dedc4e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <object> tag",
-          "line": 184,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "53f3c424f53ed9647454ebd89e78f60ccf2f1ef7107133455ba22850fe2dc782"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <embed> tag",
-          "line": 189,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de28122641ed84ccee1d46d6afa8323d05ff516840a53d9571371dc5815b5853"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects <link> tag",
-          "line": 194,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9066ee1377e16abcaf16b666cc78425a985d2d92b57204be9fc9055d2f18dc0b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects javascript: protocol",
-          "line": 199,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f027d11ad3cc3ec94ac2170fcad3c5d74b1c33b289bf8082f1587af2a13a8069"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects vbscript: protocol",
-          "line": 204,
+          "line": 218,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "041bc8d47bbd9c36d99addbeb6ba32f5189f934a58ad0f02b0c4109b49af4073"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onload= event handler",
-          "line": 209,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bffb18c66ced8141d3466dee4032751ae56cd61e0170b1d695df64bb402bddff"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onclick= event handler",
-          "line": 214,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cf6698d17a1a9081ee02f83439e535b53366f2bd302712ad1822cc06c0df016"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onerror= event handler",
-          "line": 219,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4bd7b2deef38ea01da7ad64e685b8f994c174cb1c8e3325541f5894b810e1f0a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onmouseover= event handler",
-          "line": 224,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "030c7ad50eae20f3d89552be26c616af1a64ba3b4e4835bcc4f2f1b5075eff65"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onfocus= event handler",
-          "line": 229,
+          "line": 243,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2313ffc2cbc51a2354c6d56d64e6cbcb401e247e4f11475e2f5d549ef867e166"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects onblur= event handler",
-          "line": 234,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21962c81b8114caf37d7139d7b499f9515fa7763821a67978c480e0179eca7ec"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects alert( pattern",
-          "line": 239,
+          "line": 253,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56e9448edd98574124f4d7144328f971bc1a4d7cecb1790c6950aaf38a2e4c72"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects generic <tag onXxx= pattern",
-          "line": 244,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "372b0c01e7d6fd64e1b0c72ab7dad7327216a1f61236618ac17afd60ed26ed1c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects the same XSS payload on every call, not on every other one",
-          "line": 249,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4f5fce7e8d2863df26f14cb088387dd10760708f5d483a28d59d407918a50ff"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects case-insensitive XSS patterns",
-          "line": 257,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1dc2279f2bb5d63513c40fe749bd73c24507a628a1d757a7f41be44522a0d248"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects simple ..",
-          "line": 268,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09564e8cdd521373b03b23a3990d60c5524c137dd12a526d5f3bf61fd7863d3b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects /../ pattern",
-          "line": 273,
+          "line": 287,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff0ff2e30d058ca72bb3f3a3ecf6fd17335fc5302009ef30f52fd8715f024f15"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects backslash ..\\",
-          "line": 278,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c6116673fb7b9eecd3f736785eb4ca8632b71d3c66d08b6e87ece220f927560"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects URL-encoded %2e%2e",
-          "line": 283,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a58f79588486074dc5ded5d80bc160f0870f3ab013c83304e09dad5d7d4ed128"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects double URL-encoded %252e%252e",
-          "line": 288,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "688c61f3bde6a45fc5a4fba9c8dbfa8d6ff1bdc0eed1af4c46e591cd7e45ce74"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ..%2f mixed encoding",
-          "line": 293,
+          "line": 307,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05e67a213868c1c235494d99c45766c008bda0bbd37c67c02aa064cd2e84dd74"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ..%5c mixed encoding",
-          "line": 298,
+          "line": 312,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86f459954d87a67087619141846d51d1fb75823fe738c9f75ddb27d75ee397db"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ../etc/passwd",
-          "line": 303,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f657b18752dca9824fe58e52dbb7c0918d74f4d56c8b047b59a28ea709b2edae"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ..\\etc\\passwd",
-          "line": 308,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68580b002c78c4fea2da84db646034dea64c874de5f91c35d5f82c762c68791f"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ../ followed by anything",
-          "line": 313,
+          "line": 327,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "609a6246016561879a44ab74e6c6d4b5d64f70ea2098b550c720f2c85c118029"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects semicolon",
-          "line": 324,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "940adf49d29f011be64173cd7089c519b13ec46896f5e643968d0bcb878e35da"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ampersand &",
-          "line": 329,
+          "line": 343,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58aa7cbfbfb0eb5eac15dc4d391c8095295ec5652b1e0b9fc900b605606ad449"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects pipe |",
-          "line": 334,
+          "line": 348,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f314cbd1f47d12396fbf6d41ffda901d4f668d0798b5aa4041a149ac584e9f7a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects backtick",
-          "line": 339,
+          "line": 353,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "565411bb1807abbda745aaddb6051e2354faa04943e8afddbeac9a6d513c0038"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects dollar-paren $()",
-          "line": 344,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "422f057058808f06a439bae41de474999c875d692992263e4bf9ec64e7ce43da"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects parentheses",
-          "line": 349,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e02f73a74c9f459e2fff9fde17518a5d9a28dfa2f4955e38cbf2fa1a7904fef"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects curly braces",
-          "line": 354,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "969695a8c35718a8f46e7b540be184e25375040c281877980b0de7a2bdce1eff"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects square brackets",
-          "line": 359,
+          "line": 373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cfac10d1f88a7b4734dea9e08d519e1bce6c437e5364b7e68a926179dca409f"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects cat command",
-          "line": 364,
+          "line": 378,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a24669c08b8938d4deceae1b902eecf548dc8fb47263d834a4f1f86b248f997"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ls command",
-          "line": 369,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc858580d7b526737fa42d8a303a8b64b8f3e584d094eb96326040ca8cfee10c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects pwd command",
-          "line": 374,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1401174a82e64f64a3ccc7423b8ba6cb8133ae8f70c1488de3a877567971e578"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects whoami command",
-          "line": 379,
+          "line": 393,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a912702efe15b58b49b1e3462ea92cd64c4399b27f8f8d0e9b6bee2107e0c4ac"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects id command",
-          "line": 384,
+          "line": 398,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b10140f41eb5296bd391df6bffe5d3684f69b1bba01a1019296e1f28c1f1e2d3"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects uname command",
-          "line": 389,
+          "line": 403,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c4ebbf62b452d42e91598b8e110bf4f07c80281f622fe4016c287311b0eb33c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects wget command",
-          "line": 394,
+          "line": 408,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b473c1ac12a419f416a5ce871c0bb3b54fe53a9d679328f5c805a2164659a89a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects curl command",
-          "line": 399,
+          "line": 413,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f9cc7ffec4f8c536ea25aa846f88f0592d76a8cfc104abedd42e1414db8b80cf"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects nc command",
-          "line": 404,
+          "line": 418,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5630ab1375fabb15e4f41eac40004bf4e6631e17263b79bb054888d562789d65"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects telnet command",
-          "line": 409,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d28b74dfc697fb416c9da7d88259e04ed85fb5b1390dffa9c91a716276876a7"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ssh command",
-          "line": 414,
+          "line": 428,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aaf0b8ebfe64c7fb1808f314eb8fc568d7ee37ae53a3869c4cfeeeedabd9e746"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects redirect operators > >>",
-          "line": 419,
+          "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b5bd34297e18380c7fa9df9b9e326cfc90d9f83ac3231633c5a0b1995ca1161"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects append redirect >>",
-          "line": 424,
+          "line": 438,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8e8f9bce4a49cc4baf0cbf2bba7e91dfb83614bd55ef0341d3cd3b80672d633"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects input redirect <",
-          "line": 429,
+          "line": 443,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83fcc11f0f5f5a8187798a6369a5f6f0387a2a4571b2879fb0271ebe60dfaa93"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects '; ls ' pattern",
-          "line": 434,
+          "line": 448,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f37b76fa0054c7524ce4633820decb7d0dd2c4560b971531917e8b9833fa2e19"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects 'test; ls' pattern",
-          "line": 439,
+          "line": 453,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "845f7261d66835f58e0a27afc68d8bde229f9388378f3259c7566a74370f4b7e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ls -la pattern",
-          "line": 444,
+          "line": 458,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21f954c652bd49188cf2db97287af62728181023312f238b05c346706b8b03aa"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ps command",
-          "line": 449,
+          "line": 463,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10e7fa05134fa5295365a28ccd4b3ee9168a217eced276b1fb88e3f66b1da05c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects netstat command",
-          "line": 454,
+          "line": 468,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b2f2eb82f62d6ae57fb327f2e16c0457a510d83ae298dc087d5113a21458548"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ifconfig command",
-          "line": 459,
+          "line": 473,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f1ccd56912885a50eb1b0ffda5aff48fb879f2df6732ff43ec713fcec86deb1"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects ncat command",
-          "line": 464,
+          "line": 478,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "590aecc7055b21c9d5ab5d1f2aeb7b923eec6882a84a1839696c40bf9be8a560"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects scp command",
-          "line": 469,
+          "line": 483,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b83ab9f123a805415aa9b28363b57178cc7b3d7e5b5c959c67a37476f84b450"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects rsync command",
-          "line": 474,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7543eab000849b205228f4bd74c51bffca5263f38d4583ea50a636c6536e8f5a"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts email at exactly 320 chars",
-          "line": 485,
+          "line": 499,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "036e15bcc0520b556a9bc6d0b49a20bfd4846ed9823264d405ffb9e641f775fc"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects email at 321 chars",
-          "line": 491,
+          "line": 505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b9230af0240df3766a64267d4f44c8a4b7fe8247d5200a34b712e9408234bf8"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts name at exactly 256 chars",
-          "line": 497,
+          "line": 511,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3c004c165abfe5586e316f0e3726dd6e62161f471be330ee4f3615aba7c10a58"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects name at 257 chars",
-          "line": 503,
+          "line": 517,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ad4e5fa773ebc58260d8d71b1af6a41d48b3ba917066e6891bc975673acf8d2"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts title at exactly 512 chars",
-          "line": 509,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "428da9827745f0b7a34a69f6df9695e9c658c128d4460816a1dd56ddba6d3547"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects title at 513 chars",
-          "line": 515,
+          "line": 529,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2824a1e6a84c739a3f7fa660a36780de4996ce3f0e9cd5139960365f00f0abfb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts body at exactly 10000 chars",
-          "line": 521,
+          "line": 535,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ad2559db6215f98e72067650434cc0f1ceb430f6dae1930b7af0d1be02421ad"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects body at 10001 chars",
-          "line": 527,
+          "line": 541,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6b9209c5605d3621b69a6f322819d3156a39aa84519a4ed2702c3aace3da845"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts url at exactly 2048 chars",
-          "line": 533,
+          "line": 547,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e2c999588b8d4ef092f2821452e56faf3608e6daa16d032b5c15443c1ca37f6"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects url at 2049 chars",
-          "line": 539,
+          "line": 553,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e85dc5b8d525082896ab3ca95d999655270fd7120e56fa93d55fd1e777427d2"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts uuid at exactly 36 chars",
-          "line": 545,
+          "line": 559,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb1d6d00c1befadeeccc95245f2d9de246a0eec91ea626e19e33c0718bf0f010"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects uuid at 37 chars",
-          "line": 551,
+          "line": 565,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d98665ac9ef1aaedcebb2230f7da5d66bb62b50f513755e193643827b16f4f13"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts channelId at exactly 100 chars",
-          "line": 557,
+          "line": 571,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fbb9155fe3142750421bb033b1f9904812c733c82fe8cf20ddfacf642e51842"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channelId at 101 chars",
-          "line": 563,
+          "line": 577,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e4189b8a23a7abad3f4558ca38a5e20579fa74d873afdcd4f0c6f16c3b8cd06"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::uses default limit of 1000 for unknown context",
-          "line": 569,
+          "line": 583,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a1d219d2065948ecd946c1df856ca584cf30bc960aefbc6ccaec5db12509cfe"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects null byte in middle of string",
-          "line": 584,
+          "line": 598,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d26723dac61d4989898dadd47d363ddc90c6c830a40647c63f137bf65d3ee1b9"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects null byte at start",
-          "line": 589,
+          "line": 603,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "325b996605408edbef9b82c9301c5db6e97c8ea4ad850fb34ccb3481964e3609"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects null byte at end",
-          "line": 594,
+          "line": 608,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b000d0717922fdc54388771c40859f56236ab8f5ad76d7f8c430868ecb0de15"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::does NOT detect control characters for body context",
-          "line": 599,
+          "line": 613,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9690ed65468b215fbf41fbaae38ef7a48620c0843d18dd2d55b03b8b059dd98"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects control characters for non-body context like name",
-          "line": 604,
+          "line": 618,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7164834a6d7bfc6026d808cb0ae255cf1d6a59db0fcf973e727f08f7fa242919"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects control characters for default context",
-          "line": 609,
+          "line": 623,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "016a2df81b0e7dbb6f9603ffbca0732d63632ab6e1cd7782436ea75544cdef18"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::does NOT detect control characters for context containing body substring",
-          "line": 614,
+          "line": 628,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a1702895d490a19c8be73d4ac82e6094f0ca7f82f14f64389144b11f3a15263"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects DEL character (0x7f)",
-          "line": 620,
+          "line": 634,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb0e9de944cc61f494e5b7a6507615869f8e59a2d1f89e0b3717659cb98a1708"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::detects high control character (0x9f)",
-          "line": 625,
+          "line": 639,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7164e32c53c01feebe14281db07f6ed94e4d1b8732c457d20535d38c1a45c6ee"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects email longer than 320 chars",
-          "line": 636,
+          "line": 650,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad4ed80877f192a925e5bbacf4384d9969e2d2822419cb65e900e76937ab877f"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts valid email within length",
-          "line": 642,
+          "line": 656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e33ba7946383e3bf769b8c481e06c95286a816ad3f10eb9e3b5dc5953c48c266"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects non-string input",
-          "line": 647,
+          "line": 661,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3f9440121b63c7a7a105e07010c0e039b1fd2893c97a44bc213c26ba8a62cac"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects name longer than 256 chars",
-          "line": 654,
+          "line": 668,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03584d3d19b4a2d73e625d1b27a0e81515a6a7474a029b7c369aa003f2e7ca51"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts single character name",
-          "line": 659,
+          "line": 673,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3e5266b8f4ad6471e9bb81a4ef8a0cab14511e41e0c8e2a3ca770a0d369fece"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects name with command injection chars",
-          "line": 664,
+          "line": 678,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3989ccb6b8a22bf346c1a17635fa5e0e51bc277c1f017e2146709ffbb98babe2"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects body exceeding 10000 chars",
-          "line": 671,
+          "line": 685,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e744014f77117f6b2476a8b742c3cd3cfe711b2aeb0d8136b143ca86bcac02cb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts body at exactly 10000 chars #2",
-          "line": 676,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9a05e04ce1440503c2b4f35f29b64698090f45b59bdc1c36dfc41e9948110a9"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects body with SQL injection",
-          "line": 681,
+          "line": 695,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "804c34eb6da92f09731a024168b3b1a1246fd0b83903acedac83ee6db70ad753"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects empty body (min=1)",
-          "line": 686,
+          "line": 700,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "525ba6a8e1b93f16b62cf7ca59b88e0834bac3be610e86add7c389f01a46b3bb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects ftp protocol",
-          "line": 693,
+          "line": 707,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bdc4aaf563cffe6ea31b9f612d818d419eb5015d7faf525892dfb44d611fe20"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects data protocol",
-          "line": 698,
+          "line": 712,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aec109cf442192e059841e6bae0d894cb4f00192ce26403870777a336cbe36df"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts https with path and query",
-          "line": 703,
+          "line": 717,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "242c25ea13fbb46f4bc14d48a6d93fa3f27164b90aa7fd97cd62b6a1dfa79ff0"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::returns the url string on success",
-          "line": 708,
+          "line": 722,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "677787a6cd13b93533c46e20b60d9b46437283913c21ab006ede403cd3df57b0"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects non-URL strings",
-          "line": 716,
+          "line": 730,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eda9b3354d7744834325a57be827023f45e4a278ee48681b14e991d62703606c"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects URL exceeding 2048 chars",
-          "line": 721,
+          "line": 735,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5194d6c53a046a389bcf8c829afdf1ded2955f1f6edd018bcc2878b57a96333d"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects path with explicit .. even if validator misses",
-          "line": 728,
+          "line": 742,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "501f551dabe56580b8064f01bf612f47891be881b3d51a760633da5912b0ef97"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects path exceeding 255 chars",
-          "line": 734,
+          "line": 748,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "163011658be08e4571c137ad61a3be3abe9aae88c4ea5f68f479afc8c4ef9d53"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts path at exactly 255 chars",
-          "line": 739,
+          "line": 753,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee012b557a9d7222509fe8473e855f4f97e43e4a626e6fe04116cc28bf150e4e"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects path with command injection",
-          "line": 744,
+          "line": 758,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a05f2e228c5872669791021d2aacbbd240523e757f689581330483195717464b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts simple safe path",
-          "line": 749,
+          "line": 763,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59d044acd3a6299fd386d38ad2cc5376e6e763e9b58c9e66f003bb990c850eb1"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects empty channel ID",
-          "line": 756,
+          "line": 770,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3aeed931f756d6bffe6185035ef6de0182a4307e451365dab9d77f0a0aa5cbb"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts channel ID at max length 100",
-          "line": 761,
+          "line": 775,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96227679c357a846713b4650cda562bedbba7022b57a38a2bae97096a3dbbac6"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channel ID at 101 chars",
-          "line": 766,
+          "line": 780,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d365e35db6f25b36cb1805df1c6dbbb9ad7df7b932a42f146dafdba742e2517"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channel ID with path traversal",
-          "line": 771,
+          "line": 785,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd80bf4ee83d361ac7e270e5c18ef9c9f7a71e8446e3d18c2c63e2db995ddd77"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::rejects channel ID with null byte",
-          "line": 776,
+          "line": 790,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1c83ae7d0072106df61d22c578c960fb4663e84dd3330c652d97999446cca11"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::accepts simple alphanumeric-dash-underscore channel ID",
-          "line": 781,
+          "line": 795,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21e9673d5adb86ae0df9eb2d9d870fff98734d8991daa7f8e592f7584c151c88"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::returns isValid=true when threats array is empty",
-          "line": 792,
+          "line": 806,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "506eb9c451b039229b6d6145f100ee7c902cfaa28edf951db4e96bb8d676f80b"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::returns isValid=false when any threat is present",
-          "line": 798,
+          "line": 812,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea947b00c27efeba0adb79e3b82e1ccfd599b1171ad0525526109780e4bd8cae"
         },
         {
           "id": "apps/api/tests/unit/security/inputValidation.mutations.test.ts::reports multiple threats simultaneously for combined attack",
-          "line": 804,
+          "line": 818,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e1023c6053e4c9e733497b203e46ab2099fb70758753aa13f529acd25c463fe"

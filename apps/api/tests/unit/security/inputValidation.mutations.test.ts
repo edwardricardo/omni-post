@@ -171,6 +171,20 @@ describe("SecurityValidator.validateString — XSS patterns individually", () =>
     expect(result.threats).toContain("XSS");
   });
 
+  it.each(["</script >", "</script\t\n>", "</script/>", '</SCRIPT foo="bar">'])(
+    "detects the close tag %j, which a browser takes as one",
+    (text) => {
+      expect(SecurityValidator.validateString(text, "default").threats).toContain("XSS");
+    }
+  );
+
+  it.each(["</scripts>", "</script-x>", "</script.js>"])(
+    "takes %j, the close tag of another name, for no script",
+    (text) => {
+      expect(SecurityValidator.validateString(text, "default").threats).not.toContain("XSS");
+    }
+  );
+
   it("detects </script> close tag alone", () => {
     const result = SecurityValidator.validateString("</script>", "default");
     expect(result.threats).toContain("XSS");

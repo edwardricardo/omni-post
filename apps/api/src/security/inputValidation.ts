@@ -21,11 +21,11 @@ export class SecurityValidator {
   ];
 
   // No pattern carries the `g` flag: `test` on a global expression starts where its last match ended, so
-  // a payload that follows a detected one would pass unseen.
+  // a payload that follows a detected one would pass unseen. A browser ends the name of a tag at white
+  // space, a slash or the bracket, and passes over what stands between the name and the bracket.
   private static readonly XSS_PATTERNS = [
-    /<script[^>]*>.*?<\/script>/i,
     /<script[^>]*>/i,
-    /<\/script>/i,
+    /<\/script(?=[\s/>])[^>]*>/i,
     /<iframe[^>]*>.*?<\/iframe>/i,
     /<object[^>]*>.*?<\/object>/i,
     /<embed[^>]*>/i,

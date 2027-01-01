@@ -62,8 +62,10 @@ const RUNS_BY_SECONDS = Object.freeze([
 ]);
 /** How many runs a test file gets that did not change and names a helper or a fixture that did. */
 const IMPORTER_RUNS = 3;
-/** A file that lives with the tests, or is named as their helper. */
-const TEST_TREE = /(^|\/)(tests|__tests__|test-utils|e2e)\/|\.test-helpers\.[cm]?[jt]sx?$/;
+/** A folder that holds tests, anywhere in a path. */
+const TEST_FOLDER = /(?:^|\/)(?:tests|__tests__|test-utils|e2e)\//;
+/** The end of the name of a file that helps the tests beside it. */
+const TEST_HELPER_NAME = /\.test-helpers\.[cm]?[jt]sx?$/;
 const VITEST = "vitest:";
 const USAGE = "usage: node scripts/testing/battery-repeat.mjs [--base <commit>]";
 
@@ -293,7 +295,10 @@ function main(argv) {
       .filter(({ present }) => present)
       .map(({ path: file }) => file);
     files = changed.filter((file) => CANONICAL_TEST_SHAPED.test(file));
-    helpers = changed.filter((file) => TEST_TREE.test(file) && !CANONICAL_TEST_SHAPED.test(file));
+    helpers = changed.filter(
+      (file) =>
+        (TEST_FOLDER.test(file) || TEST_HELPER_NAME.test(file)) && !CANONICAL_TEST_SHAPED.test(file)
+    );
   } catch (error) {
     print(`RED: ${error instanceof Error ? error.message : String(error)}`);
     return 1;

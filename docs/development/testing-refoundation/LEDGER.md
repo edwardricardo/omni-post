@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1228  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13029 |
+| Blocks                  | 13032 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -942,7 +942,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/artifactLanguageGate.test.ts`                                         | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/auditReport.test.ts`                                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryModes.test.ts`                                                 | test             | 34     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/batteryRepeat.test.ts`                                                | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/batteryRepeat.test.ts`                                                | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryState.test.ts`                                                 | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryStatic.test.ts`                                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryVerdict.test.ts`                                               | test             | 60     | 0          | KEEP       | machine                         | behavioural          |
@@ -1042,7 +1042,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/security/decryptAuditContext.test.ts`                                         | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts`                                     | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/httpRateLimitRuleCoverage.test.ts`                                   | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/security/inputValidation.mutations.test.ts`                                   | test             | 137    | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/inputValidation.mutations.test.ts`                                   | test             | 139    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/ipAllowlistMiddleware.test.ts`                                       | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/nameDigest.test.ts`                                                  | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/nameDigestCanonicalize.test.ts`                                      | test             | 15     | 0          | KEEP       | machine                         | behavioural          |

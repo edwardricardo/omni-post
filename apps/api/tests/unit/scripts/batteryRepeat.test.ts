@@ -380,6 +380,29 @@ writeFileSync(report, JSON.stringify({ testResults: files.map((name) => ({
     );
   });
 
+  it("takes for a helper a file named as one outside the tests' folders, and not the source beside it", () => {
+    put("pkg/src/clock.test-helpers.ts", "export const now = 1;\n");
+    put("pkg/src/clock.ts", "export const now = 1;\n");
+    put(
+      "pkg/tests/helped.test.ts",
+      `import { now } from "../src/clock.test-helpers.js";\n${counting("helped")}export const held = now;\n`
+    );
+    put(
+      "pkg/tests/plain.test.ts",
+      `import { now } from "../src/clock.js";\n${counting("plain")}export const held = now;\n`
+    );
+    for (const name of ["helped", "plain"]) reach[`pkg/tests/${name}.test.ts`] = [PKG_CONFIG];
+    git("update-ref", "refs/remotes/origin/main", commitAll("main"));
+    put("pkg/src/clock.test-helpers.ts", "export const now = 2;\n");
+    put("pkg/src/clock.ts", "export const now = 2;\n");
+    commitAll("branch");
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect([runsOf("helped"), runsOf("plain")]).toEqual([3, 0]);
+  });
+
   it("gives a file that changed its own count though it also names a changed helper", () => {
     put("pkg/tests/helpers/clock.ts", "export const now = 1;\n");
     put(
