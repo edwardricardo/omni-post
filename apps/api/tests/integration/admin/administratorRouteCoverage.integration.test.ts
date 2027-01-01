@@ -123,7 +123,7 @@ describe("Every registered route and the administrators' IP allowlist (integrati
     const [method = "", pattern = ""] = name.split(" ");
     const res = await app.inject({
       method: method as "GET",
-      url: pattern.replace(/:\w+/g, "any").replace("*", "any"),
+      url: pattern.replace(/:\w+/g, "any").replaceAll("*", "any"),
       remoteAddress: ELSEWHERE,
       headers: {
         authorization: `Bearer ${session.accessToken}`,
