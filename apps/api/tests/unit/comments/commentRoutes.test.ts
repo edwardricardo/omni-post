@@ -9,7 +9,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
 import { joinRows, withTenantGuard } from "../helpers/tenantScopedPrisma.js";
 
@@ -357,7 +357,7 @@ describe("commentRoutes Integration Tests", () => {
     let deletableCommentId: string;
     let foreignCommentId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       // Two comments of the author. Moderation does not exist: only the author can delete one,
       // whatever the role of the caller.
       const createDeletable = await app.inject({
