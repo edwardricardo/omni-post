@@ -530,14 +530,14 @@ grep -rniE '"x-forwarded-for"|"x-real-ip"|headers\[.x-forwarded-for|headers\[.x-
 # reach engine packages/test-contracts/src/reach.ts, pinned by its own suites under
 # packages/test-contracts/tests/, which Package Tests runs. The disk is `git ls-files` filtered to
 # test-shaped names: `.test.` or `.spec.` before a JavaScript or TypeScript extension, or `.k6.js`,
-# at the end of the name. Four collectors say
-# what they run: vitest asks every tracked `vitest.config.*`, and every `vitest.scripts.config.*`, a
-# package's second config, for the suites of the repository's own scripts
-# (apps/api/vitest.scripts.config.ts collects apps/api/tests/unit/scripts/), for its files through
-# the node API and keeps what that same resolution holds of the config's `exclude`, which C2 reads;
-# node:test is `apps/api/scripts/run-tests.sh --list`; Playwright is `playwright test --list` per
-# tracked config; k6 is every tracked `*.k6.js`. packages/test-contracts/collectors.json maps each
-# collector to the CI jobs that run it, and .github/rulesets/main.json lists the required checks.
+# at the end of the name. Four collectors say what they run. vitest asks every tracked config for its
+# files through the node API, and keeps what that same resolution holds of the config's `exclude`,
+# which C2 reads; the configs are each `vitest.config.*` and each `vitest.scripts.config.*`, a second
+# one a package has for the suites of the repository's own scripts (apps/api/vitest.scripts.config.ts
+# collects apps/api/tests/unit/scripts/). node:test is `apps/api/scripts/run-tests.sh --list`;
+# Playwright is `playwright test --list` per tracked config; k6 is every tracked `*.k6.js`.
+# packages/test-contracts/collectors.json maps each collector to the CI jobs that run it, and
+# .github/rulesets/main.json lists the required checks.
 #   R1: outside the quarantine, each test-shaped file is collected exactly once, by a source a
 #       required check runs.
 #   R2: each collectors.json entry names a job that exists, a `run` of one of its steps contains

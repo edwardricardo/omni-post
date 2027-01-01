@@ -22,9 +22,10 @@
  *   that commit does not: a finding of the base belongs to the scan of the whole history, and no
  *   pull request could repair it. No commit to judge is an incomplete scan.
  *
- *   WHAT TRUFFLEHOG PASSES OVER. It reads the lines each commit adds to its parent, and prints no
- *   merge, so the lines a merge wrote itself, where a conflict was resolved by hand, are handed to it
- *   apart. It obeys a comment that asks it to pass over a line; no scan of this repository obeys one,
+ *   WHAT TRUFFLEHOG PASSES OVER. It reads the lines each commit adds to its parent and nothing of a
+ *   merge, so what a merge wrote itself, as where a conflict was resolved by hand, is handed to it
+ *   apart: the lines no parent holds, or the whole file when git takes it for binary and prints no
+ *   line of it. It obeys a comment that asks it to pass over a line; no scan of this repository obeys one,
  *   so a commit that carries it leaves the scan incomplete.
  *
  *   TWO EXCEPTIONS, both for a finding nobody could check; neither covers a credential that works.
@@ -243,17 +244,51 @@ function keepIssue({ gh, red, today }) {
   return log;
 }
 
+/** The letters git escapes in a name it quotes, each with the byte it stands for. */
+const ESCAPED = Object.freeze({ a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13 });
+
 /**
- * @description The lines merges wrote themselves, which are in none of their parents.
- * @param {string} combined What `git log --cc` printed: such a line starts with one `+` per parent.
- * @returns {string[]} Each without its two first marks. A file's name line comes along: it holds
- *   nothing a scan could miss.
+ * @description A file's name as a diff writes it: git quotes one that holds a quote, a backslash, a
+ *   control character or a letter outside ASCII, and escapes its bytes.
+ * @param {string} written
+ * @returns {string}
  */
-function linesOfMerges(combined) {
-  return combined
-    .split("\n")
-    .filter((line) => line.startsWith("++"))
-    .map((line) => line.slice(2));
+function nameOf(written) {
+  if (!written.startsWith('"')) return written;
+  const bytes = written.slice(1, -1).replace(/\\([0-7]{3}|.)/g, (_all, escape) => {
+    if (escape.length === 3) return String.fromCharCode(Number.parseInt(escape, 8));
+    return Object.hasOwn(ESCAPED, escape)
+      ? String.fromCharCode(ESCAPED[/** @type {keyof typeof ESCAPED} */ (escape)])
+      : escape;
+  });
+  return Buffer.from(bytes, "latin1").toString("utf8");
+}
+
+/**
+ * @description What merges wrote themselves, which is in none of their parents.
+ * @param {string} printed What `git log --cc` printed with `%x00%H` as its format: a line no parent
+ *   holds starts with one `+` per parent.
+ * @returns {{ lines: string[], unprinted: string[] }} `lines`, each without its two first marks (a
+ *   file's name line comes along: it holds nothing a scan could miss), and `unprinted`, the files git
+ *   takes for binary, as `<commit>:<name>`. One the merge deleted holds nothing.
+ */
+function writtenByMerges(printed) {
+  /** @type {{ lines: string[], unprinted: string[] }} */
+  const written = { lines: [], unprinted: [] };
+  let commit = "";
+  let name = "";
+  let deleted = false;
+  for (const line of printed.split("\n")) {
+    if (line.startsWith("++")) written.lines.push(line.slice(2));
+    else if (line.startsWith("\0")) commit = line.slice(1);
+    else if (line.startsWith("diff --cc ")) {
+      name = nameOf(line.slice("diff --cc ".length));
+      deleted = false;
+    } else if (line.startsWith("deleted file mode ")) deleted = true;
+    else if (line === "Binary files differ" && !deleted)
+      written.unprinted.push(`${commit}:${name}`);
+  }
+  return written;
 }
 
 /**
@@ -306,13 +341,19 @@ function scanHistory({ run, env, since, places }) {
   );
   const merged = run(
     "git",
-    ["log", "--merges", "--cc", "--text", "--no-color", "--no-ext-diff", "--format=", range],
+    ["log", "--merges", "--cc", "--no-color", "--format=%x00%H", range],
     env
   );
   for (const { status, end } of [asking, merged]) {
     if (status !== 0) return unread(subject, `git did not print the commits (${end})`);
   }
-  const written = linesOfMerges(merged.stdout);
+  const { lines: written, unprinted } = writtenByMerges(merged.stdout);
+  for (const file of unprinted) {
+    const { status, stdout, end } = run("git", ["cat-file", "blob", file], env);
+    if (status !== 0) return unread(subject, `git did not hand over a file of a merge (${end})`);
+    // A text of two bytes a letter reads as a plain one without its zero bytes.
+    written.push(...stdout.replaceAll("\0", "").split("\n"));
+  }
   const passedOver =
     asking.stdout.split("\n").filter((line) => line !== "").length +
     written.filter((line) => line.toLowerCase().includes(PASS_OVER)).length;

@@ -4,7 +4,8 @@
  *   work, of the whole history and of the commits of a pull request: which answers of TruffleHog are
  *   clean, a finding or an incomplete scan, what a known finding covers and when it is idle, the lines
  *   a merge wrote itself, the comment that asks the scanner to pass over a line, what a
- *   public log and a public issue may say, and the one issue it keeps. `git`,
+ *   public log and a public issue may say, and the one issue it keeps. What it reads of a merge and
+ *   of a comment is proved over a repository real `git` builds. In every other case `git`,
  *   `trufflehog` and `gh` are doubles handed to the gate; the last cases run the script as a
  *   process whose `PATH` is one scratch directory with stand-ins for `git` and `trufflehog`, so no
  *   case scans anything or reaches the network.
@@ -141,6 +142,7 @@ describe("verified-secrets gate", () => {
     marked = makeAnswer(),
     merges = makeAnswer(),
     mergeScan = makeAnswer(),
+    blob = makeAnswer(),
     argv = [] as string[],
     issues = "[]",
     known = [] as readonly KnownFinding[] | null,
@@ -152,6 +154,7 @@ describe("verified-secrets gate", () => {
         if (command !== "git") return input === undefined ? scan : mergeScan;
         if (args[0] === "rev-list") return commits;
         if (args[0] === "log") return args.includes("--merges") ? merges : marked;
+        if (args[0] === "cat-file") return blob;
         return shallow;
       },
       gh: (args) => {
@@ -460,6 +463,18 @@ describe("verified-secrets gate", () => {
       expect(exitCode).toBe(EXIT.INCOMPLETE);
     });
 
+    it("exits 3 when git cannot hand over a file of a merge it does not print", () => {
+      const { exitCode } = run({
+        argv,
+        merges: makeAnswer({
+          stdout: `\0${FIRST}\ndiff --cc a.bin\nindex 1,2..3\nBinary files differ\n`,
+        }),
+        blob: makeAnswer({ status: 128 }),
+      });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+    });
+
     it("exits 3 when git cannot print the merges", () => {
       const { exitCode } = run({ argv, merges: makeAnswer({ status: 128 }) });
 
@@ -645,6 +660,154 @@ describe("verified-secrets gate", () => {
 
     expect(exitCode).toBe(expected);
     expect(lines.at(-1)).toMatch(/^::error title=The secret scan's issue was not kept::/);
+  });
+});
+
+describe("verified-secrets gate, over a real repository", () => {
+  const COMMENT = ["TruffleHog", "Ignore"].join(":");
+  let root: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "verified-secrets-repository-"));
+    git("init", "--quiet", "--initial-branch=main");
+    commit({ "a.txt": "base\n" }, "base");
+    git("switch", "--quiet", "--create", "side");
+    commit({ "a.txt": "theirs\n" }, "theirs");
+    git("switch", "--quiet", "main");
+    commit({ "a.txt": "ours\n" }, "ours");
+  });
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  /** Runs real git in the repository, which reads no configuration but its own. */
+  function git(...args: string[]): string {
+    const { status, stdout, stderr } = spawnSync("git", args, {
+      cwd: root,
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH,
+        HOME: root,
+        GIT_CONFIG_NOSYSTEM: "1",
+        GIT_AUTHOR_NAME: "a",
+        GIT_AUTHOR_EMAIL: "a@example.test",
+        GIT_COMMITTER_NAME: "a",
+        GIT_COMMITTER_EMAIL: "a@example.test",
+      },
+    });
+    // A merge that stops at a conflict exits 1, which is what a case asks for.
+    if (status !== 0 && !(args[0] === "merge" && status === 1)) throw new Error(stderr);
+    return stdout.trim();
+  }
+
+  function commit(files: Record<string, string>, message: string): void {
+    for (const [name, text] of Object.entries(files)) writeFileSync(path.join(root, name), text);
+    git("add", "--all");
+    git("commit", "--quiet", "--no-verify", "--message", message);
+  }
+
+  /** Merges `side`, resolving its conflict with these files. */
+  function mergeWith(files: Record<string, string>): void {
+    git("merge", "--quiet", "--no-commit", "side");
+    commit({ "a.txt": "ours\n", ...files }, "merge");
+  }
+
+  /** Runs the gate with real git and a scanner that finds nothing, and keeps what it was handed. */
+  function gate(argv: readonly string[] = []) {
+    const handed: string[] = [];
+    const result = runGate({
+      argv,
+      run: (command, args, env, options) => {
+        if (command === "git") return runCommand("git", ["-C", root, ...args], env, options);
+        if (options?.input !== undefined) handed.push(options.input);
+        return makeAnswer();
+      },
+      gh: () => "[]",
+      env: { PATH: process.env.PATH, HOME: root, GIT_CONFIG_NOSYSTEM: "1" },
+      now: NOW,
+      known: [],
+    });
+    return { ...result, handed: handed.join("\n") };
+  }
+
+  it("hands the scanner nothing for a merge that took each line from a parent", () => {
+    mergeWith({});
+
+    expect(gate()).toMatchObject({ exitCode: EXIT.CLEAN, handed: "" });
+  });
+
+  it.each([
+    ["a conflict resolved by hand", { "a.txt": "written by the merge\n" }],
+    ["a new file", { "new.txt": "written by the merge\n" }],
+    [
+      "a file an attribute keeps git from printing",
+      { ".gitattributes": "new.txt -diff\n", "new.txt": "written by the merge\n" },
+    ],
+    ["a file with a zero byte", { "new.dat": "\0\nwritten by the merge\n" }],
+    [
+      "a text in two bytes a letter",
+      { "new.txt": "w\0r\0i\0t\0t\0e\0n\0 \0b\0y\0 \0t\0h\0e\0 \0m\0e\0r\0g\0e\0" },
+    ],
+    [
+      "a file whose name git quotes",
+      { ".gitattributes": "*.q -diff\n", 'a "ñ"\t.q': "written by the merge\n" },
+    ],
+  ])("hands the scanner what a merge wrote in %s", (_what, files) => {
+    mergeWith(files);
+
+    expect(gate().handed).toContain("written by the merge");
+  });
+
+  it("reads on past a file of both parents that a merge deleted", () => {
+    const unprinted = { ".gitattributes": "b.dat -diff\n" };
+    git("switch", "--quiet", "side");
+    commit({ ...unprinted, "b.dat": "1\n" }, "theirs again");
+    git("switch", "--quiet", "main");
+    commit({ ...unprinted, "b.dat": "2\n" }, "ours again");
+    git("merge", "--quiet", "--no-commit", "side");
+    rmSync(path.join(root, "b.dat"));
+    commit({ "a.txt": "ours\n" }, "merge");
+
+    expect(gate().exitCode).toBe(EXIT.CLEAN);
+  });
+
+  it("reads each file git does not print of a merge that is not the last commit", () => {
+    const unprinted = { ".gitattributes": "*.dat -diff\n" };
+    git("switch", "--quiet", "side");
+    commit({ ...unprinted, "a.dat": "1\n" }, "theirs again");
+    git("switch", "--quiet", "main");
+    commit({ ...unprinted, "a.dat": "2\n" }, "ours again");
+    git("merge", "--quiet", "--no-commit", "side");
+    rmSync(path.join(root, "a.dat"));
+    commit({ "a.txt": "ours\n", "b.dat": "the first\n", "c.dat": "the second\n" }, "merge");
+    git("rm", "--quiet", "b.dat", "c.dat");
+    commit({ "a.txt": "later\n" }, "after the merge");
+
+    const { exitCode, handed } = gate();
+
+    expect(exitCode).toBe(EXIT.CLEAN);
+    expect(handed).toContain("the first");
+    expect(handed).toContain("the second");
+  });
+
+  it("judges the merges of a pull request alone", () => {
+    mergeWith({ "new.txt": "written by the merge\n" });
+    const base = git("rev-parse", "HEAD");
+    commit({ "c.txt": "c\n" }, "after");
+
+    expect(gate(["--since", base])).toMatchObject({ exitCode: EXIT.CLEAN, handed: "" });
+  });
+
+  it.each([
+    ["a text file", {}],
+    ["a file git does not print", { ".gitattributes": "c.txt -diff\n" }],
+  ])("finds the comment in any case, in %s", (_what, files) => {
+    commit({ ...files, "c.txt": `secret // ${COMMENT}\n` }, "marked");
+
+    const { exitCode, lines } = gate();
+
+    expect(exitCode).toBe(EXIT.INCOMPLETE);
+    expect(lines[0]).toContain("1 commit(s) ask the scanner to pass over a line");
   });
 });
 
