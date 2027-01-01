@@ -520,7 +520,7 @@ Content-Type: application/json
 }
 ```
 
-No session is needed, and the route is exempt from the CSRF check. `mfaToken` (6 digits) is required when the administrator has MFA enabled. `newPassword` is at most 128 characters (`requiredPasswordChangeSchema`, `apps/api/src/admin/auth/adminAuthSchemas.ts`).
+No session is needed, so there is no session's CSRF token to send. `mfaToken` (6 digits) is required when the administrator has MFA enabled. `newPassword` is at most 128 characters (`requiredPasswordChangeSchema`, `apps/api/src/admin/auth/adminAuthSchemas.ts`).
 
 The route runs the sign-in's checks on the e-mail, the current password and the MFA token, requires the mark, and replaces the password and clears the mark in one guarded write (`AdminAuthService.changeRequiredPassword`, `PasswordService.replaceRequiredPassword`). It opens no session, ends every session of the administrator and writes one `AuditLog` row, `PASSWORD_CHANGED`; the administrator then signs in with `POST /admin/auth/login`.
 
@@ -540,12 +540,12 @@ The route runs the sign-in's checks on the e-mail, the current password and the 
 | 401    | `MFA_INVALID`                  | The `mfaToken` is wrong                                                                                                                                                    |
 | 403    | `ACCOUNT_LOCKED`               | The brute-force gate locked the account, or its `lockedUntil` is in the future                                                                                             |
 | 403    | `ACCOUNT_INACTIVE`             | The account is inactive                                                                                                                                                    |
-| 403    | `IP_NOT_ALLOWED`               | The IP allowlist of the security settings is on and the caller's address is not in it: the sign-in is exempt from it, this route is not                                    |
+| 403    | `IP_NOT_ALLOWED`               | The IP allowlist of the security settings is on and the caller's address is not in it, as at the sign-in                                                                   |
 | 409    | `PASSWORD_CHANGE_NOT_REQUIRED` | The credentials are right and the password is not marked to be changed                                                                                                     |
 | 409    | `CONCURRENT_MODIFICATION`      | The administrator changed between the read and the write; nothing was written                                                                                              |
 | 429    | `RATE_LIMIT_EXCEEDED`          | The brute-force gate refuses the attempt for a reason other than a locked account, besides the request limit above                                                         |
 
-Any other code answers 500. `IP_NOT_ALLOWED` comes from the allowlist's hook, before the route, in the body `{ "ok": false, "error": { "code": "IP_NOT_ALLOWED", "message": "Access denied: IP not in allowlist" } }` (`apps/api/src/security/ipAllowlistMiddleware.ts`); why the sign-in and the reset paths are exempt and this one is not is the plan item `ADMIN-AUTH-ROUTES-EXEMPT-FROM-THE-IP-ALLOWLIST-WITHOUT-A-REASON`.
+Any other code answers 500. `IP_NOT_ALLOWED` is answered before the rate limit spends an attempt, in the body `{ "ok": false, "error": { "code": "IP_NOT_ALLOWED", "message": "Access denied: IP not in allowlist" } }` (`requireAdministratorAddress`, `apps/api/src/admin/auth/adminAuthMiddleware.ts`), and 503 when the settings cannot be read. The sign-in, the renewal and both steps of a password reset make the same check; the sign-out does not.
 
 ### Dashboard Statistics
 
@@ -757,7 +757,7 @@ Every code, with its status, its category and its message: [docs/api/ERROR_CODES
 
 ## Rate Limiting
 
-Rate limiting is on by default and is switched off with `ENABLE_RATE_LIMITING=false`. Each request takes one permit from a bucket keyed by client IP and route.
+Rate limiting is on by default and is switched off with `ENABLE_RATE_LIMITING=false`, which the API accepts only under `NODE_ENV=test`: with any other it refuses to start. Each request takes one permit from a bucket keyed by client IP and route.
 
 ### Rate Limit Headers
 
@@ -789,7 +789,7 @@ The API registers no WebSocket route. Real-time delivery uses Server-Sent Events
 
 - A handler built on `BaseRouteHandler` validates the body, the path parameters and the query string with Zod schemas, and answers 400 when they fail (`apps/api/src/lib/route-handler/BaseRouteHandler.ts`)
 - Database access goes through Prisma
-- A state-changing request (any method but `GET`, `HEAD` or `OPTIONS`) to a path under `/admin/` must carry an `X-CSRF-Token` header equal to the CSRF token of the caller's most recent active admin session: a missing token answers 403 with code `CSRF_MISSING`, and a wrong one 403 with `CSRF_INVALID`. The admin login, required password change, refresh, logout and password-reset paths are exempt, and no path outside `/admin/` is checked (`apps/api/src/security/csrfMiddleware.ts`, registered at `apps/api/src/index.ts:519-520`)
+- Every request with an administrator's access token is admitted by one function (`admitAdministrator`, `apps/api/src/auth/sessionStateGuard.ts`) and not by its path: its session is live, its address is in the IP allowlist while the list is on (403 `IP_NOT_ALLOWED`) and, on any method but `GET`, `HEAD` and `OPTIONS`, its `X-CSRF-Token` header equals the CSRF token of the session the access token names: a missing token answers 403 `CSRF_MISSING` and any other 403 `CSRF_INVALID`. A store that does not answer refuses the request with 503. The routes with no session, and what a Member's request is asked, are in [AUTH.md](../security/AUTH.md#what-an-administrators-request-must-carry)
 
 ### Security Headers
 

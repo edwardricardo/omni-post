@@ -32,6 +32,7 @@ const { accountLifecycleRoutes } = await import("../../src/admin/accountLifecycl
 const { analyticsRoutes } = await import("../../src/admin/analyticsRoutes.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
+const { administratorHeaders } = await import("./helpers/sessionStateDouble.js");
 const { generateAdminToken } = await import("./admin/adminTestHelper.js");
 
 import type { FastifyInstance } from "fastify";
@@ -40,11 +41,11 @@ const ACCOUNT_ID = "a0000000-0000-4000-8000-000000000001";
 const FUTURE = "2099-01-01T00:00:00.000Z";
 const BILLING_VIEW = { accountId: ACCOUNT_ID, totalMonthly: 42 };
 
-/** A bearer header for an administrator of the named role. */
-function bearer(role: string): { authorization: string } {
+/** The headers of an administrator of the named role. */
+function bearer(role: string): ReturnType<typeof administratorHeaders> {
   const name = role.toLowerCase();
   const token = generateAdminToken({ id: name, email: `${name}@example.com`, name, role });
-  return { authorization: `Bearer ${token}` };
+  return administratorHeaders(token);
 }
 
 describe("accountLifecycleRoutes Unit Tests", () => {

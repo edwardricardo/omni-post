@@ -178,57 +178,6 @@ export class ComplianceService {
     return created.value;
   }
 
-  /**
-   * @method updateSecuritySettings
-   * @description Validates and persists changes to security settings with audit logging.
-   * @param data - The settings to change
-   * @param updatedBy - The administrator the audit record names
-   * @returns The stored settings, `VALIDATION_ERROR` for a value out of its range, or `DATABASE_ERROR`
-   */
-  async updateSecuritySettings(
-    data: Record<string, unknown>,
-    updatedBy: string
-  ): Promise<Result<SecuritySettings, ComplianceError>> {
-    try {
-      const timeout = data.sessionTimeoutMinutes as number | undefined;
-      if (timeout !== undefined && (timeout < 15 || timeout > 10080)) {
-        return err("VALIDATION_ERROR");
-      }
-
-      const attempts = data.maxLoginAttempts as number | undefined;
-      if (attempts !== undefined && (attempts < 3 || attempts > 20)) {
-        return err("VALIDATION_ERROR");
-      }
-
-      const pwLen = data.passwordMinLength as number | undefined;
-      if (pwLen !== undefined && (pwLen < 6 || pwLen > 128)) {
-        return err("VALIDATION_ERROR");
-      }
-
-      const existing = await this.getSecuritySettings();
-      const updated = await this.securityRepo.update(existing.id, {
-        ...(data as Partial<Omit<SecuritySettings, "id" | "updatedAt">>),
-        updatedBy,
-      });
-      if (!updated.ok) return err("DATABASE_ERROR");
-
-      await this.auditEmitter.emit({
-        action: "SECURITY_SETTINGS_UPDATED",
-        category: "SECURITY",
-        resourceType: "security_settings",
-        resourceId: updated.value.id,
-        userId: updatedBy,
-        details: data as Record<string, unknown>,
-        success: true,
-      });
-
-      return ok(updated.value);
-    } catch (error) {
-      this.logger.error({ err: error }, "Failed to update security settings");
-      return err("DATABASE_ERROR");
-    }
-  }
-
   // ═══════════════════════════════════════════════════════════════════════════
   // Compliance Score (11 checks, weights sum to 100)
   // ═══════════════════════════════════════════════════════════════════════════

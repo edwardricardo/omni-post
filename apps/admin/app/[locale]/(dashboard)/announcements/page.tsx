@@ -25,7 +25,7 @@ import { ActionButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@packages/ui";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
-import { getErrorMessage } from "@packages/api-errors";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 const INPUT_CLASS =
   "w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]";
@@ -65,6 +65,7 @@ function useAnnouncements() {
  * @description Admin page for creating and managing system-wide announcements.
  */
 export default function AnnouncementsPage() {
+  const { getErrorMessage } = useRefusalText();
   const tc = useTranslations("common");
   const queryClient = useQueryClient();
   const { data: announcements, isLoading } = useAnnouncements();

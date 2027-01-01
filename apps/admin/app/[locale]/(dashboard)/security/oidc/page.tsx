@@ -12,10 +12,15 @@
 
 import { useState } from "react";
 import { useOidcReplaceClientSecret } from "@/hooks/api/useOidcReplaceClientSecret";
-import { getErrorMessage } from "@packages/api-errors";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
+/**
+ * @component AdminOidcReplaceSecretPage
+ * @description Replaces the client secret of an Organization's OIDC provider.
+ */
 export default function AdminOidcReplaceSecretPage() {
+  const { getErrorMessage } = useRefusalText();
   const [accountId, setAccountId] = useState("");
   const [newClientSecret, setNewClientSecret] = useState("");
   const mutation = useOidcReplaceClientSecret();

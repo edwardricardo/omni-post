@@ -9,7 +9,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ArrowRightLeft, Calendar, Clock, RefreshCw, X } from "lucide-react";
 import { useLocale, useTranslations, type Messages } from "next-intl";
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -27,6 +27,7 @@ import {
   useForceSuspendSwitch,
 } from "@/hooks/api/useGatewaySwitches";
 import type { GatewaySwitchEvent } from "@/hooks/api/useGatewaySwitches";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -410,6 +411,7 @@ function ExtendDialog({ eventId, currentDeadline, t, tc, onClose }: ExtendDialog
 // ---------------------------------------------------------------------------
 
 function GatewaySwitchesPageContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const t = useTranslations("gatewaySwitches");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -591,7 +593,7 @@ function GatewaySwitchesPageContent() {
       return (
         <div>
           <PageHeader title={t("title")} description={t("description")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

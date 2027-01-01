@@ -22,6 +22,7 @@ import { signCustomerAccessToken } from "../../../src/auth/customerJwt.js";
 import { requireCustomerOrAdminAuth } from "../../../src/auth/customerOrAdminAuth.js";
 import { Container } from "../../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../../src/infrastructure/container/types.js";
+import { registerOpenAddressPolicy } from "../helpers/addressPolicyDouble.js";
 import { makeSessionStateDouble } from "../helpers/sessionStateDouble.js";
 
 const SESSION_ID = "admin-session-1";
@@ -86,6 +87,7 @@ describe.each(GUARDS)("$name reads the state of the administrator's session", ({
       TOKENS.AdminAuthService,
       new AdminAuthService({} as PrismaClient, {} as BruteForceProtectionPort, {} as MfaService)
     );
+    registerOpenAddressPolicy(container);
     if (sessionState !== undefined) {
       container.registerInstance(TOKENS.AdminSessionState, sessionState);
     }

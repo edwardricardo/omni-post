@@ -192,7 +192,8 @@ const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
 const { accountRoutes } = await import("../../src/accounts/accountRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
-const { FIXTURE_SESSION_ID } = await import("./helpers/sessionStateDouble.js");
+const { FIXTURE_SESSION_ID, administratorHeaders } =
+  await import("./helpers/sessionStateDouble.js");
 const { TokenService } = await import("../../src/admin/auth/TokenService.js");
 const { signCustomerAccessToken } = await import("../../src/auth/customerJwt.js");
 
@@ -213,7 +214,7 @@ const adminAccessToken = new TokenService().generateAccessToken(
   } as never,
   FIXTURE_SESSION_ID
 );
-const adminAuthHeaders = { authorization: `Bearer ${adminAccessToken}` };
+const adminAuthHeaders = administratorHeaders(adminAccessToken);
 
 // A genuine admin token for a STAFF role that does NOT hold `account:manage`.
 // SUPPORT is a real seeded role (see mockPrisma's role seed), which is what makes
@@ -228,7 +229,7 @@ const supportAccessToken = new TokenService().generateAccessToken(
   } as never,
   FIXTURE_SESSION_ID
 );
-const supportAuthHeaders = { authorization: `Bearer ${supportAccessToken}` };
+const supportAuthHeaders = administratorHeaders(supportAccessToken);
 
 /**
  * Mints a GENUINE customer access token for the composed admin-or-owner surface
@@ -524,7 +525,7 @@ describe("accountRoutes Unit Tests", () => {
       const survivor = await mockPrisma.prisma.account.create({
         data: {
           id: "c0000000-0000-4000-8000-0000000000aa",
-          email: `member-refused-${Date.now()}@example.com`,
+          email: uniqueEmail("member-refused"),
           name: "Member Refused",
           maxProjects: 1,
         },
@@ -565,7 +566,7 @@ describe("accountRoutes Unit Tests", () => {
       const owned = await mockPrisma.prisma.account.create({
         data: {
           id: "c0000000-0000-4000-8000-0000000000bb",
-          email: `owner-allowed-${Date.now()}@example.com`,
+          email: uniqueEmail("owner-allowed"),
           name: "Owner Allowed",
           maxProjects: 1,
         },
@@ -594,7 +595,7 @@ describe("accountRoutes Unit Tests", () => {
     async function seedDeletedAccount(label: string): Promise<{ id: string; email: string }> {
       const row = await mockPrisma.prisma.account.create({
         data: {
-          email: `${label}-${Date.now()}@example.com`.toLowerCase(),
+          email: uniqueEmail(label),
           name: `Restore ${label}`,
           maxProjects: 1,
           deletedAt: new Date(),
@@ -699,7 +700,7 @@ describe("accountRoutes Unit Tests", () => {
     });
 
     it("answers 409 naming the active account that already holds the e-mail address", async () => {
-      const contested = `contested-${Date.now()}@example.com`;
+      const contested = uniqueEmail("contested");
       // A soft delete does NOT confiscate an address — the unique is partial — so
       // the address is free to be registered again while the old account sits
       // deleted. Restoring the old one would then put two live accounts on one
@@ -748,7 +749,7 @@ describe("accountRoutes Unit Tests", () => {
     it("destroys the account row, unlike the soft path", async () => {
       const doomed = await mockPrisma.prisma.account.create({
         data: {
-          email: `hard-${Date.now()}@example.com`,
+          email: uniqueEmail("hard"),
           name: "Hard Delete",
           maxProjects: 1,
           // Erasure is the SECOND of two deliberate acts: a live account is
@@ -782,7 +783,7 @@ describe("accountRoutes Unit Tests", () => {
       // this into a 200 with the row gone, which is the whole defect.
       const alive = await mockPrisma.prisma.account.create({
         data: {
-          email: `still-live-${Date.now()}@example.com`,
+          email: uniqueEmail("still-live"),
           name: "Still Live",
           maxProjects: 1,
         },
@@ -820,7 +821,7 @@ describe("accountRoutes Unit Tests", () => {
 
       const doomed = await mockPrisma.prisma.account.create({
         data: {
-          email: `attributed-${Date.now()}@example.com`,
+          email: uniqueEmail("attributed"),
           name: "Attributed Hard Delete",
           maxProjects: 1,
           // Already soft-deleted: the only state the interlock lets an erasure run against.
@@ -848,7 +849,7 @@ describe("accountRoutes Unit Tests", () => {
       // data, so the real middleware refuses before the handler runs.
       const survivor = await mockPrisma.prisma.account.create({
         data: {
-          email: `no-token-${Date.now()}@example.com`,
+          email: uniqueEmail("no-token"),
           name: "No Token",
           maxProjects: 1,
         },
@@ -868,7 +869,7 @@ describe("accountRoutes Unit Tests", () => {
     it("refuses without a written reason, so the audit record can never be empty", async () => {
       const survivor = await mockPrisma.prisma.account.create({
         data: {
-          email: `needs-reason-${Date.now()}@example.com`,
+          email: uniqueEmail("needs-reason"),
           name: "Needs Reason",
           maxProjects: 1,
         },
@@ -910,7 +911,7 @@ describe("accountRoutes Unit Tests", () => {
     it("writes an audit record naming the admin and the reason", async () => {
       const doomed = await mockPrisma.prisma.account.create({
         data: {
-          email: `audited-${Date.now()}@example.com`,
+          email: uniqueEmail("audited"),
           name: "Audited Hard Delete",
           maxProjects: 1,
           // Already soft-deleted: the only state the interlock lets an erasure run against.

@@ -17,12 +17,19 @@ import {
   rateLimit,
 } from "../../src/admin/auth/adminAuthMiddleware.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
+import { makeOpenAddressPolicy } from "./helpers/addressPolicyDouble.js";
 import { InMemoryTokenBucketRateLimiter } from "./helpers/InMemoryTokenBucketRateLimiter.js";
 import { FIXTURE_SESSION_ID, makeSessionStateDouble } from "./helpers/sessionStateDouble.js";
 
-// Shared limiter the mock container hands back for TOKENS.HttpRateLimiter, so
-// repeated calls in a single test accumulate against the same buckets.
-const httpRateLimiter = new InMemoryTokenBucketRateLimiter();
+// The limits are on whatever the run's environment says: the shared test environment turns them off.
+vi.mock("../../src/config/env.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../src/config/env.js")>();
+  return { ...original, env: { ...original.env, ENABLE_RATE_LIMITING: true } };
+});
+
+// The limiter the mock container hands back for TOKENS.HttpRateLimiter: one for each run of a case,
+// so the calls of a case add up in the same buckets and reach no other run.
+let httpRateLimiter = new InMemoryTokenBucketRateLimiter();
 
 // ---------------------------------------------------------------------------
 // AdminAuthService is resolved from request.server.container by the middleware,
@@ -84,6 +91,7 @@ function createMockReply(): MockReplyAccessors & FastifyReply {
 
 function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest {
   return {
+    method: "GET",
     headers: {},
     ip: "127.0.0.1",
     routeOptions: { url: "/test" },
@@ -92,6 +100,7 @@ function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest 
         resolve: (token: symbol) => {
           if (token === TOKENS.HttpRateLimiter) return httpRateLimiter;
           if (token === TOKENS.AdminSessionState) return makeSessionStateDouble();
+          if (token === TOKENS.AdministratorAddressPolicy) return makeOpenAddressPolicy();
           return { verifyAccessToken: mockVerifyAccessToken };
         },
       },
@@ -107,6 +116,7 @@ function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest 
 describe("adminAuthMiddleware", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    httpRateLimiter = new InMemoryTokenBucketRateLimiter();
   });
 
   // =========================================================================

@@ -116,7 +116,6 @@
       "SecureSchemas.filePath",
       "SecureSchemas.url"
     ],
-    "apps/api/src/security/ipAllowlistMiddleware.ts": ["clearAllowlistCache"],
     "apps/api/src/security/nameDigest/nameDigest.ts": [
       "DIGEST_BYTES",
       "DegradedNameRow",

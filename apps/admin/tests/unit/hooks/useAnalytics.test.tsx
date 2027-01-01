@@ -9,6 +9,7 @@
  * @description Tests for useAnalytics
  * @layer infrastructure
  */
+import { ApiError } from "@packages/api-errors";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -157,9 +158,8 @@ describe("useAnalytics", () => {
       if (url.includes("/admin/analytics/metrics")) {
         return {
           ok: false,
-          status: 500,
-          statusText: "Internal Server Error",
-          json: async () => ({}),
+          status: 403,
+          text: async () => JSON.stringify({ ok: false, error: { code: "IP_NOT_ALLOWED" } }),
         };
       }
       if (url.includes("/admin/dashboard/stats")) {
@@ -173,8 +173,8 @@ describe("useAnalytics", () => {
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error).toBeInstanceOf(Error);
-    expect((result.current.error as Error).message).toContain("Analytics request failed: 500");
+    expect(result.current.error).toBeInstanceOf(ApiError);
+    expect(result.current.error).toMatchObject({ status: 403, code: "IP_NOT_ALLOWED" });
   });
 
   it("succeeds with empty payload when body.data is absent", async () => {

@@ -28,6 +28,7 @@ const ENTRY = "apps/api/src/index.ts";
 const ENTRIES = [
   ENTRY,
   "apps/api/src/cli/createFirstAdministrator.ts",
+  "apps/api/src/cli/turnOffIpAllowlist.ts",
   "apps/workers/src/bootstrap.ts",
 ];
 const LIBRARY = "packages/shared/src/library.ts";
@@ -386,6 +387,7 @@ describe("sweepGraph", () => {
     const { errors } = sweepGraph(new PlantedGraph([ENTRY]), []);
     expect(errors).toEqual([
       "the entry point apps/api/src/cli/createFirstAdministrator.ts is not in the graph",
+      "the entry point apps/api/src/cli/turnOffIpAllowlist.ts is not in the graph",
       "the entry point apps/workers/src/bootstrap.ts is not in the graph",
     ]);
   });

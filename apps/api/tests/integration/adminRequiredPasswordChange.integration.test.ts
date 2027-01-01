@@ -44,6 +44,7 @@ import { adminAuthRoutes } from "../../src/admin/auth/adminAuthRoutes.js";
 import { Container } from "../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
 import { verifyPassword } from "../../src/auth/passwordHashing.js";
+import { registerOpenAddressPolicy } from "../unit/helpers/addressPolicyDouble.js";
 
 assertSeedChannelConfigured();
 
@@ -161,6 +162,7 @@ describe("The required password change on a migrated database", { concurrency: 1
     container.registerInstance(TOKENS.HttpRateLimiter, {
       tryConsume: async () => ({ allowed: true }),
     });
+    registerOpenAddressPolicy(container);
     app.decorate("container", container);
     openApp = app;
     // So a sign-in that wrongly succeeded would show its cookie rather than fail to set it.

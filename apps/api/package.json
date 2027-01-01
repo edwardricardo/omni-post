@@ -17,6 +17,8 @@
     "dump:routes": "SCHEMA_ONLY=true node --conditions development --env-file=../../.env --import tsx scripts/dump-route-table.ts",
     "create-first-admin": "node --conditions development --import tsx src/cli/createFirstAdministrator.ts",
     "create-first-admin:dist": "node dist/cli/createFirstAdministrator.js",
+    "turn-off-ip-allowlist": "node --conditions development --import tsx src/cli/turnOffIpAllowlist.ts",
+    "turn-off-ip-allowlist:dist": "node dist/cli/turnOffIpAllowlist.js",
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest watch",

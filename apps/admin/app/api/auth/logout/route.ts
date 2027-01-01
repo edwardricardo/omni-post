@@ -11,25 +11,11 @@
 
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
+import { isSameOrigin } from "@shared/types";
 
 import { routing } from "@/i18n/routing";
 import { logoutFromBackend } from "@/lib/auth/backend-client";
 import { REFRESH_COOKIE_NAME, clearAuthCookies } from "@/lib/auth/sessionCookie";
-
-/**
- * @description Whether the request was sent by a page of this app. A browser names the page's
- *   origin on every POST, and its host must be the one the request was addressed to, the rule
- *   Next applies to its Server Actions.
- * @param headers - The headers of the request
- * @returns `false` for another site's page, and when the origin is missing or is not a URL
- */
-function isSameOrigin(headers: Headers): boolean {
-  const origin = headers.get("origin");
-  // Behind more than one proxy the header is a list, and the first entry is the browser's.
-  const forwarded = headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const host = forwarded ?? headers.get("host");
-  return origin !== null && URL.canParse(origin) && new URL(origin).host === host;
-}
 
 /**
  * @description Signs the administrator out. The cookies are cleared whatever the API answers, so

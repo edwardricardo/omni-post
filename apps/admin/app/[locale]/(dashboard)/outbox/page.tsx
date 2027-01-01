@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { OutboxDeadLetterPanel } from "@/components/outbox/OutboxDeadLetterPanel";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -20,8 +20,10 @@ import {
   useResolveOutboxDlq,
   useRetryOutboxDlq,
 } from "@/hooks/api/useOutboxDeadLetter";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 function OutboxContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const t = useTranslations("nav");
   const to = useTranslations("outbox");
   const tc = useTranslations("common");
@@ -36,7 +38,7 @@ function OutboxContent() {
       return (
         <div>
           <PageHeader title={t("outbox")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

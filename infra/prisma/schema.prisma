@@ -2265,6 +2265,12 @@ model GdprSettings {
   updatedBy                String?
 }
 
+/// The one row of the installation's security settings.
+///
+/// `ipAllowlist` holds NULL until a list is saved, which the client reads as an empty list. A list
+/// that is on has at least one entry: the CHECK constraint
+/// `SecuritySettings_ipAllowlist_entry_while_on_check`, carried by the migration, refuses any
+/// other row, since a list with no entry covers no address and would refuse every administrator.
 model SecuritySettings {
   id                    String   @id @default(cuid())
   require2FA            Boolean  @default(false)

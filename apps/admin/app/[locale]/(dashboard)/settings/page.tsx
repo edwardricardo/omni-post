@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 
 import { useCurrentUser } from "@/providers/AuthProvider";
 import { useSettingsStatus } from "@/hooks/api/useSettings";
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { TabNav } from "@/components/ui/TabNav";
@@ -28,6 +28,7 @@ import { SocialTab } from "@/components/settings/SocialTab";
 import { PlatformTab } from "@/components/settings/PlatformTab";
 import { MonitoringTab } from "@/components/settings/MonitoringTab";
 import { SecurityTab } from "@/components/settings/SecurityTab";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 const TAB_KEYS = [
   "overview",
@@ -47,6 +48,7 @@ const TAB_KEYS = [
  *   Requires superadmin role. Shows AccessDenied for regular admins.
  */
 export default function SettingsPage() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const t = useTranslations("settings");
   const tc = useTranslations("common");
   const { isSuperAdmin } = useCurrentUser();
@@ -81,7 +83,7 @@ export default function SettingsPage() {
       return (
         <div>
           <PageHeader title={t("title")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

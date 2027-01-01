@@ -587,7 +587,12 @@
       "requireSpecialChar": "Requerir carácter especial",
       "ipAllowlistEnabled": "Lista blanca de IP",
       "ipAllowlistHelper": "Ingrese una dirección IP o rango CIDR por línea",
-      "settingsSaved": "Configuración de seguridad guardada exitosamente"
+      "settingsSaved": "Configuración de seguridad guardada exitosamente",
+      "ipAllowlistExcludesCaller": "No se guardó nada: la lista blanca de IP quedaría activa sin incluir {address}, la dirección desde la que se conecta. Agréguela, o un rango que la incluya, y guarde de nuevo.",
+      "ipAllowlistEntryInvalid": "No se guardó nada: la entrada {position} de la lista blanca de IP no es una dirección IP ni un rango CIDR.",
+      "settingsChangedSinceRead": "No se guardó nada: otro administrador guardó estos ajustes en el mismo momento. Recargue la página y repita el cambio.",
+      "settingsReadOnly": "Solo un administrador que puede configurar el sistema puede cambiar estos ajustes.",
+      "settingsNotSaved": "El guardado no se completó. Recargue la página para ver la configuración tal como está guardada antes de intentarlo de nuevo."
     },
     "dsar": {
       "title": "Solicitudes de acceso de sujetos de datos",

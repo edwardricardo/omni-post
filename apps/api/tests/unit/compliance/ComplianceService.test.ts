@@ -32,7 +32,8 @@ function makeSecurityRepo(): SecuritySettingsRepository {
   return {
     findSingleton: vi.fn().mockResolvedValue({ ok: true, value: null }),
     createDefault: vi.fn(),
-    update: vi.fn(),
+    readAllowlist: vi.fn(),
+    updateWhileUnchanged: vi.fn(),
   };
 }
 
@@ -161,10 +162,6 @@ function stubSettings(
   (bag.gdpr.update as ReturnType<typeof vi.fn>).mockResolvedValue({
     ok: true,
     value: gdpr,
-  });
-  (bag.security.update as ReturnType<typeof vi.fn>).mockResolvedValue({
-    ok: true,
-    value: security,
   });
 }
 
@@ -610,42 +607,6 @@ describe("ComplianceService", () => {
           success: true,
         })
       );
-    });
-  });
-
-  // ─── updateSecuritySettings ────────────────────────────────────────────
-
-  describe("updateSecuritySettings", () => {
-    beforeEach(() => stubSettings(bag));
-
-    it("returns VALIDATION_ERROR when sessionTimeoutMinutes < 15", async () => {
-      const result = await service.updateSecuritySettings(
-        { sessionTimeoutMinutes: 14 },
-        "admin-001"
-      );
-      assert.ok(!result.ok);
-      assert.strictEqual(result.error, "VALIDATION_ERROR");
-    });
-
-    it("returns VALIDATION_ERROR when sessionTimeoutMinutes > 10080", async () => {
-      const result = await service.updateSecuritySettings(
-        { sessionTimeoutMinutes: 10081 },
-        "admin-001"
-      );
-      assert.ok(!result.ok);
-      assert.strictEqual(result.error, "VALIDATION_ERROR");
-    });
-
-    it("returns VALIDATION_ERROR when maxLoginAttempts < 3", async () => {
-      const result = await service.updateSecuritySettings({ maxLoginAttempts: 2 }, "admin-001");
-      assert.ok(!result.ok);
-      assert.strictEqual(result.error, "VALIDATION_ERROR");
-    });
-
-    it("returns VALIDATION_ERROR when passwordMinLength < 6", async () => {
-      const result = await service.updateSecuritySettings({ passwordMinLength: 5 }, "admin-001");
-      assert.ok(!result.ok);
-      assert.strictEqual(result.error, "VALIDATION_ERROR");
     });
   });
 });

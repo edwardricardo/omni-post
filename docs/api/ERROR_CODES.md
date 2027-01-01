@@ -13,7 +13,8 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `credentials` | 4     |
 | `http`        | 24    |
 | `platform`    | 2     |
-| **Total**     | 73    |
+| `security`    | 12    |
+| **Total**     | 85    |
 
 ## Domain `auth`
 
@@ -113,6 +114,23 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `DATABASE_UNREACHABLE`  | unavailable   | 503    | The database cannot be reached: no connection could be opened, and nothing was read or written | none                     | logs only |
 | `ENV_VARIABLES_REFUSED` | configuration | 500    | The environment was refused: these variables are missing or not valid: {variables}             | `variables` (string\[\]) | logs only |
 
+## Domain `security`
+
+| Code                                    | Category   | Status | Message                                                                                                                                      | Parameters          | Portals   |
+| --------------------------------------- | ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------- |
+| `IP_ALLOWLIST_ALREADY_OFF`              | conflict   | 409    | The IP allowlist is already off, so nothing was changed                                                                                      | none                | logs only |
+| `IP_ALLOWLIST_COMMAND_ARGUMENT_UNKNOWN` | validation | 400    | This command takes only --help.                                                                                                              | none                | logs only |
+| `IP_ALLOWLIST_COMMAND_CLOSE_FAILED`     | internal   | 500    | Closing the database connection failed.                                                                                                      | none                | logs only |
+| `IP_ALLOWLIST_COMMAND_SETUP_FAILED`     | internal   | 500    | The command could not be set up in this environment; it must run in the API's environment.                                                   | none                | logs only |
+| `IP_ALLOWLIST_ENTRY_INVALID`            | validation | 422    | Entry {position} of the IP allowlist is neither an IP address nor a CIDR range, so nothing was saved                                         | `position` (number) | admin     |
+| `IP_ALLOWLIST_EXCLUDES_CALLER`          | validation | 422    | The IP allowlist would be on without covering {address}, the address this change comes from, so nothing was saved                            | `address` (string)  | admin     |
+| `IP_ALLOWLIST_TURN_OFF_NO_ANSWER`       | internal   | 500    | Turning the IP allowlist off stopped without an answer, so whether it is off is not known: run this command again.                           | none                | logs only |
+| `SECURITY_SETTINGS_AUDIT_WRITE_FAILED`  | internal   | 500    | Writing the audit record of the change of the security settings failed, and nothing was changed                                              | none                | admin     |
+| `SECURITY_SETTINGS_CHANGED_SINCE_READ`  | conflict   | 409    | The security settings were written between the read and the write, so nothing was saved: read them again before repeating the change         | none                | admin     |
+| `SECURITY_SETTINGS_OUTCOME_UNKNOWN`     | internal   | 500    | The transaction that changes the security settings failed and its outcome is unknown: read the settings to see whether the change was stored | none                | admin     |
+| `SECURITY_SETTINGS_READ_FAILED`         | internal   | 500    | Reading the security settings failed                                                                                                         | none                | admin     |
+| `SECURITY_SETTINGS_WRITE_FAILED`        | internal   | 500    | Writing the security settings failed, and nothing was changed                                                                                | none                | admin     |
+
 ## Existing sites
 
 The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when they were turned on, per context: how many there were at the birth and how many still build or answer an error outside the registry now. The list only shrinks: `scripts/testing/error-sites-gate.mjs` refuses a rise, and each row of scripts/testing/error-sites-history/ records what one change fixed or moved.
@@ -131,7 +149,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/storage-cloudinary`        | 7            | 0    |
 | `adapters/storage-gcs`               | 6            | 0    |
 | `adapters/storage-s3`                | 7            | 7    |
-| `admin`                              | 41           | 33   |
+| `admin`                              | 41           | 32   |
 | `api/accounts`                       | 26           | 26   |
 | `api/admin`                          | 339          | 241  |
 | `api/ai`                             | 78           | 48   |
@@ -149,7 +167,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/campaigns`                      | 26           | 26   |
 | `api/channels`                       | 32           | 31   |
 | `api/comments`                       | 15           | 15   |
-| `api/compliance`                     | 17           | 16   |
+| `api/compliance`                     | 17           | 15   |
 | `api/config`                         | 1            | 1    |
 | `api/content`                        | 33           | 0    |
 | `api/cqrs`                           | 2            | 1    |
@@ -160,7 +178,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/first-comment`                  | 11           | 11   |
 | `api/health`                         | 8            | 8    |
 | `api/inbox`                          | 52           | 51   |
-| `api/infrastructure`                 | 294          | 243  |
+| `api/infrastructure`                 | 294          | 241  |
 | `api/integrations`                   | 42           | 42   |
 | `api/lib`                            | 17           | 5    |
 | `api/links`                          | 11           | 11   |
@@ -179,7 +197,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/repurpose`                      | 5            | 5    |
 | `api/saga`                           | 37           | 37   |
 | `api/scheduling`                     | 1            | 1    |
-| `api/security`                       | 11           | 9    |
+| `api/security`                       | 11           | 6    |
 | `api/services`                       | 6            | 3    |
 | `api/settings`                       | 24           | 24   |
 | `api/src`                            | 2            | 0    |
@@ -208,7 +226,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/campaigns`                     | 29           | 29   |
 | `core/channels`                      | 12           | 12   |
 | `core/comments`                      | 9            | 9    |
-| `core/compliance`                    | 36           | 36   |
+| `core/compliance`                    | 36           | 31   |
 | `core/crisis`                        | 14           | 14   |
 | `core/crm`                           | 24           | 0    |
 | `core/custom-reports`                | 32           | 25   |
@@ -261,7 +279,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 58   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3023 |
+| **Total**                            | 4025         | 3011 |
 
 ### Rows
 
@@ -303,3 +321,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-26-census-ideas.json`                             | 4 in `core/ai`, 1 in `providers/facebook`, 2 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | none                                                                                                                                                                                                                       |
 | `2026-12-26-census-second-removal.json`                    | 2 in `adapters/cache-redis`, 1 in `adapters/dead-letter-queue`, 1 in `adapters/queue-bullmq`, 2 in `api/ai`, 3 in `api/billing`, 1 in `api/events`, 10 in `api/infrastructure`, 1 in `api/lib`, 2 in `api/services`, 3 in `api/tasks`, 6 in `api/templates`, 3 in `core/analytics`, 8 in `core/assets`, 4 in `core/billing`, 3 in `core/domain`, 5 in `core/first-comment`, 3 in `core/posts`, 10 in `monitoring/health-checks`, 22 in `providers/_template`, 1 in `providers/facebook`                                                                                                                                                                                       | none                                                                                                                                                                                                                       |
 | `2026-12-27-unused-code-gate.json`                         | 2 in `adapters/queue-bullmq`, 3 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | none                                                                                                                                                                                                                       |
+| `2026-12-31-administrators-access-checks.json`             | 1 in `admin`, 1 in `api/compliance`, 2 in `api/infrastructure`, 3 in `api/security`, 5 in `core/compliance`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | none                                                                                                                                                                                                                       |

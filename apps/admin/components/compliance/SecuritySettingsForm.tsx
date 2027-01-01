@@ -8,14 +8,17 @@
 
 import { useState, useCallback, useEffect, useId } from "react";
 import { useTranslations } from "next-intl";
-import { toast } from "@packages/ui";
+import { ApiError } from "@packages/api-errors";
 import { ActionButton } from "@/components/ui/ActionButton";
 import {
   useSecuritySettings,
   useUpdateSecuritySettings,
   type SecuritySettings,
 } from "@/hooks/api/useCompliance";
+import { useSettingsSave } from "@/hooks/useSettingsSave";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
+import { useCurrentUser } from "@/providers/AuthProvider";
 
 const SESSION_TIMEOUT_OPTIONS = [
   { value: 15, label: "15 min" },
@@ -27,23 +30,67 @@ const SESSION_TIMEOUT_OPTIONS = [
 ] as const;
 
 /**
+ * Words why the settings were not saved, by the code of the API's refusal and never by its text. A
+ * code this form does not name, and a failure with none, say only that the save did not complete.
+ */
+function saveFailureText(
+  t: ReturnType<typeof useTranslations<"compliance.security">>,
+  error: unknown
+): string {
+  const { code, details } = error instanceof ApiError ? error : { code: null, details: undefined };
+  const params = (details ?? {}) as { address?: unknown; position?: unknown };
+  switch (code) {
+    case "IP_ALLOWLIST_EXCLUDES_CALLER":
+      return typeof params.address === "string"
+        ? t("ipAllowlistExcludesCaller", { address: params.address })
+        : t("settingsNotSaved");
+    case "IP_ALLOWLIST_ENTRY_INVALID":
+      return typeof params.position === "number"
+        ? t("ipAllowlistEntryInvalid", { position: params.position })
+        : t("settingsNotSaved");
+    case "PERMISSION_DENIED":
+      return t("settingsReadOnly");
+    case "SECURITY_SETTINGS_CHANGED_SINCE_READ":
+      return t("settingsChangedSinceRead");
+    default:
+      return t("settingsNotSaved");
+  }
+}
+
+/**
  * @component SecuritySettingsForm
  * @description Form for managing security compliance settings including 2FA requirements,
- *   session timeouts, password policies, and IP allowlisting.
+ *   session timeouts, password policies, and IP allowlisting. A save the API refuses stays on the
+ *   form with its reason beside the button until the administrator changes something. Who may not
+ *   configure the system reads the settings and is offered no change.
  */
 export function SecuritySettingsForm() {
   const t = useTranslations("compliance.security");
   const tc = useTranslations("common");
   const { data, isLoading } = useSecuritySettings();
   const updateMutation = useUpdateSecuritySettings();
+  const { isError: wasRefused, reset } = updateMutation;
+  // Only a refusal is forgotten: a reset during a save would take the save itself for finished.
+  const forgetRefusal = useCallback(() => {
+    if (wasRefused) reset();
+  }, [wasRefused, reset]);
+  const { hasPermission, permissionsLoaded } = useCurrentUser();
+  // The server saves the settings only for this permission; the form offers no change the viewer
+  // would be refused, and the server stays the authority.
+  const canSave = hasPermission("system:configure");
+  const { deniedProps } = useRefusalText();
 
   const [form, setForm] = useState<Partial<SecuritySettings>>({});
   const [ipText, setIpText] = useState("");
-  const [dirty, setDirty] = useState(false);
+  const { dirty, setDirty, save } = useSettingsSave(updateMutation.mutateAsync, t("settingsSaved"));
 
   const sessionTimeoutId = useId();
   const maxLoginAttemptsId = useId();
   const passwordMinLengthId = useId();
+  const saveErrorId = useId();
+  const saveError = updateMutation.isError
+    ? (deniedProps(updateMutation.error).message ?? saveFailureText(t, updateMutation.error))
+    : undefined;
 
   useEffect(() => {
     if (data) {
@@ -60,35 +107,30 @@ export function SecuritySettingsForm() {
       setIpText((data.ipAllowlist ?? []).join("\n"));
       setDirty(false);
     }
-  }, [data]);
+  }, [data, setDirty]);
 
   const updateField = useCallback(
     <K extends keyof SecuritySettings>(field: K, value: SecuritySettings[K]) => {
       setForm((prev) => ({ ...prev, [field]: value }));
       setDirty(true);
+      forgetRefusal();
     },
-    []
+    [forgetRefusal, setDirty]
   );
 
-  const handleIpTextChange = useCallback((text: string) => {
-    setIpText(text);
-    const lines = text
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-    setForm((prev) => ({ ...prev, ipAllowlist: lines }));
-    setDirty(true);
-  }, []);
-
-  const handleSave = useCallback(async () => {
-    try {
-      await updateMutation.mutateAsync(form);
-      toast({ title: tc("success"), description: t("settingsSaved") });
-      setDirty(false);
-    } catch {
-      toast({ title: tc("error"), variant: "destructive" });
-    }
-  }, [form, updateMutation, t, tc]);
+  const handleIpTextChange = useCallback(
+    (text: string) => {
+      setIpText(text);
+      const lines = text
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      setForm((prev) => ({ ...prev, ipAllowlist: lines }));
+      setDirty(true);
+      forgetRefusal();
+    },
+    [forgetRefusal, setDirty]
+  );
 
   if (isLoading) {
     return (
@@ -99,7 +141,11 @@ export function SecuritySettingsForm() {
   }
 
   return (
-    <div className="space-y-6">
+    <fieldset disabled={!canSave} className="space-y-6">
+      {permissionsLoaded && !canSave && (
+        <p className="text-sm text-[var(--text-secondary)]">{t("settingsReadOnly")}</p>
+      )}
+
       {/* 2FA Toggle */}
       <ToggleField
         label={t("require2FA")}
@@ -195,6 +241,8 @@ export function SecuritySettingsForm() {
           <div>
             <p className="text-[10px] text-[var(--text-tertiary)] mb-1">{t("ipAllowlistHelper")}</p>
             <textarea
+              aria-label={t("ipAllowlistEnabled")}
+              {...(saveError !== undefined && { "aria-describedby": saveErrorId })}
               value={ipText}
               onChange={(e) => handleIpTextChange(e.target.value)}
               rows={4}
@@ -205,6 +253,12 @@ export function SecuritySettingsForm() {
         )}
       </div>
 
+      {saveError !== undefined && (
+        <p id={saveErrorId} role="alert" className="text-sm text-[var(--error)]">
+          {saveError}
+        </p>
+      )}
+
       {/* Save + Footer */}
       <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
         <div className="text-xs text-[var(--text-tertiary)]">
@@ -212,17 +266,19 @@ export function SecuritySettingsForm() {
             data?.updatedAt &&
             `Last updated by ${data.updatedBy} at ${new Date(data.updatedAt).toLocaleString()}`}
         </div>
-        <ActionButton
-          variant="primary"
-          size="md"
-          loading={updateMutation.isPending}
-          disabled={!dirty}
-          onClick={handleSave}
-        >
-          {tc("save")}
-        </ActionButton>
+        {canSave && (
+          <ActionButton
+            variant="primary"
+            size="md"
+            loading={updateMutation.isPending}
+            disabled={!dirty}
+            onClick={() => void save(form)}
+          >
+            {tc("save")}
+          </ActionButton>
+        )}
       </div>
-    </div>
+    </fieldset>
   );
 }
 

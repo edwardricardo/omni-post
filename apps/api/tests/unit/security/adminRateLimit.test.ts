@@ -13,6 +13,12 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type { RateLimiterPort, RateLimitDecision, RateLimitOptions } from "@ports/core";
 import { rateLimit } from "../../../src/admin/auth/adminAuthMiddleware.js";
 
+// The limits are on whatever the run's environment says: the shared test environment turns them off.
+vi.mock("../../../src/config/env.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../../src/config/env.js")>();
+  return { ...original, env: { ...original.env, ENABLE_RATE_LIMITING: true } };
+});
+
 const ALLOW: RateLimitDecision = { allowed: true, remaining: 10, resetAtMs: 1_000 };
 
 function makeRequest(opts: { socket: string; ip: string; xff: string; url: string }): {

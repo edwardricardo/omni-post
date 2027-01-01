@@ -11,7 +11,7 @@ import { useState, useMemo, useCallback } from "react";
 import { Pagination } from "@/components/ui/Pagination";
 import { useTranslations } from "next-intl";
 import { RefreshCw, List, CheckCircle2, Calendar, Users, Search, Download } from "lucide-react";
-import { ApiError, isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { ApiError, isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { useAuditLogs } from "@/hooks/api/useAuditLogs";
 import { useAuditStats } from "@/hooks/api/useAuditStats";
@@ -22,8 +22,10 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Badge } from "@/components/ui/Badge";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { toast } from "@packages/ui";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 function LogsPageContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const tl = useTranslations("logs");
   const tc = useTranslations("common");
 
@@ -111,7 +113,7 @@ function LogsPageContent() {
     } catch (e) {
       toast({ title: "Error", description: getErrorMessage(e), variant: "destructive" });
     }
-  }, [filters.startDate, filters.endDate, filters.userId]);
+  }, [filters.startDate, filters.endDate, filters.userId, getErrorMessage]);
 
   if (isLoading) {
     return (
@@ -129,7 +131,7 @@ function LogsPageContent() {
       return (
         <div className="p-6">
           <PageHeader title={tl("title")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

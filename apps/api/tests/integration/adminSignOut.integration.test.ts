@@ -5,10 +5,10 @@
  *              nothing afterwards, while the same administrator's session on another device stays
  *              open and renews. A sign-out whose audit row cannot be written leaves the session
  *              open, through the guarded client the composition root builds and whatever context is
- *              bound, so that the next one ends it and records it. The CSRF hook runs as the entry point registers it, before the
- *              routes, so its exemption of the route is part of what is proven. The brute-force
- *              port allows every attempt; no second factor is enrolled. Requires Postgres up
- *              (`pnpm db:up`).
+ *              bound, so that the next one ends it and records it. Every call carries nothing but
+ *              its body, no access token and no CSRF header, so what each route asks for is part
+ *              of what is proven. The address allowlist is off and the brute-force port allows
+ *              every attempt; no second factor is enrolled. Requires Postgres up (`pnpm db:up`).
  * @layer infrastructure
  */
 
@@ -27,11 +27,11 @@ import { hashPassword } from "../../src/auth/passwordHashing.js";
 import { hashRefreshToken } from "../../src/auth/refreshTokenHash.js";
 import { Container } from "../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
-import { createCsrfMiddleware } from "../../src/security/csrfMiddleware.js";
 import {
   ambientTenantContextProvider,
   withSystemContext,
 } from "../../src/security/tenantContext.js";
+import { registerOpenAddressPolicy } from "../unit/helpers/addressPolicyDouble.js";
 import { createSeedPrismaClient, assertSeedChannelConfigured } from "./helpers/seedPrismaClient.js";
 
 // Module scope on purpose: a missing seed channel aborts the file before any test is registered.
@@ -96,8 +96,8 @@ describe("Admin sign-out (integration)", () => {
     container.registerInstance(TOKENS.HttpRateLimiter, {
       tryConsume: async () => ({ allowed: true }),
     });
+    registerOpenAddressPolicy(container);
     app.decorate("container", container);
-    app.addHook("preHandler", createCsrfMiddleware(prisma));
     await app.register(adminAuthRoutes);
     await app.ready();
   });

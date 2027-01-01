@@ -31,6 +31,7 @@ const { serializerCompiler, validatorCompiler } = await import("fastify-type-pro
 const { adminAuthRoutes } = await import("../../src/admin/auth/adminAuthRoutes.js");
 const { Container } = await import("../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
+const { registerOpenAddressPolicy } = await import("./helpers/addressPolicyDouble.js");
 
 /** Drives the stubbed service outcome for the case under test. */
 let confirmResult: unknown;
@@ -55,6 +56,7 @@ function buildApp() {
   container.registerInstance(TOKENS.PlatformCredentialService, credentialStub);
   container.registerInstance(TOKENS.EmailPort, emailStub);
   container.registerInstance(TOKENS.HttpRateLimiter, limiterStub);
+  registerOpenAddressPolicy(container);
   app.decorate("container", container);
   app.register(adminAuthRoutes);
   return app;

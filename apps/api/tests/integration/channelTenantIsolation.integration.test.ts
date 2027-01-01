@@ -69,7 +69,12 @@ import { oauthProviders } from "../../src/auth/providerOAuthConfigs.js";
 import { OAuthFlowStore } from "../../src/auth/oauth/OAuthFlowStore.js";
 import { TokenService } from "../../src/admin/auth/TokenService.js";
 import { generateAdminToken } from "../unit/admin/adminTestHelper.js";
-import { makeSessionStateDouble } from "../unit/helpers/sessionStateDouble.js";
+import { registerOpenAddressPolicy } from "../unit/helpers/addressPolicyDouble.js";
+import {
+  administratorHeaders,
+  holdsFixtureCsrfToken,
+  makeSessionStateDouble,
+} from "../unit/helpers/sessionStateDouble.js";
 import {
   makeMemberFixtures,
   registerMemberSessionState,
@@ -95,12 +100,14 @@ interface Seeded {
 // `requirePermission(ACCOUNT_MANAGE)`). Signed with the same admin JWT config
 // the middleware verifies against — no DB row is required because the container
 // below verifies the JWT alone and answers for the state of its session.
-const adminBearer = `Bearer ${generateAdminToken({
-  id: "chan-iso-admin",
-  email: "chan-iso-admin@test.local",
-  name: "Chan Iso Admin",
-  role: "SUPER_ADMIN",
-})}`;
+const adminHeaders = administratorHeaders(
+  generateAdminToken({
+    id: "chan-iso-admin",
+    email: "chan-iso-admin@test.local",
+    name: "Chan Iso Admin",
+    role: "SUPER_ADMIN",
+  })
+);
 
 describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
   let base: PrismaClient;
@@ -177,19 +184,22 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     container.registerInstance(TOKENS.ChannelCredentialsCrypto, credentialsCrypto);
 
     // Admin-route dependencies for the hard-delete path. Of the auth service `requireAdminAuth`
-    // only calls `verifyAccessToken` (which the real AdminAuthService delegates
-    // verbatim to TokenService), so a TokenService-backed verifier is
-    // behaviorally identical for the token path without the heavy service graph.
+    // calls `verifyAccessToken`, which the real AdminAuthService delegates
+    // verbatim to TokenService, so a TokenService-backed verifier is
+    // behaviorally identical for the token path without the heavy service graph,
+    // and `holdsCsrfToken`, which answers for the fixture session.
     // `requirePermission(ACCOUNT_MANAGE)` only calls `hasAnyPermission`.
     const adminTokenService = new TokenService();
     container.registerInstance(TOKENS.AdminAuthService, {
       verifyAccessToken: (token: string) => adminTokenService.verifyAccessToken(token),
+      holdsCsrfToken: holdsFixtureCsrfToken,
     });
     container.registerInstance(TOKENS.RbacService, {
       hasAnyPermission: async (role: string) => role === "SUPER_ADMIN",
     });
     // The administrator has no row, so its session is always live; a Member's is read for real.
     container.registerInstance(TOKENS.AdminSessionState, makeSessionStateDouble());
+    registerOpenAddressPolicy(container);
 
     app = Fastify();
     app.decorate("container", container);
@@ -577,7 +587,7 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
       const res = await app.inject({
         method: "DELETE",
         url: `/channels/${hd.channelId}/hard`,
-        headers: { authorization: adminBearer },
+        headers: adminHeaders,
       });
       assert.strictEqual(
         res.statusCode,

@@ -171,7 +171,8 @@ vi.mock("../../src/lib/logger.js", () => {
 const Fastify = (await import("fastify")).default;
 const { projectRoutes } = await import("../../src/projects/projectRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
-const { FIXTURE_SESSION_ID } = await import("./helpers/sessionStateDouble.js");
+const { FIXTURE_SESSION_ID, administratorHeaders } =
+  await import("./helpers/sessionStateDouble.js");
 const { prisma } = await import("@infra/prisma");
 const { TokenService } = await import("../../src/admin/auth/TokenService.js");
 const { signCustomerAccessToken } = await import("../../src/auth/customerJwt.js");
@@ -189,7 +190,7 @@ const adminAccessToken = new TokenService().generateAccessToken(
   } as never,
   FIXTURE_SESSION_ID
 );
-const adminAuthHeaders = { authorization: `Bearer ${adminAccessToken}` };
+const adminAuthHeaders = administratorHeaders(adminAccessToken);
 
 // A genuine admin token for a STAFF role that does NOT hold `account:manage`.
 // SUPPORT is a real seeded role (see mockPrisma's role seed), which is what makes
@@ -205,7 +206,7 @@ const supportAccessToken = new TokenService().generateAccessToken(
   } as never,
   FIXTURE_SESSION_ID
 );
-const supportAuthHeaders = { authorization: `Bearer ${supportAccessToken}` };
+const supportAuthHeaders = administratorHeaders(supportAccessToken);
 
 /**
  * Mints a GENUINE customer access token for the composed admin-or-owner surfaces

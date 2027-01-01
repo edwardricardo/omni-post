@@ -62,7 +62,7 @@ The same class, verified, on health: `healthRoutes.ts` registers `/health`, `/he
 
 ### L2-C2 / L3-C2 — C5/C6 make live protections conditional on `ENABLE_RATE_LIMITING` three PRs before C11 → **AMEND**
 
-**Verified.** M1 is inside `if (env.ENABLE_RATE_LIMITING)` (`index.ts:430`). M2 (`linkRoutes.ts:295`) and M3 (`adminAuthRoutes.ts:563,580,590`) are route-level preHandlers and run unconditionally. `scripts/ci-setup-test-env.sh:37` writes `ENABLE_RATE_LIMITING=false` for every job; the only re-enable is the push-only API boot at `ci.yml:339`. So deleting M2/M3 before the flag invariant exists converts "protected everywhere" into "protected where a boolean happens to be true". `ADMIN_CUSTOMER_PARITY.md:400` raised exactly this.
+**Verified.** M1 is inside `if (env.ENABLE_RATE_LIMITING)` (`index.ts:430`). M2 (`linkRoutes.ts:295`) and M3 (`adminAuthRoutes.ts:563,580,590`) are route-level preHandlers and run unconditionally. `scripts/ci-setup-test-env.sh:37` writes `ENABLE_RATE_LIMITING=false` for every job; the only re-enable is the push-only API boot at `ci.yml:339`. So deleting M2/M3 before the flag invariant exists converts "protected everywhere" into "protected where a boolean happens to be true". `ADMIN_CUSTOMER_PARITY.md` raised exactly this while that was so. _(The flag rule of C0 is in the tree now, and M3 obeys the flag as M1 does; M2 still runs unconditionally.)_
 
 **Amendment, stronger than the reviewers asked for.** The old C11 becomes **C0 and lands first**, and its rule is narrowed from "production requires the flag" to: **`ENABLE_RATE_LIMITING=false` is legal only when `NODE_ENV === "test"`; every other configuration fails to boot.** That closes the hole in staging, in a developer's environment, and in an operator's hands — not only in production — and it answers F5 with a real answer instead of a preference. C0 also emits the boot report R9 requires. No deletion commit precedes it.
 
@@ -272,7 +272,7 @@ I disagree with the proposal's framing that `ip:GET:undefined` is _"one global b
 
 ## 2 · Collapsing five mechanisms into one, without a window · **AMENDED AT GATE**
 
-_(Changed: every disposition now carries a conditionality precondition — C0 must land first — because M2/M3 are unconditional and M1 is flag-gated. Drove: L2-C2, L3-C2.)_
+_(Changed: every disposition now carries a conditionality precondition — C0 must land first — because M2/M3 were unconditional and M1 flag-gated when it was written; M3 is flag-gated now. Drove: L2-C2, L3-C2.)_
 
 | #                                                                                                                    | Disposition                                              | What must be true **before** it is removed                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -468,7 +468,7 @@ The adapter sets it in its catch, **stops logging `key`**, and stops owning the 
 
 1. **The key is preserved.** After C1, M1's key is `${ip}:${method}:${pattern}` — the same parameter-free, query-free identity M3 used (`adminAuthMiddleware.ts:227`), plus method separation. `adminRateLimit.test.ts:47`'s assertion migrates into the M1 suite as an executable spec.
 2. **The policy is preserved or tightened**, compared as rates (§2): 45× stricter on login, equal on both reset routes.
-3. **Conditionality is preserved — AMENDED AT GATE.** M3 runs unconditionally; M1 is flag-gated. C0 lands first and makes `ENABLE_RATE_LIMITING=false` legal only under `NODE_ENV === "test"`, so retiring M3 cannot convert an unconditional control into a conditional one in any deployable environment.
+3. **Conditionality is preserved — AMENDED AT GATE.** M3 and M1 are gated by the same flag, and the flag rule of C0, which landed first, makes `ENABLE_RATE_LIMITING=false` legal only under `NODE_ENV === "test"`. So moving M3's figures into M1 leaves the control on in every deployable environment, as it is today.
 
 **Corrected proposal risk #3.** The proposal warns that deleting M3 removes the `NODE_ENV === "test" ? 100 : 15` escape hatch and breaks admin-login-looping tests. The opposite: after C7, admin login is unlimited **in tests** (where `ci-setup-test-env.sh:37` writes `ENABLE_RATE_LIMITING=false`) and strictly capped everywhere else. Proposal risk #3 is void; proposal risk #7 (an enforcement test must set the flag true) stands and is handled in C4.
 

@@ -9,7 +9,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations, type Messages } from "next-intl";
 
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { useAnalytics } from "@/hooks/api/useAnalytics";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
@@ -18,6 +18,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { DonutChart, TrendAreaChart } from "@/components/charts";
 import type { DonutChartDatum } from "@/components/charts";
 import { useChartColors } from "@/hooks/useChartColors";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 /**
  * Formats a USD amount for display.
@@ -73,6 +74,7 @@ const PROVIDER_COLORS: Record<string, string> = {
 };
 
 function AnalyticsPageContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const te = useTranslations("analytics");
   const locale = useLocale();
   const [timeRange, setTimeRange] = useState<"7d" | "30d" | "90d">("30d");
@@ -123,7 +125,7 @@ function AnalyticsPageContent() {
       return (
         <div>
           <PageHeader title={te("title")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

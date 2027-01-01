@@ -586,6 +586,23 @@ function proxyTrustIssues(values: Readonly<Record<string, unknown>>): SchemaIssu
   return [];
 }
 
+/**
+ * The limits keep a credential from being guessed at the speed of the network, so an API that
+ * serves anybody runs with them. Only a test run turns them off, where a suite or a scanner sends
+ * more requests than any rule allows.
+ */
+function rateLimitSwitchIssues(values: Readonly<Record<string, unknown>>): SchemaIssue[] {
+  if (values["ENABLE_RATE_LIMITING"] !== false || values["NODE_ENV"] === "test") return [];
+  return [
+    {
+      path: ["ENABLE_RATE_LIMITING"],
+      message:
+        "ENABLE_RATE_LIMITING=false turns off the rate limits, the sign-ins' included, and is " +
+        "accepted only when NODE_ENV=test. Set it to true, or unset it.",
+    },
+  ];
+}
+
 /** A parsed name-digest key ring. */
 type NameDigestRing = Parameters<typeof firstMissingRingVersion>[0];
 
@@ -656,6 +673,7 @@ const WHOLE_ENVIRONMENT_RULES: ReadonlyArray<{
   ) => SchemaIssue[];
 }> = [
   { reads: ["TRUSTED_PROXY_MODE", "TRUSTED_PROXY_RANGES"], issues: proxyTrustIssues },
+  { reads: ["ENABLE_RATE_LIMITING", "NODE_ENV"], issues: rateLimitSwitchIssues },
   { reads: ["DELETION_NAME_DIGEST_KEY_RING"], issues: keyRingGapIssues },
   {
     reads: ["DELETION_NAME_DIGEST_KEY_RING", "DELETION_NAME_DIGEST_ACTIVE_VERSION"],

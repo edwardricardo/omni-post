@@ -56,7 +56,12 @@ function send(route: string): Promise<Response> {
   return POST(
     new NextRequest(`http://portal.test/api/backend/${path.join("/")}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // A page of the portal sends it, which the proxy asks of a request that changes state.
+      headers: {
+        "Content-Type": "application/json",
+        origin: "http://portal.test",
+        host: "portal.test",
+      },
       body: "{}",
     }),
     { params: Promise.resolve({ path }) }

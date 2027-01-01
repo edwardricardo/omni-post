@@ -18,7 +18,7 @@ import {
 } from "@packages/ui";
 import { getOfferedProviderNames } from "@shared/types";
 
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import {
   usePricingTiers,
@@ -36,6 +36,7 @@ import { ActionButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/ui/StatCard";
 import { ConfirmDialog } from "@packages/ui";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 const EMPTY_BUNDLE_FORM: BundleFormData = {
   name: "",
@@ -56,6 +57,7 @@ interface BundleFormData {
 }
 
 function PricingPageContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const t = useTranslations("nav");
   const tp = useTranslations("pricing");
   const tc = useTranslations("common");
@@ -126,7 +128,7 @@ function PricingPageContent() {
         variant: "destructive",
       });
     }
-  }, [editingBundleId, bundleForm, updateBundle, tc, tp]);
+  }, [editingBundleId, bundleForm, updateBundle, tc, tp, getErrorMessage]);
 
   const handleCreateBundle = useCallback(async () => {
     if (!bundleForm.name || !bundleForm.slug) return;
@@ -152,7 +154,7 @@ function PricingPageContent() {
         variant: "destructive",
       });
     }
-  }, [bundleForm, createBundle, tc, tp]);
+  }, [bundleForm, createBundle, tc, tp, getErrorMessage]);
 
   const handleDeleteBundle = useCallback(async () => {
     if (!deleteBundleTarget) return;
@@ -168,7 +170,7 @@ function PricingPageContent() {
         variant: "destructive",
       });
     }
-  }, [deleteBundleTarget, deleteBundle, tc, tp]);
+  }, [deleteBundleTarget, deleteBundle, tc, tp, getErrorMessage]);
 
   const handleCancelBundleEdit = useCallback(() => {
     setEditingBundleId(null);
@@ -192,7 +194,7 @@ function PricingPageContent() {
       return (
         <div>
           <PageHeader title={t("pricing")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

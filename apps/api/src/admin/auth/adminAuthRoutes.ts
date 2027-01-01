@@ -12,7 +12,7 @@ import { ZodError } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../../lib/route-handler/index.js";
 import type { AdminAuthService } from "./AdminAuthService.js";
 import type { PlatformCredentialService } from "@core/security/PlatformCredentialService.js";
-import { requireAdminAuth, rateLimit } from "./adminAuthMiddleware.js";
+import { rateLimit, requireAdminAuth, requireAdministratorAddress } from "./adminAuthMiddleware.js";
 import { TOKENS } from "../../infrastructure/container/types.js";
 import type { EmailPort } from "@core/domain/repositories/EmailPort.js";
 import { passwordResetEmail } from "../../infrastructure/email/templates/emailTemplates.js";
@@ -563,13 +563,15 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
   // ==========================================================================
   // Public Endpoints (No Authentication Required)
   // ==========================================================================
+  // No session stands behind these, so no guard admits their caller: each one that opens, renews or
+  // changes a credential checks the address itself, before its rate limit spends an attempt.
 
   // Login (with rate limiting — account lockout after 5 failed attempts provides primary brute-force protection)
   const loginRateMax = env.NODE_ENV === "test" ? 100 : 15;
   fastify.post(
     SIGN_IN_ROUTE,
     {
-      preHandler: [rateLimit(loginRateMax, 60000, SIGN_IN_ROUTE)], // 15 req/min production, 100 in test
+      preHandler: [requireAdministratorAddress, rateLimit(loginRateMax, 60000, SIGN_IN_ROUTE)], // 15 req/min production, 100 in test
       schema: { tags: ["Admin Auth"], summary: "Admin login" },
     },
     async (request, reply) => handler.login(request, reply)
@@ -583,7 +585,7 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post(
     "/admin/auth/password/change-required",
     {
-      preHandler: [rateLimit(loginRateMax, 60000, SIGN_IN_ROUTE)],
+      preHandler: [requireAdministratorAddress, rateLimit(loginRateMax, 60000, SIGN_IN_ROUTE)],
       attachValidation: true,
       schema: {
         tags: ["Admin Auth"],
@@ -597,11 +599,15 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
   // Refresh token
   fastify.post(
     "/admin/auth/refresh",
-    { schema: { tags: ["Admin Auth"], summary: "Refresh access token" } },
+    {
+      preHandler: [requireAdministratorAddress],
+      schema: { tags: ["Admin Auth"], summary: "Refresh access token" },
+    },
     async (request, reply) => handler.refreshToken(request, reply)
   );
 
-  // Logout: the refresh token in the body is its credential
+  // Logout: the refresh token in the body is its credential. It asks nothing of the address: it
+  // only ends a session, and an administrator can always leave one.
   fastify.post(
     "/admin/auth/logout",
     { schema: { tags: ["Admin Auth"], summary: "Admin logout" } },
@@ -612,7 +618,7 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post(
     "/admin/auth/password/reset",
     {
-      preHandler: [rateLimit(3, 300000)], // 3 requests per 5 minutes
+      preHandler: [requireAdministratorAddress, rateLimit(3, 300000)], // 3 requests per 5 minutes
       schema: { tags: ["Admin Auth"], summary: "Request password reset" },
     },
     async (request, reply) => handler.resetPasswordRequest(request, reply)
@@ -622,7 +628,7 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post(
     "/admin/auth/password/reset/confirm",
     {
-      preHandler: [rateLimit(5, 900000)],
+      preHandler: [requireAdministratorAddress, rateLimit(5, 900000)],
       schema: { tags: ["Admin Auth"], summary: "Confirm password reset" },
     },
     async (request, reply) => handler.resetPasswordConfirm(request, reply)

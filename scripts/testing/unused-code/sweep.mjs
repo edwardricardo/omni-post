@@ -3,8 +3,8 @@
  * @file sweep.mjs
  * @description What the deployables reach in the symbol graph, and what they do not.
  *
- *   The marking starts from the production entry points: the two processes, the administrator's
- *   command, and every file Next.js loads by its reserved name with what it exports. A test is never
+ *   The marking starts from the production entry points: the two processes, the operator's
+ *   two commands, and every file Next.js loads by its reserved name with what it exports. A test is never
  *   a root, so code only its test calls is not reached. The rules:
  *   - a reached node reaches its module and its container, and every target of its value and import
  *     edges. A reached port method reaches its container as a type and loads no module: a call
@@ -55,6 +55,7 @@
 const PRODUCTION_ENTRIES = Object.freeze({
   "apps/api/src/index.ts": "the API image's command",
   "apps/api/src/cli/createFirstAdministrator.ts": "the API's create-first-admin:dist script",
+  "apps/api/src/cli/turnOffIpAllowlist.ts": "the API's turn-off-ip-allowlist:dist script",
   "apps/workers/src/bootstrap.ts": "the workers image's command",
 });
 

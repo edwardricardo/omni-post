@@ -345,6 +345,26 @@ describe("PasswordService.confirmPasswordReset — the reset claim", () => {
       assertNoPostClaimEffects(fixture);
     });
 
+    it("reports INVALID_TOKEN when a newer reset replaced the token by one of the same length", async () => {
+      const fixture = makeFixture();
+      const newerToken = `${LIVE_TOKEN.slice(0, -1)}${LIVE_TOKEN.endsWith("0") ? "1" : "0"}`;
+      fixture.fake.afterNextRead(() => {
+        fixture.fake.mutateAdmin(ADMIN_ID, { passwordResetToken: newerToken });
+      });
+
+      const result = await fixture.service.confirmPasswordReset(
+        LIVE_TOKEN,
+        RIVAL_PASSWORD,
+        fixture.onSecurityEvent
+      );
+
+      assert.strictEqual(!result.ok && result.error, "INVALID_TOKEN");
+      const row = storedRow(fixture.fake);
+      assert.strictEqual(row.passwordResetToken, newerToken, "the newer token stays usable");
+      assert.strictEqual(row.passwordHash, fixture.before.passwordHash);
+      assertNoPostClaimEffects(fixture);
+    });
+
     it("reports CONCURRENT_MODIFICATION when only the history moved, and the retry then succeeds", async () => {
       const fixture = makeFixture({ passwordHistory: [OLDER_HASH] });
       fixture.fake.afterNextRead(() => {

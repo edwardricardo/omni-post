@@ -11,6 +11,9 @@ import { requirePermission } from "../auth/rbacMiddleware.js";
 import { Permission } from "@core/domain/auth/Permission.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import type { ComplianceService } from "@core/compliance/ComplianceService.js";
+import type { UpdateSecuritySettingsUseCase } from "@core/compliance/UpdateSecuritySettingsUseCase.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { resolveClientIp } from "../security/resolveClientIp.js";
 import {
   updateGdprSettingsSchema,
   updateSecuritySettingsSchema,
@@ -22,17 +25,28 @@ import {
   completeDsarSchema,
 } from "./complianceSchemas.js";
 
+/** What the composition root resolves for the plugin. */
+export interface ComplianceRoutesOptions {
+  readonly updateSecuritySettings: UpdateSecuritySettingsUseCase;
+}
+
 /**
  * @description Fastify plugin registering the compliance endpoints over the ComplianceService of the container: GDPR
  *   and security settings (read and update), the compliance score, DSAR listing, acknowledgement, completion and
  *   rejection, and breach report listing, creation and notification, all under `/admin/compliance`. Each of them runs
- *   behind admin authentication and the `AUDIT_READ` permission. `POST /compliance/dsar` is the one public route: it
+ *   behind admin authentication and the `AUDIT_READ` permission, but the save of the security settings, which changes
+ *   how the platform is reached and asks for `SYSTEM_CONFIGURE`. `POST /compliance/dsar` is the one public route: it
  *   has no authentication pre-handler and submits a DSAR request with the caller's `request.ip`. The acting admin id is
- *   the authenticated user's id, or "system" when none is set.
+ *   the authenticated user's id, or "system" when none is set. That save is a use case of its own, which takes
+ *   the client's address as the API resolved it.
  * @param fastify - Fastify instance the routes are registered on
+ * @param options - The use case that saves the security settings
  * @throws Error when the instance has no DI container
  */
-export const complianceRoutes: FastifyPluginAsync = async (fastify) => {
+export const complianceRoutes: FastifyPluginAsync<ComplianceRoutesOptions> = async (
+  fastify,
+  { updateSecuritySettings }
+) => {
   const container = fastify.container;
   if (!container) {
     throw new Error("DI container not available");
@@ -40,6 +54,7 @@ export const complianceRoutes: FastifyPluginAsync = async (fastify) => {
   const service = container.resolve<ComplianceService>(TOKENS.ComplianceService);
 
   const preHandler = [requireAdminAuth, requirePermission(Permission.AUDIT_READ)];
+  const configurePreHandler = [requireAdminAuth, requirePermission(Permission.SYSTEM_CONFIGURE)];
 
   // ─── GDPR Settings ─────────────────────────────────────────────────────
 
@@ -82,18 +97,24 @@ export const complianceRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.put(
     "/admin/compliance/settings/security",
-    { preHandler, schema: { tags: ["Compliance"] } },
+    { preHandler: configurePreHandler, schema: { tags: ["Compliance"] } },
     async (request, reply) => {
       const parsed = updateSecuritySettingsSchema.safeParse(request.body);
       if (!parsed.success) {
         return reply.code(400).send({ error: "VALIDATION_ERROR", details: parsed.error.issues });
       }
       const adminId = request.auth?.user?.id ?? "system";
-      const result = await service.updateSecuritySettings(parsed.data, adminId);
+      const result = await updateSecuritySettings.execute({
+        changes: parsed.data,
+        updatedBy: adminId,
+        callerAddress: resolveClientIp(request),
+      });
       if (!result.ok) {
-        return reply.code(400).send({ error: result.error });
+        return sendProblem(request, reply, result.error, request.log);
       }
-      return reply.send({ ok: true, data: result.value });
+      // Nothing is read after the save: a read that failed would answer an error for a change
+      // that is stored. The caller reads the settings again from their own route.
+      return reply.send({ ok: true });
     }
   );
 

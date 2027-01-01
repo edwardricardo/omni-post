@@ -19,11 +19,6 @@
       "count": 2
     }
   },
-  "apps/admin/hooks/api/useAnalytics.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/admin/hooks/api/useAuditLogs.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -512,7 +507,7 @@
   },
   "apps/api/src/compliance/complianceRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 15
+      "count": 14
     },
     "errors/no-runtime-error": {
       "count": 1
@@ -924,7 +919,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaSecuritySettingsRepository.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 1
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaSocialConversationRepository.ts": {
@@ -1105,17 +1100,7 @@
       "count": 1
     }
   },
-  "apps/api/src/security/csrfMiddleware.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
   "apps/api/src/security/httpRateLimitPreHandler.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/security/ipAllowlistMiddleware.ts": {
     "errors/no-inline-error": {
       "count": 1
     }
@@ -2493,7 +2478,7 @@
   },
   "packages/core/compliance/src/ComplianceService.ts": {
     "errors/no-inline-error": {
-      "count": 34
+      "count": 29
     },
     "errors/no-runtime-error": {
       "count": 2

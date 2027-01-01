@@ -44,7 +44,7 @@ const { RbacCacheInvalidatorAdapter } =
 const { RoleManagementService } = await import("@core/auth/RoleManagementService.js");
 const { Container } = await import("../../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../../src/infrastructure/container/types.js");
-const { FIXTURE_SESSION_ID, registerLiveSessions } =
+const { FIXTURE_SESSION_ID, administratorHeaders, holdsFixtureCsrfToken, registerLiveSessions } =
   await import("../helpers/sessionStateDouble.js");
 
 const CREATED_AT = new Date("2026-11-02T08:00:00.000Z");
@@ -208,6 +208,7 @@ async function makeHarness() {
         ? ok({ ...signed, email: `${signed.sub}@rbac.test`, name: signed.sub, type: "access" })
         : err("INVALID_TOKEN");
     },
+    holdsCsrfToken: holdsFixtureCsrfToken,
   };
 
   const app = Fastify({ logger: false });
@@ -245,7 +246,7 @@ async function send(
   const res = await target.app.inject({
     method,
     url,
-    headers: { authorization: `Bearer ${token}` },
+    headers: administratorHeaders(token),
     ...(payload !== undefined && { payload }),
   });
   return { status: res.statusCode, body: JSON.parse(res.body) as Record<string, unknown> };

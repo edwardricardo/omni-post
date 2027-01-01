@@ -281,6 +281,8 @@ export async function changeRequiredPassword(
 /**
  * Verify access token and retrieve user profile
  *
+ * @description Asks the API for the administrator of an access token, relaying the caller's
+ *   address, which the API checks against its allowlist on every administrator's request.
  * @param accessToken - JWT access token to verify
  * @returns Promise resolving to user profile on success, null on failure
  */
@@ -291,6 +293,7 @@ export const verifyAccessToken = cache(
         method: "GET",
         headers: {
           Authorization: `Bearer ${accessToken}`,
+          ...forwardedForHeaders(await headers()),
         },
         cache: "no-store",
       });

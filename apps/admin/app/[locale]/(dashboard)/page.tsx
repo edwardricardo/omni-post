@@ -11,7 +11,7 @@ import { useCallback, useMemo } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { useDashboardStats } from "@/hooks/api/useDashboardStats";
 import { DonutChart, HorizontalBarChart } from "@/components/charts";
@@ -23,8 +23,10 @@ import { StatCard } from "@/components/ui/StatCard";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { SetupBanner } from "@/components/dashboard/SetupBanner";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 function DashboardContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const t = useTranslations("nav");
   const td = useTranslations("pages.dashboard");
   const tc = useTranslations("common");
@@ -75,7 +77,7 @@ function DashboardContent() {
       return (
         <div>
           <PageHeader title={t("dashboard")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

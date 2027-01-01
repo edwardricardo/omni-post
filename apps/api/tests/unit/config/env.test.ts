@@ -29,6 +29,8 @@ const REQUIRED_BASE_ENV = {
   DELETION_NAME_DIGEST_KEY_RING:
     '{"1":"1111111111111111111111111111111111111111111111111111111111111111"}',
   ...makePublicAddressEnv(),
+  // The run's own environment turns the limits off, which is refused outside NODE_ENV=test.
+  ENABLE_RATE_LIMITING: undefined,
 } as const;
 
 async function loadEnvWith(overrides: Record<string, string | undefined> = {}): Promise<unknown> {
@@ -310,6 +312,46 @@ describe("env schema (apps/api/src/config/env.ts)", () => {
       await expect(loadEnvWith({ TRUSTED_PROXY_HOP_COUNT: "0" })).rejects.toThrow(
         /TRUSTED_PROXY_HOP_COUNT/
       );
+    });
+  });
+
+  describe("the switch of the rate limits", () => {
+    it("is on when nothing sets it", async () => {
+      const env = (await loadEnvWith({ ENABLE_RATE_LIMITING: undefined })) as {
+        ENABLE_RATE_LIMITING: boolean;
+      };
+
+      expect(env.ENABLE_RATE_LIMITING).toBe(true);
+    });
+
+    it.each([
+      ["production", "false"],
+      ["production", "0"],
+      ["staging", "false"],
+      ["staging", "0"],
+      ["development", "false"],
+      ["development", "0"],
+      [undefined, "false"],
+      [undefined, "0"],
+    ])(
+      "refuses to boot with the limits off when NODE_ENV is %s and the switch is %s",
+      async (mode, off) => {
+        const constraints = await constraintsWith({
+          NODE_ENV: mode,
+          ENABLE_RATE_LIMITING: off,
+        });
+
+        expect(constraints).toContain("ENABLE_RATE_LIMITING: ENABLE_RATE_LIMITING=false");
+        expect(constraints).toContain("only when NODE_ENV=test");
+      }
+    );
+
+    it("turns off under NODE_ENV=test", async () => {
+      const env = (await loadEnvWith({ NODE_ENV: "test", ENABLE_RATE_LIMITING: "false" })) as {
+        ENABLE_RATE_LIMITING: boolean;
+      };
+
+      expect(env.ENABLE_RATE_LIMITING).toBe(false);
     });
   });
 

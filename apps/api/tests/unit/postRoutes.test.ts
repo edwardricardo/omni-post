@@ -149,7 +149,8 @@ const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
 const { postRoutes } = await import("../../src/posts/postRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
-const { FIXTURE_SESSION_ID } = await import("./helpers/sessionStateDouble.js");
+const { FIXTURE_SESSION_ID, administratorHeaders } =
+  await import("./helpers/sessionStateDouble.js");
 const { TokenService } = await import("../../src/admin/auth/TokenService.js");
 
 import type { FastifyInstance } from "fastify";
@@ -167,7 +168,7 @@ const adminAccessToken = new TokenService().generateAccessToken(
   } as never,
   FIXTURE_SESSION_ID
 );
-const adminAuthHeaders = { authorization: `Bearer ${adminAccessToken}` };
+const adminAuthHeaders = administratorHeaders(adminAccessToken);
 
 async function createTestApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });

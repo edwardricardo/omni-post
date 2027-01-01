@@ -29,7 +29,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@packages/ui";
-import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
+import { isPermissionDenied } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
@@ -50,6 +50,7 @@ import type { AdminUser } from "@/hooks/api/useAdminUsers";
 import { api } from "@/lib/apiClient";
 import { useAdminPasswordReset } from "@/hooks/api/useAdminPasswordReset";
 import { ChangePasswordDialog } from "@/components/users/ChangePasswordDialog";
+import { useRefusalText } from "@/lib/auth/useRefusalText";
 
 const INPUT_CLASS =
   "w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]";
@@ -61,6 +62,7 @@ const ROLE_BADGE_VARIANT: Record<string, "info" | "success" | "neutral"> = {
 };
 
 function AdminUsersContent() {
+  const { deniedProps, getErrorMessage } = useRefusalText();
   const tu = useTranslations("users");
   const tc = useTranslations("common");
   const { hasPermission, userId } = useCurrentUser();
@@ -146,7 +148,7 @@ function AdminUsersContent() {
         },
       }
     );
-  }, [editTarget, editForm, updateMutation, tu, tc]);
+  }, [editTarget, editForm, updateMutation, tu, tc, getErrorMessage]);
 
   // Stats
   const stats = useMemo(() => {
@@ -190,7 +192,7 @@ function AdminUsersContent() {
         },
       }
     );
-  }, [inviteForm, createMutation, tc, tu]);
+  }, [inviteForm, createMutation, tc, tu, getErrorMessage]);
 
   const handleDeactivateConfirm = useCallback(() => {
     if (!deactivateTarget) return;
@@ -206,7 +208,7 @@ function AdminUsersContent() {
         toast({ title: tc("error"), description: getErrorMessage(err), variant: "destructive" });
       },
     });
-  }, [deactivateTarget, deactivateMutation, tc, tu]);
+  }, [deactivateTarget, deactivateMutation, tc, tu, getErrorMessage]);
 
   const handleActivate = useCallback(
     (user: AdminUser) => {
@@ -222,7 +224,7 @@ function AdminUsersContent() {
         },
       });
     },
-    [activateMutation, tc, tu]
+    [activateMutation, tc, tu, getErrorMessage]
   );
 
   const handleCopyPassword = useCallback(async () => {
@@ -262,7 +264,7 @@ function AdminUsersContent() {
         toast({ title: tc("error"), description: getErrorMessage(err), variant: "destructive" });
       },
     });
-  }, [resetPasswordTarget, resetPasswordMutation, tu, tc]);
+  }, [resetPasswordTarget, resetPasswordMutation, tu, tc, getErrorMessage]);
 
   if (isLoading) {
     return (
@@ -280,7 +282,7 @@ function AdminUsersContent() {
       return (
         <div className="p-6">
           <PageHeader title={tu("title")} />
-          <AccessDenied />
+          <AccessDenied {...deniedProps(error)} />
         </div>
       );
     }

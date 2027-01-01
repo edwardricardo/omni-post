@@ -16,6 +16,9 @@ export * from "./csv.js";
 // The backend's address for a request a portal's proxy forwards
 export * from "./backendTarget.js";
 
+// Whether a page of the portal itself sent a request that changes state
+export * from "./requestOrigin.js";
+
 // Error handling
 export * from "./errors.js";
 export * from "./error-registry/index.js";
