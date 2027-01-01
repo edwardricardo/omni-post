@@ -171,6 +171,20 @@ describe("SecurityValidator.validateString — XSS patterns individually", () =>
     expect(result.threats).toContain("XSS");
   });
 
+  it.each(["</script >", "</script\t\n>", "</script/>", '</SCRIPT foo="bar">'])(
+    "detects the close tag %j, which a browser takes as one",
+    (text) => {
+      expect(SecurityValidator.validateString(text, "default").threats).toContain("XSS");
+    }
+  );
+
+  it.each(["</scripts>", "</script-x>", "</script.js>"])(
+    "takes %j, the close tag of another name, for no script",
+    (text) => {
+      expect(SecurityValidator.validateString(text, "default").threats).not.toContain("XSS");
+    }
+  );
+
   it("detects </script> close tag alone", () => {
     const result = SecurityValidator.validateString("</script>", "default");
     expect(result.threats).toContain("XSS");
@@ -244,6 +258,14 @@ describe("SecurityValidator.validateString — XSS patterns individually", () =>
   it("detects generic <tag onXxx= pattern", () => {
     const result = SecurityValidator.validateString("<div onkeyup=x>", "default");
     expect(result.threats).toContain("XSS");
+  });
+
+  it("detects the same XSS payload on every call, not on every other one", () => {
+    const threats = [1, 2, 3].map(
+      () => SecurityValidator.validateString("<iframe src=x></iframe>", "default").threats
+    );
+
+    expect(threats.map((found) => found.includes("XSS"))).toEqual([true, true, true]);
   });
 
   it("detects case-insensitive XSS patterns", () => {

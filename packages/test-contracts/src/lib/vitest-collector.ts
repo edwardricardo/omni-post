@@ -1,8 +1,9 @@
 /**
  * @file vitest-collector.ts
- * @description The vitest collector of the reach engine. For every tracked `vitest.config.*` it
- *              asks vitest itself which files that config collects, with the config's directory
- *              as root, which is how `vitest run` in that package resolves it. The primary listing
+ * @description The vitest collector of the reach engine. For every tracked `vitest.config.*`, and
+ *              every tracked `vitest.scripts.config.*` beside one, it asks vitest itself which
+ *              files that config collects, with the config's directory as root, which is how
+ *              `vitest run` in that package resolves it. The primary listing
  *              is the node API (`createVitest` plus `globTestSpecifications`), which reads every
  *              tracked config of this repository in under a second in one process; when it fails for a
  *              config, the listing falls back to the CLI (`vitest list --filesOnly --json`) for
@@ -41,9 +42,13 @@ import {
 
 /**
  * A tracked vitest config, by name: the basename the collector looks for in the git listing and
- * the one the engine's own floor counts.
+ * the one the engine's own floor counts. `vitest.scripts.config.*` is a package's second collector,
+ * for the suites of the repository's own scripts and gates, which run apart from the product's.
+ * Every other `vitest.<name>.config.*` is left out because it collects no test-shaped file: the
+ * portals' `vitest.stories.config.ts` collects stories, and the root's `vitest.mutation.config.ts`
+ * reads another package's config.
  */
-export const VITEST_CONFIG = /(^|\/)vitest\.config\.[cm]?[jt]s$/;
+export const VITEST_CONFIG = /(^|\/)vitest(?:\.scripts)?\.config\.[cm]?[jt]s$/;
 
 /**
  * The fewest tracked vitest configs this repository may hold. It sits below the tracked count, so

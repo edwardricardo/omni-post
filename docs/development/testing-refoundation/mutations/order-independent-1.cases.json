@@ -1,0 +1,56 @@
+[
+  {
+    "id": "the-refused-duplicate-names-the-address",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/team/teamRoutes.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/team/teamRoutes.test.ts::rejects duplicate email in same account"
+    ],
+    "subject": "packages/core/team/src/InviteTeamMemberUseCase.ts",
+    "search": "`Member with email \"${input.email}\" already exists in this account`",
+    "replace": "`Member with email \"${input.name}\" already exists in this account`",
+    "note": "The block seeds the member it duplicates, where it relied on the case before it, and it now holds the refusal's text and that the address keeps its one holder. The mutation names the wrong value in the refusal; the base form reads the status alone."
+  },
+  {
+    "id": "the-listed-member-carries-its-name",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/team/teamRoutes.test.ts",
+    "blocks": ["apps/api/tests/unit/team/teamRoutes.test.ts::lists team members for account"],
+    "subject": "packages/core/team/src/GetTeamMembersQuery.ts",
+    "search": "      fullName: u.fullName,",
+    "replace": "      fullName: u.email,",
+    "note": "The block invites the member it reads, where it read the first row that other cases left, and it holds each value where it held that one was present. The mutation puts the address in the name's place; the base form reads a truthy text."
+  },
+  {
+    "id": "the-history-names-the-request",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/approvals/approvalRoutes.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns approval history for post"
+    ],
+    "subject": "packages/core/approvals/src/GetApprovalHistoryQuery.ts",
+    "search": "          id: json.id as string,",
+    "replace": "          id: json.postId as string,",
+    "note": "The block submits the post whose history it reads, where it read the one another case submitted, and it holds the request's id. The mutation answers the post's id in its place; the base form does not read it."
+  },
+  {
+    "id": "the-users-of-a-role-carry-their-name",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/rbacService.test.ts",
+    "blocks": ["apps/api/tests/unit/rbacService.test.ts::should return users by role"],
+    "subject": "apps/api/src/auth/rbacService.ts",
+    "search": "          email: u.email,\n          name: u.name,\n          role: u.role,\n          isActive: u.isActive,\n          lastLoginAt: u.lastLoginAt,",
+    "replace": "          email: u.email,\n          name: u.email,\n          role: u.role,\n          isActive: u.isActive,\n          lastLoginAt: u.lastLoginAt,",
+    "note": "The block promotes the user it expects among the administrators, where it relied on the promotion of another case, and it holds the exact users of the role with their id, address, name and role. The mutation puts the address in the name's place; the base form reads the addresses alone."
+  },
+  {
+    "id": "the-created-channel-is-stored-with-no-errors",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/channelRoutes.test.ts",
+    "blocks": ["apps/api/tests/unit/channelRoutes.test.ts::should create a channel successfully"],
+    "subject": "apps/api/src/channels/channelRoutes.ts",
+    "search": "      accountId: AccountId.fromStringUnsafe(ownedProject.accountId),\n      provider: providerResult.value,",
+    "replace": "      accountId: AccountId.fromStringUnsafe(projectId),\n      provider: providerResult.value,",
+    "note": "The block no longer hands its channel to the cases after it, which make their own, and it holds what was stored: the Organization of the project and a clean error count. The mutation stores the project's id as the Organization; the base form reads the answer alone."
+  }
+]

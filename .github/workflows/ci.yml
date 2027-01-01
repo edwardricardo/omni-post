@@ -240,6 +240,44 @@ jobs:
         if: failure() || cancelled()
         uses: ./.github/actions/service-container-logs
 
+  # The suites of the repository's own scripts and gates, apps/api/tests/unit/scripts/, which
+  # apps/api/vitest.scripts.config.ts collects. They judge the machinery, not the API, so they run
+  # apart from its suite. They open no database and no queue; the two addresses below only satisfy
+  # the API's env schema.
+  gate-tests:
+    name: Gate Tests (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Three, because the suites sum to about 12 minutes on this runner and vitest splits them by
+        # file name, never by time: with two, one shard keeps over 10 of them.
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js with pnpm and cache
+        uses: ./.github/actions/setup-node-pnpm-cache
+
+      - name: Setup test environment
+        run: |
+          cp .env.example .env
+          export DATABASE_URL="postgresql://test_user:test_pass@localhost:5432/test_db"
+          export REDIS_URL="redis://localhost:6379"
+          bash scripts/ci-setup-test-env.sh
+
+      - name: Generate Prisma client
+        run: pnpm --filter @infra/prisma exec prisma generate
+
+      - name: Run the gate suites (shard)
+        env:
+          NODE_OPTIONS: "--max-old-space-size=6144"
+        # No VITEST_SHARDED: no job merges these shards, so no blob is written.
+        run: pnpm --filter @apps/api exec vitest run --config vitest.scripts.config.ts --shard=${{ matrix.shard }}/3
+
   coverage-merge:
     name: Coverage Merge
     runs-on: ubuntu-latest

@@ -38,7 +38,7 @@ import {
   readSequence,
   scalarOf,
   type Mapping,
-} from "./workflowYaml.test-helpers.js";
+} from "../../../../../scripts/testing/lib/workflow-yaml.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = findMonorepoRoot(HERE);

@@ -12,6 +12,8 @@ The rules of the suite and its count are in [CLAUDE.md](../../CLAUDE.md) §Autom
 
 A check whose scope path does not exist is **worse than no check**: `grep -r` on an absent directory exits 2, prints nothing, and `| wc -l` renders that as `0` — a green annotation asserting an invariant nobody measured. #2, #3 and #4 spent the whole post-relocation period in exactly that state. The CI mirror therefore asserts every scope directory exists **before** running its grep, and fails loudly when one is missing rather than passing quietly.
 
+**In the local battery.** `scripts/testing/battery.sh` runs every numbered step of the workflow as its one static step `fitness` (`scripts/testing/fitness-steps.mjs`), with the text the workflow holds, and has no step of its own for any of them. A step that compares with a base gets the merge base of `HEAD` and `origin/main`, whatever `FITNESS_BASE_REF` the caller has; a step the runner cannot run is red by name.
+
 Each check is one line below: its number, the name of its step in `fitness.yml`, and how it runs (`shell` is inline shell; anything else is its command). Its block (the threat it prevents, its scope and exclusions, its command, its fail-closed paths and its residual limits) is in §Check blocks below, under the same number. This document is read as a file and is never loaded ([ADR-0045](../technical/ADR-0045-instruction-context-budget.md)): before changing a check, its workflow step or the script it runs, find its block with `rg -n '^# <number>\.' docs/development/FITNESS_FUNCTIONS.md`, read it, and change it in the same pull request. Fitness #44 holds this list, the blocks and the numbered workflow steps to one set.
 
 - **#1** No Prisma singleton imports in routes — shell
@@ -528,23 +530,30 @@ grep -rniE '"x-forwarded-for"|"x-real-ip"|headers\[.x-forwarded-for|headers\[.x-
 # reach engine packages/test-contracts/src/reach.ts, pinned by its own suites under
 # packages/test-contracts/tests/, which Package Tests runs. The disk is `git ls-files` filtered to
 # test-shaped names: `.test.` or `.spec.` before a JavaScript or TypeScript extension, or `.k6.js`,
-# at the end of the name. Four collectors say
-# what they run: vitest asks every tracked `vitest.config.*` for its files through the node API and
-# keeps what that same resolution holds of the config's `exclude`, which C2 reads; node:test is
-# `apps/api/scripts/run-tests.sh --list`; Playwright is `playwright test --list` per tracked config;
-# k6 is every tracked `*.k6.js`. packages/test-contracts/collectors.json maps each collector to the
-# CI jobs that run it, and .github/rulesets/main.json lists the required checks.
+# at the end of the name. Four collectors say what they run. vitest asks every tracked config for its
+# files through the node API, and keeps what that same resolution holds of the config's `exclude`,
+# which C2 reads; the configs are each `vitest.config.*` and each `vitest.scripts.config.*`, a second
+# one a package has for the suites of the repository's own scripts (apps/api/vitest.scripts.config.ts
+# collects apps/api/tests/unit/scripts/). node:test is `apps/api/scripts/run-tests.sh --list`;
+# Playwright is `playwright test --list` per tracked config; k6 is every tracked `*.k6.js`.
+# packages/test-contracts/collectors.json maps each collector to the CI jobs that run it, and
+# .github/rulesets/main.json lists the required checks.
 #   R1: outside the quarantine, each test-shaped file is collected exactly once, by a source a
 #       required check runs.
 #   R2: each collectors.json entry names a job that exists, a `run` of one of its steps contains
-#       the entry's entrypoint, and every check name the job renders is a required check.
+#       the entry's entrypoint, and every check name the job renders is a required check. Each step
+#       that holds the entrypoint is read whole (packages/test-contracts/src/lib/job-command.ts):
+#       one command that starts with it, followed only by arguments of a closed list, so a
+#       `|| true`, a file filter or any other argument breaks the rule; a matrix that gives every
+#       n of `--shard=n/N`; no `if:` on the job or the step but `always()` and `!cancelled()`, and no
+#       `continue-on-error`. A vitest entry covers only sources of the config its command names.
 #   R3: each quarantine entry is a tracked file that no source a required check runs collects, and
 #       the base commit's quarantine already holds it: the quarantine may only shrink.
-#   C1: each directory that holds a tracked `vitest.config.*` has a tracked package.json whose
+#   C1: each directory that holds one of those vitest configs has a tracked package.json whose
 #       `scripts.test` is exactly `vitest run`. A bare `vitest` watches whenever a terminal is
 #       attached, so the same script ends in CI and never ends in a developer's shell; with one
 #       script everywhere, `pnpm --filter <package> test` is one run in both.
-#   C2: the resolved `exclude` of each tracked `vitest.config.*`, of its root config and of every
+#   C2: the resolved `exclude` of each of those vitest configs, of its root config and of every
 #       project it declares, contains every entry of RESERVED_TIER_EXCLUDES, compared as written.
 #       It reads the collector's own resolution, never the config's text, so the factory's merge
 #       and vitest's defaults count; a project is held on its own, because an inline project
@@ -583,8 +592,8 @@ grep -rniE '"x-forwarded-for"|"x-real-ip"|headers\[.x-forwarded-for|headers\[.x-
 # a hand-kept mirror of the classic branch protection, which CI cannot read, so nothing compares
 # the two by machine and a change to a required check edits the mirror in the same pull request;
 # (4) test-shaped is a name: a test under another name (a `.disabled` or `.old` tail, a helper) is
-# invisible to the disk side; (5) R2 proves a required job runs the collector's entrypoint, not that
-# the run executes every file the source collects; (6) a source covered by a collectors.json entry
+# invisible to the disk side; (5) R2 reads the command, not the environment the step sets nor what a
+# package script runs, so a runner narrowed through either passes; (6) a source covered by a collectors.json entry
 # that breaks R2 still counts as run in the summary and in R1; the run fails on R2 all the same, so
 # the verdict holds and only the count reads high; (7) the static Part C clause that was to refuse a
 # factory-owned key in either `mergeConfig` argument was retired on 2026-10-14, because the factory
@@ -789,7 +798,7 @@ echo "$COUNT"   # expect 0
 # packages/query-client/vitest.config.ts, matching no file, and the glob was deleted.
 # WHAT IT RUNS: `pnpm --filter @packages/test-contracts scopes`, packages/test-contracts/src/scopes.ts,
 # pinned by tests/scopes.test.ts beside the reach engine's suites, which Package Tests runs. It lists
-# the tracked files with `git ls-files` and resolves every tracked `vitest.config.*` with vitest's
+# the tracked files with `git ls-files` and resolves every one of #30's vitest configs with vitest's
 # own config loader (`createVitest`, through `withVitest`, the vitest collector's resolution), so it
 # reads the globs a run applies: the shared factory's merge, `projects` and vitest's defaults
 # included. Two scopes: the `test.include` of every project, relative to the project's directory,
@@ -1673,7 +1682,7 @@ pnpm check:legal   # expect exit 0, and one `is current` line per page:
 # reason. Both pages render through prettier's API, by way of the inventory library under
 # scripts/legal/lib/ that the legal and support generators share, so the check needs the installed
 # tree, and the Fitness Functions job installs nothing. #44 reads a `#N` step name from any job, so
-# the inventory still counts this check. The battery runs the same command as its step `support`.
+# the inventory still counts this check.
 # WHAT FAILS, each printed as `support-docs <generator>: <problem>`: a document off the template
 # (the problem names the file, and its line number when the grammar refuses a front-matter line); a
 # template whose keys or sections drift from the contract; a committed page that is missing or
@@ -1746,9 +1755,8 @@ pnpm check:support   # expect exit 0, and one `is current` line per page:
 # WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, beside #45 and #46,
 # because ESLint and its plugins need the installed tree; on `pull_request` only, like #37, because
 # its subject is the pull request's delta against its base, which a push run does not have. The
-# same script runs in lint-staged on the staged files and as the battery step `jsdoc` against the
-# merge base with origin/main. `pnpm lint` does not load these rules: ESLint discovers only
-# `eslint.config.*`.
+# same script runs in lint-staged on the staged files. `pnpm lint` does not load these rules: ESLint
+# discovers only `eslint.config.*`.
 # FAIL-CLOSED, exit 2: a base that does not resolve after 3 bounded fetch attempts, a merge base
 # that cannot be found (a shallow clone is deepened with the same attempts), a config whose scope no
 # longer reaches apps/api/src/index.ts, or `--all` finding no in-scope file. A pull request that
@@ -1796,7 +1804,7 @@ JSDOC_BASE_REF="${FITNESS_BASE_REF:-origin/main}" pnpm check:jsdoc   # expect ex
 # patch.
 # WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, beside the gates that own
 # pnpm-workspace.yaml (holds, engines, override bands). It reads tracked files only: no install, no
-# registry, no API. The battery runs the same rule as its step `patched-deps`.
+# registry, no API.
 # WHAT FAILS, exit 1, each printed as `patched-dependencies-gate: <problem>`: a key that names no exact
 # version, a key with no well-formed record, a key whose patch file differs from its record's, a
 # record with no key, a record whose patch file or ADR is missing, a file under patches/ no record
@@ -1916,8 +1924,7 @@ git grep -nE "eslint-disable[^*]*($RULES_RE|no-console)" -- '*.ts' '*.tsx' ':!es
 # WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, beside #45 and for its
 # reason: the record renders through prettier's API and the `bin` names come from the installed
 # tree, and that job runs `pnpm install --frozen-lockfile`. #44 reads a `#N` step name from any
-# job, so the inventory still counts this check. The battery runs the same command as its step
-# `deps-ledger`.
+# job, so the inventory still counts this check.
 # WHAT FAILS, exit 1, each printed as `dependency-ledger: <problem>`: a committed record that
 # differs from the rendered one, each difference named (`drift: the summary differs`,
 # `drift: <name>: in the tree, not in the committed record`, `in the committed record, not in the
@@ -1999,7 +2006,7 @@ pnpm deps:ledger   # writes the record and prints one line with the tree's count
 # WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, beside #45 and #50,
 # because the ICU parser comes from the installed tree and that job runs `pnpm install
 # --frozen-lockfile`. #44 reads a `#N` step name from any job, so the inventory still counts this
-# check. The battery runs the same command as its step `i18n`.
+# check.
 # WHAT FAILS, exit 1, each printed to stderr as `i18n-lint <portal>: <problem>`: a catalog its routing
 # does not list (`messages/fr.json exists but apps/admin/i18n/routing.ts does not list "fr"`); a
 # listed locale with no catalog (`apps/admin/i18n/routing.ts lists "fr" but messages/fr.json does not
@@ -2057,7 +2064,7 @@ pnpm check:i18n   # expect exit 0 and, on stdout:
 # adjudications.json.
 # WHERE IT RUNS, and why: in the test-contracts job of fitness.yml, beside #30 and #36, because the
 # ledger runs the reach engine, which needs the installed tree that job installs. #44 reads a `#N`
-# step name from any job. The battery runs the same command as its step `ledger`.
+# step name from any job.
 # WHAT FAILS, exit 1: a row of `ledger.json` or the page that differs from the rebuilt one, each
 # differing row named by its path and a differing summary or page named as a whole; and an overlay
 # entry or slice assignment the ledger refuses (a path the ledger does not list, a status other
@@ -2134,7 +2141,7 @@ pnpm check:ledger   # expect exit 0 and:
 # on that exemption. The baseline file itself is never counted.
 # WHERE IT RUNS, and why: in the `fitness` job of fitness.yml, which installs nothing, beside #44:
 # the gate reads git's listing and the tracked files and imports nothing beyond Node's own modules.
-# The battery runs it through its alias, `pnpm check:artifact-language`, as its step `artifact-language`.
+# Its alias is `pnpm check:artifact-language`.
 # WHAT FAILS, exit 1, each printed to stderr as `artifact-language-gate: <problem>`: a counter above
 # its baseline entry, named with its file, its count, the entry and its line numbers (`<file>:
 # spanish 1, baseline 0: new debt at line 270`); a counter below it, a stale entry to lower in the
@@ -2176,7 +2183,7 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # first-parent merges to main since ledger.json was committed (3ef9bf39, 2026-10-28) removed or
 # rewrote 695 blocks, 687 removed and 8 rewritten, with no measurement tied to any of them.
 # WHAT IT RUNS: `pnpm check:record-coverage`, which is `node scripts/testing/record-coverage-gate.mjs
-# --retire-check`; the battery step and the CI step pass the flag too. Its pure core is
+# --retire-check`; the CI step passes the flag too. Its pure core is
 # scripts/testing/lib/record-coverage-core.mjs, pinned by
 # apps/api/tests/unit/scripts/recordCoverageGate.test.ts. It runs no mutation. The base is
 # FITNESS_BASE_REF, origin/main when unset, resolved to its merge base with HEAD; the base ledger is
@@ -2225,8 +2232,7 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # WHERE IT RUNS, and why: in the `fitness` job of fitness.yml, which installs nothing, after #53: the
 # gate and its core import Node's own modules only. On pull_request only, like #37 and #47, because its
 # subject is the pull request's delta against its base; the step fetches the base in three bounded
-# attempts and deepens the shallow checkout until the merge base resolves. The battery runs the same
-# command as its step `record-coverage`, against origin/main.
+# attempts and deepens the shallow checkout until the merge base resolves.
 # WHAT FAILS, exit 1, each printed as `record-coverage-gate: refused: <id> (<kind>): <reason>`:
 # `no-record`; `stale-record` (a bodyHash of the record differs from the ledgers: re-run
 # mutation-diff); `wrong-kind`; `failing-verdict: <verdict>` (NO-GAIN, BROKEN, UNDECIDED, LOST,
@@ -2312,8 +2318,7 @@ pnpm check:record-coverage   # expect exit 0, 0 refused, and first one line:
 # match nothing today (`emptyGlobs`, glob to reason), and the byte ceiling (`bytes`) with its
 # target (`target`).
 # WHERE IT RUNS, and why: in the `fitness` job of fitness.yml, which installs nothing: the gate
-# reads git's listing and the tracked files and imports nothing beyond Node's own modules. The
-# static battery runs the same command as its step `instruction-context`.
+# reads git's listing and the tracked files and imports nothing beyond Node's own modules.
 # WHAT FAILS, exit 1, each line naming its rule: A1 an import that resolves to a file outside the
 # repository; L1 a path git tracks as a symbolic link or a submodule at .claude, at .claude/rules
 # or under it; M1 the tracked list differs from the derived set in either direction, names a file
@@ -2390,8 +2395,7 @@ node scripts/testing/instruction-context-gate.mjs   # expect exit 0 and one line
 # entry-point check rather than importing lib/record-helpers.mjs, a module that imports prettier.
 # The reader's header states what it reads and what the gate and the plan's records agree on
 # (apps/api/tests/unit/scripts/planReadersAgree.test.ts).
-# The battery runs it through its alias, `pnpm check:plan-closure`, as its static step
-# `plan-closure`.
+# Its alias is `pnpm check:plan-closure`.
 # WHAT FAILS, exit 1, each on stderr as `plan-closure-gate: <problem>`: an open item under a closed
 # feature, named with the feature, its line in the table, the item's id, its line and its list; an
 # item that starts `Closed by`, in any case, in neither form, named as such; then the line `<k> open
@@ -2536,12 +2540,10 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # installed ESLint for each file's configuration. It runs on push and on pull_request. On a pull
 # request FITNESS_BASE_REF is the event's base sha, fetched in up to three attempts, and a base
 # that does not resolve fails the step; on a push the variable is empty, the sites gate prints
-# `base: none (S6 to S10 skipped)`, and every other rule runs. The battery runs the same command as
-# its static step `errors`, with FITNESS_BASE_REF as the base when it is set and not empty, else
-# the merge base of HEAD and origin/main, the local counterpart of the pull request's comparison;
-# with no merge base the step passes origin/main, never an empty base, and a name that does not
-# resolve fails it closed. The scheduled half is no verdict of this check: error-sites-stall.yml
-# runs the sites gate with `--stalled --days 14 --remind` every day, and keeps one issue, labelled
+# `base: none (S6 to S10 skipped)`, and every other rule runs. The battery hands it the merge base
+# of HEAD and origin/main, the local counterpart of the pull request's comparison. The scheduled
+# half is no verdict of this check: error-sites-stall.yml runs the sites gate with `--stalled --days
+# 14 --remind` every day, and keeps one issue, labelled
 # error-sites-stalled, while the list is above zero and no row is dated in the last 14 days. That
 # mode exits with codes of its own, one meaning each, defined once as `STALL_EXIT` in the gate: 0
 # not stalled, 20 stalled, 21 a list above zero whose history does not exist or holds no row, 22 a
@@ -2635,10 +2637,10 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # and branch protection is what stops it. A base other than the merge base of what is compared
 # reads the main branch's changes after the merge base as the change's own. In the battery the
 # head is the branch and the base its merge base with origin/main, so a base ahead of it comes only
-# from a FITNESS_BASE_REF that names one, or from origin/main's tip when git finds no merge base
-# and that name resolves: S6 can then name a count the main branch lowered since as a rise, S10 a
-# row it added since as deleted, and S9 any count that differs once it changed the rule's files
-# since, all false reds. A change that appears only once the main branch is merged is seen by CI,
+# from a FITNESS_BASE_REF set for the gate alone: S6 can then name a count the main branch lowered since as
+# a rise, S10 a row it added since as deleted, and S9 any count that differs once it changed the
+# rule's files since, all false reds. A change that appears only once the main branch is merged is
+# seen by CI,
 # and in the battery only once the branch takes the main branch. In CI the base is the
 # pull request's base sha, as for #37, and the head the merge ref: when that base lags the merge
 # ref's first parent, S9 can name a false red the same way, and S10 one when the main branch's
@@ -2716,8 +2718,7 @@ pnpm check:errors   # expect exit 0 and, on stdout:
 # for their reason: the page renders through prettier's API, by way of the inventory library under
 # scripts/legal/lib/ that the three generators share, and the schemas are parsed by the installed
 # `typescript` package; the Fitness Functions job installs nothing. #44 reads a `#N` step name from
-# any job, so the inventory still counts this check. The battery runs the same command as its
-# static step `deployment`, after `support`.
+# any job, so the inventory still counts this check.
 # WHAT FAILS, each printed as `deployment-checklist inventory: <problem>`: a name no table row
 # names and no entry classifies; an entry for a name the tree does not read, or for a name a row
 # names (drop it); a `shorthand` entry with no `row`, whose `row` no table row names, whose name
@@ -2831,9 +2832,9 @@ pnpm check:deployment   # expect exit 0 and, on stdout:
 # up to three bounded attempts as #57 fetches it, a base that does not resolve fails the step, and
 # R7 runs; on a push the variable is empty and R7 is skipped. The step sets GH_TOKEN to the job's
 # own token, and the job declares `contents: read` and `pull-requests: read` and nothing else. The
-# battery runs the same command as its static step `window`, right after `errors`, with the errors
-# step's base, so R7 runs before a branch is published. `pnpm check:red` runs it without a base, and
-# so does the scheduled `.github/workflows/clock-gates.yml`, which keeps an issue while it is red.
+# battery hands it a base, so R7 runs before a branch is published. `pnpm check:red` runs it without
+# a base, and so does the scheduled `.github/workflows/clock-gates.yml`, which keeps an issue while
+# it is red.
 # WHAT FAILS, exit 1, each printed as `dependency-window-gate: R<n> …` naming the row, the lag and
 # the repair: the eight rules above. A rule that is red is certain whatever else went unread, so the
 # run exits 1 and names the unread input after the verdicts.
@@ -2906,8 +2907,7 @@ pnpm check:dependency-window   # expect exit 0 and, on stdout:
 # the thing stays with no use. A route lands before its screen with the second, and fails once the
 # record closes.
 # WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, because it needs the
-# installed `typescript` and `prettier` packages; #44 reads a `#N` step name from any job. The
-# battery runs the same command as its static step `unused-code`, with the base of the step `errors`.
+# installed `typescript` and `prettier` packages; #44 reads a `#N` step name from any job.
 # WHAT FAILS, exit 1, each as `unused-code-gate: <problem>`: a finding neither list holds; a
 # baseline entry with no finding, or that a declaration covers (`--update` drops it), or whose file
 # git records as renamed (`--update` follows it); a declaration whose proof does not hold or that no

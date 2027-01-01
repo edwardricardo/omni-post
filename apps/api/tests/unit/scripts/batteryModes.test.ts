@@ -25,6 +25,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   appendFileSync,
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -35,6 +36,12 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  collectionOf,
+  readMapping,
+  readSequence,
+  scalarOf,
+} from "../../../../../scripts/testing/lib/workflow-yaml.mjs";
 
 const REPO_ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], {
   encoding: "utf8",
@@ -50,7 +57,6 @@ const STATIC_STEPS = [
   "hooks",
   "audit",
   "holds",
-  "patched-deps",
   "engines",
   "lint",
   "format",
@@ -60,23 +66,8 @@ const STATIC_STEPS = [
   "knip",
   "duplicates",
   "stories-gate",
-  "jsdoc",
-  "legal",
-  "support",
-  "deployment",
-  "deps-ledger",
-  "i18n",
-  "errors",
-  "window",
   "architecture",
-  "floors",
-  "record-coverage",
-  "ledger",
-  "artifact-language",
-  "instruction-context",
-  "plan-closure",
-  "unused-code",
-  "audit-end",
+  "fitness",
 ] as const;
 
 /** The steps only the full battery runs, in the script's order. */
@@ -85,16 +76,18 @@ const SUITE_STEPS = [
   "stories-admin",
   "scripts",
   "errors-plugin",
+  "packages",
   "api-common",
   "workers",
   "admin",
   "client",
-  "api-1",
-  "api-2",
+  "api",
+  "repeat",
   "tier",
 ] as const;
 
 const VERDICT_MODULE = path.join(REPO_ROOT, "scripts", "testing", "battery-verdict.mjs");
+const FITNESS_CORE = path.join(REPO_ROOT, "scripts/testing/lib/fitness-steps-core.mjs");
 const STATIC_MODULE = path.join(REPO_ROOT, "scripts", "testing", "battery-static.mjs");
 
 /** The command of the lint step, as the stand-in `timeout` receives it after its own arguments. */
@@ -103,8 +96,9 @@ const LINT_COMMAND = "pnpm lint --max-warnings 0";
 /**
  * Stands in for `timeout`: it records the command it was handed and runs nothing. When that command
  * holds STUB_RUN_ON it runs it in its own place, past its own two arguments; when it holds
- * STUB_PRINT_ON it prints STUB_PRINT, which lands in the step's log, and when it holds STUB_FAIL_ON
- * it exits 1, so one step can run, carry a line or fail.
+ * STUB_PRINT_ON it prints STUB_PRINT, which lands in the step's log, when it holds STUB_SLOW_ON it
+ * takes over a second, and when it holds STUB_FAIL_ON it exits 1, so one step can run, carry a
+ * line, take time or fail.
  */
 const STUB_TIMEOUT = `#!/bin/sh
 printf '%s\\n' "$*" >>"$STUB_CALLS"
@@ -116,6 +110,11 @@ fi
 if [ -n "\${STUB_PRINT_ON:-}" ]; then
   case "$*" in
     *"$STUB_PRINT_ON"*) printf '%s\\n' "$STUB_PRINT" ;;
+  esac
+fi
+if [ -n "\${STUB_SLOW_ON:-}" ]; then
+  case "$*" in
+    *"$STUB_SLOW_ON"*) sleep 1.1 ;;
   esac
 fi
 if [ -n "\${STUB_FAIL_ON:-}" ]; then
@@ -217,38 +216,25 @@ const runBattery = (args: readonly string[], options: RunOptions = {}): RunResul
 
 const lines = (text: string): string[] => text.split("\n").filter((line) => line !== "");
 
-/**
- * The script's step declarations, read from its text, in order. A declaration inside a
- * `for <var> in <words>; do` loop is expanded once per word, as the loop runs it.
- */
+/** The script's step declarations, read from its text, in order. */
 const declaredSteps = (): Declaration[] => {
   const declarations: Declaration[] = [];
-  let loopVariable = "";
-  let loopWords: readonly string[] = [];
   for (const line of readFileSync(BATTERY_SCRIPT, "utf8").split("\n")) {
-    const loop = /^\s*for (\w+) in ([^;]+); do\s*$/.exec(line);
-    if (loop?.[1] !== undefined && loop[2] !== undefined) {
-      loopVariable = loop[1];
-      loopWords = loop[2].trim().split(/\s+/);
-      continue;
-    }
-    if (/^\s*done\s*$/.test(line)) {
-      loopVariable = "";
-      loopWords = [];
-      continue;
-    }
     const declaration = /^\s*step\s+(\S+)\s+(?:-C\s+\S+\s+)?(\S+)/.exec(line);
     if (declaration?.[1] === undefined || declaration[2] === undefined) continue;
-    const kind = declaration[1];
-    const name = declaration[2].replace(/^"|"$/g, "");
-    const placeholder = `$${loopVariable}`;
-    const names =
-      loopVariable !== "" && name.includes(placeholder)
-        ? loopWords.map((word) => name.replace(placeholder, word))
-        : [name];
-    for (const expanded of names) declarations.push({ kind, name: expanded });
+    declarations.push({ kind: declaration[1], name: declaration[2] });
   }
   return declarations;
+};
+
+/** The whole command of one step's declaration, its continued lines joined by a space. */
+const declarationOf = (name: string): string => {
+  const text = readFileSync(BATTERY_SCRIPT, "utf8").replace(/\\\n\s*/g, "");
+  const found = lines(text)
+    .map((line) => line.trim())
+    .filter((line) => new RegExp(`^step\\s+\\S+\\s+(?:-C\\s+\\S+\\s+)?${name}\\s`).test(line));
+  expect(found).toHaveLength(1);
+  return found[0] ?? "";
 };
 
 const plannedSteps = (): number => {
@@ -277,34 +263,16 @@ const IDENTITY = [
 const createRepository = (): string => {
   const repo = path.join(scratchRoot, "repo");
   mkdirSync(path.join(repo, "scripts", "testing"), { recursive: true });
+  // The directory the api package's steps start in; git tracks no empty directory.
+  mkdirSync(path.join(repo, "apps", "api"), { recursive: true });
   writeFileSync(path.join(repo, "scripts", "testing", "battery-state.mjs"), MARKER_STATE_SCRIPT);
   copyFileSync(VERDICT_MODULE, path.join(repo, "scripts", "testing", "battery-verdict.mjs"));
   copyFileSync(STATIC_MODULE, path.join(repo, "scripts", "testing", "battery-static.mjs"));
   git(repo, ["init", "--quiet"]);
   git(repo, ["add", "."]);
   git(repo, [...IDENTITY, "commit", "--quiet", "--no-verify", "-m", "fixture"]);
+  git(repo, ["update-ref", "refs/remotes/origin/main", "HEAD"]);
   return repo;
-};
-
-/**
- * Makes the scratch repository a branch that lags the main branch: `origin/main` gains a commit
- * the branch does not hold, and the branch a commit of its own, both on the fixture commit.
- * @returns The fixture commit, the merge base of `HEAD` and `origin/main`.
- */
-const divergeFromMain = (repo: string): string => {
-  const mergeBase = git(repo, ["rev-parse", "HEAD"]);
-  const mainLater = git(repo, [
-    ...IDENTITY,
-    "commit-tree",
-    "HEAD^{tree}",
-    "-p",
-    "HEAD",
-    "-m",
-    "main",
-  ]);
-  git(repo, ["update-ref", "refs/remotes/origin/main", mainLater]);
-  git(repo, [...IDENTITY, "commit", "--quiet", "--no-verify", "--allow-empty", "-m", "branch"]);
-  return mergeBase;
 };
 
 const makeDirty = (repo: string): void => {
@@ -371,11 +339,15 @@ const runFull = (repo: string, env: Readonly<Record<string, string>> = {}): RunR
   });
 };
 
-/** The rows `steps.tsv` of a full run holds for the two story steps. */
-const storyStepRows = (): string[] =>
+/** The rows `steps.tsv` of a full run holds for the named steps. */
+const stepRows = (...names: readonly string[]): string[] =>
   lines(readFileSync(path.join(scratchRoot, "full-logs", "steps.tsv"), "utf8")).filter((row) =>
-    ["stories", "stories-admin"].includes(row.split("\t")[0] ?? "")
+    names.includes(row.split("\t")[0] ?? "")
   );
+
+/** The two story steps' names and exit codes, without the seconds each took. */
+const storyStepRows = (): string[] =>
+  stepRows("stories", "stories-admin").map((row) => row.split("\t").slice(0, 2).join("\t"));
 
 describe("battery.sh --list", () => {
   it("prints the names of the script's step declarations, in order, when --list is given alone", () => {
@@ -385,11 +357,11 @@ describe("battery.sh --list", () => {
     expect(lines(result.stdout)).toEqual(declaredSteps().map((step) => step.name));
   });
 
-  it("prints as many names as PLANNED_STEPS, which is 42, when --list is given alone", () => {
+  it("prints as many names as PLANNED_STEPS, which is 27, when --list is given alone", () => {
     const result = runBattery(["--list"]);
 
     expect(lines(result.stdout)).toHaveLength(plannedSteps());
-    expect(plannedSteps()).toBe(42);
+    expect(plannedSteps()).toBe(27);
   });
 
   it("prints the static steps in the script's order when --static --list is given", () => {
@@ -414,16 +386,129 @@ describe("battery.sh --list", () => {
   it("declares errors-plugin right after scripts as a suite step that runs the errors plugin's own suite", () => {
     const steps = declaredSteps();
     const at = steps.findIndex((step) => step.name === "errors-plugin");
-    const declarations = readFileSync(BATTERY_SCRIPT, "utf8")
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => /^step\s+\S+\s+errors-plugin\s/.test(line));
 
     expect(steps[at]).toEqual({ kind: "suite", name: "errors-plugin" });
     expect(steps[at - 1]).toEqual({ kind: "suite", name: "scripts" });
-    expect(declarations).toEqual([
-      "step suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test",
+  });
+
+  it.each([
+    ["install", "static install pnpm install --frozen-lockfile --offline"],
+    [
+      "hooks",
+      "static hooks python3 -m unittest discover -s .claude/hooks-py/tests -t .claude/hooks-py",
+    ],
+    ["audit", "static audit pnpm audit --audit-level low"],
+    ["holds", "static holds node scripts/testing/holds-gate.mjs"],
+    ["engines", "static engines node scripts/testing/engines-node-gate.mjs"],
+    ["lint", "static lint pnpm lint --max-warnings 0"],
+    ["format", "static format pnpm format:check"],
+    [
+      "typecheck",
+      "static typecheck env NODE_OPTIONS=--max-old-space-size=6144 pnpm exec turbo run typecheck --concurrency=1",
+    ],
+    [
+      "syncpack",
+      "static syncpack pnpm exec syncpack lint --dependency-types prod,dev,peer,overrides",
+    ],
+    ["dedupe", "static dedupe node scripts/testing/red-check.mjs --gate dedupe"],
+    ["knip", "static knip node scripts/knip-ratchet.mjs"],
+    ["duplicates", "static duplicates pnpm check:duplicates"],
+    ["stories-gate", "static stories-gate pnpm check:stories"],
+    ["architecture", "static architecture pnpm check:architecture"],
+    ["fitness", 'static fitness node scripts/testing/fitness-steps.mjs --base "$BASE"'],
+    ["stories", 'suite stories bash -c "$(stories_command @apps/client stories apps/client)"'],
+    [
+      "stories-admin",
+      'suite stories-admin bash -c "$(stories_command @apps/admin stories-admin apps/admin)"',
+    ],
+    [
+      "scripts",
+      "suite -C apps/api scripts pnpm exec vitest run --config vitest.scripts.config.ts " +
+        '--reporter=default --reporter=json --outputFile.json="$OUT/scripts.json"',
+    ],
+    ["errors-plugin", "suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test"],
+    [
+      "packages",
+      "suite packages pnpm exec turbo run test --continue --force --log-order=grouped " +
+        "--log-prefix=none '--filter=!@apps/api' '--filter=!@apps/admin' '--filter=!@apps/client' " +
+        "'--filter=!@apps/workers' '--filter=!@packages/api-common' " +
+        "'--filter=!@packages/eslint-plugin-errors'",
+    ],
+    ["api-common", "suite api-common pnpm --filter @packages/api-common test"],
+    ["workers", "suite workers pnpm --filter @apps/workers test"],
+    ["admin", "suite admin pnpm --filter @apps/admin test"],
+    ["client", "suite client pnpm --filter @apps/client test"],
+    [
+      "api",
+      "suite -C apps/api api env NODE_OPTIONS=--max-old-space-size=4096 pnpm exec vitest run " +
+        '--reporter=default --reporter=json --outputFile.json="$OUT/api.json"',
+    ],
+    [
+      "repeat",
+      "suite repeat env NODE_OPTIONS=--max-old-space-size=4096 node scripts/testing/battery-repeat.mjs " +
+        '--base "$BASE"',
+    ],
+    ["tier", "suite -C apps/api tier env TIER=pr-integration bash scripts/run-tests.sh"],
+  ])("runs exactly its command in the step %s", (name, declaration) => {
+    expect(declarationOf(name)).toBe(`step ${declaration}`);
+  });
+
+  it("declares packages as the command of CI's Package Tests job, forced, without the packages another step runs", () => {
+    const workflow = readMapping(
+      readFileSync(path.join(REPO_ROOT, ".github/workflows/ci.yml"), "utf8").split("\n"),
+      "ci.yml"
+    );
+    const jobs = readMapping(collectionOf(workflow, "jobs"), "ci.yml > jobs");
+    const job = readMapping(collectionOf(jobs, "test-packages"), "ci.yml > jobs > test-packages");
+    const commands = readSequence(collectionOf(job, "steps"), "test-packages > steps")
+      .map((step) => scalarOf(readMapping(step, "step"), "run") ?? "")
+      .filter((command) => command.includes("turbo run test"));
+    const ciWords = (commands[0] ?? "").split(/\s+/);
+    const words = declarationOf("packages").replaceAll("'", "").split(/\s+/);
+    const added = words.filter((word) => !ciWords.includes(word));
+    const excluded = added.filter((word) => word.startsWith("--filter=!"));
+
+    expect(commands).toHaveLength(1);
+    expect(ciWords.filter((word) => !words.includes(word))).toEqual([]);
+    expect(added.filter((word) => !excluded.includes(word))).toEqual([
+      "step",
+      "suite",
+      "packages",
+      "--force",
+      "--log-order=grouped",
+      "--log-prefix=none",
     ]);
+    const runElsewhere = readFileSync(BATTERY_SCRIPT, "utf8")
+      .split("\n")
+      .map((line) => /^\s*step suite \S+ pnpm --filter (\S+) test$/.exec(line)?.[1] ?? "")
+      .filter((name) => name !== "" && !ciWords.includes(`--filter=!${name}`));
+    expect(excluded).toEqual(runElsewhere.map((name) => `--filter=!${name}`).sort());
+  });
+
+  it("declares no step whose gate a numbered step of the fitness workflow runs", async () => {
+    const { readFitnessSteps } = (await import(FITNESS_CORE)) as {
+      readFitnessSteps: (text: string, base: string) => { readonly run: string }[];
+    };
+    const { scripts } = JSON.parse(readFileSync(path.join(REPO_ROOT, "package.json"), "utf8")) as {
+      scripts: Readonly<Record<string, string>>;
+    };
+    /** The gate scripts a command starts, through the root manifest's own `check:*` names. */
+    const gatesOf = (command: string): string[] => {
+      const expanded = command.replace(
+        /\bpnpm (check:[\w-]+)/g,
+        (whole, name: string) => scripts[name] ?? whole
+      );
+      return expanded.match(/scripts\/[\w./-]+\.mjs/g) ?? [];
+    };
+    const workflow = readFileSync(path.join(REPO_ROOT, ".github/workflows/fitness.yml"), "utf8");
+    const numbered = new Set(readFitnessSteps(workflow, "base").flatMap(({ run }) => gatesOf(run)));
+    const twice = declaredSteps()
+      .map(({ name }) => name)
+      .filter((name) => gatesOf(declarationOf(name)).some((gate) => numbered.has(gate)));
+
+    expect(numbered).toContain("scripts/testing/coverage-floor-gate.mjs");
+    expect(numbered).toContain("scripts/testing/ledger.mjs");
+    expect(twice).toEqual([]);
   });
 
   it("prints the listing with exit 0 when the tree is dirty and no environment file exists", () => {
@@ -434,6 +519,22 @@ describe("battery.sh --list", () => {
 
     expect(result.status).toBe(0);
     expect(lines(result.stdout)).toEqual(declaredSteps().map((step) => step.name));
+  });
+
+  it("returns exit 2 naming both counts when a declared step is dropped and PLANNED_STEPS is not lowered", () => {
+    const text = readFileSync(BATTERY_SCRIPT, "utf8");
+    const dropped = text.replace(/^ {2}step static knip .*\n/m, "");
+    expect(dropped).not.toBe(text);
+    const copy = path.join(scratchRoot, "battery.sh");
+    writeFileSync(copy, dropped);
+
+    const result = runBattery(["--list"], { script: copy });
+
+    expect(result.status).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(lastLine(result.stderr)).toBe(
+      "battery: 26 steps are declared and PLANNED_STEPS says 27"
+    );
   });
 
   it("returns exit 2 naming the missing kind when a step declaration names no kind", () => {
@@ -503,20 +604,69 @@ describe("battery.sh full run", () => {
   });
 });
 
-describe("battery.sh --static run", () => {
-  it("hands the deployment step pnpm check:deployment, after the support step, when --static runs", () => {
+describe("battery.sh base", () => {
+  /** The scratch repository, one commit ahead of a main branch that moved on without it. */
+  const divergedRepository = (): { readonly repo: string; readonly mergeBase: string } => {
     const repo = createRepository();
-
-    runStatic(repo);
-
-    const calls = lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"));
-    const at = (command: string): number => calls.findIndex((call) => call.endsWith(` ${command}`));
-    expect(calls.filter((call) => call.includes("pnpm check:deployment"))).toEqual([
-      "--kill-after=30 3600 pnpm check:deployment",
+    const mergeBase = git(repo, ["rev-parse", "HEAD"]);
+    const later = git(repo, [
+      ...IDENTITY,
+      "commit-tree",
+      "HEAD^{tree}",
+      "-p",
+      "HEAD",
+      "-m",
+      "main moves on",
     ]);
-    expect(at("pnpm check:deployment")).toBe(at("pnpm check:support") + 1);
+    git(repo, ["update-ref", "refs/remotes/origin/main", later]);
+    git(repo, [...IDENTITY, "commit", "--quiet", "--no-verify", "--allow-empty", "-m", "branch"]);
+    return { repo, mergeBase };
+  };
+  const callsWith = (text: string): string[] =>
+    lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8")).filter((call) =>
+      call.includes(text)
+    );
+
+  it("hands every comparing step the merge base of HEAD and origin/main, whatever the caller's environment names, and records it", () => {
+    const { repo, mergeBase } = divergedRepository();
+    writeFileSync(
+      path.join(repo, "scripts", "testing", "battery-state.mjs"),
+      'import { writeFileSync } from "node:fs";\n' +
+        `writeFileSync(${JSON.stringify(path.join(scratchRoot, "state-arguments.json"))}, JSON.stringify(process.argv.slice(2)));\n`
+    );
+    git(repo, ["add", "."]);
+    git(repo, [...IDENTITY, "commit", "--quiet", "--no-verify", "-m", "state"]);
+
+    runFull(repo, { FITNESS_BASE_REF: "HEAD" });
+
+    const state = JSON.parse(
+      readFileSync(path.join(scratchRoot, "state-arguments.json"), "utf8")
+    ) as string[];
+    expect(callsWith("fitness-steps.mjs")).toEqual([
+      `--kill-after=30 3600 node scripts/testing/fitness-steps.mjs --base ${mergeBase}`,
+    ]);
+    expect(callsWith("battery-repeat.mjs")[0]).toContain(`battery-repeat.mjs --base ${mergeBase}`);
+    expect(state[state.indexOf("--base") + 1]).toBe(mergeBase);
+    expect(state[state.indexOf("--expected-steps") + 1]).toBe(
+      declaredSteps()
+        .map(({ name }) => name)
+        .join(",")
+    );
   });
 
+  it("returns exit 2 before any step when HEAD and origin/main share no commit", () => {
+    const repo = createRepository();
+    git(repo, ["update-ref", "-d", "refs/remotes/origin/main"]);
+
+    const result = runStatic(repo);
+
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("battery: HEAD and origin/main have no merge base");
+    expect(existsSync(path.join(scratchRoot, "timeout-calls.txt"))).toBe(false);
+  });
+});
+
+describe("battery.sh --static run", () => {
   it("prints STATIC GREEN with the step count and exits 0 when every static step exits 0 and no environment file exists", () => {
     const repo = createRepository();
 
@@ -529,56 +679,6 @@ describe("battery.sh --static run", () => {
     expect(lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"))).toHaveLength(
       STATIC_STEPS.length
     );
-  });
-
-  it("hands the errors step the merge base of HEAD and origin/main when FITNESS_BASE_REF is empty and origin/main is ahead of it", () => {
-    const repo = createRepository();
-    const mergeBase = divergeFromMain(repo);
-
-    runStatic(repo, { FITNESS_BASE_REF: "" });
-
-    const calls = lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"));
-    expect(git(repo, ["rev-parse", "origin/main"])).not.toBe(mergeBase);
-    expect(calls.filter((call) => call.includes("pnpm check:errors"))).toEqual([
-      `--kill-after=30 3600 env FITNESS_BASE_REF=${mergeBase} pnpm check:errors`,
-    ]);
-  });
-
-  it("hands the errors step origin/main, which the sites gate refuses when it does not resolve, when FITNESS_BASE_REF is empty and git finds no merge base", () => {
-    const repo = createRepository();
-
-    runStatic(repo, { FITNESS_BASE_REF: "" });
-
-    const calls = lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"));
-    expect(calls.filter((call) => call.includes("pnpm check:errors"))).toEqual([
-      "--kill-after=30 3600 env FITNESS_BASE_REF=origin/main pnpm check:errors",
-    ]);
-  });
-
-  it("hands the errors step the FITNESS_BASE_REF the floors step reads when it is set, over the merge base", () => {
-    const repo = createRepository();
-    divergeFromMain(repo);
-
-    runStatic(repo, { FITNESS_BASE_REF: "feature-base" });
-
-    const calls = lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"));
-    expect(calls.filter((call) => call.includes("pnpm check:errors"))).toEqual([
-      "--kill-after=30 3600 env FITNESS_BASE_REF=feature-base pnpm check:errors",
-    ]);
-  });
-
-  it("hands the window step the base the errors step reads, right after the errors step, when --static runs", () => {
-    const repo = createRepository();
-    const mergeBase = divergeFromMain(repo);
-
-    runStatic(repo, { FITNESS_BASE_REF: "" });
-
-    const calls = lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"));
-    const at = (command: string): number => calls.findIndex((call) => call.endsWith(` ${command}`));
-    expect(calls.filter((call) => call.includes("check:dependency-window"))).toEqual([
-      `--kill-after=30 3600 env FITNESS_BASE_REF=${mergeBase} pnpm check:dependency-window`,
-    ]);
-    expect(at("pnpm check:dependency-window")).toBe(at("pnpm check:errors") + 1);
   });
 
   it("hands the dedupe step the red check's own reading of dedupe, and no step runs pnpm dedupe or the whole red check, when --static runs", () => {
@@ -646,6 +746,36 @@ describe("battery.sh --static run", () => {
     expect(recorded).toEqual([...STATIC_STEPS]);
   });
 
+  it("records each step's exit code and the seconds it took when --static runs", () => {
+    const repo = createRepository();
+    const sha = git(repo, ["rev-parse", "HEAD"]);
+
+    runStatic(repo, { STUB_SLOW_ON: LINT_COMMAND });
+
+    const rows = lines(
+      readFileSync(
+        path.join(repo, ".claude", "state", "battery-static-logs", sha, "steps.tsv"),
+        "utf8"
+      )
+    );
+    const seconds = Number(rows.find((row) => row.startsWith("lint\t"))?.split("\t")[2]);
+    expect(rows.filter((row) => !/^[a-z0-9-]+\t0\t\d+$/.test(row))).toEqual([]);
+    expect(seconds).toBeGreaterThanOrEqual(1);
+  });
+
+  it("repeats the last line of the fitness step's log, which names the numbered steps that did not pass", () => {
+    const repo = createRepository();
+    const summary = "fitness-steps: RED: 1 of 60 numbered steps did not pass: #5 (exit 1)";
+
+    const result = runStatic(repo, {
+      STUB_PRINT_ON: "fitness-steps.mjs",
+      STUB_PRINT: `fitness-steps: #5 FAILED, 0s: exit 1\n${summary}`,
+    });
+
+    expect(lines(result.stdout)).toContain(summary);
+    expect(lines(result.stdout)).not.toContain("fitness-steps: #5 FAILED, 0s: exit 1");
+  });
+
   it("leaves a full run's log directory untouched when --static runs with BATTERY_OUT naming it", () => {
     const repo = createRepository();
     const fullRunLogs = path.join(scratchRoot, "full-run-logs");
@@ -668,7 +798,7 @@ describe("battery.sh --static run", () => {
 
     expect(result.status).toBe(0);
     expect(result.stderr).toContain(
-      "battery: static run on a tree with 1 changed path(s); jsdoc checks only the files changed in commits, and ledger and artifact-language list files with git ls-files, so neither sees an untracked file"
+      "battery: static run on a tree with 1 changed path(s); of the fitness steps, #47 checks only the files changed in commits, and #52 and #53 list files with git ls-files, so neither sees an untracked file"
     );
     expect(lastLine(result.stdout)).toMatch(/^STATIC GREEN: /);
   });

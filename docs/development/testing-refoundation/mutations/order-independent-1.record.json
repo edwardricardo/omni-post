@@ -1,0 +1,147 @@
+{
+  "base": "1d34d7ed35e972b71e5b1677caafd6a882d020a4",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "917b9ac3201c0921f6d13854f752396564889dc987f0f84806627d2b24b1529e",
+            "head": "46511d1bc3d2fa01166e7ed09cde27685b81495cbc513033b57ae5e8c0226670"
+          },
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::should create a channel successfully"
+        }
+      ],
+      "id": "the-created-channel-is-stored-with-no-errors",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > POST /channels > should create a channel successfully"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/channelRoutes.test.ts"],
+        "head": ["apps/api/tests/unit/channelRoutes.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "09cb6d3db620894d8ff15d1c56cef8169fedbd16a38301df5024dd12fbb72a4b",
+            "head": "92103a8060422f9b77660918b56cddc023e1bcf5a0e4227336c35a2bde0da345"
+          },
+          "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns approval history for post"
+        }
+      ],
+      "id": "the-history-names-the-request",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/approvals/approvalRoutes.test.ts::approvalRoutes Integration Tests > GET /posts/:postId/approvals > returns approval history for post"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/approvals/approvalRoutes.test.ts"],
+        "head": ["apps/api/tests/unit/approvals/approvalRoutes.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ad8a1b523a01a56e4eea92c075060edab0b48c2469ffcd22198e806ef01d9408",
+            "head": "6c4d5399a28884a3e8399bc9df1d4a402196856c9d25b3bfe497c13529bfe62b"
+          },
+          "id": "apps/api/tests/unit/team/teamRoutes.test.ts::lists team members for account"
+        }
+      ],
+      "id": "the-listed-member-carries-its-name",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/team/teamRoutes.test.ts::teamRoutes Unit Tests > GET /team > lists team members for account"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/team/teamRoutes.test.ts"],
+        "head": ["apps/api/tests/unit/team/teamRoutes.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "613b77037c1da8522edf25910eea4a0af049b37c1f7acd16d8d2ec0e0a122ced",
+            "head": "687fed5858848e7d2afd105c2bf14611f918f703da4db301254d4f92e85a9f30"
+          },
+          "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects duplicate email in same account"
+        }
+      ],
+      "id": "the-refused-duplicate-names-the-address",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/team/teamRoutes.test.ts::teamRoutes Unit Tests > POST /team/invite > rejects duplicate email in same account"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/team/teamRoutes.test.ts"],
+        "head": ["apps/api/tests/unit/team/teamRoutes.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "0d44532f987cf5186a61d94b8a1a63c58da76d15d2ace07867e8031722d46753",
+            "head": "a4717d2964793923c3fdb6f3e3f6815025b53eaeb93c4eca3bc5971381b8e624"
+          },
+          "id": "apps/api/tests/unit/rbacService.test.ts::should return users by role"
+        }
+      ],
+      "id": "the-users-of-a-role-carry-their-name",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/rbacService.test.ts::RbacService Tests > getUsersByRole > should return users by role"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/auth/rbacRoleWrites.test.ts",
+          "apps/api/tests/unit/cacheStatsRoutes.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/queueRoutes.test.ts",
+          "apps/api/tests/unit/rbacMiddleware.test.ts",
+          "apps/api/tests/unit/rbacRoutes.test.ts",
+          "apps/api/tests/unit/rbacService.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/auth/rbacRoleWrites.test.ts",
+          "apps/api/tests/unit/cacheStatsRoutes.test.ts",
+          "apps/api/tests/unit/mfaRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts",
+          "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+          "apps/api/tests/unit/queueRoutes.test.ts",
+          "apps/api/tests/unit/rbacMiddleware.test.ts",
+          "apps/api/tests/unit/rbacRoutes.test.ts",
+          "apps/api/tests/unit/rbacService.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

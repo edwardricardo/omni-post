@@ -1,0 +1,21 @@
+name: "Install TruffleHog"
+description: "Puts the pinned TruffleHog on the PATH, checked against the digest of its release"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install TruffleHog
+      shell: bash
+      env:
+        # Pinned version AND pinned artifact, as the gitleaks job of audit.yml does; the digest is
+        # the linux_amd64 entry of the release's own checksums file.
+        TRUFFLEHOG_VERSION: 3.95.2
+        TRUFFLEHOG_SHA256: fded1c139fe4d3872d9fde65e1428d82d5556d655439e82f492d87ae8d846779
+      run: |
+        set -euo pipefail
+        curl -fsSL --retry 3 --retry-all-errors \
+          "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz" \
+          -o /tmp/th.tgz
+        echo "${TRUFFLEHOG_SHA256}  /tmp/th.tgz" | sha256sum -c -
+        tar -xzf /tmp/th.tgz -C /usr/local/bin trufflehog
+        chmod +x /usr/local/bin/trufflehog

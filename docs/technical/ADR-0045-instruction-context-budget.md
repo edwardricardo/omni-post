@@ -120,7 +120,7 @@ and the edit guard are not part of this amendment.
    rule and, in `emptyGlobs`, each glob of the rule that matches nothing today with the reason;
    and `budget`.
 2. **The check.** `scripts/testing/instruction-context-gate.mjs`, run as
-   `pnpm check:instruction-context` and as the static battery step `instruction-context`,
+   `pnpm check:instruction-context` and as a numbered fitness check, which the battery runs too,
    derives a set that is never smaller than what the harness loads at session start, and holds it
    to the manifest in both directions. It does not copy the harness's loader, whose next version
    could move away from a copy; where it cannot derive exactly, it counts the file, so its errors

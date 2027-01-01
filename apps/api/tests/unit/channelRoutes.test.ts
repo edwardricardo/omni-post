@@ -210,6 +210,16 @@ describe("channelRoutes", () => {
     });
   }
 
+  // A channel of each case's own, so no case depends on the one that creates a channel.
+  beforeEach(async () => {
+    const res = await injectCustomer({
+      method: "POST",
+      url: "/channels",
+      payload: { projectId: testProjectId, name: "@each-case", platform: "X" },
+    });
+    createdChannelId = JSON.parse(res.body).data.id;
+  });
+
   /** Reads a channel's credentials back through the repository, decrypted from what was stored. */
   async function storedCredentials(channelId: string) {
     const found = await channelRepo.findById(ChannelId.fromStringUnsafe(channelId));
@@ -235,7 +245,10 @@ describe("channelRoutes", () => {
       expect(body.data.name).toBe("@testhandle");
       expect(body.data.platform).toBe("X");
       expect(body.data.status).toBe("PENDING");
-      createdChannelId = body.data.id;
+      const stored = await channelRepo.findById(ChannelId.fromStringUnsafe(body.data.id));
+      if (!stored.ok) throw stored.error;
+      expect(stored.value.accountId.value).toBe(testAccountId);
+      expect(stored.value.errorCount).toBe(0);
     });
 
     it("should create a channel with credentials", async () => {
@@ -767,7 +780,7 @@ describe("channelRoutes", () => {
   describe("DELETE /channels/:channelId", () => {
     let softDeleteChannelId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       const res = await injectCustomer({
         method: "POST",
         url: "/channels",
@@ -803,7 +816,7 @@ describe("channelRoutes", () => {
     let hardDeleteChannelId: string;
     let superAdminToken: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       superAdminToken = generateAdminToken({
         id: `admin-${timestamp}`,
         email: adminEmail,

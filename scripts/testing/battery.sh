@@ -24,31 +24,59 @@
 #                     124), so a hung gate turns the verdict RED instead of
 #                     leaving the battery waiting with no verdict at all.
 #
+# Every step that compares the branch with a base gets one commit, the merge base
+# of HEAD and origin/main, which this script computes once and hands over; a
+# FITNESS_BASE_REF of the caller's is not read, so no caller can choose what a
+# branch is compared with. The state file records it. With no merge base the
+# battery refuses to start.
+#
 # Exit codes: 0 GREEN, 1 RED, 2 the battery refused to start.
 #
 # Every step is declared once, below, with its kind: `static` when it needs no
 # test environment (no database, no Redis, no browser) and runs no product test
-# suite, `suite` otherwise. A full run runs every step. `--static` runs the
-# static steps alone, each with the command the full run gives it and in the
-# full run's order, so that a red static gate costs minutes before a full
-# battery is spent on it. A static run certifies nothing:
+# suite, `suite` otherwise. A full run runs every step, and none can be skipped.
+# `--static` runs the static steps alone, each with the command the full run
+# gives it and in the full run's order, so that a red static gate costs minutes
+# before a full battery is spent on it.
+#
+# No gate runs twice. The numbered fitness checks are the one step `fitness`,
+# which runs every numbered step of .github/workflows/fitness.yml; a gate that
+# is one of them has no step of its own here, and its result is a line of
+# fitness.log, whose last line the battery repeats.
+#
+# What the suite steps run:
+#   scripts    the suites of the repository's own scripts and gates,
+#              apps/api/tests/unit/scripts/, under vitest.scripts.config.ts
+#   packages   every workspace package's suite, by the command of CI's Package
+#              Tests job, but for the packages another step runs
+#   api        the API's unit suite, under vitest.config.ts
+#   repeat     every Vitest file the branch adds or modifies, ten times, or fewer
+#              for a slow one: where a test that fails once in a while enters
+#   tier       the node:test services tier
+#   the rest   the stories and the suites their names say
+#
+# steps.tsv holds one row per step, in order:
+#   <step> TAB <exit code> TAB <seconds>
+#
+# A static run certifies nothing:
 #   - it neither requires nor reads the environment file;
 #   - it accepts a dirty tree, and then says how many paths differ and what
-#     such a run does not cover: jsdoc checks only the files changed in
-#     commits, and ledger and artifact-language list files with git ls-files,
-#     so neither sees an untracked file;
+#     such a run does not cover: among the fitness steps, #47 (JSDoc) checks only
+#     the files changed in commits, and #52 (the test ledger) and #53 (the
+#     artifact language) list files with git ls-files, so neither sees an
+#     untracked file;
 #   - its logs go to .claude/state/battery-static-logs/<sha> in the main
 #     repository root, never to BATTERY_OUT or a full run's directory;
 #   - it writes no verdict: battery-state.mjs is never called;
 #   - battery-static.mjs judges its logs by the full verdict's own rules
 #     (battery-verdict.mjs) and writes nothing either: the run is GREEN only
-#     when every static step is recorded with exit 0 and its log, as many steps
-#     are recorded as are declared static, and no log holds a warning line; on
+#     when every step declared static, and no other, is recorded with exit 0 and
+#     its log, and no log holds a warning line; on
 #     RED it prints each warning line with its log and line.
 # So a static GREEN predicts the static steps' part of the full verdict: their
 # exit codes and the warning rule. It predicts nothing about the suite
-# steps, what the verdict derives from them (the api runs' reports and their
-# unhandled errors), or a tree changed during the run, which it does not check.
+# steps, what the verdict derives from them (the reports of `api` and `scripts`
+# and their unhandled errors), or a tree changed during the run, which it does not check.
 # Its last line is `STATIC GREEN` or `STATIC RED`, with the number of steps and,
 # on RED, the failing steps and the logs that hold warning lines. Exit codes: 0
 # GREEN, 1 RED, 2 the run refused to start.
@@ -68,10 +96,10 @@
 # A missing browser fails that step loudly; it is never fetched mid-run.
 set -uo pipefail
 
-# The verdict refuses a steps.tsv holding any other number of rows, so a step
-# added below without raising this number turns the battery RED, loudly. A full
-# run hands it to battery-state.mjs as --expected-steps, at the end of this file.
-PLANNED_STEPS=42
+# The number of steps declared below. The verdict holds steps.tsv to the declared
+# names; this number holds the declarations themselves, so a step that is dropped
+# or added without a decision to change it stops the battery before any gate runs.
+PLANNED_STEPS=27
 
 USAGE="usage: scripts/testing/battery.sh [--static] [--list] [<worktree>]"
 usage() {
@@ -106,9 +134,9 @@ done
 
 # step <kind> [-C <dir>] <name> <command...>
 # Runs one gate with its output in <log dir>/<name>.log, records its exit code
-# in steps.tsv, and echoes it. The command runs in a subshell, so `-C` moves
-# only the gate, never the battery. `timeout` bounds the gate: on expiry it
-# signals the gate's whole process group (TERM, then KILL 30 seconds later) and
+# and its seconds in steps.tsv, and echoes them. The command runs in a subshell,
+# so `-C` moves only the gate, never the battery. `timeout` bounds the gate: on
+# expiry it signals the gate's whole process group (TERM, then KILL 30 seconds later) and
 # the step is recorded with exit 124, so the remaining gates still run.
 # <kind> is `static` or `suite` (see the header) and is required, so a step
 # cannot be added without saying which modes run it. A static run skips a suite
@@ -137,13 +165,14 @@ step() {
     echo "$name"
     return 0
   fi
+  local started=$SECONDS
   (cd "$dir" && timeout --kill-after=30 "$STEP_TIMEOUT" "$@") >"$OUT/$name.log" 2>&1
-  local code=$?
-  printf '%s\t%s\n' "$name" "$code" >>"$OUT/steps.tsv"
+  local code=$? seconds=$((SECONDS - started))
+  printf '%s\t%s\t%s\n' "$name" "$code" "$seconds" >>"$OUT/steps.tsv"
   if [ "$code" -eq 124 ]; then
-    echo "$name exit=$code (timed out after ${STEP_TIMEOUT}s)"
+    echo "$name exit=$code ${seconds}s (timed out after ${STEP_TIMEOUT}s)"
   else
-    echo "$name exit=$code"
+    echo "$name exit=$code ${seconds}s"
   fi
 }
 
@@ -152,11 +181,9 @@ step() {
 battery_steps() {
   step static install pnpm install --frozen-lockfile --offline
   step static hooks python3 -m unittest discover -s .claude/hooks-py/tests -t .claude/hooks-py
-  step static audit pnpm audit --audit-level moderate
+  # At `low`, one level under CI's Security Audit: no other gate turns red on a low advisory.
+  step static audit pnpm audit --audit-level low
   step static holds node scripts/testing/holds-gate.mjs
-  # Fitness #48: every patched dependency has its record, its patch file and its ADR, and every
-  # file under patches/ is named by a record. Offline; the registry half runs on its own schedule.
-  step static patched-deps node scripts/testing/patched-dependencies-gate.mjs --check
   step static engines node scripts/testing/engines-node-gate.mjs
   step static lint pnpm lint --max-warnings 0
   step static format pnpm format:check
@@ -182,72 +209,24 @@ battery_steps() {
   # without a sibling story must equal its committed baseline, so a new component
   # without a story fails it and so does a baseline left above the tree.
   step static stories-gate pnpm check:stories
-  # The JSDoc gate (fitness #47 in CI): every in-scope file this branch adds or modifies against
-  # its merge base with origin/main ends with zero violations of eslint.jsdoc.config.ts.
-  step static jsdoc pnpm check:jsdoc
-  # Fitness #45: every legal inventory page is current and every row classified.
-  step static legal pnpm check:legal
-  # Every support page current, every doc on the template, every tree candidate classified.
-  step static support pnpm check:support
-  # Fitness #58: the deployment checklist holds every name the tree reads, every citation of it
-  # resolves, and its generated inventory is current.
-  step static deployment pnpm check:deployment
-  # The dependency-usage record is current, every owner decision is well formed and still applies,
-  # and the pending count equals its baseline.
-  step static deps-ledger pnpm check:deps-ledger
-  # Fitness #51: every portal's catalogs match the locales its routing declares, every leaf is a
-  # string that parses as ICU, and every locale carries the default locale's keys and argument names.
-  step static i18n pnpm check:i18n
-  # Fitness #57: the error registry is whole and the list of existing error sites only shrinks.
-  # The sites gate compares HEAD with a base: FITNESS_BASE_REF when it is set and not empty, else
-  # the merge base of HEAD and origin/main, the local counterpart of CI, which compares the merge
-  # of the pull request with its base. The tip of origin/main would not do: on a branch that lags
-  # it, the gate would read the main branch's later rows as deleted and its later falls as rises.
-  # When git finds no merge base (no origin/main, unrelated histories, a history too shallow to
-  # hold it), the step hands the gate origin/main itself, never an empty base: a name that does
-  # not resolve fails the gate closed with exit 3, and one that resolves is compared as its tip. A
-  # change that appears only once the main branch is merged, its later changes meeting this
-  # branch's, is seen by CI, and here only once the branch takes the main branch.
-  errors_base() { git merge-base HEAD origin/main 2>/dev/null || echo origin/main; }
-  step static errors env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:errors
-  # Fitness #59: the weekly dependency window left its row and the row accounts for every due
-  # update. It takes the errors step's base, so its rule that no row of the base is rewritten runs
-  # before a branch is published; it measures the holds gate itself, as CI's step does. That
-  # measurement reads the registry, and the gate reads GitHub through `gh` when the governing row
-  # takes a last-window lag no hold row covers: with neither reachable the step cannot measure and
-  # fails, as it does in CI.
-  step static window env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:dependency-window
   # The architecture gate of audit.yml: dependency-cruiser's layer rules and its
   # `no-circular` cycle check over one resolved import graph. Its `warn`-severity
   # rules print `warn` lines, which this battery reads as RED.
   step static architecture pnpm check:architecture
-  # Fitness #37: no coverage floor of apps/api/vitest.config.ts descends against origin/main unless
-  # a canon-exception marker of its own covers the descent, and a decorative-demolition marker names
-  # a slice the committed ledger records as deleted with that descent. CI runs it on pull_request
-  # only, so without this step a lowered floor was first seen on the pull request.
-  step static floors node scripts/testing/coverage-floor-gate.mjs
-  # Fitness #54: every test block this branch deletes or rewrites against origin/main is moved, a
-  # node:test block, a behaviour change, or covered by a committed mutation-diff record. CI runs it
-  # on pull_request only, so without this step a missing record was first seen on the pull request.
-  # --retire-check also holds the gate's counted classes to the real ledger: a class no row carries
-  # any more fails the step with "delete it", so the gate sheds a class once its population is gone.
-  step static record-coverage node scripts/testing/record-coverage-gate.mjs --retire-check
-  # Fitness #52: the committed test ledger and its page are what the tree yields, and every
-  # overlay entry and slice assignment applies.
-  step static ledger pnpm check:ledger
-  # Fitness #53: per tracked file, its Spanish lines and its personal-name mentions equal
-  # scripts/testing/artifact-language-baseline.json in both directions. It reads git's listing only.
-  step static artifact-language pnpm check:artifact-language
-  # The instruction files every session loads by itself, derived from CLAUDE.md, its imports and
-  # the rules, equal .claude/instruction-manifest.json and fit its byte budget, and each moved record
-  # keeps a live path-scoped rule and is never loaded. It reads git's listing and the files only.
-  step static instruction-context pnpm check:instruction-context
-  # Fitness #56: no feature the chain table of docs/product/PLAN.md marks closed holds an open item
-  # under its record. It reads the plan's files only.
-  step static plan-closure pnpm check:plan-closure
-  # Fitness #60: nothing new stays that nothing uses. It builds one TypeScript program of the whole
-  # tree, from source, and needs about 7 GB, the most of any static step.
-  step static unused-code env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:unused-code
+  # Every numbered step of .github/workflows/fitness.yml, read from the workflow and run as it
+  # writes it, so a violation CI would find on the pull request is found before the push. A step
+  # that compares with a base gets the merge base of HEAD and origin/main, the local counterpart
+  # of the pull request's base. The tip of origin/main
+  # would not do: on a branch that lags it, a gate would read the main branch's later rows as
+  # deleted and its later falls as rises. A change that appears only once the main branch is merged
+  # is seen by CI, and here only once the branch takes the main branch. Two steps read the network,
+  # as in CI: #59 the registry, and GitHub through `gh`. #60 builds one TypeScript program of the
+  # whole tree and needs about 7 GB.
+  step static fitness node scripts/testing/fitness-steps.mjs --base "$BASE"
+  # The step's own summary, which names each numbered step that did not pass; the gate is its exit code.
+  if [ "$LIST" -eq 0 ]; then
+    tail -n 1 "$OUT/fitness.log"
+  fi
   # Every story of a portal as a vitest browser test in headless Chromium: it renders,
   # its play function runs, and axe at `error` and the console contract can fail it.
   # The preflight turns a missing browser into a one-line verdict instead of a
@@ -271,11 +250,20 @@ battery_steps() {
   }
   step suite stories bash -c "$(stories_command @apps/client stories apps/client)"
   step suite stories-admin bash -c "$(stories_command @apps/admin stories-admin apps/admin)"
-  step suite scripts pnpm --filter @apps/api exec vitest run tests/unit/scripts/
+  # The suites of the scripts and gates themselves.
+  step suite -C apps/api scripts pnpm exec vitest run --config vitest.scripts.config.ts \
+    --reporter=default --reporter=json --outputFile.json="$OUT/scripts.json"
   # The errors/ rules' own suite: each rule's RuleTester cases, each rule run over the other
-  # rules' sites, and the plugin's entry. CI runs the same suite with the package tests; this step
-  # shows a red case of a rule before a push.
+  # rules' sites, and the plugin's entry.
   step suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test
+  # Every other workspace package's suite, by the command of CI's Package Tests job. --force takes
+  # no result from turbo's cache, for the suites and for the builds they stand on; the two log
+  # flags write each package's output whole and unprefixed, which is how the verdict reads vitest's
+  # lines and the application's own records. A package with a step of its own is filtered out.
+  step suite packages pnpm exec turbo run test --continue --force --log-order=grouped \
+    --log-prefix=none '--filter=!@apps/api' '--filter=!@apps/admin' '--filter=!@apps/client' \
+    '--filter=!@apps/workers' '--filter=!@packages/api-common' \
+    '--filter=!@packages/eslint-plugin-errors'
   step suite api-common pnpm --filter @packages/api-common test
   step suite workers pnpm --filter @apps/workers test
   # The two portals' unit suites (vitest + jsdom), the commands of CI's Frontend
@@ -283,12 +271,11 @@ battery_steps() {
   # certifies GREEN had run neither portal's unit tests, only their stories.
   step suite admin pnpm --filter @apps/admin test
   step suite client pnpm --filter @apps/client test
-  # The api suite runs twice in a row: a test that passes once and fails once is a
-  # failure, and only a second run can see it.
-  for n in 1 2; do
-    step suite -C apps/api "api-$n" env NODE_OPTIONS=--max-old-space-size=4096 \
-      pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="$OUT/api-$n.json"
-  done
+  step suite -C apps/api api env NODE_OPTIONS=--max-old-space-size=4096 pnpm exec vitest run \
+    --reporter=default --reporter=json --outputFile.json="$OUT/api.json"
+  # A test that passes once and fails once is a failure, and only a repeated run can see it. The
+  # tests the branch writes are where one enters.
+  step suite repeat env NODE_OPTIONS=--max-old-space-size=4096 node scripts/testing/battery-repeat.mjs --base "$BASE"
   step suite -C apps/api tier env TIER=pr-integration bash scripts/run-tests.sh
   # Shows the tier's totals to the reader; it is not a gate. The gate is the tier
   # step's exit code above, and apps/api/scripts/run-tests.sh already fails on its
@@ -296,24 +283,30 @@ battery_steps() {
   if [ "$LIST" -eq 0 ] && [ "$STATIC" -eq 0 ]; then
     grep '^TOTAL' "$OUT/tier.log" || echo "tier: tier.log carries no TOTAL line to show; the tier step's exit code above is its result"
   fi
-  step static audit-end pnpm audit --audit-level low
 }
 
 # Every mode first walks the declarations as a listing: --list prints that walk,
 # and a run starts only once every declaration has named its kind, so a
 # malformed one refuses the run before any gate has run. The walk runs no gate,
-# but it expands each declaration's arguments as the shell does: one names a file
-# in the log directory, which no run has chosen yet, and the base of the errors
-# and window steps is a command substitution, so the walk runs `git merge-base HEAD origin/main`
-# in the directory the battery was started from, before it changes to the
-# worktree's root, whichever repository that directory belongs to. Its result is
-# discarded; outside a repository git fails, silently, and the substitution
-# yields origin/main.
+# but it expands each declaration's arguments as the shell does, and some name a
+# file in the log directory or the base, which no run has chosen yet.
 OUT=
+BASE=
 PLAN=$(
   LIST=1
   battery_steps
 ) || exit 2
+DECLARED=$(
+  LIST=1
+  STATIC=0
+  battery_steps | wc -l
+) || exit 2
+if [ "$DECLARED" -ne "$PLANNED_STEPS" ]; then
+  echo "battery: $DECLARED steps are declared and PLANNED_STEPS says $PLANNED_STEPS" >&2
+  exit 2
+fi
+# The names, for the verdict: one argument, comma-separated.
+PLAN_NAMES=${PLAN//$'\n'/,}
 if [ "$LIST" -eq 1 ]; then
   printf '%s\n' "$PLAN"
   exit 0
@@ -380,10 +373,14 @@ if [ -n "$START_STATUS" ]; then
     exit 2
   fi
   CHANGED_PATHS=$(printf '%s\n' "$START_STATUS" | wc -l)
-  echo "battery: static run on a tree with $CHANGED_PATHS changed path(s); jsdoc checks only the files changed in commits, and ledger and artifact-language list files with git ls-files, so neither sees an untracked file" >&2
+  echo "battery: static run on a tree with $CHANGED_PATHS changed path(s); of the fitness steps, #47 checks only the files changed in commits, and #52 and #53 list files with git ls-files, so neither sees an untracked file" >&2
 fi
 SHA=$(git rev-parse HEAD) || exit 2
 TREE=$(git rev-parse 'HEAD^{tree}') || exit 2
+if ! BASE=$(git merge-base HEAD origin/main); then
+  echo "battery: HEAD and origin/main have no merge base in $WT, so there is nothing to compare the branch with" >&2
+  exit 2
+fi
 
 if [ "$STATIC" -eq 0 ]; then
   set -a
@@ -420,19 +417,18 @@ battery_steps
 # rules from the worktree's battery-verdict.mjs (the module a full run of this
 # worktree would use), so a warning the full battery would refuse turns this
 # run RED too. Neither module writes: the state file is battery-state.mjs's to
-# write, and it is not called. The expected step count is the static plan's,
+# write, and it is not called. The expected steps are the static plan's,
 # and no tree-change check is passed, because a static run accepts a dirty tree.
 if [ "$STATIC" -eq 1 ]; then
   date -u
   echo "static logs: $OUT"
-  # PLAN is the listing of THIS mode: the walk above ran with STATIC set, where
+  # PLAN_NAMES is the listing of THIS mode: the walk above ran with STATIC set, where
   # `step` skips a suite step before it prints, so these are the static steps.
-  STATIC_PLANNED=$(printf '%s\n' "$PLAN" | wc -l)
   # This script owns the promise of a STATIC last line: the module's output is
   # passed through, and it stands only when its last line agrees with its exit
   # code. A module that is missing, does not parse, prints nothing or disagrees
   # with itself ends the run RED, never on an exit 0 a caller would read as a pass.
-  STATIC_REPORT=$(node scripts/testing/battery-static.mjs "$OUT" "$STATIC_PLANNED")
+  STATIC_REPORT=$(node scripts/testing/battery-static.mjs "$OUT" "$PLAN_NAMES")
   STATIC_CODE=$?
   [ -z "$STATIC_REPORT" ] || printf '%s\n' "$STATIC_REPORT"
   case "$STATIC_CODE:${STATIC_REPORT##*$'\n'}" in
@@ -466,7 +462,8 @@ node scripts/testing/battery-state.mjs \
   --sha "$SHA" \
   --tree "$TREE" \
   --state-dir "$STATE_DIR" \
-  --expected-steps "$PLANNED_STEPS" \
+  --base "$BASE" \
+  --expected-steps "$PLAN_NAMES" \
   --started-at "$STARTED_AT" \
   --dirty-at-end "$DIRTY_AT_END"
 exit $?

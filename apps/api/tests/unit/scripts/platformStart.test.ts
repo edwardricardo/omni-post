@@ -109,6 +109,12 @@ interface StopModule {
   sweepSession(pid: number, pidFile: string, timing?: Timing): Promise<string>;
 }
 
+/**
+ * A case starts real processes and waits for them, and one takes 4.8 s on an idle host: the vitest
+ * default of 5 s would fail it for the host's load. Each case still bounds its own waits.
+ */
+vi.setConfig({ testTimeout: 30_000 });
+
 // The command runs its sequence only as the program, so importing it here starts nothing.
 const command = (await import(COMMAND)) as StopModule;
 

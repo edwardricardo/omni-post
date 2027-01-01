@@ -10,7 +10,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
 import { joinRows, withTenantGuard } from "../helpers/tenantScopedPrisma.js";
 
@@ -267,7 +267,7 @@ describe("approvalRoutes Integration Tests", () => {
   describe("POST /approvals/:id/approve", () => {
     let approvalRequestId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       approvalRequestId = await submitNewPost();
     });
 
@@ -342,7 +342,7 @@ describe("approvalRoutes Integration Tests", () => {
   describe("POST /approvals/:id/reject", () => {
     let rejectableRequestId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       rejectableRequestId = await submitNewPost();
     });
 
@@ -424,9 +424,12 @@ describe("approvalRoutes Integration Tests", () => {
     });
 
     it("returns approval history for post", async () => {
+      const requestId = await submitNewPost();
+      const postId = approvalRequestStore.get(requestId)?.postId as string;
+
       const response = await app.inject({
         method: "GET",
-        url: `/posts/${testPostId}/approvals`,
+        url: `/posts/${postId}/approvals`,
         headers: asReviewer,
       });
 
@@ -434,7 +437,7 @@ describe("approvalRoutes Integration Tests", () => {
       expect(response.statusCode).toBe(200);
       expect(body.ok).toBe(true);
       expect(body.data.approvals).toMatchObject([
-        { postId: testPostId, submitterId: SUBMITTER_ID, status: "PENDING", reviews: [] },
+        { id: requestId, postId, submitterId: SUBMITTER_ID, status: "PENDING", reviews: [] },
       ]);
     });
   });

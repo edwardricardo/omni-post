@@ -14,7 +14,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, expect, onTestFinished, vi } from "vitest";
+import { describe, it, beforeAll, beforeEach, expect, onTestFinished, vi } from "vitest";
 import { z } from "zod";
 import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
@@ -251,7 +251,7 @@ describe("EventSchemaRegistry — validate invalid payloads", () => {
 describe("EventSchemaRegistry — multiple versions", () => {
   let registry: EventSchemaRegistry;
 
-  beforeAll(() => {
+  beforeEach(() => {
     registry = new EventSchemaRegistry();
     // Register a v2 schema for PostCreated that adds a new required field
     registry.register(
