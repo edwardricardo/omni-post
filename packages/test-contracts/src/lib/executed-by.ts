@@ -10,7 +10,8 @@
  *              covers only sources of the config its command names, and every check name the job
  *              renders (one per matrix combination) is a required status check of the committed
  *              ruleset. Its scope names the sources it runs:
- *              `packages`, directory prefixes each of which must cover a source; `exclude`, every
+ *              `packages`, path prefixes (a directory, or the config a Vitest collector lists its
+ *              sources under), each of which must cover a source; `exclude`, every
  *              source outside these prefixes; or neither, every source of the collector. The two
  *              exclude each other: the parser refuses an entry carrying both, and one built by
  *              hand that carries both is a violation and runs no source.
@@ -43,9 +44,12 @@ export interface ExecutedByEntry {
   readonly jobId: string;
   /** Text one `run` of the job must contain. */
   readonly entrypoint: string;
-  /** Directory prefixes of the sources the job runs; omitted with `exclude` for every source. */
+  /**
+   * Path prefixes of the sources the job runs, a directory or a Vitest config; omitted with
+   * `exclude` for every source.
+   */
   readonly packages?: readonly string[];
-  /** Directory prefixes of the sources the job does not run. */
+  /** Path prefixes of the sources the job does not run. */
   readonly exclude?: readonly string[];
 }
 
