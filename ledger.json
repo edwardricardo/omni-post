@@ -14104,14 +14104,14 @@
           "line": 524,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b70432483948182e290d56502ffff6a1a909ea3c463c9c0239bba3733e7ac7e8"
+          "bodyHash": "c68537d6692d438ebc2e6381abd40daeaf3433e546838e7a4d8dea95eb2bc2b7"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::still lets an owner holding account:delete delete their own account",
           "line": 562,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1dd4550ba0e46f00ff40b67a1bf32b9b13948a7efba57bd21767cfce4dcdba93"
+          "bodyHash": "6576777da63642956f47bd58d2508d1a4251f8ff9864e30d1a9105de5d7ba44e"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::clears deletedAt for the owning customer and the account is served again",
@@ -14153,7 +14153,7 @@
           "line": 702,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7891681b90dbb72904566abb076985cf98f417a73575ccafd2f602a0cbf1b458"
+          "bodyHash": "f36afaed22cd46807dfae857933415b5f5300171d8831d354047b6bef10bc885"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::answers 401 and restores nothing when no token is presented",
@@ -14167,35 +14167,35 @@
           "line": 749,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fa15c5fedbd287aa64985e3b1cb112a532d74e462c4ccf8e288cbe41d3a0d4e2"
+          "bodyHash": "897c8f4701bb1deb6a642ee496fd9ebcfa80f62434d43bfdac3f19e5e47e7f5a"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::refuses a LIVE account with 409 and destroys nothing",
           "line": 777,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4ea6061a5d761fd82d49c8cfd9c7a96d631cd01b2465d162122fae4ea507cb39"
+          "bodyHash": "1617b372c583c96934c355db5ba2d3077f6a3eb76c6a3d7546759c8b1ca18790"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::records the authenticated admin principal (request.auth.user.id) on the tombstone, not a placeholder",
           "line": 809,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "95f427d973d676c9caf51b7549d1e5ac2d14ece5db3253b201596b44a89e0985"
+          "bodyHash": "a5a866c5daa94f0e74aa01ac65940f3912b50cd18d91ef77f303d0f4c0cc00a2"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::rejects the hard delete with 401 and destroys nothing when no admin token is present",
           "line": 847,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8de91f752b2b008334b00ae5c4762b0c1075b9cdbeb920ed9fd8a4db6a9922a7"
+          "bodyHash": "96087420559af8147d911093c207b1bc20be4117742a54d3633b8040283c37dc"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::refuses without a written reason, so the audit record can never be empty",
           "line": 869,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "89a783f5a90a92cf430d96269397af3541667f85dee39d4ea6c5ffff0f49b40a"
+          "bodyHash": "d18dba0f4578281d41b9205776cfec5f988b7d98ee797f782c1344036b5b2e65"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::returns 404 for an unknown account",
@@ -14209,7 +14209,7 @@
           "line": 911,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "85dd0e4336a39483a188868afa50a0a1898cd51209e8babc2332bbfc79a3d4ec"
+          "bodyHash": "38762e7f4b7ac4d3d0054d1608ae2faea55a54ef0724379197943f1752c566fc"
         }
       ],
       "verdict": "KEEP",
@@ -28853,84 +28853,84 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::populates request.auth when given a valid Bearer token",
-          "line": 127,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db42b5851326776739b7790c2ccf5510a593a8d2a93d5b858a0c50a7b2b6a764"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::populates request.auth with deviceId when payload includes it",
-          "line": 147,
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4142fee386bd87a527006288be00e680498b6fac7156f0c7e9ee7a8fd7ebee20"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when no Authorization header is present",
-          "line": 165,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d32b5eb56ecbc615b02acda924814399ad653f0b252b04aa3ed9f0bc9b58aea4"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when Authorization header lacks Bearer prefix",
-          "line": 178,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c649d2d4fd8b3e17f3503a175884f699f5832c3e6df563eea40a30078b5c7beb"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when token verification fails with INVALID_TOKEN",
-          "line": 191,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5079159e08994131f1de172ad078a51ed98d5e75c6a42567fbe785da8f8b267c"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when token verification fails with TOKEN_EXPIRED",
-          "line": 207,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe65ed1d76dd15706cf97377b502989d3fb410abee63ec91efbcc305bb1362a6"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::passes when user has SUPER_ADMIN role",
-          "line": 233,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e10a5f35d38246967f7e12cc68bd694fcdcc28b90735ffecec608e04df9e03e6"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when request.auth is not set",
-          "line": 262,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8973dffd0d0df22ab5f6e549932ad4f321d0fcb0d6e64538181591f2331a1876"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 403 when user has ADMIN role",
-          "line": 272,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c5072c2580680eb635554845a0bebf740259032473f540cea77bd9e90c231cf"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 403 when user has SUPPORT role",
-          "line": 302,
+          "line": 303,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdd21c98ea7c53d42ea3cfb46401166909f88f7ededa2fc2eef01ba2265857ff"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::allows requests under the limit",
-          "line": 337,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "102546e1864d8df6f50a2d26d7190539c55613b30c260d34d9fdfb4c634a5362"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 429 when rate limit is exceeded",
-          "line": 350,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e06532bb5b1e486f422488a6bf9eeb9ea3a3e2b3cbdc28f41b33a43f632e6d83"
@@ -84133,154 +84133,154 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 401 without auth token",
-          "line": 171,
+          "line": 176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1809e1707e1f54ff59a28c5e0559ec75156949e8dcf1158daafb34afe92c5c9"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::invites a new team member successfully",
-          "line": 184,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3be7b541d5fa2e3f1df8cab29cc929222b456094d43665a3c1132c7d6fcf0c7f"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects duplicate email in same account",
-          "line": 205,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "687fed5858848e7d2afd105c2bf14611f918f703da4db301254d4f92e85a9f30"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid email format",
-          "line": 227,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da9272145dab4362e99ecc13cc9060c140d167fbc33c4af4eabfebe44cc51a0c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects missing name",
-          "line": 242,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c7b4191dbb376897507b3cf465cae27612004bd2b7fcfea1e707e9955efd103"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::invites member with VIEWER role",
-          "line": 257,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2eeb1fdbc0881263b1f0b10eeaf60cea2c2a5f0a0df68d3bea5b40da9653a3fc"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::answers 400 when the invitation names the owner role",
-          "line": 276,
+          "line": 281,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94bd428b8e5cb625b823c4e523ab1cad8738493735a3b2253015191255bdab5c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::passes the signed-in Member to the use case as the inviter, whatever the body names",
-          "line": 292,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e12404fa9268badda8ee9d2a6ab6e25f711d719d6aabca248fe5495d1224970"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 401 without auth token #2",
-          "line": 316,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b0811eef136f134166f3d1bade4235c32f398d7f97228697e6dcbde3b05516d"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::lists team members for account",
-          "line": 324,
+          "line": 329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c4d5399a28884a3e8399bc9df1d4a402196856c9d25b3bfe497c13529bfe62b"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::updates the role as the signed-in Owner when the body names a changer that may not",
-          "line": 384,
+          "line": 389,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87f095f89c647a975b20bb9c8dd9c82da659e48ee2b86194f6377453a0e7cf6e"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects role update with insufficient hierarchy",
-          "line": 401,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fe49b58ffcab67178ee7f5e42b2f780228ae1eb04ee65e8328723c6740bcf82"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::answers 403 when a VIEWER raises its own role in the name of an Owner",
-          "line": 418,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0531e7009c04f7b791cc2fd7da43c498f19835acf84d71a25c2c0de89c76ac6e"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 404 for non-existent member",
-          "line": 429,
+          "line": 434,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2262f5eae652f429e83b4cd082d444310cf0d34adf46abea5944f3932f109af"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid role value",
-          "line": 446,
+          "line": 451,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7817aa06e964c55f90334e79809879ff15372b2439e34fef86401ff24f988ff"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::passes the signed-in Member to the use case as the changer",
-          "line": 460,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67b9f26c910fb5c721e1a1e6298fbe2e65e05166b849fade2c43cd425cc2ebcc"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::answers the same whether the body names no changer, another Member or a malformed id",
-          "line": 479,
+          "line": 484,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b45aa4b8eda649e5fb52548aff96bb5060b781263bdfd301f00ac592ed4243c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::deactivates a member successfully",
-          "line": 521,
+          "line": 526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "909b83d2b6961e93aa7d6888693268c4148397b72dc0479a948a30bb3c5220b6"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects deactivation of owner",
-          "line": 548,
+          "line": 553,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f54e5f4f9332f7e97eeb616345eb93b1a3b3428c328c1539e5c8682170614172"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 404 for non-existent member #2",
-          "line": 563,
+          "line": 568,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d0677cd7d001d4175622e9b904fe38f6301c21afc5401a48662494ec0d7d157"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::passes the signed-in Member to the use case as the changer #2",
-          "line": 579,
+          "line": 584,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90b1f87a0b9fa24ba081e1435546c5dc2a911bbd751149e69e240a6054a3ec6f"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::answers the same with no body as with one that names another Member",
-          "line": 598,
+          "line": 603,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea5356852640f914a4ccafcb2b33a68c849f844cec46142f191b243e59b853f1"

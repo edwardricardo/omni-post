@@ -27,9 +27,9 @@ vi.mock("../../src/config/env.js", async (importOriginal) => {
   return { ...original, env: { ...original.env, ENABLE_RATE_LIMITING: true } };
 });
 
-// Shared limiter the mock container hands back for TOKENS.HttpRateLimiter, so
-// repeated calls in a single test accumulate against the same buckets.
-const httpRateLimiter = new InMemoryTokenBucketRateLimiter();
+// The limiter the mock container hands back for TOKENS.HttpRateLimiter: one for each run of a case,
+// so the calls of a case add up in the same buckets and reach no other run.
+let httpRateLimiter = new InMemoryTokenBucketRateLimiter();
 
 // ---------------------------------------------------------------------------
 // AdminAuthService is resolved from request.server.container by the middleware,
@@ -116,6 +116,7 @@ function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest 
 describe("adminAuthMiddleware", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    httpRateLimiter = new InMemoryTokenBucketRateLimiter();
   });
 
   // =========================================================================
