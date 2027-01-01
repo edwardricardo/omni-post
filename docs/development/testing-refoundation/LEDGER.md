@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1256  |
+| Files                   | 1257  |
 | DELETE                  | 22    |
 | REWRITE                 | 34    |
-| KEEP                    | 1124  |
+| KEEP                    | 1125  |
 | ADJUDICATE              | 76    |
 | unmeasured              | 0     |
-| Machine rows            | 1248  |
+| Machine rows            | 1249  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13128 |
+| Blocks                  | 13130 |
 | Blocks with a criterion | 191   |
 
 ## Slice 2.6a
@@ -367,6 +367,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/hooks/useDashboardStats.test.tsx`                                           | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useDeleteCredential.test.tsx`                                         | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx`                                         | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/hooks/useSettingsSave.test.tsx`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useSubscriptionMutations.test.tsx`                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/instrumentation.test.ts`                                                    | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/lib/jsonFetch.test.ts`                                                      | test             | 6      | 0          | KEEP       | machine                         | behavioural          |

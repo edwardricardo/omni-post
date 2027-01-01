@@ -9,13 +9,13 @@
 import { useState, useCallback, useEffect, useId } from "react";
 import { useTranslations } from "next-intl";
 import { ApiError } from "@packages/api-errors";
-import { toast } from "@packages/ui";
 import { ActionButton } from "@/components/ui/ActionButton";
 import {
   useSecuritySettings,
   useUpdateSecuritySettings,
   type SecuritySettings,
 } from "@/hooks/api/useCompliance";
+import { useSettingsSave } from "@/hooks/useSettingsSave";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { useRefusalText } from "@/lib/auth/useRefusalText";
 import { useCurrentUser } from "@/providers/AuthProvider";
@@ -82,7 +82,7 @@ export function SecuritySettingsForm() {
 
   const [form, setForm] = useState<Partial<SecuritySettings>>({});
   const [ipText, setIpText] = useState("");
-  const [dirty, setDirty] = useState(false);
+  const { dirty, setDirty, save } = useSettingsSave(updateMutation.mutateAsync, t("settingsSaved"));
 
   const sessionTimeoutId = useId();
   const maxLoginAttemptsId = useId();
@@ -107,7 +107,7 @@ export function SecuritySettingsForm() {
       setIpText((data.ipAllowlist ?? []).join("\n"));
       setDirty(false);
     }
-  }, [data]);
+  }, [data, setDirty]);
 
   const updateField = useCallback(
     <K extends keyof SecuritySettings>(field: K, value: SecuritySettings[K]) => {
@@ -115,7 +115,7 @@ export function SecuritySettingsForm() {
       setDirty(true);
       forgetRefusal();
     },
-    [forgetRefusal]
+    [forgetRefusal, setDirty]
   );
 
   const handleIpTextChange = useCallback(
@@ -129,18 +129,8 @@ export function SecuritySettingsForm() {
       setDirty(true);
       forgetRefusal();
     },
-    [forgetRefusal]
+    [forgetRefusal, setDirty]
   );
-
-  const handleSave = useCallback(async () => {
-    try {
-      await updateMutation.mutateAsync(form);
-      toast({ title: tc("success"), description: t("settingsSaved") });
-      setDirty(false);
-    } catch {
-      toast({ title: tc("error"), variant: "destructive" });
-    }
-  }, [form, updateMutation, t, tc]);
 
   if (isLoading) {
     return (
@@ -282,7 +272,7 @@ export function SecuritySettingsForm() {
             size="md"
             loading={updateMutation.isPending}
             disabled={!dirty}
-            onClick={handleSave}
+            onClick={() => void save(form)}
           >
             {tc("save")}
           </ActionButton>

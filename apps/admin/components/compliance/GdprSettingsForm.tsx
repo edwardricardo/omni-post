@@ -8,13 +8,13 @@
 
 import { useState, useCallback, useEffect, useId } from "react";
 import { useTranslations } from "next-intl";
-import { toast } from "@packages/ui";
 import { ActionButton } from "@/components/ui/ActionButton";
 import {
   useGdprSettings,
   useUpdateGdprSettings,
   type GdprSettings,
 } from "@/hooks/api/useCompliance";
+import { useSettingsSave } from "@/hooks/useSettingsSave";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 
 const JURISDICTIONS = ["GDPR", "CCPA", "LGPD", "PIPEDA"] as const;
@@ -31,7 +31,7 @@ export function GdprSettingsForm() {
   const updateMutation = useUpdateGdprSettings();
 
   const [form, setForm] = useState<Partial<GdprSettings>>({});
-  const [dirty, setDirty] = useState(false);
+  const { dirty, setDirty, save } = useSettingsSave(updateMutation.mutateAsync, t("settingsSaved"));
 
   const jurisdictionId = useId();
 
@@ -55,25 +55,15 @@ export function GdprSettingsForm() {
       });
       setDirty(false);
     }
-  }, [data]);
+  }, [data, setDirty]);
 
   const updateField = useCallback(
     <K extends keyof GdprSettings>(field: K, value: GdprSettings[K]) => {
       setForm((prev) => ({ ...prev, [field]: value }));
       setDirty(true);
     },
-    []
+    [setDirty]
   );
-
-  const handleSave = useCallback(async () => {
-    try {
-      await updateMutation.mutateAsync(form);
-      toast({ title: tc("success"), description: t("settingsSaved") });
-      setDirty(false);
-    } catch {
-      toast({ title: tc("error"), variant: "destructive" });
-    }
-  }, [form, updateMutation, t, tc]);
 
   if (isLoading) {
     return (
@@ -244,7 +234,7 @@ export function GdprSettingsForm() {
           size="md"
           loading={updateMutation.isPending}
           disabled={!dirty}
-          onClick={handleSave}
+          onClick={() => void save(form)}
         >
           {tc("save")}
         </ActionButton>

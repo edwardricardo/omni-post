@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1256,
+      "total": 1257,
       "byShape": {
-        "test": 995,
+        "test": 996,
         "integration-test": 97,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 22,
         "REWRITE": 34,
-        "KEEP": 1124,
+        "KEEP": 1125,
         "ADJUDICATE": 76,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1248,
+      "machine": 1249,
       "confirmed": 8,
-      "total": 1256
+      "total": 1257
     },
     "blocks": {
-      "total": 13128,
+      "total": 13130,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12933
+        "BEHAVIOURAL": 12935
       }
     },
     "deleted": {
@@ -2509,6 +2509,41 @@
       "status": "machine",
       "sliceId": null,
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/admin/tests/unit/hooks/useSettingsSave.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/hooks/useSettingsSave.test.tsx::stores the settings, says so and leaves no change unsaved",
+          "line": 44,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3a28e0b751b92a0ae87ebf1d8461ab518c3d70436cfbf1d502c1f0fe18b08b74"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useSettingsSave.test.tsx::says that it failed, and keeps the change as unsaved, when the settings were not stored",
+          "line": 54,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fa4c94c7668ad4a12c77df3d530dc153eca14ccd9b38538ebb5149523bc9022f"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "useSettingsSave",
+        "module": "apps/admin/hooks/useSettingsSave.ts",
+        "imported": true
+      },
       "duplicate": null,
       "importers": null
     },
