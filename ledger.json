@@ -27,7 +27,7 @@
       "total": 1236
     },
     "blocks": {
-      "total": 12997,
+      "total": 13022,
       "decorative": 191,
       "byClass": {
         "EMPTY": 4,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 4,
-        "BEHAVIOURAL": 12802
+        "BEHAVIOURAL": 12827
       }
     },
     "deleted": {
@@ -76081,161 +76081,336 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.scripts.config.ts"],
       "quarantined": null,
-      "blockCount": 22,
+      "blockCount": 47,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 when the scan covers the history and reports nothing",
-          "line": 107,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "34412a80e87a305b68e7a7a2593de17fe709b78779364f73555814733e1a97e9"
+          "bodyHash": "a8a2b971dd2069a85be462fd191a1937c2f25bda852088fce591dee89a02a9a9"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 with the count of findings when a credential still works",
-          "line": 116,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39ab94891aaa9a15bab0493c81ce0d1866e8440ee0052f0a01d300d5db92868a"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::prints no file, detector or value of a finding",
-          "line": 125,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba2fb3a80dca43bc2e3eb35a0ae4bf8589d759a4858e2ee7de9d60f3342e80e7"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when %s",
-          "line": 131,
+          "line": 190,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ceb471ffe582ffedfd412ce52bc1833624fc765f618b15cfbd9725a3e8b918a6"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 with the count of the findings no provider confirmed or refused",
-          "line": 148,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "58141ad91ca75d69d0d15ece3ca00575d269d9cded29550f3a7cad0b7e4fb206"
+          "bodyHash": "ffbe459440037c9eff25d01ae1d07847774de9f1c8bd9505ec7b727a94712718"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 and counts an unchecked URL whose host has no public address",
-          "line": 158,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3534caba3cf96bebf465029a8b84024a890cf2d445385b2316f78e45c8e37814"
+          "bodyHash": "dcb8adc9ad4a7015cbf2d27555eb082ba473fc5e8cbf8f6a1d26a1455cceb6a8"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 when the provider refused the credential",
+          "line": 229,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d06e008848fc2756107abe03d89f095be9c897d133d9b6da9d7efa7e7d92b3b4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 and counts it while nobody can check it",
+          "line": 240,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4af39592ac116d41f0efbbdef7675c3e3293b6d0244807e2197e0491d76fd347"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 when the credential there works",
+          "line": 250,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "443fbed2ded2fdc589e25afc661d8083b349f1a1846ea6bdc29c7e721f7954de"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 for one like it in another %s",
+          "line": 259,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "574be5d1cb1f7e5b577411e0c854c800e8268b787f896c5eb6e4eddf6e512d88"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when the scan does not come across it",
+          "line": 278,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "12a46327b4da8d59fd7391a6058343f50690941174ef3b3f852253c1035eaee0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 when its provider answered and refused it",
+          "line": 285,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d2adada138eb8b0557e87491ac6930d36d00073b4eb32ee0444ea3ee2bfd2b9b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::reads its own list, of whole commit ids, when it is given none",
+          "line": 297,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "702506f2a3e587aec94360c4fbef43a1831aec887db571c3df8f1548e63ed21e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 and says how many commits it judged",
+          "line": 310,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c06147f1e128770f8df5957399d45de25422a3f366218a8bed1528ec3f9e5cc8"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::is red on %s in any of them",
+          "line": 329,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fe17749fb2b97e924c576c15e6059eaebae6777bc2062b1b7250e7fc938fe919"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::leaves to the nightly scan a finding of the base that %s",
+          "line": 347,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dce8169e2423cbd8512efd5bc8841e0cedfcbd61e482b00d83b7585371ea0048"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::judges a finding that names no commit",
+          "line": 362,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "53d1b7c4141629d587385585083b20d62eef0c1d60179c0869c61003198cf722"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when a known finding of the base does not appear, since the scan read less",
+          "line": 371,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3d8aaf5aec7d5af27b9f7698f63b838900e31ab12140437d0072bbe8a2a5ed78"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 0 when the known findings are in the base, where the scan comes across them",
+          "line": 377,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c220daf845588a6d96287279c690f7d3e71909e8d8c005b04abd9575aead5ac5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::keeps no issue, whatever it finds",
+          "line": 388,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "173e1f0f9f55dca2fbbec0a695622e96758fe0957c4a8022571bda662a051b88"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 without a scan when %s",
+          "line": 394,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "54a349133488e713436cd4ebc7512e905a9c29536bababb4171d67b920305718"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::hands the scanner the merge's own lines and no line of a parent",
+          "line": 427,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "95356b9884165a939976b77a3ca7067407de816332fbbb06328c3a27aeef671b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::is red on %s in them",
+          "line": 439,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "19ae5193a667306ccee5bbc8c34e7668825d68c332549f29bd67c51a786d339d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when their scan does not finish",
+          "line": 457,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e423f0ac493cbf7efe652bc7eb235af333fda041c7b1f06a60cceb8c04e4ce15"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when git cannot print the merges",
+          "line": 463,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "02301ec8be02de1d66839cfd53642f69ddb1a65aaa745377b463fa392a3d89a3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::asks git for the commits that carry one",
+          "line": 473,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2933fb37fec245e47b3ef6ce573539f3c46d3a2af61a8f6b7c4566193dbd2c9c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 and counts the commits that carry one",
+          "line": 481,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6d310772291907c6f5f7b08d8e06b84b58ba66389c61bc380929ec216ddd648b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when a merge wrote it",
+          "line": 490,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d48cf75de4f5b3144faaadad59026cd74b380928b1b361d3f9ff0351f2e5460e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when git cannot look for it",
+          "line": 499,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "14e539107a409169d3cf216aa4761647dea3706e0f4cbb1764c5186991fad3e1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 when a credential works beside it",
+          "line": 505,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4a88d3298449f34317d6bc7b3c54f5dfcd5e9a64522473bab7ae80ae7bb4f653"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 for a credential that works, whatever its host",
-          "line": 170,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "cfde8a32f866a21ffd3848a982a99764add98f85acbda4d73fb445349a44899c"
+          "bodyHash": "b0164db8abd0d4a5ead0068c87be1a9e6ebda2da6e6770f1496fd25bf60eab78"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::reads the host of %s as without a public address: %s",
-          "line": 181,
+          "line": 526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4cde43cc99bc00ad4cac90344145e78a6857ea9ad4a9f323af40776680b51ce"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 when a scan that failed midway had already reported a finding",
-          "line": 201,
+          "line": 546,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b491c260b0be4913909f8d5b50eec78a76c05b40f61dcc56460accca2ffa728e"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 without a scan when the checkout %s",
-          "line": 209,
+          "line": 554,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4db6d9adfc7da624298e0baa94edd3a36694a7477b832e410e4b95090b99eaa"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::asks TruffleHog to fail on findings and on scan errors, and never to update itself",
-          "line": 219,
+          "line": 564,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e152dae823059a6092f389380dfd15f6c43101ea10fdf2056c470370ede6bda7"
+          "bodyHash": "942eb8cb96107b1dde7f5e9131e05fd6cd41457c9b6cfd866e1688f3e4b19d0a"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::keeps the GitHub token out of the scan's environment",
-          "line": 234,
+          "line": 579,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0446afa3da9104f2d07bed0dfe56ea8601100db32d01f640814a3e4990a79e20"
+          "bodyHash": "65d227a21dbf5ff018e83643b3d603e425ec9cbddc12cbdd3cf6a83bc5610246"
         },
         {
-          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 2 and runs nothing on an argument it does not know",
-          "line": 240,
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 2 and runs nothing on %s",
+          "line": 586,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f1744c51ee2c114f7d611edf965c46a6f02417e8d1b436b1c42ce3db1de498cd"
+          "bodyHash": "d5c8d540b9c6e4d5ff6260c1157d9701b04b1ed0c20c5006970a99b7ccc3a4ad"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::calls no GitHub without --remind",
-          "line": 247,
+          "line": 598,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46bbab6939f0de3b9f2ed9927fde5e5d73b9116064e7081f16dbb3d3ba4609ff"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::opens the issue on a red scan, with nothing the scan read",
-          "line": 253,
+          "line": 604,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df40b1cbbe64f80a2d3c02bbb5d2bec271001cfaf85af1d2b8bf2aecfc04069f"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::opens the issue, and closes none, on an incomplete scan",
-          "line": 266,
+          "line": 617,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a487cd7cf1f684bf0dd84203903cc9dcfaa858b7c3319cfaa1307120537ec3c"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::closes its own issue, and no other of the label, on a clean scan",
-          "line": 274,
+          "line": 625,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0665732aa188e4bd58d8017cbc74d8a22f82be58f7dc9844864c36bafbea400d"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits %s when the issue cannot be kept",
-          "line": 289,
+          "line": 640,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a18bd97c5acd2cd20120d6209b47c2654643d4f3d19a3e7f1e7478eea228522d"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 1 and prints on neither stream what TruffleHog said",
-          "line": 321,
+          "line": 672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b509774d8a92e506703600363aa48fe5606fb167f0581467d45f343cf37ca329"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::exits 3 when there is no TruffleHog to start",
-          "line": 332,
+          "line": 683,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96247c193ffeecafa6ef441342e85e8c2c1539ff015816721aff5bc3488a915d"
         },
         {
           "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::names the signal that ended a command from outside",
-          "line": 341,
+          "line": 692,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39d9ce12c22767cd7f639f16cd3467b28d916d4ed277843bc3a85e5ea4fe8b0b"
         },
         {
-          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::ends a command that never ends, and says it ran out of time",
-          "line": 351,
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::hands a command its input and no other command any",
+          "line": 702,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "253cd37753b7a09aa2cb566e5deafdeb922c57aeca889ae3a12518633f58d0b4"
+          "bodyHash": "927a6c6229a311d4c0660ce159d4406ec3f986b11e358ac29de589e9e51d2547"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts::ends a command that never ends, and says it ran out of time",
+          "line": 711,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ead1c84f07344337f0ea8f014638ff98d1ca8c716f80c1ac16c583c04d6878b2"
         }
       ],
       "verdict": "KEEP",

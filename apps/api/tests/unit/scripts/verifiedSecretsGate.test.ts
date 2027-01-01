@@ -1,8 +1,10 @@
 /**
  * @file verifiedSecretsGate.test.ts
- * @description Pins `scripts/testing/verified-secrets-gate.mjs`, the nightly scan for credentials of
- *   the history that still work: which answers of TruffleHog are clean, a finding or an incomplete
- *   scan, what a public log and a public issue may say, and the one issue it keeps. `git`,
+ * @description Pins `scripts/testing/verified-secrets-gate.mjs`, the scan for credentials that still
+ *   work, of the whole history and of the commits of a pull request: which answers of TruffleHog are
+ *   clean, a finding or an incomplete scan, what a known finding covers and when it is idle, the lines
+ *   a merge wrote itself, the comment that asks the scanner to pass over a line, what a
+ *   public log and a public issue may say, and the one issue it keeps. `git`,
  *   `trufflehog` and `gh` are doubles handed to the gate; the last cases run the script as a
  *   process whose `PATH` is one scratch directory with stand-ins for `git` and `trufflehog`, so no
  *   case scans anything or reaches the network.
@@ -28,44 +30,89 @@ interface Call {
   readonly command: string;
   readonly args: readonly string[];
   readonly env: NodeJS.ProcessEnv;
+  readonly input?: string;
 }
 
 const SCRIPT = path.join(
   findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url))),
   "scripts/testing/verified-secrets-gate.mjs"
 );
+/** A place of the history whose finding is known to be no credential. */
+interface KnownFinding {
+  readonly commit: string;
+  readonly file: string;
+  readonly line: number;
+}
+
 /** What the suite reads of the gate. */
 interface GateModule {
   readonly EXIT: Readonly<Record<"CLEAN" | "FOUND" | "USAGE" | "INCOMPLETE", number>>;
+  readonly KNOWN_UNCHECKED: readonly KnownFinding[];
   readonly LABEL: { readonly name: string };
   readonly SCAN: readonly string[];
+  readonly SCAN_INPUT: readonly string[];
   readonly TITLE: string;
   readonly pointsNowherePublic: (raw: unknown) => boolean;
   readonly runCommand: (
     command: string,
     args: readonly string[],
     env: NodeJS.ProcessEnv,
-    limit?: number
+    options?: { readonly limit?: number; readonly input?: string }
   ) => Answer;
   readonly runGate: (input: {
     readonly argv: readonly string[];
-    readonly run: (command: string, args: readonly string[], env: NodeJS.ProcessEnv) => Answer;
+    readonly run: (
+      command: string,
+      args: readonly string[],
+      env: NodeJS.ProcessEnv,
+      options?: { readonly input?: string }
+    ) => Answer;
     readonly gh: (args: readonly string[]) => string;
     readonly env: NodeJS.ProcessEnv;
     readonly now: number;
+    readonly known?: readonly KnownFinding[];
   }) => { readonly exitCode: number; readonly lines: readonly string[] };
 }
 
-const { EXIT, LABEL, SCAN, TITLE, pointsNowherePublic, runCommand, runGate } = (await import(
-  SCRIPT
-)) as GateModule;
+const {
+  EXIT,
+  KNOWN_UNCHECKED,
+  LABEL,
+  SCAN,
+  SCAN_INPUT,
+  TITLE,
+  pointsNowherePublic,
+  runCommand,
+  runGate,
+} = (await import(SCRIPT)) as GateModule;
 
 const SECRET_FILE = "apps/api/src/leaked.ts";
 const NOW = Date.UTC(2026, 11, 30, 3, 0, 0);
 
+/** Two commits of a pull request, and one of the history it starts from. */
+const FIRST = "a".repeat(40);
+const SECOND = "b".repeat(40);
+const OLDER = "c".repeat(40);
+const BASE = "d".repeat(40);
+
+/** What TruffleHog adds to a finding whose provider it could not ask. */
+const UNANSWERED = { Verified: false, VerificationError: "no such host" };
+
+/**
+ * A URL that carries a password, as a scanner reads one. It is put together when the suite runs:
+ * written whole, each would be a finding of the very scan this suite is about.
+ */
+const makeUrl = (rest: string, scheme = "postgres"): string =>
+  `${scheme}:${"/".repeat(2)}u:p@${rest}`;
+
+/** Where a finding is, as TruffleHog says it for a Git source. */
+const at = ({ commit, file, line }: KnownFinding) => ({
+  SourceMetadata: { Data: { Git: { commit, file, line } } },
+});
+
 /** A report line as TruffleHog prints one with `--json`. */
 const makeFinding = (overrides: Record<string, unknown> = {}): string =>
-  `${JSON.stringify({ DetectorName: "Stripe", Verified: true, Raw: "the-value", SourceMetadata: { file: SECRET_FILE }, ...overrides })}\n`;
+  `${JSON.stringify({ DetectorName: "Stripe", Verified: true, Raw: "the-value", ...at({ commit: FIRST, file: SECRET_FILE, line: 1 }), ...overrides })}\n`;
 
 const makeAnswer = (overrides: Partial<Answer> = {}): Answer => ({
   status: 0,
@@ -83,18 +130,29 @@ describe("verified-secrets gate", () => {
     ghCalls = [];
   });
 
-  /** Runs the gate with the planned answers; `issues` is what the label's listings return. */
+  /**
+   * Runs the gate with the planned answers; `issues` is what the label's listings return, and a
+   * null `known` leaves the gate its own list.
+   */
   const run = ({
     scan = makeAnswer(),
     shallow = makeAnswer({ stdout: "false\n" }),
+    commits = makeAnswer({ stdout: `${SECOND}\n${FIRST}\n` }),
+    marked = makeAnswer(),
+    merges = makeAnswer(),
+    mergeScan = makeAnswer(),
     argv = [] as string[],
     issues = "[]",
+    known = [] as readonly KnownFinding[] | null,
   } = {}) =>
     runGate({
       argv,
-      run: (command, args, env) => {
-        calls.push({ command, args, env });
-        return command === "git" ? shallow : scan;
+      run: (command, args, env, { input } = {}) => {
+        calls.push({ command, args, env, ...(input !== undefined && { input }) });
+        if (command !== "git") return input === undefined ? scan : mergeScan;
+        if (args[0] === "rev-list") return commits;
+        if (args[0] === "log") return args.includes("--merges") ? merges : marked;
+        return shallow;
       },
       gh: (args) => {
         ghCalls.push([...args]);
@@ -102,6 +160,7 @@ describe("verified-secrets gate", () => {
       },
       env: { PATH: "/bin", GH_TOKEN: "token-a", GITHUB_TOKEN: "token-b" },
       now: NOW,
+      ...(known !== null && { known }),
     });
 
   it("exits 0 when the scan covers the history and reports nothing", () => {
@@ -109,7 +168,7 @@ describe("verified-secrets gate", () => {
 
     expect(exitCode).toBe(EXIT.CLEAN);
     expect(lines).toEqual([
-      "verified-secrets: the whole history was read and holds no working credential (0 URL(s) to a host with no public address set aside).",
+      "verified-secrets: the whole history was read and holds no working credential (set aside: 0 URL(s) to a host with no public address, 0 known finding(s)).",
     ]);
   });
 
@@ -136,7 +195,7 @@ describe("verified-secrets gate", () => {
     ["a line of the report is not a finding", makeAnswer({ status: 183, stdout: "{}\n" })],
     [
       "it exits 0 with a report that is not empty",
-      makeAnswer({ stdout: makeFinding({ Verified: false, Raw: "postgres://u:p@db:5432/a" }) }),
+      makeAnswer({ stdout: makeFinding({ ...UNANSWERED, Raw: makeUrl("db:5432/a") }) }),
     ],
   ])("exits 3 when %s", (_reason, scan) => {
     const { exitCode, lines } = run({ scan });
@@ -147,7 +206,7 @@ describe("verified-secrets gate", () => {
 
   it("exits 3 with the count of the findings no provider confirmed or refused", () => {
     const { exitCode, lines } = run({
-      scan: makeAnswer({ status: 183, stdout: makeFinding({ Verified: false }) }),
+      scan: makeAnswer({ status: 183, stdout: makeFinding(UNANSWERED) }),
     });
 
     expect(exitCode).toBe(EXIT.INCOMPLETE);
@@ -159,19 +218,305 @@ describe("verified-secrets gate", () => {
     const { exitCode, lines } = run({
       scan: makeAnswer({
         status: 183,
-        stdout: makeFinding({ Verified: false, Raw: "postgresql://user:pass@host:5432/db" }),
+        stdout: makeFinding({ ...UNANSWERED, Raw: makeUrl("host:5432/db", "postgresql") }),
       }),
     });
 
     expect(exitCode).toBe(EXIT.CLEAN);
-    expect(lines[0]).toContain("(1 URL(s) to a host with no public address set aside)");
+    expect(lines[0]).toContain("set aside: 1 URL(s) to a host with no public address,");
+  });
+
+  it("exits 0 when the provider refused the credential", () => {
+    const { exitCode } = run({
+      scan: makeAnswer({ status: 183, stdout: makeFinding({ Verified: false }) }),
+    });
+
+    expect(exitCode).toBe(EXIT.CLEAN);
+  });
+
+  describe("with a known finding", () => {
+    const KNOWN = { commit: OLDER, file: "a/suite.test.ts", line: 166 };
+
+    it("exits 0 and counts it while nobody can check it", () => {
+      const { exitCode, lines } = run({
+        known: [KNOWN],
+        scan: makeAnswer({ status: 183, stdout: makeFinding({ ...UNANSWERED, ...at(KNOWN) }) }),
+      });
+
+      expect(exitCode).toBe(EXIT.CLEAN);
+      expect(lines[0]).toContain("1 known finding(s)");
+    });
+
+    it("exits 1 when the credential there works", () => {
+      const { exitCode } = run({
+        known: [KNOWN],
+        scan: makeAnswer({ status: 183, stdout: makeFinding(at(KNOWN)) }),
+      });
+
+      expect(exitCode).toBe(EXIT.FOUND);
+    });
+
+    it.each([
+      ["commit", { ...KNOWN, commit: FIRST }],
+      ["file", { ...KNOWN, file: "another/suite.test.ts" }],
+      ["line", { ...KNOWN, line: 167 }],
+    ])("exits 3 for one like it in another %s", (_part, place) => {
+      const { exitCode, lines } = run({
+        known: [KNOWN],
+        scan: makeAnswer({
+          status: 183,
+          stdout:
+            makeFinding({ ...UNANSWERED, ...at(KNOWN) }) +
+            makeFinding({ ...UNANSWERED, ...at(place) }),
+        }),
+      });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+      expect(lines[0]).toContain("1 finding(s) could not be checked with their provider");
+    });
+
+    it("exits 3 when the scan does not come across it", () => {
+      const { exitCode, lines } = run({ known: [KNOWN] });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+      expect(lines[0]).toContain("1 known finding(s) did not appear");
+    });
+
+    it("exits 0 when its provider answered and refused it", () => {
+      const { exitCode } = run({
+        known: [KNOWN],
+        scan: makeAnswer({
+          status: 183,
+          stdout: makeFinding({ Verified: false, ...at(KNOWN) }),
+        }),
+      });
+
+      expect(exitCode).toBe(EXIT.CLEAN);
+    });
+
+    it("reads its own list, of whole commit ids, when it is given none", () => {
+      const { exitCode } = run({ known: null });
+
+      expect(KNOWN_UNCHECKED.map(({ commit }) => commit)).toEqual(
+        KNOWN_UNCHECKED.map(() => expect.stringMatching(/^[0-9a-f]{40}$/))
+      );
+      expect(exitCode).toBe(KNOWN_UNCHECKED.length === 0 ? EXIT.CLEAN : EXIT.INCOMPLETE);
+    });
+  });
+
+  describe("over the commits of a pull request", () => {
+    const argv = ["--since", BASE];
+
+    it("exits 0 and says how many commits it judged", () => {
+      const { exitCode, lines } = run({ argv });
+
+      expect(exitCode).toBe(EXIT.CLEAN);
+      expect(lines[0]).toContain("each of the 2 commit(s) since the base was read");
+      expect(calls.map(({ command, args }) => `${command} ${String(args[0])}`)).toEqual([
+        "git rev-parse",
+        "git rev-list",
+        "git log",
+        "git log",
+        "trufflehog git",
+      ]);
+      expect(calls.filter(({ args }) => args[0] === "log").map(({ args }) => args.at(-1))).toEqual([
+        `${BASE}..HEAD`,
+        `${BASE}..HEAD`,
+      ]);
+      expect(calls.at(-1)?.args).toEqual(SCAN);
+    });
+
+    it.each([
+      ["a credential that works", {}, EXIT.FOUND],
+      ["one nobody could check", UNANSWERED, EXIT.INCOMPLETE],
+    ])("is red on %s in any of them", (_what, finding, expected) => {
+      const exits = [FIRST, SECOND].map(
+        (commit) =>
+          run({
+            argv,
+            scan: makeAnswer({
+              status: 183,
+              stdout: makeFinding({ ...finding, ...at({ commit, file: SECRET_FILE, line: 1 }) }),
+            }),
+          }).exitCode
+      );
+
+      expect(exits).toEqual([expected, expected]);
+    });
+
+    it.each([
+      ["works", {}],
+      ["nobody could check", UNANSWERED],
+    ])("leaves to the nightly scan a finding of the base that %s", (_what, finding) => {
+      const { exitCode } = run({
+        argv,
+        scan: makeAnswer({
+          status: 183,
+          stdout: makeFinding({ ...finding, ...at({ commit: OLDER, file: SECRET_FILE, line: 1 }) }),
+        }),
+      });
+
+      expect(exitCode).toBe(EXIT.CLEAN);
+    });
+
+    it("judges a finding that names no commit", () => {
+      const { exitCode } = run({
+        argv,
+        scan: makeAnswer({ status: 183, stdout: makeFinding({ SourceMetadata: {} }) }),
+      });
+
+      expect(exitCode).toBe(EXIT.FOUND);
+    });
+
+    it("exits 3 when a known finding of the base does not appear, since the scan read less", () => {
+      const { exitCode } = run({ argv, known: [{ commit: OLDER, file: "a.ts", line: 1 }] });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+    });
+
+    it("exits 0 when the known findings are in the base, where the scan comes across them", () => {
+      const place = { commit: OLDER, file: "a.ts", line: 1 };
+      const { exitCode } = run({
+        argv,
+        known: [place],
+        scan: makeAnswer({ status: 183, stdout: makeFinding({ ...UNANSWERED, ...at(place) }) }),
+      });
+
+      expect(exitCode).toBe(EXIT.CLEAN);
+    });
+
+    it("keeps no issue, whatever it finds", () => {
+      run({ argv, scan: makeAnswer({ status: 183, stdout: makeFinding() }) });
+
+      expect(ghCalls).toEqual([]);
+    });
+
+    it.each([
+      ["git cannot list them", makeAnswer({ status: 128 })],
+      ["git fails midway", makeAnswer({ status: 128, stdout: `${FIRST}\n` })],
+      ["there is none", makeAnswer({ stdout: "\n" })],
+    ])("exits 3 without a scan when %s", (_reason, commits) => {
+      const { exitCode, lines } = run({ argv, commits });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+      expect(lines[0]).toContain("The commits to judge are unknown");
+      expect(calls.some(({ command }) => command === "trufflehog")).toBe(false);
+    });
+  });
+
+  describe.each([
+    ["the whole history", []],
+    ["a pull request", ["--since", BASE]],
+  ])("over what a merge wrote itself, in %s", (_scope, argv) => {
+    /** A merge as `git log --cc` prints one: one line of each parent and two of its own. */
+    const merge = makeAnswer({
+      stdout: [
+        "diff --cc a.ts",
+        "--- a/a.ts",
+        "+++ b/a.ts",
+        "@@@ -1,2 -1,2 +1,4 @@@",
+        "- of the first",
+        " -of the second",
+        "++resolved by hand",
+        "+ kept from one",
+        "++and this",
+        "",
+      ].join("\n"),
+    });
+
+    it("hands the scanner the merge's own lines and no line of a parent", () => {
+      const { exitCode } = run({ argv, merges: merge });
+
+      const handed = calls.at(-1);
+      expect(exitCode).toBe(EXIT.CLEAN);
+      expect(handed).toMatchObject({ command: "trufflehog", args: SCAN_INPUT });
+      expect(handed?.input?.split("\n")).toEqual(
+        expect.arrayContaining(["resolved by hand", "and this"])
+      );
+      expect(handed?.input).not.toMatch(/of the first|of the second|kept from one/);
+    });
+
+    it.each([
+      ["a credential that works", makeFinding({ SourceMetadata: {} }), EXIT.FOUND],
+      [
+        "one nobody could check",
+        makeFinding({ ...UNANSWERED, SourceMetadata: {} }),
+        EXIT.INCOMPLETE,
+      ],
+    ])("is red on %s in them", (_what, stdout, expected) => {
+      const { exitCode, lines } = run({
+        argv,
+        merges: merge,
+        mergeScan: makeAnswer({ status: 183, stdout }),
+      });
+
+      expect(exitCode).toBe(expected);
+      expect(lines[0]).toContain("1 finding(s)");
+    });
+
+    it("exits 3 when their scan does not finish", () => {
+      const { exitCode } = run({ argv, merges: merge, mergeScan: makeAnswer({ status: 1 }) });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+    });
+
+    it("exits 3 when git cannot print the merges", () => {
+      const { exitCode } = run({ argv, merges: makeAnswer({ status: 128 }) });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+    });
+  });
+
+  describe("with a comment that asks the scanner to pass over a line", () => {
+    const COMMENT = ["trufflehog", "ignore"].join(":");
+
+    it("asks git for the commits that carry one", () => {
+      run();
+
+      expect(calls.find(({ args }) => args.some((arg) => arg === `-G${COMMENT}`))).toMatchObject({
+        command: "git",
+      });
+    });
+
+    it("exits 3 and counts the commits that carry one", () => {
+      const { exitCode, lines } = run({
+        marked: makeAnswer({ stdout: `${FIRST}\n${SECOND}\n` }),
+      });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+      expect(lines[0]).toContain("2 commit(s) ask the scanner to pass over a line");
+    });
+
+    it("exits 3 when a merge wrote it", () => {
+      const { exitCode, lines } = run({
+        merges: makeAnswer({ stdout: `++const a = 1; // ${COMMENT.toUpperCase()}\n` }),
+      });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+      expect(lines[0]).toContain("1 commit(s) ask the scanner to pass over a line");
+    });
+
+    it("exits 3 when git cannot look for it", () => {
+      const { exitCode } = run({ marked: makeAnswer({ status: 128 }) });
+
+      expect(exitCode).toBe(EXIT.INCOMPLETE);
+    });
+
+    it("exits 1 when a credential works beside it", () => {
+      const { exitCode } = run({
+        marked: makeAnswer({ stdout: `${FIRST}\n` }),
+        scan: makeAnswer({ status: 183, stdout: makeFinding() }),
+      });
+
+      expect(exitCode).toBe(EXIT.FOUND);
+    });
   });
 
   it("exits 1 for a credential that works, whatever its host", () => {
     const { exitCode } = run({
       scan: makeAnswer({
         status: 183,
-        stdout: makeFinding({ Raw: "postgresql://user:pass@host:5432/db" }),
+        stdout: makeFinding({ Raw: makeUrl("host:5432/db", "postgresql") }),
       }),
     });
 
@@ -179,19 +524,19 @@ describe("verified-secrets gate", () => {
   });
 
   it.each([
-    ["postgresql://u:p@db:5432/a", true],
-    ["https://u:p@host.test/a", true],
-    ["postgres://u:p@db.example.com:5432/a", true],
-    ["postgres://u:p@db.internal:5432/a", true],
-    ["postgres://u:p@db.supabase.co:5432/a", false],
-    ["postgres://u:p@notexample.com:5432/a", false],
-    ["postgres://u:p@203.0.113.7:5432/a", false],
-    ["postgres://u:p@3405803783:5432/a", false],
-    ["postgres://u:p@[2001:db8::7]:5432/a", false],
-    ["mongodb://u:p@cluster.supabase.co,db.internal/a", false],
-    ["mongodb://u:p@cluster.supabase.co,db.example.com/a", false],
-    ["foo://u:p@supabase.co%2Fa.test", false],
-    ["postgres://u:p@db:5432/a?host=db.supabase.co", false],
+    [makeUrl("db:5432/a", "postgresql"), true],
+    [makeUrl("host.test/a", "https"), true],
+    [makeUrl("db.example.com:5432/a"), true],
+    [makeUrl("db.internal:5432/a"), true],
+    [makeUrl("db.supabase.co:5432/a"), false],
+    [makeUrl("notexample.com:5432/a"), false],
+    [makeUrl("203.0.113.7:5432/a"), false],
+    [makeUrl("3405803783:5432/a"), false],
+    [makeUrl("[2001:db8::7]:5432/a"), false],
+    [makeUrl("cluster.supabase.co,db.internal/a", "mongodb"), false],
+    [makeUrl("cluster.supabase.co,db.example.com/a", "mongodb"), false],
+    [makeUrl("supabase.co%2Fa.test", "foo"), false],
+    [makeUrl("db:5432/a?host=db.supabase.co"), false],
     ["the-value", false],
     [undefined, false],
   ])("reads the host of %s as without a public address: %s", (raw, expected) => {
@@ -223,7 +568,7 @@ describe("verified-secrets gate", () => {
     expect(SCAN).toEqual([
       "git",
       "file://.",
-      "--results=verified,unknown",
+      "--results=verified,unknown,unverified",
       "--json",
       "--fail",
       "--fail-on-scan-errors",
@@ -234,11 +579,17 @@ describe("verified-secrets gate", () => {
   it("keeps the GitHub token out of the scan's environment", () => {
     run();
 
-    expect(calls.map(({ env }) => env)).toEqual([{ PATH: "/bin" }, { PATH: "/bin" }]);
+    expect(calls.length).toBeGreaterThan(1);
+    expect(calls.map(({ env }) => env)).toEqual(calls.map(() => ({ PATH: "/bin" })));
   });
 
-  it("exits 2 and runs nothing on an argument it does not know", () => {
-    const { exitCode } = run({ argv: ["--quiet"] });
+  it.each([
+    ["an argument it does not know", ["--quiet"]],
+    ["a base that is no commit id", ["--since", "main"]],
+    ["a base that is missing", ["--since"]],
+    ["the issue of the nightly scan asked for a pull request", ["--since", BASE, "--remind"]],
+  ])("exits 2 and runs nothing on %s", (_what, argv) => {
+    const { exitCode } = run({ argv });
 
     expect(exitCode).toBe(EXIT.USAGE);
     expect(calls).toEqual([]);
@@ -348,10 +699,19 @@ describe("verified-secrets gate, as a process", () => {
     });
   });
 
+  it("hands a command its input and no other command any", () => {
+    const echo = ["-e", "process.stdin.pipe(process.stdout);"];
+
+    expect(runCommand(process.execPath, echo, {}, { input: "two\nlines" }).stdout).toBe(
+      "two\nlines"
+    );
+    expect(runCommand(process.execPath, echo, {}).stdout).toBe("");
+  });
+
   it("ends a command that never ends, and says it ran out of time", () => {
     const endless = ["-e", 'process.on("SIGTERM", () => {}); setInterval(() => {}, 1000);'];
 
-    expect(runCommand(process.execPath, endless, {}, 200)).toEqual({
+    expect(runCommand(process.execPath, endless, {}, { limit: 200 })).toEqual({
       status: null,
       stdout: "",
       end: "ETIMEDOUT",

@@ -2,7 +2,8 @@
 /**
  * @file verified-secrets-gate.mjs
  * @description Scans the whole history of the checkout with TruffleHog and is red when a credential
- *   in it still works at its provider, or when the scan did not cover the history.
+ *   in it still works at its provider, or when the scan did not cover the history. With `--since`
+ *   it judges the commits of a pull request alone.
  *
  *   WHAT IT NEVER PRINTS. The repository is public, so its job logs, artifacts and issues are too:
  *   no line names a file, a commit, a detector or a value, and TruffleHog's own output is neither
@@ -11,28 +12,41 @@
  *
  *   THE VERDICT. TruffleHog exits 183 on a finding only under `--fail`, and 0 on a source it could
  *   not read unless `--fail-on-scan-errors` is given; the gate passes both and reads the report
- *   itself. A finding TruffleHog verified is a working credential. One it could not check, because
- *   the provider did not answer, leaves the scan incomplete, as does any other answer (another exit,
- *   a signal, a binary that does not start, a line that is not a finding, an exit and a report that
- *   disagree): TruffleHog hides those findings unless `unknown` is asked for. A shallow checkout is
- *   refused before the scan: it would pass on the few commits it holds.
+ *   itself. A finding TruffleHog verified is a working credential. One it reports as unverified with
+ *   no error is not: its provider refused it, or its kind has no provider to ask. One it could not
+ *   check, because the provider did not answer, leaves the scan incomplete, as does any other answer (another exit, a signal, a binary that does not start, a line that is not a
+ *   finding, an exit and a report that disagree). A shallow checkout is refused before the scan: it
+ *   would pass on the few commits it holds.
  *
- *   ONE EXCEPTION. An unchecked finding that is a URL whose host no public name server can hold (a
- *   single label such as `db`, or a name under a reserved domain such as `db.example.com`) is
- *   counted and set aside: documents and suites are full of them and no run could ever check one. So
- *   the real password of a database behind a private name is not seen here; gitleaks reads each
- *   commit for it.
+ *   `--since <commit>` reads the same history and judges the findings of the commits HEAD has and
+ *   that commit does not: a finding of the base belongs to the scan of the whole history, and no
+ *   pull request could repair it. No commit to judge is an incomplete scan.
+ *
+ *   WHAT TRUFFLEHOG PASSES OVER. It reads the lines each commit adds to its parent, and prints no
+ *   merge, so the lines a merge wrote itself, where a conflict was resolved by hand, are handed to it
+ *   apart. It obeys a comment that asks it to pass over a line; no scan of this repository obeys one,
+ *   so a commit that carries it leaves the scan incomplete.
+ *
+ *   TWO EXCEPTIONS, both for a finding nobody could check; neither covers a credential that works.
+ *   - A URL whose host no public name server can hold (a single label such as `db`, or a name under
+ *     a reserved domain such as `db.example.com`) is counted and set aside: documents and suites
+ *     are full of them and no run could ever check one. So the real password of a database behind a
+ *     private name is not seen here; gitleaks reads each commit for it.
+ *   - A finding at a place of `KNOWN_UNCHECKED`, each one a commit, a file and a line. A commit
+ *     never changes, so neither does what a place covers. Every scan has to come across every place,
+ *     whatever it says of it: one that does not read less than the history, or the place is there
+ *     for nothing, and it is red either way.
  *
  *   `--remind` keeps one issue, label `secret-scan-red`, through `lib/issue-reminder.mjs`: opened by
  *   the first red run, commented on once a day while the scan stays red, and closed by the first
  *   run that covers the history and finds nothing. TruffleHog reads content this repository does
  *   not control, so the token `gh` uses is not in its environment.
  *
- *   EXIT CODES: 0 the history was read and holds no working credential; 1 it holds at least one;
+ *   EXIT CODES: 0 what it judges was read and holds no working credential; 1 it holds at least one;
  *   2 a usage error, which scans nothing; 3 the scan is incomplete, or it is clean and the issue
  *   could not be kept.
  *
- *   Usage: `node scripts/testing/verified-secrets-gate.mjs [--remind]`
+ *   Usage: `node scripts/testing/verified-secrets-gate.mjs [--remind | --since <commit>]`
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
@@ -49,27 +63,55 @@ import { codeOf, ghFailure } from "./lib/terminal-text.mjs";
  * @property {string} end How it ended, for a log line: its exit code, the signal that ended it, or
  *   the code of the error that stopped it. It holds nothing the command printed.
  */
-/** @typedef {(command: string, args: readonly string[], env: NodeJS.ProcessEnv) => Answer} Run */
-/** @typedef {{ verdict: "CLEAN" | "FOUND" | "INCOMPLETE", findings: number, unchecked: number, setAside: number }} Judgement */
+/** @typedef {{ readonly limit?: number, readonly input?: string }} RunOptions */
+/** @typedef {(command: string, args: readonly string[], env: NodeJS.ProcessEnv, options?: RunOptions) => Answer} Run */
+/** @typedef {{ verdict: "CLEAN" | "FOUND" | "INCOMPLETE", findings: number, unchecked: number, setAside: number, known: number, unseen: number }} Judgement */
+/** @typedef {{ readonly commit: string, readonly file: string, readonly line: number }} Place */
 
 export const EXIT = Object.freeze({ CLEAN: 0, FOUND: 1, USAGE: 2, INCOMPLETE: 3 });
 
 /** The exit code TruffleHog keeps for "results were found", given `--fail`. */
 const FOUND_STATUS = 183;
 
-/** The scan. `--no-update` keeps the pinned, checksummed binary from replacing itself. */
-export const SCAN = Object.freeze([
-  "git",
-  "file://.",
-  "--results=verified,unknown",
+/** What every scan asks for. `--no-update` keeps the pinned, checksummed binary from replacing itself. */
+const SCAN_OPTIONS = Object.freeze([
+  "--results=verified,unknown,unverified",
   "--json",
   "--fail",
   "--fail-on-scan-errors",
   "--no-update",
 ]);
 
+/** The scan of the history. */
+export const SCAN = Object.freeze(["git", "file://.", ...SCAN_OPTIONS]);
+
+/** The scan of a text handed on the standard input. */
+export const SCAN_INPUT = Object.freeze(["stdin", ...SCAN_OPTIONS]);
+
+/** The comment TruffleHog obeys, put together so that this file does not carry it. */
+const PASS_OVER = ["trufflehog", "ignore"].join(":");
+
 /** What a reader runs in a full clone to see the findings; TruffleHog cannot read a worktree. */
 const REPRODUCE = "trufflehog git file://. --results=verified,unknown --no-update";
+
+/**
+ * The places of the history whose finding is an invented credential, so there is nothing to revoke:
+ * the user `u` with the password `p`, at two host names a suite of this gate made up.
+ * An entry is added by the Maintainer's decision alone.
+ * @type {readonly Place[]}
+ */
+export const KNOWN_UNCHECKED = Object.freeze(
+  [166, 167].map((line) =>
+    Object.freeze({
+      commit: "7cec60afb69bb3e5d27c843bc1e3caccac7165f4",
+      file: "apps/api/tests/unit/scripts/verifiedSecretsGate.test.ts",
+      line,
+    })
+  )
+);
+
+/** A whole commit id. */
+const COMMIT = /^[0-9a-f]{40}$/;
 
 export const LABEL = Object.freeze({
   name: "secret-scan-red",
@@ -102,14 +144,31 @@ export function pointsNowherePublic(raw) {
 }
 
 /**
+ * @description The place of the history a finding names.
+ * @param {Record<string, unknown>} finding
+ * @returns {{ commit: unknown, file: unknown, line: unknown }} Undefined where it names none.
+ */
+function placeOf(finding) {
+  const { commit, file, line } = fieldsOf(fieldsOf(fieldsOf(finding.SourceMetadata).Data).Git);
+  return { commit, file, line };
+}
+
+/**
  * @description Reads a finished scan.
  * @param {Answer} answer
+ * @param {object} scope
+ * @param {readonly Place[]} scope.places The places whose finding is known.
+ * @param {ReadonlySet<unknown> | null} scope.commits The commits to judge; null judges them all. A
+ *   finding that names no commit is always judged.
  * @returns {Judgement} `unchecked` counts the findings nobody could check, `setAside` those whose
- *   host has no public address.
+ *   host has no public address, `known` those at a known place, and `unseen` the known places the
+ *   scan did not come across.
  */
-export function judgeScan({ status, stdout }) {
+export function judgeScan({ status, stdout }, { places, commits }) {
   const lines = stdout.split("\n").filter((line) => line.trim() !== "");
-  const counts = { findings: 0, unchecked: 0, setAside: 0 };
+  const counts = { findings: 0, unchecked: 0, setAside: 0, known: 0 };
+  /** @type {Set<Place>} */
+  const seen = new Set();
   let readable = true;
   for (const line of lines) {
     /** @type {Record<string, unknown>} */
@@ -119,15 +178,27 @@ export function judgeScan({ status, stdout }) {
     } catch {
       readable = false;
     }
-    if (typeof finding.DetectorName !== "string") readable = false;
-    else if (finding.Verified === true) counts.findings += 1;
+    if (typeof finding.DetectorName !== "string") {
+      readable = false;
+      continue;
+    }
+    const at = placeOf(finding);
+    const place = places.find(
+      ({ commit, file, line: row }) => commit === at.commit && file === at.file && row === at.line
+    );
+    if (place !== undefined) seen.add(place);
+    if (commits !== null && at.commit !== undefined && !commits.has(at.commit)) continue;
+    if (finding.Verified === true) counts.findings += 1;
+    else if (finding.VerificationError === undefined) continue;
+    else if (place !== undefined) counts.known += 1;
     else if (pointsNowherePublic(finding.Raw)) counts.setAside += 1;
     else counts.unchecked += 1;
   }
-  if (counts.findings > 0) return { verdict: "FOUND", ...counts };
+  const unseen = places.length - seen.size;
+  if (counts.findings > 0) return { verdict: "FOUND", ...counts, unseen };
   const finished = status === (lines.length > 0 ? FOUND_STATUS : 0);
-  const clean = finished && readable && counts.unchecked === 0;
-  return { verdict: clean ? "CLEAN" : "INCOMPLETE", ...counts };
+  const clean = finished && readable && counts.unchecked === 0 && unseen === 0;
+  return { verdict: clean ? "CLEAN" : "INCOMPLETE", ...counts, unseen };
 }
 
 /**
@@ -173,6 +244,134 @@ function keepIssue({ gh, red, today }) {
 }
 
 /**
+ * @description The lines merges wrote themselves, which are in none of their parents.
+ * @param {string} combined What `git log --cc` printed: such a line starts with one `+` per parent.
+ * @returns {string[]} Each without its two first marks. A file's name line comes along: it holds
+ *   nothing a scan could miss.
+ */
+function linesOfMerges(combined) {
+  return combined
+    .split("\n")
+    .filter((line) => line.startsWith("++"))
+    .map((line) => line.slice(2));
+}
+
+/**
+ * @description Scans the history, unless the checkout does not hold it or what to judge is unknown.
+ * @param {object} input
+ * @param {Run} input.run
+ * @param {NodeJS.ProcessEnv} input.env The environment of the commands.
+ * @param {string | null} input.since The base of a pull request; null judges the whole history.
+ * @param {readonly Place[]} input.places The places whose finding is known.
+ * @returns {{ judgement: Judgement, subject: string, cause: string }} `subject` names what is
+ *   judged and `cause` why the scan is incomplete, when it is.
+ */
+function scanHistory({ run, env, since, places }) {
+  /** @type {(subject: string, cause: string) => { judgement: Judgement, subject: string, cause: string }} */
+  const unread = (subject, cause) => ({
+    judgement: {
+      verdict: "INCOMPLETE",
+      findings: 0,
+      unchecked: 0,
+      setAside: 0,
+      known: 0,
+      unseen: 0,
+    },
+    subject,
+    cause,
+  });
+  const depth = run("git", ["rev-parse", "--is-shallow-repository"], env);
+  if (depth.status !== 0 || depth.stdout.trim() !== "false") {
+    return unread("the history", "The checkout does not hold the whole history");
+  }
+  const range = since === null ? "HEAD" : `${since}..HEAD`;
+  /** @type {Set<string> | null} */
+  let commits = null;
+  if (since !== null) {
+    const listed = run("git", ["rev-list", range], env);
+    commits = new Set(listed.stdout.split("\n").filter((line) => line !== ""));
+    if (listed.status !== 0 || commits.size === 0) {
+      return unread("the pull request", `The commits to judge are unknown (${listed.end})`);
+    }
+  }
+  const subject =
+    commits === null
+      ? "the whole history"
+      : `each of the ${String(commits.size)} commit(s) since the base`;
+
+  const asking = run(
+    "git",
+    ["log", "--text", "--regexp-ignore-case", `-G${PASS_OVER}`, "--format=%H", range],
+    env
+  );
+  const merged = run(
+    "git",
+    ["log", "--merges", "--cc", "--text", "--no-color", "--no-ext-diff", "--format=", range],
+    env
+  );
+  for (const { status, end } of [asking, merged]) {
+    if (status !== 0) return unread(subject, `git did not print the commits (${end})`);
+  }
+  const written = linesOfMerges(merged.stdout);
+  const passedOver =
+    asking.stdout.split("\n").filter((line) => line !== "").length +
+    written.filter((line) => line.toLowerCase().includes(PASS_OVER)).length;
+
+  const scans = [{ scan: run("trufflehog", SCAN, env), scope: { places, commits } }];
+  if (written.length > 0) {
+    scans.push({
+      scan: run("trufflehog", SCAN_INPUT, env, { input: written.join("\n") }),
+      scope: { places: [], commits: null },
+    });
+  }
+  const judged = scans.map(({ scan, scope }) => ({ scan, ...judgeScan(scan, scope) }));
+  /** @type {(count: "findings" | "unchecked" | "setAside" | "known" | "unseen") => number} */
+  const total = (count) => judged.reduce((sum, each) => sum + each[count], 0);
+  const [findings, unchecked, unseen] = [total("findings"), total("unchecked"), total("unseen")];
+  const clean = passedOver === 0 && judged.every(({ verdict }) => verdict === "CLEAN");
+  const unfinished = judged.find(
+    ({ scan, verdict }) =>
+      verdict === "INCOMPLETE" && scan.status !== 0 && scan.status !== FOUND_STATUS
+  );
+  const end = (unfinished ?? judged[0])?.scan.end;
+  return {
+    judgement: {
+      verdict: findings > 0 ? "FOUND" : clean ? "CLEAN" : "INCOMPLETE",
+      findings,
+      unchecked,
+      setAside: total("setAside"),
+      known: total("known"),
+      unseen,
+    },
+    subject,
+    cause:
+      unchecked > 0
+        ? `${String(unchecked)} finding(s) could not be checked with their provider`
+        : unfinished === undefined && passedOver > 0
+          ? `${String(passedOver)} commit(s) ask the scanner to pass over a line`
+          : unfinished === undefined && unseen > 0
+            ? `${String(unseen)} known finding(s) did not appear`
+            : `TruffleHog did not finish reading the history (${String(end)})`,
+  };
+}
+
+/**
+ * @description What the arguments ask for.
+ * @param {readonly string[]} argv
+ * @returns {{ remind: boolean, since: string | null } | null} Null for anything that is not one of
+ *   the forms of the usage line.
+ */
+function readArguments(argv) {
+  const [option, since] = argv;
+  if (option === undefined) return { remind: false, since: null };
+  if (option === "--remind" && argv.length === 1) return { remind: true, since: null };
+  if (option === "--since" && argv.length === 2 && since !== undefined && COMMIT.test(since)) {
+    return { remind: false, since };
+  }
+  return null;
+}
+
+/**
  * @description One run of the gate.
  * @param {object} input
  * @param {readonly string[]} input.argv The arguments after the script's name.
@@ -180,39 +379,38 @@ function keepIssue({ gh, red, today }) {
  * @param {Gh} input.gh Runs GitHub's CLI.
  * @param {NodeJS.ProcessEnv} input.env The environment the scan starts from.
  * @param {number} input.now The instant of the run, in milliseconds.
+ * @param {readonly Place[]} [input.known] The places whose finding is known.
  * @returns {{ exitCode: number, lines: string[] }}
  */
-export function runGate({ argv, run, gh, env, now }) {
-  if (argv.some((argument) => argument !== "--remind")) {
+export function runGate({ argv, run, gh, env, now, known: places = KNOWN_UNCHECKED }) {
+  const asked = readArguments(argv);
+  if (asked === null) {
     return {
       exitCode: EXIT.USAGE,
-      lines: ["Usage: node scripts/testing/verified-secrets-gate.mjs [--remind]"],
+      lines: [
+        "Usage: node scripts/testing/verified-secrets-gate.mjs [--remind | --since <commit>]",
+      ],
     };
   }
   const scanEnv = Object.fromEntries(
     Object.entries(env).filter(([name]) => !TOKEN_VARIABLES.has(name))
   );
-  const depth = run("git", ["rev-parse", "--is-shallow-repository"], scanEnv);
-  const whole = depth.status === 0 && depth.stdout.trim() === "false";
-  const scan = whole ? run("trufflehog", SCAN, scanEnv) : depth;
-  /** @type {Judgement} */
-  const { verdict, findings, unchecked, setAside } = whole
-    ? judgeScan(scan)
-    : { verdict: "INCOMPLETE", findings: 0, unchecked: 0, setAside: 0 };
-  const cause = !whole
-    ? "The checkout does not hold the whole history"
-    : unchecked > 0
-      ? `${String(unchecked)} finding(s) could not be checked with their provider`
-      : `TruffleHog did not finish reading the history (${scan.end})`;
+  const { judgement, subject, cause } = scanHistory({
+    run,
+    env: scanEnv,
+    since: asked.since,
+    places,
+  });
+  const { verdict, findings, setAside, known } = judgement;
   const lines = [
     {
-      CLEAN: `verified-secrets: the whole history was read and holds no working credential (${String(setAside)} URL(s) to a host with no public address set aside).`,
+      CLEAN: `verified-secrets: ${subject} was read and holds no working credential (set aside: ${String(setAside)} URL(s) to a host with no public address, ${String(known)} known finding(s)).`,
       FOUND: `::error title=A credential in the history still works::${String(findings)} finding(s). Revoke each one at its provider first. To see them, run in a full clone: ${REPRODUCE}`,
-      INCOMPLETE: `::error title=The secret scan is incomplete::${cause}, so the history is not known to be clean. To see why, run in a full clone: ${REPRODUCE}`,
+      INCOMPLETE: `::error title=The secret scan is incomplete::${cause}, so ${subject} is not known to be clean. To see why, run in a full clone: ${REPRODUCE}`,
     }[verdict],
   ];
   let exitCode = EXIT[verdict];
-  if (argv.length > 0) {
+  if (asked.remind) {
     try {
       lines.push(...keepIssue({ gh, red: verdict !== "CLEAN", today: utcDay(now) }));
     } catch (error) {
@@ -236,16 +434,18 @@ const COMMAND_LIMIT_MS = 20 * 60 * 1000;
  * @param {string} command
  * @param {readonly string[]} args
  * @param {NodeJS.ProcessEnv} env
- * @param {number} [limit] In milliseconds.
+ * @param {RunOptions} [options] `limit` in milliseconds; `input`, what it reads on its standard
+ *   input, which is empty without one.
  * @returns {Answer}
  */
-export function runCommand(command, args, env, limit = COMMAND_LIMIT_MS) {
+export function runCommand(command, args, env, { limit = COMMAND_LIMIT_MS, input = "" } = {}) {
   const { status, signal, stdout, error } = spawnSync(command, args, {
     encoding: "utf8",
     env,
+    input,
     killSignal: "SIGKILL",
     maxBuffer: 256 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "ignore"],
+    stdio: ["pipe", "pipe", "ignore"],
     timeout: limit,
   });
   const end = error === undefined ? (signal ?? `exit ${String(status)}`) : codeOf(error);
